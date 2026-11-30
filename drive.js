@@ -30,7 +30,8 @@ const css=`.cpk{background:#eceff1;border-radius:14px;padding:8px 10px;margin:8p
 .rlmsg{font-weight:800;font-size:16px;line-height:1.5;margin:4px 0 8px}.rlmsg small{display:block;color:#455a64;font-weight:600;font-size:12px}
 .rlkeys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;direction:ltr;max-width:330px;margin:0 auto}.rlkeys button{border:3px solid #78909c;border-radius:50%;width:62px;height:62px;margin:auto;font:900 18px sans-serif;background:#eceff1;cursor:pointer;box-shadow:0 2px 4px #0004}
 .rlkeys button small{display:block;font-size:11px;color:#607d8b}.rlkeys button.lit{background:#fff59d;border-color:#f9a825;box-shadow:0 0 12px #ffeb3b}.rlkeys button:disabled{opacity:.6;cursor:default}
-.rlok{color:#2e7d32}.rlbad{color:#c62828}`;
+.rlok{color:#2e7d32}.rlbad{color:#c62828}
+.rdw [hidden],.rdlift[hidden],.rdboard[hidden]{display:none!important}`;
 let cssDone=false;function addCss(){if(cssDone)return;cssDone=true;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s);}
 
 /* ======================= maps ======================= */
