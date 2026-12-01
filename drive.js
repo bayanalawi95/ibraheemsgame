@@ -32,17 +32,17 @@ const css=`.cpk{background:#eceff1;border-radius:14px;padding:8px 10px;margin:8p
 .rlkeys button small{display:block;font-size:11px;color:#607d8b}.rlkeys button.lit{background:#fff59d;border-color:#f9a825;box-shadow:0 0 12px #ffeb3b}.rlkeys button:disabled{opacity:.6;cursor:default}
 .rlok{color:#2e7d32}.rlbad{color:#c62828}
 .rdw [hidden],.rdlift[hidden],.rdboard[hidden]{display:none!important}
-.rdtalk{position:absolute;inset:0;border-radius:16px;background:#000a;display:flex;align-items:flex-end;justify-content:center;z-index:4;padding:8px}
-.tkbox{background:#fff;border-radius:16px;width:min(560px,96%);padding:10px 12px;box-shadow:0 6px 20px #0008;max-height:96%;overflow:auto}
-.tktitle{font-weight:900;text-align:center;font-size:15px;color:#455a64;margin-bottom:4px}
-.tknpc{display:flex;gap:8px;align-items:center;background:#e3f2fd;border-radius:12px;padding:6px 8px}.tke{font-size:38px}.tkar{font-size:20px;font-weight:900;line-height:1.5}.tknpc small,.tkyou small{display:block;color:#607d8b;font-size:12px;font-weight:600}
+.rdtalk{position:absolute;inset:0;border-radius:16px;background:#000a;display:flex;align-items:center;justify-content:center;z-index:4;padding:4px}
+.tkbox{background:#fff;border-radius:14px;width:min(580px,98%);padding:6px 10px;box-shadow:0 6px 20px #0008;max-height:96%;overflow:auto}
+.tktitle{font-weight:900;text-align:center;font-size:13px;color:#455a64;margin-bottom:2px}
+.tknpc{display:flex;gap:6px;align-items:center;background:#e3f2fd;border-radius:12px;padding:4px 8px}.tke{font-size:30px}.tkar{font-size:17px;font-weight:900;line-height:1.4}.tknpc small,.tkyou small{display:block;color:#607d8b;font-size:11px;font-weight:600;line-height:1.3}
 .tkspk{border:0;background:#fff;border-radius:50%;width:38px;height:38px;font-size:18px;cursor:pointer;box-shadow:0 1px 3px #0003;flex:none}
-.tkyou{margin-top:8px;background:#fff8e1;border-radius:12px;padding:8px;text-align:center}.tkyou b{color:#e65100}
-.tkopts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}.tkopts button{border:2px solid #ffcc80;background:#fff;border-radius:12px;padding:6px 10px;font-size:15px;font-weight:800;cursor:pointer}.tkopts button.on{background:#ffe0b2;border-color:#ef6c00}
-.tkline{font-size:22px;font-weight:900;margin:4px 0;line-height:1.5}.tkline .ok{color:#2e7d32;background:#c8e6c9;border-radius:6px;padding:0 3px}
-.tkbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}.tkbtns button{border:0;border-radius:14px;padding:10px 16px;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 2px 5px #0003}
+.tkyou{margin-top:5px;background:#fff8e1;border-radius:12px;padding:5px 8px;text-align:center}.tkyou b{color:#e65100}
+.tkopts{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:4px 0}.tkopts button{border:2px solid #ffcc80;background:#fff;border-radius:12px;padding:4px 9px;font-size:14px;font-weight:800;cursor:pointer}.tkopts button.on{background:#ffe0b2;border-color:#ef6c00}
+.tkline{font-size:20px;font-weight:900;margin:2px 0;line-height:1.4}.tkline .ok{color:#2e7d32;background:#c8e6c9;border-radius:6px;padding:0 3px}
+.tkbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:4px 0}.tkbtns button{border:0;border-radius:14px;padding:8px 14px;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 2px 5px #0003}
 .tkmic{background:#e53935;color:#fff}.tkmic.on{background:#43a047;animation:rdp2 1s infinite}@keyframes rdp2{50%{transform:scale(1.07)}}.tkhear{background:#e3f2fd}.tkok{background:#c8e6c9}
-.tkheard{margin-top:6px;font-size:14px;font-weight:700;min-height:20px}.tkheard.good{color:#2e7d32}.tkheard.bad{color:#c62828}`;
+.tkheard{font-size:13px;font-weight:700;min-height:16px}.tkheard.good{color:#2e7d32}.tkheard.bad{color:#c62828}`;
 let cssDone=false;function addCss(){if(cssDone)return;cssDone=true;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s);}
 
 /* ======================= maps ======================= */
@@ -203,11 +203,11 @@ function open(o){addCss();
     const words=op.ar.split(" ");const line=t.hit?words.map((w,i)=>t.hit[i]?`<span class="ok">${w}</span>`:w).join(" "):op.ar;
     const showOk=t.state!=="good"&&(!SRC||t.tries>=2||t.micOff);
     talkEl.innerHTML=`<div class="tkbox"><div class="tktitle">${t.title} · ${ARD(t.i+1)}/${ARD(t.steps.length)}</div>
-      <div class="tknpc"><span class="tke">${t.e}</span><div style="flex:1"><small>${t.who}:</small><div class="tkar">${st.npc.ar}</div><small>${st.npc.tr}</small><small>${st.npc.en}</small></div><button class="tkspk" id="tkNpc" title="اسمع">🔊</button></div>
-      <div class="tkyou"><b>🎤 دورك! قُل بصوتك:</b>${st.opts.length>1?`<div class="tkopts">${st.opts.map((x,i)=>`<button data-tko="${i}" class="${i===t.ch?"on":""}">${x.ar}</button>`).join("")}</div><small>اختر جملة ثمّ قُلها · Pick one, then say it</small>`:""}
-        <div class="tkline">${line}</div><small>${op.tr}</small><small>${op.en}</small>
+      <div class="tknpc"><span class="tke">${t.e}</span><div style="flex:1"><div class="tkar">${st.npc.ar}</div><small>${st.npc.tr} · ${st.npc.en}</small></div><button class="tkspk" id="tkNpc" title="اسمع">🔊</button></div>
+      <div class="tkyou"><b>🎤 دورك! قُل بصوتك:</b>${st.opts.length>1?`<div class="tkopts">${st.opts.map((x,i)=>`<button data-tko="${i}" class="${i===t.ch?"on":""}">${x.ar}</button>`).join("")}</div>`:""}
+        <div class="tkline">${line}</div>
         <div class="tkbtns">${t.state==="good"?`<button class="tkok" disabled>✅ ${PRAISE[(t.i+spoken)%PRAISE.length][0]}</button>`:`<button class="tkmic ${t.state==="listen"?"on":""}" id="tkMic">${t.state==="listen"?"👂 أسمعك… تكلّم الآن":"🎤 اضغط وتكلّم"}</button><button class="tkhear" id="tkHear">🔊 اسمع الجملة</button>${showOk?`<button class="tkok" id="tkOk">✓ قلتُها</button>`:""}`}</div>
-        <div class="tkheard ${t.state==="good"?"good":t.heard?"bad":""}">${t.msg||""}</div></div></div>`;
+        <div class="tkheard ${t.state==="good"?"good":t.heard?"bad":""}">${t.msg||""}</div><small>${op.tr} · ${op.en}</small></div></div>`;
     talkEl.querySelectorAll("[data-tko]").forEach(b=>b.onclick=()=>{if(t.state==="listen")return;t.ch=+b.dataset.tko;t.hit=null;t.msg="";drawTalk();});
     const q=id=>talkEl.querySelector(id);if(q("#tkNpc"))q("#tkNpc").onclick=()=>speakAr(st.npc.ar);if(q("#tkHear"))q("#tkHear").onclick=()=>speakAr(op.ar);
     if(q("#tkMic"))q("#tkMic").onclick=micPress;if(q("#tkOk"))q("#tkOk").onclick=()=>passStep(false);}
