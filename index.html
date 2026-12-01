@@ -1278,7 +1278,7 @@ CHAT.forEach(m=>{if(!m.id)m.id=m.ts+"-"+m.from;if(!m.from&&m.by)m.from=m.by;});
 function saveChat(){try{localStorage.setItem("tower-chat-v1",JSON.stringify(CHAT.slice(-400)));}catch(e){}}
 const REQ_TAG="§REQ§",ACC_TAG="§ACC§",DEN_TAG="§DEN§",CAN_TAG="§CAN§",IMG_TAG="§IMG§";
 const CLR_TAG="§CLR§";
-const isCtl=m=>typeof m.text==="string"&&/^§(REQ|ACC|DEN|CAN|CLR)§/.test(m.text);
+const isCtl=m=>typeof m.text==="string"&&/^§(REQ|ACC|DEN|CAN|CLR|HW|HWA|HWG)§/.test(m.text);
 const DEL_TAG="§DEL§",isDel=m=>m.text===DEL_TAG;
 const AUD_TAG="§AUD§",isAud=m=>typeof m.text==="string"&&m.text.startsWith(AUD_TAG);
 const isImg=m=>typeof m.text==="string"&&m.text.startsWith(IMG_TAG);
@@ -5387,6 +5387,218 @@ function claimStoreBag(){try{const q=JSON.parse(localStorage.getItem("tower-bag-
   mine.forEach(x=>addToBag(x.e,x.ar,+x.q||1));localStorage.setItem("tower-bag-in",JSON.stringify(rest));saveHome();
   pop("🛍️",`${mine.map(x=>x.e).slice(0,6).join("")} وصلت مشترياتك إلى مطبخ شقّتك!`);render();}catch(e){}}
 setTimeout(claimStoreBag,1500);addEventListener("pageshow",()=>setTimeout(claimStoreBag,500));addEventListener("focus",()=>setTimeout(claimStoreBag,300));
+
+/* =====================================================================
+   📚 HOMEWORK after each lesson
+   Bayan (teacher) writes it — the game suggests one from what the student played — and sends it.
+   The student does it in the game: 🎤 sentences, 🎭 a role-play mission, 🎙️ a voice message, 🧩 a word quiz.
+   Bayan listens, gives stars and a note. Homework travels as hidden chat messages; each device keeps
+   its own copy in its own player save (students: PL[x].hw, teacher: PL.by.hwT), so nobody overwrites anybody.
+   ===================================================================== */
+const HW_TAG="§HW§",HWA_TAG="§HWA§",HWG_TAG="§HWG§";
+const HW_TEACHER="by";
+const isTeacher=()=>CUR===HW_TEACHER;
+const hwStudents=()=>PLK.filter(k=>k!==HW_TEACHER);
+const okAud=u=>/^https:\/\/[a-z0-9.-]+\.supabase\.co\//i.test(String(u||""));
+const hwSpeak=t=>{try{window.ARSPEAK&&ARSPEAK.speakAr(t);}catch(e){}};
+/* role-play missions that already exist in the game; done = the game logs one of these activity kinds */
+var HW_ROLES={
+  visit:{e:"🏢",ar:"زُر جاراً: كلّم المحاسب، اركب المصعد واطرق الباب الصحيح",en:"Visit a neighbour",keys:["visit","delivery"],go:()=>{newRound(false);render();}},
+  work:{e:"🚗",ar:"اذهب إلى العمل بالسيّارة (شرطة، بنزين، درايف ثرو)",en:"Drive to work",keys:["work"],go:()=>startWork()},
+  souq:{e:"🛒",ar:"تسوّق في سوبرماركت العمارة وادفع للكاشيرة",en:"Go shopping",keys:["souq"],go:()=>startSouq()},
+  doctor:{e:"👨‍⚕️",ar:"اذهب إلى الطبيب وصِف ما يؤلمك",en:"See the doctor",keys:["doctor"],go:()=>scDoctor()},
+  pharmacy:{e:"💊",ar:"اشترِ الدواء من الصيدليّة",en:"Pharmacy",keys:["pharmacy"],go:()=>scPharmacy()},
+  barber:{e:"💈",ar:"اذهب إلى الحلّاق",en:"Barber",keys:["barber"],go:()=>scBarber()},
+  restaurant:{e:"🍽️",ar:"اطلب أكلك في المطعم واطلب الحساب",en:"Restaurant",keys:["restaurant"],go:()=>scRestaurant()},
+  taxi:{e:"🚕",ar:"وجّه سائق التاكسي إلى المكان الصحيح",en:"Taxi",keys:["taxi"],go:()=>scTaxi()},
+  occasion:{e:"🎁",ar:"زُر جارك في مناسبة وقُل الكلام المناسب",en:"Neighbour occasion",keys:["occasion"],go:()=>scOccasion()},
+  recipe:{e:"👵",ar:"اطبخ وصفة الجدّة",en:"Grandma's recipe",keys:["recipe"],go:()=>scRecipe()},
+  mosque:{e:"🕌",ar:"خذ جاراً إلى المسجد",en:"Mosque trip",keys:["mosque"],go:()=>startMosque()},
+  kids:{e:"👫",ar:"العب وتكلّم مع أطفال العمارة",en:"Building kids",keys:["kids"],go:()=>startKids()}};
+const HW_SAY={
+  work:[["أنا ذاهب إلى العمل بالسيّارة.","ana dhahib ila al-ʿamal bil-sayyara.","I'm going to work by car."],["املأ الخزّان من فضلك.","imla' al-khazzan min fadlak.","Fill the tank, please."],["وعليكم السلام، تفضّل الرخصة.","wa ʿalaykum al-salam, tafaddal al-rukhsa.","Here's my licence."],["أريد برجر وعصير برتقال، من فضلك.","uridu burgar wa ʿasir burtuqal, min fadlak.","A burger and orange juice, please."]],
+  souq:[["أضع التفّاح في العربة.","adaʿu al-tuffah fi al-ʿaraba.","I put the apples in the cart."],["سأدفع بالبطاقة.","sa'adfaʿu bil-bitaqa.","I'll pay by card."],["كم سعر الحليب؟","kam siʿr al-halib?","How much is the milk?"]],
+  visit:[["السلام عليكم، أنا جارك.","al-salamu ʿalaykum, ana jaruk.","Hello, I'm your neighbour."],["أريد أن أصعد إلى الطابق الخامس.","uridu an asʿada ila al-tabiq al-khamis.","I want to go up to the fifth floor."],["سأضغط زرّ الطابق الثالث.","sa'adghatu zirra al-tabiq al-thalith.","I'll press the third-floor button."]],
+  doctor:[["عندي ألم في بطني.","ʿindi alam fi batni.","My tummy hurts."],["شكراً يا دكتور.","shukran ya duktur.","Thank you, doctor."]],
+  restaurant:[["أريد الكبسة من فضلك.","uridu al-kabsa min fadlak.","I'd like kabsa, please."],["الحساب من فضلك.","al-hisab min fadlak.","The bill, please."]],
+  taxi:[["خذني إلى المسجد من فضلك.","khudhni ila al-masjid min fadlak.","Take me to the mosque, please."],["توقّف هنا من فضلك.","tawaqqaf huna min fadlak.","Stop here, please."]],
+  base:[["صباح الخير! كيف حالك؟","sabah al-khayr! kayfa haluk?","Good morning! How are you?"],["أنا في المطبخ وأشرب الحليب.","ana fi al-matbakh wa ashrabu al-halib.","I'm in the kitchen drinking milk."],["غرفتي فيها سرير ومكتب.","ghurfati fiha sarir wa maktab.","My room has a bed and a desk."],["أحبّ أن ألعب كرة القدم.","uhibbu an alʿaba kurat al-qadam.","I like playing football."],["اليوم الجوّ جميل.","al-yawm al-jaww jamil.","The weather is nice today."]]};
+HW_SAY.delivery=HW_SAY.visit;
+const HW_Q=[["ماذا فعلتَ اليوم؟","madha faʿalta al-yawm?","What did you do today?"],["ما أكلتك المفضّلة؟ ولماذا؟","ma aklatuka al-mufaddala? wa limadha?","What's your favourite food? Why?"],["صِف غرفتك: ماذا يوجد فيها؟","sif ghurfatak: madha yujad fiha?","Describe your room."],["إلى أين تحبّ أن تسافر؟ ولماذا؟","ila ayna tuhibbu an tusafir?","Where would you like to travel?"],["احكِ لي عن لعبتك المفضّلة.","ihki li ʿan luʿbatika al-mufaddala.","Tell me about your favourite game."],["ماذا ستفعل في العطلة؟","madha satafʿal fi al-ʿutla?","What will you do in the holiday?"],["مَن صديقك المفضّل؟ صِفه.","man sadiquka al-mufaddal? sifhu.","Who's your best friend? Describe him."]];
+const HW_WORDS=[["🛏️","سرير","bed"],["🍳","موقد","stove"],["🧊","ثلّاجة","fridge"],["🛁","حوض الاستحمام","bathtub"],["🚽","مرحاض","toilet"],["🪞","مرآة","mirror"],["🧼","صابون","soap"],["🚪","باب","door"],["🪟","نافذة","window"],["🛗","مصعد","lift"],["🚗","سيّارة","car"],["⛽","محطة البنزين","petrol station"],["👮","شرطي","police officer"],["🚦","إشارة المرور","traffic light"],["🍎","تفّاح","apples"],["🥛","حليب","milk"],["🍞","خبز","bread"],["🍌","موز","bananas"],["🧃","عصير","juice"],["🍔","برجر","burger"],["🕌","مسجد","mosque"],["🏥","مستشفى","hospital"],["📱","جوّال","phone"],["🧸","دبدوب","teddy bear"]];
+const hwPick=(a,n)=>shuffle(a.slice()).slice(0,n);
+/* the game's suggestion, from what the student played in the last week */
+function hwSuggest(st){
+  const log=(PL[st].log||[]).filter(x=>Date.now()-x.t<7*864e5),kinds=[...new Set(log.map(x=>x.k).reverse())];
+  let pool=[];kinds.forEach(k=>{if(HW_SAY[k])pool=pool.concat(HW_SAY[k]);});
+  const say=hwPick(pool,3).concat(hwPick(HW_SAY.base,5)).filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i).slice(0,4);
+  const notDone=Object.keys(HW_ROLES).filter(k=>!HW_ROLES[k].keys.some(x=>kinds.includes(x)));
+  const role=(notDone.length?hwPick(notDone,1):hwPick(Object.keys(HW_ROLES),1))[0];
+  const bag=Object.values(PL[st].bag||{}).map(x=>[x.e,x.ar,""]);
+  return {say,role,q:hwPick(HW_Q,1)[0],words:hwPick(bag,2).concat(hwPick(HW_WORDS,6)).filter((x,i,a)=>a.findIndex(y=>y[1]===x[1])===i).slice(0,6)};}
+
+/* ---------- sending & receiving ---------- */
+function hwSend(hw){sendChat(HW_TAG+JSON.stringify(hw),CUR,hw.to);const T=PL[CUR].hwT=PL[CUR].hwT||[];T.push(hw);if(T.length>30)T.splice(0,T.length-30);saveHome();}
+function hwProcess(){let ch=false,news=[];const me=PL[CUR];me.hwSeen=me.hwSeen||[];
+  CHAT.forEach(m=>{if(m.to!==CUR||typeof m.text!=="string"||me.hwSeen.includes(m.id))return;let tag=null;
+    if(m.text.startsWith(HWA_TAG))tag="a";else if(m.text.startsWith(HWG_TAG))tag="g";else if(m.text.startsWith(HW_TAG))tag="h";if(!tag)return;
+    me.hwSeen.push(m.id);ch=true;let d;try{d=JSON.parse(m.text.slice(tag==="h"?HW_TAG.length:tag==="a"?HWA_TAG.length:HWG_TAG.length));}catch(e){return;}
+    if(tag==="h"&&!isTeacher()){const L=me.hw=me.hw||[];if(!L.some(x=>x.id===d.id)){L.push(Object.assign(d,{ans:{},sub:null,grade:null}));if(L.length>12)L.splice(0,L.length-12);news.push("h");}}
+    if(tag==="a"&&isTeacher()){const h=(me.hwT||[]).find(x=>x.id===d.id);if(h){h.ans=d.ans||{};h.sub=d.sub||Date.now();news.push("a:"+h.to);}}
+    if(tag==="g"&&!isTeacher()){const h=(me.hw||[]).find(x=>x.id===d.id);if(h&&!h.grade){h.grade={stars:+d.stars||0,note:String(d.note||"").slice(0,400),ts:Date.now()};if(h.grade.stars)addStars(h.grade.stars);news.push("g");}}});
+  if(me.hwSeen.length>200)me.hwSeen=me.hwSeen.slice(-200);
+  if(ch){saveHome();hwBadge();
+    if(news.includes("h"))pop("📚","واجب جديد من بيان! اضغط «📚 واجبي»");
+    else if(news.includes("g"))pop("⭐","بيان صحّحت واجبك! افتح «📚 واجبي»");
+    else{const a=news.find(x=>x.startsWith("a:"));if(a)pop("📚",`${PL_INFO[a.slice(2)].name} سلّم الواجب! افتح «📚 الواجبات»`);}
+    if(HWV.open)hwDraw();}}
+var _handleCtlHW=handleCtl;handleCtl=function(){const r=_handleCtlHW.apply(this,arguments);try{hwProcess();}catch(e){}return r;};
+setTimeout(()=>{try{hwProcess();}catch(e){}},2500);
+
+/* ---------- header button + badge ---------- */
+function hwBadge(){const b=$("hwB");if(!b)return;let n=0;
+  if(isTeacher())n=(PL[CUR].hwT||[]).filter(h=>h.sub&&!h.grade).length;else n=(PL[CUR].hw||[]).filter(h=>!h.sub||(h.grade&&!h.seenGrade)).length;
+  b.innerHTML=`📚 ${isTeacher()?"الواجبات":"واجبي"}${n?` <b class="hwn">${ar(n)}</b>`:""}`;b.classList.toggle("ping",n>0);}
+(function(){const a=$("storeB")||$("workB")||$("advB");if(a&&!$("hwB")){a.insertAdjacentHTML("afterend",`<button id="hwB" class="big advb hwbtn">📚</button>`);$("hwB").onclick=()=>openHW();}
+  const st=document.createElement("style");st.textContent=`.hwn{background:#e53935;color:#fff;border-radius:10px;padding:0 6px;font-size:.8em}
+  .hwcard{max-width:640px}.hwtask{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #e0e0e0;border-radius:14px;padding:8px 10px;margin:6px 0;cursor:pointer;text-align:start;width:100%;font:inherit}
+  .hwtask .te{font-size:1.8rem}.hwtask.done{border-color:#66bb6a;background:#f1f8e9}.hwtask b{display:block}.hwtask small{color:#607d8b}
+  .hwrow{background:#fafafa;border-radius:12px;padding:8px;margin:6px 0}.hwrow .ar{font-size:1.25rem;font-weight:800}.hwbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+  .hwbtns button{border:0;border-radius:12px;padding:8px 12px;font-weight:800;cursor:pointer;background:#eceff1;font:inherit}.hwbtns .rec{background:#e53935;color:#fff}.hwbtns .rec.on{background:#43a047;animation:rdp 1s infinite}
+  .hwq{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.hwq button{border:2px solid #cfd8dc;background:#fff;border-radius:12px;padding:10px 4px;font-size:1.1rem;font-weight:800;cursor:pointer;font:inherit}
+  .hwq button.ok{background:#c8e6c9;border-color:#43a047}.hwq button.no{background:#ffcdd2;border-color:#e53935}
+  .hwed textarea,.hwed input,.hwed select{width:100%;box-sizing:border-box;border:2px solid #cfd8dc;border-radius:10px;padding:6px;font:inherit;font-size:1rem}.hwed textarea{min-height:74px}
+  .hwed label.sec{display:flex;gap:6px;align-items:center;font-weight:900;margin-top:10px}.hwtabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.hwtabs button{border:2px solid #cfd8dc;background:#fff;border-radius:12px;padding:6px 10px;font-weight:800;cursor:pointer;font:inherit}.hwtabs button.on{background:#e3f2fd;border-color:#1e88e5}
+  .hwgrade{display:flex;gap:4px;justify-content:center;font-size:1.8rem}.hwgrade button{border:0;background:none;cursor:pointer;font-size:1.8rem;filter:grayscale(1);opacity:.5}.hwgrade button.on{filter:none;opacity:1}
+  .hwlist{display:flex;flex-direction:column;gap:6px}.hwli{display:flex;justify-content:space-between;align-items:center;gap:8px;border:2px solid #eceff1;border-radius:12px;padding:8px;background:#fff;cursor:pointer;font:inherit;text-align:start}
+  .hwst{font-size:.8rem;font-weight:800;border-radius:8px;padding:2px 8px}.hwst.o{background:#fff3e0;color:#e65100}.hwst.s{background:#e3f2fd;color:#1565c0}.hwst.g{background:#e8f5e9;color:#2e7d32}`;document.head.appendChild(st);
+  setTimeout(hwBadge,300);})();
+var _renderHW=render;render=function(){const r=_renderHW.apply(this,arguments);try{hwBadge();}catch(e){}return r;};
+
+/* ---------- recording helper (uploads to the game's storage) ---------- */
+let HWR=null;
+async function hwRecStart(max,onTick,onAuto){
+  if(!SB||!navigator.mediaDevices||!window.MediaRecorder)throw new Error("norec");
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  const type=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||"";
+  const mr=new MediaRecorder(stream,type?{mimeType:type}:undefined),chunks=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};mr.start();
+  const t0=Date.now();HWR={mr,chunks,stream,onAuto};HWR.iv=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);onTick&&onTick(s);if(s>=max&&HWR&&HWR.onAuto)HWR.onAuto();},250);}
+function hwRecStop(){return new Promise((res,rej)=>{const c=HWR;if(!c){rej(new Error("none"));return;}HWR=null;clearInterval(c.iv);
+  c.mr.onstop=async()=>{c.stream.getTracks().forEach(t=>t.stop());try{const base=(c.mr.mimeType||"audio/webm").split(";")[0],ext=base.includes("mp4")?"m4a":base.includes("ogg")?"ogg":"webm";
+    const path=`${CUR}/hw-${Date.now().toString(36)}.${ext}`;const up=await SB.storage.from("tower-pics").upload(path,new Blob(c.chunks,{type:base}),{contentType:base});if(up.error)throw up.error;
+    res(SB.storage.from("tower-pics").getPublicUrl(path).data.publicUrl);}catch(e){rej(e);}};try{c.mr.stop();}catch(e){c.mr.onstop();}});}
+function hwRecCancel(){const c=HWR;if(!c)return;HWR=null;clearInterval(c.iv);try{c.mr.onstop=null;c.mr.stop();}catch(e){}c.stream.getTracks().forEach(t=>t.stop());}
+
+/* ---------- the window ---------- */
+var HWV={open:false,view:"list",id:null,ti:null,st:null,draft:null,sel:{},recKey:null,recSec:0,msg:""};
+function openHW(){HWV.open=true;HWV.view=isTeacher()?"tlist":"list";HWV.id=null;HWV.ti=null;HWV.msg="";if(!HWV.st)HWV.st=hwStudents()[0];hwDraw();}
+function closeHW(){hwRecCancel();HWV.open=false;$("advBox").hidden=true;}
+const hwStatus=h=>h.grade?["g","✅ مُصحَّح"]:h.sub?["s","📤 سُلِّم"]:["o","✏️ لم يُسلَّم"];
+const hwTaskLbl=t=>t.t==="say"?["🎤","جمل أقولها بصوتي",`${ar(t.items.length)} جمل`]:t.t==="role"?[HW_ROLES[t.key]?HW_ROLES[t.key].e:"🎭","مهمّة تمثيل في اللعبة",HW_ROLES[t.key]?HW_ROLES[t.key].ar:""]:t.t==="voice"?["🎙️","رسالة صوتية لبيان",t.q.ar]:["🧩","اختبار كلمات",`${ar(t.words.length)} كلمات`];
+function hwDone(h,ti){const t=h.tasks[ti],a=h.ans[ti];if(!a)return false;if(t.t==="say")return t.items.every((_,i)=>a[i]&&a[i].url);if(t.t==="quiz")return a.n===t.words.length;return !!(a.url||a.done);}
+function hwDraw(){if(!HWV.open)return;const o=$("advBox");let h="";
+  try{h=isTeacher()?hwTeacherHtml():hwStudentHtml();}catch(e){h=`<div class="alert">${esc(e.message)}</div>`;}
+  o.innerHTML=`<div class="homecard advcard hwcard"><div class="homehead"><h2>📚 ${isTeacher()?P("الواجبات","al-wajibat"):P("واجبي","wajibi")}</h2><button id="hwX">✕</button></div>${h}</div>`;
+  o.hidden=false;$("hwX").onclick=closeHW;o.onclick=e=>{if(e.target===o)closeHW();};
+  isTeacher()?hwTeacherBind(o):hwStudentBind(o);}
+
+/* ================= student side ================= */
+function hwStudentHtml(){const L=(PL[CUR].hw||[]);
+  if(HWV.view==="list"){if(!L.length)return `<div class="hint center">${P("لا يوجد واجب الآن 🎉 بعد الدرس سترسل لك بيان واجباً هنا.","la yujad wajib al-an.")}</div>`;
+    return `<div class="hwlist">${L.slice().reverse().map(x=>{const s=hwStatus(x);return `<button class="hwli" data-hw="${esc(x.id)}"><span><b>${esc(x.title)}</b><br><small>${new Date(x.ts).toLocaleDateString("ar")}${x.grade?" · "+"⭐".repeat(x.grade.stars):""}</small></span><span class="hwst ${s[0]}">${s[1]}</span></button>`;}).join("")}</div>`;}
+  const x=L.find(y=>y.id===HWV.id);if(!x)return "";
+  if(HWV.view==="hw"){if(x.grade)x.seenGrade=true;const all=x.tasks.every((_,i)=>hwDone(x,i));
+    return `<div class="tog"><button id="hwBack">→ ${P("كلّ الواجبات","kull al-wajibat")}</button></div><h3>${esc(x.title)}</h3>${x.note?`<div class="win">💬 ${esc(x.note)}</div>`:""}
+      ${x.grade?`<div class="win center"><div style="font-size:2rem">${"⭐".repeat(x.grade.stars)||"👍"}</div>${x.grade.note?`<div>💬 ${P(esc(x.grade.note),"")}</div>`:""}<small>${P("تصحيح بيان","tashih bayan")}</small></div>`:""}
+      ${x.tasks.map((t,i)=>{const l=hwTaskLbl(t),d=hwDone(x,i);return `<button class="hwtask ${d?"done":""}" data-ti="${i}" ${x.sub?"disabled":""}><span class="te">${l[0]}</span><span style="flex:1"><b>${l[1]}</b><small>${esc(l[2])}</small></span><span>${d?"✅":"▶️"}</span></button>`;}).join("")}
+      ${x.sub?`<div class="hint center">📤 ${P(x.grade?"صُحِّح الواجب. أحسنت!":"سلّمتَ الواجب — بيان ستصحّحه قريباً.","sallamta al-wajib.")}</div>`
+        :`<div class="tog center"><button class="big huge" id="hwSubmit" ${all?"":"disabled"}>📤 ${P("سلّم الواجب لبيان","sallim al-wajib li-bayan")}</button></div>${all?"":`<div class="hint center">${P("أكمل كلّ المهام أوّلاً ✅","akmil kull al-maham awwalan")}</div>`}`}`;}
+  /* one task */
+  const t=x.tasks[HWV.ti],a=x.ans[HWV.ti]=x.ans[HWV.ti]||{},back=`<div class="tog"><button id="hwBackHw">→ ${P("الواجب","al-wajib")}</button></div>`,msg=HWV.msg?`<div class="hint center">${HWV.msg}</div>`:"";
+  const recBtns=(key,url)=>{const on=HWV.recKey===key;return `<div class="hwbtns"><button class="rec ${on?"on":""}" data-rec="${key}">${on?`⏹ ${P("أوقف واحفظ","awqif")} ${ar(HWV.recSec)}`:url?`🎙️ ${P("سجّل من جديد","sajjil min jadid")}`:`🎙️ ${P("سجّل صوتك","sajjil sawtak")}`}</button>${url&&okAud(url)?`<audio controls src="${esc(url)}" style="height:36px"></audio>`:""}</div>`;};
+  if(t.t==="say")return back+`<h3>🎤 ${P("قُل كلّ جملة بصوتك وسجّلها","qul kull jumla bi-sawtik")}</h3><div class="hint center">${P("اضغط 🔊 لتسمع، ثمّ 🎙️ وقُلها بصوت واضح. بيان ستسمعك!","")}</div>`+
+    t.items.map((it,i)=>`<div class="hwrow"><div class="ar">${esc(it.ar)}</div>${S.tr&&it.tr?`<div class="tr">${esc(it.tr)}</div>`:""}${it.en?`<div class="en" style="display:block">${esc(it.en)}</div>`:""}
+      <div class="hwbtns"><button data-spk="${esc(it.ar)}">🔊 ${P("اسمع","isma'")}</button></div>${recBtns("s"+i,a[i]&&a[i].url)}</div>`).join("")+msg;
+  if(t.t==="voice")return back+`<h3>🎙️ ${P("رسالة صوتية لبيان","risala sawtiyya")}</h3><div class="hwrow"><div class="ar">${esc(t.q.ar)}</div>${S.tr&&t.q.tr?`<div class="tr">${esc(t.q.tr)}</div>`:""}${t.q.en?`<div class="en" style="display:block">${esc(t.q.en)}</div>`:""}<div class="hwbtns"><button data-spk="${esc(t.q.ar)}">🔊</button></div></div>
+    <div class="hint center">${P("أجب بجمل كاملة بالعربية (حتى دقيقة). لا تخف من الأخطاء! 💪","ajib bi-jumal kamila")}</div>${recBtns("v",a.url)}${msg}`;
+  if(t.t==="role"){const R=HW_ROLES[t.key]||{e:"🎭",ar:t.key};return back+`<h3>🎭 ${P("مهمّة في اللعبة","muhimma fi al-luʿba")}</h3><div class="win center"><div style="font-size:3rem">${R.e}</div><div class="ar big">${R.ar}</div></div>
+    ${a.done?`<div class="win center">✅ ${P("أنجزتَ المهمّة!","anjazta al-muhimma!")}</div>`:`<div class="hint center">${P("اضغط «ابدأ»، العب المهمّة كاملة، وستُسجَّل في واجبك تلقائياً.","")}</div><div class="tog center"><button class="big huge" id="hwRole">▶️ ${P("ابدأ المهمّة","ibda' al-muhimma")}</button></div>`}${msg}`;}
+  if(t.t==="quiz"){a.n=a.n||0;a.ok=a.ok||0;a.wrong=a.wrong||[];if(a.n>=t.words.length)return back+`<div class="win center"><div style="font-size:2.4rem">🧩</div>${P(`أجبتَ ${ar(a.ok)} من ${ar(t.words.length)} صحيحاً!`,"")}</div>`;
+    const w=t.words[a.n];if(!HWV.qopts||HWV.qopts.n!==a.n){const others=shuffle(t.words.filter(x=>x.ar!==w.ar).concat(HW_WORDS.map(x=>({e:x[0],ar:x[1],en:x[2]})).filter(x=>x.ar!==w.ar))).filter((x,i,arr)=>arr.findIndex(y=>y.ar===x.ar)===i).slice(0,2);HWV.qopts={n:a.n,opts:shuffle([w,...others]),picked:null};}
+    return back+`<h3>🧩 ${P("ما اسم هذا بالعربية؟","ma ism hadha bil-ʿarabiyya?")} <small>${ar(a.n+1)}/${ar(t.words.length)}</small></h3><div class="center" style="font-size:4rem">${w.e||"❓"}</div>${w.en?`<div class="center en" style="display:block">${esc(w.en)}</div>`:""}
+      <div class="hwq">${HWV.qopts.opts.map((x,i)=>{const p=HWV.qopts.picked;const cls=p==null?"":x.ar===w.ar?"ok":p===i?"no":"";return `<button data-qa="${i}" class="${cls}" ${p!=null?"disabled":""}>${esc(x.ar)}</button>`;}).join("")}</div>
+      ${HWV.qopts.picked!=null?`<div class="hint center">🗣️ ${P(`قُل بصوت عالٍ: «${esc(w.ar)}»`,"")}</div><div class="tog center"><button class="big huge" id="hwQNext">${P("التالي ⬅️","al-tali")}</button></div>`:""}`;}
+  return back;}
+function hwStudentBind(o){const L=PL[CUR].hw||[],x=L.find(y=>y.id===HWV.id);const on=(id,f)=>{const e=o.querySelector("#"+id);if(e)e.onclick=f;};
+  o.querySelectorAll("[data-hw]").forEach(b=>b.onclick=()=>{HWV.id=b.dataset.hw;HWV.view="hw";hwDraw();});
+  on("hwBack",()=>{HWV.view="list";hwDraw();});on("hwBackHw",()=>{if(HWR)return;HWV.view="hw";HWV.msg="";hwDraw();});
+  o.querySelectorAll("[data-ti]").forEach(b=>b.onclick=()=>{HWV.ti=+b.dataset.ti;HWV.view="task";HWV.msg="";HWV.qopts=null;hwDraw();});
+  o.querySelectorAll("[data-spk]").forEach(b=>b.onclick=()=>hwSpeak(b.dataset.spk));
+  on("hwSubmit",()=>{if(!x||x.sub)return;x.sub=Date.now();saveHome();sendChat(HWA_TAG+JSON.stringify({id:x.id,ans:x.ans,sub:x.sub}),CUR,x.from||HW_TEACHER);yay();confetti(40);addStars(2);pop("📤","سلّمتَ الواجب! +٢ ⭐");hwDraw();});
+  if(!x||HWV.view!=="task")return;const t=x.tasks[HWV.ti],a=x.ans[HWV.ti];
+  o.querySelectorAll("[data-rec]").forEach(b=>b.onclick=async()=>{const key=b.dataset.rec;
+    if(HWV.recKey===key){HWV.msg="⏳ "+P("جارٍ الحفظ…","jarin al-hifz");hwDraw();
+      try{const url=await hwRecStop();if(key==="v")a.url=url;else a[+key.slice(1)]={url};HWV.recKey=null;HWV.msg="✅ "+P("حُفظ صوتك! اسمعه ▶️","hufiza sawtuk");saveHome();addStars(1);tone(900,.08);tone(1200,.1,.1);}
+      catch(e){HWV.recKey=null;HWV.msg="⚠️ "+P("تعذّر الحفظ، تأكّد من الإنترنت وحاول مرّة أخرى.","");}hwDraw();return;}
+    if(HWR)return;HWV.recSec=0;HWV.msg="";
+    try{await hwRecStart(key==="v"?60:15,s=>{HWV.recSec=s;const bb=o.querySelector(`[data-rec="${key}"]`);if(bb)bb.innerHTML=`⏹ ${P("أوقف واحفظ","awqif")} ${ar(s)}`;},()=>{const bb=o.querySelector(`[data-rec="${key}"]`);if(bb)bb.click();});HWV.recKey=key;tone(880,.06);}
+    catch(e){HWV.msg="🎤 "+P("اسمح للعبة باستخدام الميكروفون (من شريط العنوان) ثمّ حاول مرّة أخرى.","");}hwDraw();});
+  on("hwRole",()=>{PL[CUR].hwActive={id:x.id,ti:HWV.ti,key:t.key};saveHome();closeHW();const R=HW_ROLES[t.key];pop("🎭",`مهمّة الواجب: ${R?R.ar:""}`);try{R&&R.go();}catch(e){}});
+  o.querySelectorAll("[data-qa]").forEach(b=>b.onclick=()=>{const q=HWV.qopts,w=t.words[a.n],ch=q.opts[+b.dataset.qa];q.picked=+b.dataset.qa;
+    if(ch.ar===w.ar){a.ok++;tone(900,.08);tone(1200,.1,.1);}else{a.wrong.push(w.ar);tone(250,.15);}hwSpeak(w.ar);hwDraw();});
+  on("hwQNext",()=>{a.n++;HWV.qopts=null;saveHome();if(a.n>=t.words.length){addStars(a.ok>=t.words.length-1?2:1);yay();}hwDraw();});}
+/* a role-play task is done when the game logs that activity */
+var _logActHW=logAct;logAct=function(kind,data,k){const r=_logActHW.apply(this,arguments);
+  try{const act=PL[CUR].hwActive;if(act&&!isTeacher()&&(!k||k===CUR)){const R=HW_ROLES[act.key];if(R&&R.keys.includes(kind)){const h=(PL[CUR].hw||[]).find(y=>y.id===act.id);
+    if(h&&!h.sub){h.ans[act.ti]={done:Date.now(),ok:(data&&data.ok)||[],s:data&&data.s};}PL[CUR].hwActive=null;saveHome();setTimeout(()=>pop("📚","✅ أنجزتَ مهمّة الواجب! افتح «📚 واجبي» وسلّمه"),1200);hwBadge();}}}catch(e){}return r;};
+
+/* ================= teacher side ================= */
+function hwTeacherHtml(){const st=HWV.st,T=(PL[CUR].hwT||[]).filter(h=>h.to===st);
+  const tabs=`<div class="hwtabs">${hwStudents().map(k=>{const n=(PL[CUR].hwT||[]).filter(h=>h.to===k&&h.sub&&!h.grade).length;return `<button data-st="${k}" class="${k===st?"on":""}">${PL_INFO[k].e} ${PL_INFO[k].name}${n?` <b class="hwn">${ar(n)}</b>`:""}</button>`;}).join("")}</div>`;
+  if(HWV.view==="tlist")return tabs+`<div class="tog center"><button class="big huge" id="hwNew">✍️ ${P(`واجب جديد لـ${PL_INFO[st].name}`,"wajib jadid")}</button></div>`+
+    (T.length?`<div class="hwlist">${T.slice().reverse().map(x=>{const s=hwStatus(x);return `<button class="hwli" data-th="${esc(x.id)}"><span><b>${esc(x.title)}</b><br><small>${new Date(x.ts).toLocaleDateString("ar")}${x.grade?" · "+"⭐".repeat(x.grade.stars):""}</small></span><span class="hwst ${s[0]}">${s[1]}</span></button>`;}).join("")}</div>`:`<div class="hint center">${P("لم ترسلي واجباً بعد.","")}</div>`);
+  if(HWV.view==="new"){const d=HWV.draft;return tabs+`<div class="hwed"><div class="hint center">🎲 ${P(`اقتراح اللعبة من آخر ما لعبه ${PL_INFO[st].name}. عدّلي ما تريدين ثمّ أرسلي.`,"")}</div>
+      <label class="sec">📝 ${P("العنوان","al-ʿunwan")}</label><input id="hwTitle" value="${esc(d.title)}">
+      <label class="sec">💬 ${P("رسالة لإبراهيم (اختياري)","risala")}</label><input id="hwNote" value="${esc(d.note)}" placeholder="مثلاً: أحسنت اليوم! ركّز على النطق 💪">
+      <label class="sec"><input type="checkbox" id="hwUseSay" ${d.useSay?"checked":""} style="width:auto"> 🎤 ${P("جمل يقولها بصوته","")}</label><textarea id="hwSay" placeholder="جملة في كلّ سطر — يمكنكِ إضافة: | النطق | English">${esc(d.say)}</textarea>
+      <label class="sec"><input type="checkbox" id="hwUseRole" ${d.useRole?"checked":""} style="width:auto"> 🎭 ${P("مهمّة تمثيل في اللعبة","")}</label><select id="hwRoleSel">${Object.entries(HW_ROLES).map(([k,r])=>`<option value="${k}" ${k===d.role?"selected":""}>${r.e} ${r.ar}</option>`).join("")}</select>
+      <label class="sec"><input type="checkbox" id="hwUseVoice" ${d.useVoice?"checked":""} style="width:auto"> 🎙️ ${P("سؤال يجيب عنه برسالة صوتية","")}</label><input id="hwQ" value="${esc(d.q)}">
+      <label class="sec"><input type="checkbox" id="hwUseQuiz" ${d.useQuiz?"checked":""} style="width:auto"> 🧩 ${P("اختبار كلمات","")}</label><textarea id="hwWords" placeholder="🍎 تفّاح | apples — كلمة في كلّ سطر">${esc(d.words)}</textarea>
+      <div class="tog center"><button id="hwRegen">🎲 ${P("اقتراح آخر","iqtirah akhar")}</button><button id="hwCancel">${P("إلغاء","ilgha'")}</button><button class="big huge" id="hwSend">📤 ${P(`أرسلي لـ${PL_INFO[st].name}`,"arsili")}</button></div>${HWV.msg?`<div class="alert">${HWV.msg}</div>`:""}</div>`;}
+  const x=T.find(y=>y.id===HWV.id);if(!x)return tabs;
+  const ansHtml=x.tasks.map((t,i)=>{const a=(x.ans||{})[i],l=hwTaskLbl(t);let b="";
+    if(!x.sub)b=`<small>${P("لم يُسلَّم بعد","")}</small>`;
+    else if(t.t==="say")b=t.items.map((it,j)=>`<div class="hwrow"><div class="ar">${esc(it.ar)}</div>${a&&a[j]&&okAud(a[j].url)?`<audio controls src="${esc(a[j].url)}" style="height:34px;width:100%"></audio>`:"—"}</div>`).join("");
+    else if(t.t==="voice")b=`<div class="hwrow"><div class="ar">${esc(t.q.ar)}</div>${a&&okAud(a.url)?`<audio controls src="${esc(a.url)}" style="height:34px;width:100%"></audio>`:"—"}</div>`;
+    else if(t.t==="role")b=a&&a.done?`<div class="win">✅ ${P("أنجز المهمّة","")}${a.ok&&a.ok.length?`<div><small>${a.ok.map(esc).join(" · ")}</small></div>`:""}</div>`:"—";
+    else b=a?`<div class="win">${P(`${ar(a.ok||0)} من ${ar(t.words.length)} صحيح`,"")}${a.wrong&&a.wrong.length?`<div><small>❌ ${a.wrong.map(esc).join("، ")}</small></div>`:""}</div>`:"—";
+    return `<div class="hwrow" style="background:#fff;border:2px solid #eceff1"><b>${l[0]} ${l[1]}</b> <small>${esc(l[2])}</small>${b}</div>`;}).join("");
+  const g=HWV.grade=HWV.grade||{stars:x.grade?x.grade.stars:3,note:x.grade?x.grade.note:""};
+  return tabs+`<div class="tog"><button id="hwTBack">→ ${P("القائمة","al-qa'ima")}</button></div><h3>${esc(x.title)}</h3><span class="hwst ${hwStatus(x)[0]}">${hwStatus(x)[1]}</span>${ansHtml}
+    ${x.sub?`<div class="hwed"><label class="sec">⭐ ${P("التصحيح","al-tashih")}</label><div class="hwgrade">${[1,2,3,4,5].map(n=>`<button data-gs="${n}" class="${n<=g.stars?"on":""}">⭐</button>`).join("")}</div>
+      <input id="hwGNote" value="${esc(g.note)}" placeholder="ملاحظة لإبراهيم: ما أحسنَ فيه وما يحتاج تدريباً">
+      <div class="tog center"><button class="big huge" id="hwGSend">✅ ${P(x.grade?"أرسلي التصحيح من جديد":"أرسلي التصحيح","arsili al-tashih")}</button></div></div>`:""}`;}
+function hwNewDraft(st){const s=hwSuggest(st),d=new Date();
+  return {title:`واجب الدرس — ${d.toLocaleDateString("ar",{weekday:"long",day:"numeric",month:"long"})}`,note:"",useSay:true,useRole:true,useVoice:true,useQuiz:true,
+    say:s.say.map(x=>x.join(" | ")).join("\n"),role:s.role,q:s.q[0],words:s.words.map(x=>`${x[0]} ${x[1]}${x[2]?" | "+x[2]:""}`).join("\n")};}
+function hwTeacherBind(o){const on=(id,f)=>{const e=o.querySelector("#"+id);if(e)e.onclick=f;};const val=id=>{const e=o.querySelector("#"+id);return e?(e.type==="checkbox"?e.checked:e.value):"";};
+  o.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{HWV.st=b.dataset.st;HWV.view="tlist";HWV.id=null;hwDraw();});
+  on("hwNew",()=>{HWV.draft=hwNewDraft(HWV.st);HWV.view="new";HWV.msg="";hwDraw();});
+  const keep=()=>{const d=HWV.draft;if(!d)return;Object.assign(d,{title:val("hwTitle"),note:val("hwNote"),useSay:val("hwUseSay"),say:val("hwSay"),useRole:val("hwUseRole"),role:val("hwRoleSel"),useVoice:val("hwUseVoice"),q:val("hwQ"),useQuiz:val("hwUseQuiz"),words:val("hwWords")});};
+  on("hwRegen",()=>{keep();const n=hwNewDraft(HWV.st),d=HWV.draft;Object.assign(d,{say:n.say,role:n.role,q:n.q,words:n.words});hwDraw();});
+  on("hwCancel",()=>{HWV.view="tlist";hwDraw();});
+  on("hwSend",()=>{keep();const d=HWV.draft,tasks=[];
+    if(d.useSay){const items=d.say.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split("|").map(x=>x.trim());return {ar:p[0],tr:p[1]||"",en:p[2]||""};}).filter(x=>x.ar).slice(0,8);if(items.length)tasks.push({t:"say",items});}
+    if(d.useRole&&HW_ROLES[d.role])tasks.push({t:"role",key:d.role});
+    if(d.useVoice&&d.q.trim()){const q=HW_Q.find(x=>x[0]===d.q.trim());tasks.push({t:"voice",q:{ar:d.q.trim(),tr:q?q[1]:"",en:q?q[2]:""}});}
+    if(d.useQuiz){const words=d.words.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const [a,en]=l.split("|").map(x=>x.trim());const m=a.match(/^(\S+)\s+(.+)$/);const em=m&&/\p{Extended_Pictographic}/u.test(m[1])?m[1]:"";return {e:em,ar:em?m[2]:a,en:en||""};}).filter(x=>x.ar).slice(0,10);if(words.length>=3)tasks.push({t:"quiz",words});else if(words.length){HWV.msg="اختبار الكلمات يحتاج ٣ كلمات على الأقل.";hwDraw();return;}}
+    if(!tasks.length){HWV.msg="اختاري مهمّة واحدة على الأقل.";hwDraw();return;}
+    const hw={id:"hw"+newId(),ts:Date.now(),from:CUR,to:HWV.st,title:d.title.trim()||"واجب",note:d.note.trim(),tasks};hwSend(hw);yay();pop("📤",`أُرسل الواجب إلى ${PL_INFO[HWV.st].name}!`);HWV.view="tlist";hwDraw();});
+  o.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{HWV.id=b.dataset.th;HWV.view="tview";HWV.grade=null;hwDraw();});
+  on("hwTBack",()=>{HWV.view="tlist";HWV.id=null;hwDraw();});
+  o.querySelectorAll("[data-gs]").forEach(b=>b.onclick=()=>{HWV.grade.note=val("hwGNote");HWV.grade.stars=+b.dataset.gs;hwDraw();});
+  on("hwGSend",()=>{const x=(PL[CUR].hwT||[]).find(y=>y.id===HWV.id);if(!x)return;const g={stars:HWV.grade.stars,note:val("hwGNote").trim()};x.grade=Object.assign({ts:Date.now()},g);saveHome();
+    sendChat(HWG_TAG+JSON.stringify(Object.assign({id:x.id},g)),CUR,x.to);yay();pop("✅",`أُرسل التصحيح إلى ${PL_INFO[x.to].name}`);HWV.view="tlist";hwDraw();});}
 </script>
 <script type="module">
 /* ================= 🧊 3D building: lobby, lifts, cab buttons, floor corridor with doors & bells =================
