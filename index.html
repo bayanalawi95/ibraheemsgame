@@ -5247,7 +5247,7 @@ function startWork(){
     if(window.ROADDRIVE)ROADDRIVE.bindPicker(o);$("cNext").onclick=()=>{tone(600,.08);tone(800,.08,.1);drive("work");};};
   /* 3. driving (ROADDRIVE): car-park lift to your floor, gear P/R/D, free driving anywhere, traffic lights, indicators */
   const drive=(to)=>{box(`${say(to==="work"?"قُد بحذر إلى العمل! انتبه للإشارات 🚦":"قُد بحذر إلى البيت! 🏠",to==="work"?"qud bi-hadhar ila al-ʿamal! intabih lil-isharat":"qud bi-hadhar ila al-bayt!",to==="work"?"Drive carefully to work! Watch the traffic lights.":"Drive carefully home!")}<div id="rdBox"></div>`,"cdrive");
-    const d=ROADDRIVE.open({el:$("rdBox"),dir:to==="work"?"out":"in",dest:"🏢",tone,onDone:r=>{if(!GAME||GAME.kind!=="work")return;driveScore+=r.stars;miss+=r.hits+r.reds;GAME.cleanup=null;setTimeout(()=>to==="work"?arriveWork():gate(),300);}});
+    const d=ROADDRIVE.open({el:$("rdBox"),dir:to==="work"?"out":"in",dest:"🏢",destAr:"العمل",destTr:"al-ʿamal",destEn:"work",g:GV("m","f"),name:PL_INFO[CUR].name,nameTr:PL_INFO[CUR].tr,tone,onDone:r=>{if(!GAME||GAME.kind!=="work")return;driveScore+=r.stars;miss+=r.hits+r.reds;GAME.cleanup=null;setTimeout(()=>to==="work"?arriveWork():gate(),300);}});
     GAME.cleanup=()=>d.stop();};
   /* 4. at work: choose a job and do the task */
   const arriveWork=()=>{box(`${say(`وصلتَ إلى العمل! 🏢 ما عملك اليوم؟`.replace("وصلتَ",GV("وصلتَ","وصلتِ")),"wasalta ila al-ʿamal! ma ʿamaluka al-yawm?","You arrived at work! What's your job today?")}
@@ -5524,7 +5524,7 @@ const DOORS=DOORX.map((x,s)=>{
 const AX=40;const apt=new THREE.Group();scene.add(apt);apt.visible=false;
 const aFloorM=M("#c8915a"),aWallM=M("#f7e3c4"),aSkyM=new THREE.MeshBasicMaterial({color:"#9fdcff"});
 plane(10,8,aFloorM,AX,0,0,0,apt).rotation.x=-Math.PI/2;box(10,.1,8,M("#fffdf7"),AX,3,0,apt);
-box(10,3,.1,aWallM,AX,1.5,-4,apt);box(10,3,.1,aWallM,AX,1.5,4,apt);box(.1,3,8,aWallM,AX-5,1.5,0,apt);box(.1,3,8,aWallM,AX+5,1.5,0,apt);
+box(10,3,.1,aWallM,AX,1.5,-4,apt);box(10,3,.1,aWallM,AX,1.5,4,apt);box(.1,3,8,aWallM,AX-5,1.5,0,apt);
 const aWin=plane(2.2,1.3,aSkyM,AX,1.75,-3.94,0,apt);box(2.4,.1,.12,M("#fff"),AX,1.1,-3.92,apt);box(2.4,.1,.12,M("#fff"),AX,2.4,-3.92,apt);box(.1,1.4,.12,M("#fff"),AX,1.75,-3.92,apt);
 const aView=sprite("☀️",.9,apt);aView.position.set(AX+.5,1.85,-3.88);
 const aDoor=box(.08,2.2,1.1,M("#8d5524"),AX-4.94,1.1,-1,apt);aDoor.userData.aexit=1;
@@ -5539,6 +5539,36 @@ const AMARK=ASPOT.map(([x,z],i)=>{const m=new THREE.Mesh(new THREE.RingGeometry(
   const lt=new THREE.Sprite(new THREE.SpriteMaterial({map:ctex(260,60,(c,w,h)=>{c.fillStyle="#00897bdd";c.fillRect(0,0,w,h);c.fillStyle="#fff";c.font=`800 28px ${FONT}`;c.textAlign="center";c.fillText(SPOTS[i]?SPOTS[i][0]:"",w/2,40);}),transparent:true,depthTest:false}));lt.scale.set(1.1,.26,1);lt.position.set(AX+x,1.6,z);apt.add(lt);lt.visible=false;lt.userData.adrop=i;m._lbl=lt;return m;});
 let aItems=[],aSig="";const aRing=new THREE.Mesh(new THREE.RingGeometry(.5,.62,32),ringM);aRing.rotation.x=-Math.PI/2;aRing.visible=false;apt.add(aRing);
 const aOwner=sprite("🙂",1.3,apt);aOwner.visible=false;aOwner.position.set(AX-1.6,1.15,1.2);
+/* ---- the rest of the apartment: 🛏️ bedroom, 🍳 kitchen and 🛁 bathroom, east of the living room (x 5..13) ---- */
+const AWALLS={v:[[5,-4,-2.7],[5,-1.3,1.3],[5,2.7,4],[9,.2,4]],h:[[.2,5,10.3],[.2,11.7,13]]};
+AWALLS.v.forEach(([x,a,b])=>box(.1,3,b-a,aWallM,AX+x,1.5,(a+b)/2,apt));AWALLS.h.forEach(([z,a,b])=>box(b-a,3,.1,aWallM,AX+(a+b)/2,1.5,z,apt));
+box(8,3,.1,aWallM,AX+9,1.5,-4,apt);box(8,3,.1,aWallM,AX+9,1.5,4,apt);box(.1,3,8,aWallM,AX+13,1.5,0,apt);box(8,.1,8,M("#fffdf7"),AX+9,3,0,apt);
+{const fl=(w,d,c,x,z)=>{plane(w,d,M(c),AX+x,.004,z,0,apt).rotation.x=-Math.PI/2;};
+ fl(8,4.2,"#9fa8da",9,-1.9);                       // bedroom carpet
+ const kt=ctex(128,128,(x,w,h)=>{for(let i=0;i<4;i++)for(let j=0;j<4;j++){x.fillStyle=(i+j)%2?"#fafafa":"#cfd8dc";x.fillRect(i*32,j*32,32,32);}});kt.wrapS=kt.wrapT=THREE.RepeatWrapping;kt.repeat.set(3,3);
+ plane(4,3.8,new THREE.MeshStandardMaterial({map:kt}),AX+7,.004,2.1,0,apt).rotation.x=-Math.PI/2;   // kitchen tiles
+ const bt=ctex(128,128,(x,w,h)=>{for(let i=0;i<4;i++)for(let j=0;j<4;j++){x.fillStyle=(i+j)%2?"#e1f5fe":"#81d4fa";x.fillRect(i*32,j*32,32,32);}});bt.wrapS=bt.wrapT=THREE.RepeatWrapping;bt.repeat.set(3,3);
+ plane(4,3.8,new THREE.MeshStandardMaterial({map:bt}),AX+11,.004,2.1,0,apt).rotation.x=-Math.PI/2;  // bathroom tiles
+ box(3.4,.9,.6,M("#eceff1"),AX+6.9,.45,3.6,apt);box(3.4,.06,.66,M("#90a4ae"),AX+6.9,.92,3.6,apt);  // kitchen counter
+ box(2.2,.5,1.4,M("#5c6bc0"),AX+11.4,.25,-2.9,apt);box(2.2,.2,.4,M("#ffffff"),AX+11.4,.6,-3.5,apt); // bed
+ plane(1.8,1.1,aSkyM,AX+9,1.75,-3.94,0,apt);plane(1,.8,aSkyM,AX+11,1.9,3.94,Math.PI,apt);}
+const sign=(t,x,z,ry,c)=>{plane(1.8,.36,new THREE.MeshBasicMaterial({map:ctex(320,64,(g,w,h)=>{g.fillStyle=c;g.fillRect(0,0,w,h);g.fillStyle="#fff";g.font=`900 34px ${FONT}`;g.textAlign="center";g.fillText(t,w/2,45);})}),AX+x,2.55,z,ry,apt);};
+sign("🛏️ غرفة النوم",4.93,-2,-Math.PI/2,"#3949ab");sign("🍳 المطبخ",4.93,2,-Math.PI/2,"#ef6c00");sign("🛁 الحمّام",11,.13,Math.PI,"#0288d1");
+sign("🛋️ الصالة",5.07,-2,Math.PI/2,"#6d4c41");sign("🛋️ الصالة",5.07,2,Math.PI/2,"#6d4c41");sign("🛏️ غرفة النوم",11,.27,0,"#3949ab");
+/* things you can click: the game shows and says the Arabic word */
+const ADECOR=[];
+[["🛏️",11.4,-2.9,1.3,"سرير","sarir","bed"],["🗄️",6,-3.4,1.1,"خزانة الملابس","khizanat al-malabis","wardrobe"],["🧸",8.2,-3.4,.75,"دبدوب","dabdub","teddy bear"],["💡",12.5,-.8,.6,"مصباح","misbah","lamp"],["👕",7,-3.4,.7,"قميص","qamis","shirt"],
+ ["🍳",5.7,3.5,.8,"موقد","mawqid","stove"],["🚰",7.3,3.5,.8,"مغسلة المطبخ","maghsalat al-matbakh","kitchen sink"],["🧊",8.5,.8,1.2,"ثلّاجة","thallaja","fridge"],["🍽️",6.3,1.5,.8,"طاولة الطعام","tawilat al-taʿam","dining table"],["🫖",6.5,3.5,.55,"إبريق شاي","ibriq shay","teapot"],
+ ["🛁",12,3.1,1.3,"حوض الاستحمام","hawd al-istihmam","bathtub"],["🚽",10,3.4,.85,"مرحاض","mirhad","toilet"],["🚿",12.5,1,.9,"دُش","dush","shower"],["🪞",9.6,1.1,.75,"مرآة","mir'a","mirror"],["🧼",10.6,1.1,.5,"صابون","sabun","soap"],["🪥",10.2,1.6,.5,"فرشاة أسنان","furshat asnan","toothbrush"]
+].forEach(([e,x,z,sz,a,t,en])=>{const sp=sprite(e,sz,apt);sp.position.set(AX+x,sz*.6+(e==="🍳"||e==="🚰"||e==="🫖"?.95:0),z);sp.userData.adecor={e,ar:a,tr:t,en};ADECOR.push(sp);});
+/* your shopping sits on the kitchen counter */
+let aBag=[],aBagSig="";
+function aptBagSync(k){const bag=Object.values((PL[k]&&PL[k].bag)||{}).filter(x=>x.q>0),sig=k+JSON.stringify(bag);if(sig===aBagSig)return;aBagSig=sig;
+  aBag.forEach(o=>apt.remove(o));aBag=[];bag.slice(0,8).forEach((x,i)=>{const sp=sprite(x.e,.42,apt);sp.position.set(AX+5.4+(i%4)*.4+(i>3?0:0),1.18,3.45-(i>3?.3:0)+(i%2)*.05);sp.userData.adecor={e:x.e,ar:x.ar,tr:"",en:"",q:x.q};aBag.push(sp);});}
+function aptFree(x,z){const lx=x-AX,r=.33;if(!(lx>-4.6&&lx<12.6&&z>-3.6&&z<3.6))return false;
+  if(AWALLS.v.some(([w,a,b])=>Math.abs(lx-w)<r&&z>a-.05&&z<b+.05))return false;if(AWALLS.h.some(([w,a,b])=>Math.abs(z-w)<r&&lx>a-.05&&lx<b+.05))return false;return true;}
+function aptRoom(){const lx=P.x-AX;if(lx<5)return null;if(P.z<.2)return ["🛏️","غرفة النوم","ghurfat al-nawm","bedroom"];return lx<9?["🍳","المطبخ","al-matbakh","kitchen"]:["🛁","الحمّام","al-hammam","bathroom"];}
+function sayAr(t){try{if(!S.sound)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const v=speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang));u.lang=v?v.lang:"ar-SA";if(v)u.voice=v;u.rate=.85;speechSynthesis.speak(u);}catch(e){}}
 function hexOf(css,d){const m=String(css||"").match(/#[0-9a-f]{6}/i);return m?m[0]:d;}
 function aptKey(){return S.phase==="myhome"?CUR:(typeof other==="function"?other():CUR);}
 function aptVisiting(){return S.phase!=="myhome";}
@@ -5554,6 +5584,7 @@ function aptSync(){
       sp.position.set(AX+x+(n>1?((n%2?1:-1)*Math.ceil((n-1)/2)*.95):0),.75,z+(n>2?.4:0));sp.userData.aitem=j;aItems.push(sp);});
     const nm=`🏠 شقّة ${PL_INFO[k]?PL_INFO[k].name:""} · ${FL[h.f]?FL[h.f].ar:""}`;if(nm!==aNameLast){aNameLast=nm;redraw(aName.material.map,(x,w,hh)=>{x.fillStyle="#ffffffdd";x.fillRect(0,0,w,hh);x.fillStyle="#3e2723";x.font=`900 34px ${FONT}`;x.textAlign="center";x.fillText(nm,w/2,42);});}
   }
+  aptBagSync(k);
   const mv=S.phase==="myhome"&&S.aptMove;AMARK.forEach(m=>{m.visible=mv;m._lbl.visible=mv&&S.aptPick!=null;});
   const sel=mv?S.aptPick:S.aptTap,so=aItems.find(o=>o.userData.aitem===sel);aRing.visible=!!so;if(so){aRing.position.set(so.position.x,.04,so.position.z);aRing.material.color.set(mv?"#ff6f00":"#ffd54f");}
   aOwner.visible=aptVisiting();if(aOwner.visible){const e=PL_INFO[aptKey()]?PL_INFO[aptKey()].e:"🙂";if(aOwner._e!==e){aOwner._e=e;aOwner.material.map=emoTex(e);aOwner.material.needsUpdate=true;}}
@@ -5661,7 +5692,7 @@ const ray=new THREE.Raycaster();
 function clickAt(nx,ny){ray.setFromCamera({x:nx,y:ny},cam);ray.far=4.2;
   if(where==="set"){ray.far=30;const objs=[];stProps.forEach(p=>{objs.push(p);if(p._lbl)objs.push(p._lbl);});const h=ray.intersectObjects(objs,false)[0];if(h)setClick(h.object.userData);return;}
   if(where==="apt"){ray.far=12;const sp=AMARK.filter(m=>m._lbl.visible).map(m=>m._lbl).concat(AMARK.filter(m=>m.visible));const hs=sp.length&&S.aptPick!=null?ray.intersectObjects(sp,false)[0]:null;if(hs){aptClick(hs.object.userData);return;}
-    const h=ray.intersectObjects(aItems.concat(sp,[aDoor,aExitT]),false)[0];if(h)aptClick(h.object.userData);return;}
+    const h=ray.intersectObjects(aItems.concat(sp,[aDoor,aExitT],ADECOR,aBag),false)[0];if(h&&h.object.userData.adecor){const d=h.object.userData.adecor;flash(`${d.e} ${d.ar}${d.q?" × "+d.q:""}`,d.en?`${d.tr} · ${d.en}`:"from your shopping");sayAr(d.ar);return;}if(h)aptClick(h.object.userData);return;}
   const objs=where==="cab"?BTN.concat([alarmB]):where==="corr"?DOORS.flatMap(d=>[d.bell]).concat(corr.children.filter(o=>o.userData&&o.userData.bell!=null)):CALLS.concat([recep]);
   const h=ray.intersectObjects(objs,true)[0];if(!h){if(where==="corr"||where==="lobby"){ray.far=40;const far=ray.intersectObjects(objs,true)[0];if(far)flash("اقترب أكثر! 🚶","Get closer!");}return;}
   const u=h.object.userData;
@@ -5706,7 +5737,8 @@ function hint(){
   if(performance.now()<flashT)return flashH;
   const ph=S.phase,l=S.lift!=null?S.lifts[S.lift]:null;
   if(where==="set")return "👆 امشِ واضغط على الأشياء — والكلام في 💬<small>Walk around and click things — talk in the chat</small>";
-  if(where==="apt"){if(aptVisiting())return `🏠 أنت في شقّة ${PL_INFO[aptKey()]?PL_INFO[aptKey()].name:""} — تكلّم في 💬<small>You're visiting — talk in the chat</small>`;
+  if(where==="apt"){const rm=aptRoom();if(rm&&!S.aptMove)return `${rm[0]} أنت في ${rm[1]} — قُل بصوتك: «أنا في ${rm[1]}» 🎤 · واضغط على الأشياء لتسمع اسمها<small>You're in the ${rm[3]} (${rm[2]}). Click things to hear their names</small>`;
+  if(aptVisiting())return `🏠 أنت في شقّة ${PL_INFO[aptKey()]?PL_INFO[aptKey()].name:""} — تكلّم في 💬<small>You're visiting — talk in the chat</small>`;
     if(S.aptMove)return S.aptPick==null?"🔀 اضغط على قطعة أثاث لتحرّكها<small>Click a piece of furniture to move it</small>":"⭕ اضغط على مكان أخضر لتضعها فيه<small>Click a green spot to put it there</small>";
     return "🏠 شقّتي — امشِ واضغط على أيّ قطعة لتقول أين هي<small>Walk around and click any piece</small>";}
   if(ph==="reception")return S.lift!=null&&S.arrived?"🛗 وصل المصعد! لكن تكلّم مع المحاسب أوّلاً  💬<small>Talk to the accountant first </small>":"💁‍♂️ تكلّم مع المحاسب في 💬 المحادثة<small>Talk to the accountant </small>";
@@ -5724,7 +5756,7 @@ const hEl=document.getElementById("h3d"),kEl=document.getElementById("k3d");let 
 /* ---------- movement & collision ---------- */
 function free(x,z){
   if(where==="cab"){const c=cabX();return x>c-.8&&x<c+.8&&z>-12.15&&z<-10.25;}
-  if(where==="apt")return x>AX-4.6&&x<AX+4.6&&z>-3.6&&z<3.6;
+  if(where==="apt")return aptFree(x,z);
   if(where==="set")return x>SX-7.6&&x<SX+7.6&&z>-5.4&&z<5.4;
   if(where==="lobby"&&z<-9.6&&z>-10.6&&enterZone(x))return true;
   if(x<-7.7||x>7.7||z>(where==="corr"?4.3:6.1)||z<-9.6)return false;
