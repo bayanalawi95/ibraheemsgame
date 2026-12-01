@@ -5467,8 +5467,8 @@ function hwBadge(){const b=$("hwB");if(!b)return;let n=0;
   .hwbtns button{border:0;border-radius:12px;padding:8px 12px;font-weight:800;cursor:pointer;background:#eceff1;font:inherit}.hwbtns .rec{background:#e53935;color:#fff}.hwbtns .rec.on{background:#43a047;animation:rdp 1s infinite}
   .hwq{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.hwq button{border:2px solid #cfd8dc;background:#fff;border-radius:12px;padding:10px 4px;font-size:1.1rem;font-weight:800;cursor:pointer;font:inherit}
   .hwq button.ok{background:#c8e6c9;border-color:#43a047}.hwq button.no{background:#ffcdd2;border-color:#e53935}
-  .hwed textarea,.hwed input,.hwed select{width:100%;box-sizing:border-box;border:2px solid #cfd8dc;border-radius:10px;padding:6px;font:inherit;font-size:1rem}.hwed textarea{min-height:74px}
-  .hwed label.sec{display:flex;gap:6px;align-items:center;font-weight:900;margin-top:10px}.hwtabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.hwtabs button{border:2px solid #cfd8dc;background:#fff;border-radius:12px;padding:6px 10px;font-weight:800;cursor:pointer;font:inherit}.hwtabs button.on{background:#e3f2fd;border-color:#1e88e5}
+  .hwed textarea,.hwed input,.hwed select{width:100%;box-sizing:border-box;border:2px solid #cfd8dc;border-radius:10px;padding:6px;font:inherit;font-size:1rem}.hwed textarea{min-height:110px;line-height:1.6}
+  .hwed label.sec{display:flex;gap:6px;align-items:center;font-weight:900;margin-top:10px}.hwtabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.hwtabs button{border:2px solid #cfd8dc;background:#fff;border-radius:12px;padding:6px 10px;font-weight:800;cursor:pointer;font:inherit}.hwtabs button.on{background:#e3f2fd!important;border-color:#1e88e5!important;color:#0d47a1!important}
   .hwgrade{display:flex;gap:4px;justify-content:center;font-size:1.8rem}.hwgrade button{border:0;background:none;cursor:pointer;font-size:1.8rem;filter:grayscale(1);opacity:.5}.hwgrade button.on{filter:none;opacity:1}
   .hwlist{display:flex;flex-direction:column;gap:6px}.hwli{display:flex;justify-content:space-between;align-items:center;gap:8px;border:2px solid #eceff1;border-radius:12px;padding:8px;background:#fff;cursor:pointer;font:inherit;text-align:start}
   .hwst{font-size:.8rem;font-weight:800;border-radius:8px;padding:2px 8px}.hwst.o{background:#fff3e0;color:#e65100}.hwst.s{background:#e3f2fd;color:#1565c0}.hwst.g{background:#e8f5e9;color:#2e7d32}`;document.head.appendChild(st);
@@ -5559,7 +5559,7 @@ function hwTeacherHtml(){const st=HWV.st,T=(PL[CUR].hwT||[]).filter(h=>h.to===st
     (T.length?`<div class="hwlist">${T.slice().reverse().map(x=>{const s=hwStatus(x);return `<button class="hwli" data-th="${esc(x.id)}"><span><b>${esc(x.title)}</b><br><small>${new Date(x.ts).toLocaleDateString("ar")}${x.grade?" · "+"⭐".repeat(x.grade.stars):""}</small></span><span class="hwst ${s[0]}">${s[1]}</span></button>`;}).join("")}</div>`:`<div class="hint center">${P("لم ترسلي واجباً بعد.","")}</div>`);
   if(HWV.view==="new"){const d=HWV.draft;return tabs+`<div class="hwed"><div class="hint center">🎲 ${P(`اقتراح اللعبة من آخر ما لعبه ${PL_INFO[st].name}. عدّلي ما تريدين ثمّ أرسلي.`,"")}</div>
       <label class="sec">📝 ${P("العنوان","al-ʿunwan")}</label><input id="hwTitle" value="${esc(d.title)}">
-      <label class="sec">💬 ${P("رسالة لإبراهيم (اختياري)","risala")}</label><input id="hwNote" value="${esc(d.note)}" placeholder="مثلاً: أحسنت اليوم! ركّز على النطق 💪">
+      <label class="sec">💬 ${P(`رسالة لـ${PL_INFO[st].name} (اختياري)`,"risala")}</label><input id="hwNote" value="${esc(d.note)}" placeholder="مثلاً: أحسنت اليوم! ركّز على النطق 💪">
       <label class="sec"><input type="checkbox" id="hwUseSay" ${d.useSay?"checked":""} style="width:auto"> 🎤 ${P("جمل يقولها بصوته","")}</label><textarea id="hwSay" placeholder="جملة في كلّ سطر — يمكنكِ إضافة: | النطق | English">${esc(d.say)}</textarea>
       <label class="sec"><input type="checkbox" id="hwUseRole" ${d.useRole?"checked":""} style="width:auto"> 🎭 ${P("مهمّة تمثيل في اللعبة","")}</label><select id="hwRoleSel">${Object.entries(HW_ROLES).map(([k,r])=>`<option value="${k}" ${k===d.role?"selected":""}>${r.e} ${r.ar}</option>`).join("")}</select>
       <label class="sec"><input type="checkbox" id="hwUseVoice" ${d.useVoice?"checked":""} style="width:auto"> 🎙️ ${P("سؤال يجيب عنه برسالة صوتية","")}</label><input id="hwQ" value="${esc(d.q)}">
@@ -5576,7 +5576,7 @@ function hwTeacherHtml(){const st=HWV.st,T=(PL[CUR].hwT||[]).filter(h=>h.to===st
   const g=HWV.grade=HWV.grade||{stars:x.grade?x.grade.stars:3,note:x.grade?x.grade.note:""};
   return tabs+`<div class="tog"><button id="hwTBack">→ ${P("القائمة","al-qa'ima")}</button></div><h3>${esc(x.title)}</h3><span class="hwst ${hwStatus(x)[0]}">${hwStatus(x)[1]}</span>${ansHtml}
     ${x.sub?`<div class="hwed"><label class="sec">⭐ ${P("التصحيح","al-tashih")}</label><div class="hwgrade">${[1,2,3,4,5].map(n=>`<button data-gs="${n}" class="${n<=g.stars?"on":""}">⭐</button>`).join("")}</div>
-      <input id="hwGNote" value="${esc(g.note)}" placeholder="ملاحظة لإبراهيم: ما أحسنَ فيه وما يحتاج تدريباً">
+      <input id="hwGNote" value="${esc(g.note)}" placeholder="ملاحظة: ما أحسنَ فيه وما يحتاج تدريباً">
       <div class="tog center"><button class="big huge" id="hwGSend">✅ ${P(x.grade?"أرسلي التصحيح من جديد":"أرسلي التصحيح","arsili al-tashih")}</button></div></div>`:""}`;}
 function hwNewDraft(st){const s=hwSuggest(st),d=new Date();
   return {title:`واجب الدرس — ${d.toLocaleDateString("ar",{weekday:"long",day:"numeric",month:"long"})}`,note:"",useSay:true,useRole:true,useVoice:true,useQuiz:true,
