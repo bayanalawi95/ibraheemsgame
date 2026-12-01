@@ -5348,6 +5348,45 @@ newRound=function(keep){
 render=function(){
   if(S.down&&!["inside","ride","stuck"].includes(S.phase)){S.down=null;}
   return _renderD.apply(this,arguments);};
+
+/* ---------- supermarket: different products on every visit, and you take home what you buy (no furniture gift) ---------- */
+(function(){const add={orange:["🍊","برتقال","burtuqal",3],strawberry:["🍓","فراولة","farawla",6],grapes:["🍇","عنب","ʿinab",5],watermelon:["🍉","بطّيخ","battikh",10],lemon:["🍋","ليمون","laymun",2],
+  potato:["🥔","بطاطس","batatis",2],cucumber:["🥒","خيار","khiyar",2],onion:["🧅","بصل","basal",1],corn:["🌽","ذرة","dhura",3],broccoli:["🥦","بروكلي","brukli",4],pepper:["🫑","فلفل","filfil",3],
+  peach:["🍑","خوخ","khawkh",5],pear:["🍐","كمّثرى","kummathra",4],cherries:["🍒","كرز","karaz",9],pineapple:["🍍","أناناس","ananas",8],avocado:["🥑","أفوكادو","afukadu",6],
+  croissant:["🥐","كرواسون","kruwasun",5],butter:["🧈","زبدة","zubda",8],cake:["🍰","كعكة","kaʿka",15],donut:["🍩","دونات","dunat",4],cupcake:["🧁","كب كيك","kab kayk",4],
+  fish:["🐟","سمك","samak",18],meat:["🥩","لحم","lahm",25],pasta:["🍝","معكرونة","maʿkaruna",6],sandwich:["🥪","ساندويتش","sandwitsh",8],
+  chocolate:["🍫","شوكولاتة","shukulata",4],popcorn:["🍿","فشار","fushar",5],candy:["🍬","حلوى","halwa",2],soda:["🥤","مشروب غازيّ","mashrub ghazi",3],coffee:["☕","قهوة","qahwa",10],tea:["🍵","شاي","shay",7],salt:["🧂","ملح","milh",1],
+  soap:["🧼","صابون","sabun",4],tissues:["🧻","مناديل","manadil",6],toothbrush:["🪥","فرشاة أسنان","furshat asnan",5],shampoo:["🧴","شامبو","shambu",12]};
+  Object.entries(add).forEach(([k,v])=>{if(!PRODS[k])PRODS[k]={e:v[0],ar:v[1],tr:v[2],p:v[3]};});})();
+function souqNewShelves(){
+  const pool=Object.keys(PRODS).filter(k=>!k.startsWith("my_")&&PRODS[k].p<=30),last=PL[CUR].souqLast||[];
+  const pick=shuffle(pool.filter(k=>!last.includes(k))).concat(shuffle(pool.filter(k=>last.includes(k)))).slice(0,15);
+  PL[CUR].souqLast=pick;SHELVES=[pick.slice(0,5),pick.slice(5,10),pick.slice(10,15)];}
+var _startSouqB=startSouq;
+startSouq=function(){souqNewShelves();return _startSouqB.apply(this,arguments);};
+function addToBag(e,arName,q){const bag=PL[CUR].bag=PL[CUR].bag||{};const k=e+"|"+arName;bag[k]=bag[k]||{e,ar:arName,q:0};bag[k].q+=q;}
+var _finishCardB=finishCard;
+finishCard=function(key,icon,title){
+  if(key!=="souq"||!S.mk)return _finishCardB(key,icon,title);
+  countOnce(key);const m=S.mk,cart=Object.entries(m.cart);
+  if(!m.delivered){m.delivered=true;cart.forEach(([id,q])=>addToBag(PRODS[id].e,PRODS[id].ar,q));saveHome();}
+  return `<div class="finish"><div class="bigstar">🛍️</div><h2>${title}</h2>
+    <div class="win center">🛍️ ${P(`${GV("أخذتَ","أخذتِ")} مشترياتك إلى البيت:`,"akhadhta mushtarayatak ila al-bayt:")}<div style="font-size:1.6rem;margin-top:4px">${cart.map(([id,q])=>`${PRODS[id].e}×${ar(q)}`).join("  ")}</div></div>
+    <div class="hint center">🧺 ${P("تجدها في مطبخ شقّتك: 🏠 شقّتي","tajiduha fi matbakh shaqqatik")}</div>
+    <div class="tog center"><button class="big" id="recClip">🎙️ ${P("سجّل صوتك في الألبوم","sajjil sawtaka fi al-album")}</button></div>
+    <div class="tog center"><button class="big huge" id="next">🚀 ${P("مهمة جديدة","mahamma jadida")}</button></div></div>`;};
+/* what you bought, shown in your apartment */
+var _myHomePanelB=myHomePanel;
+myHomePanel=function(v){let h=_myHomePanelB(v);if(S.aptMove)return h;try{if(typeof aptVisiting==="function"&&aptVisiting())return h;}catch(e){}
+  const bag=Object.values(PL[CUR].bag||{}).filter(x=>x.q>0);
+  if(bag.length)h+=`<div class="receipt"><b>🧺 ${P("مشترياتي في المطبخ","mushtarayati fi al-matbakh")}</b>${bag.map(x=>`<div><span>${x.e} ${esc(x.ar)}</span><span>× ${ar(x.q)}</span></div>`).join("")}</div>`;
+  return h;};
+/* shopping from the 3D supermarket (store.html) arrives in your apartment too */
+function claimStoreBag(){try{const q=JSON.parse(localStorage.getItem("tower-bag-in")||"[]");if(!q.length)return;
+  const mine=q.filter(x=>x.pl===CUR),rest=q.filter(x=>x.pl!==CUR);if(!mine.length)return;
+  mine.forEach(x=>addToBag(x.e,x.ar,+x.q||1));localStorage.setItem("tower-bag-in",JSON.stringify(rest));saveHome();
+  pop("🛍️",`${mine.map(x=>x.e).slice(0,6).join("")} وصلت مشترياتك إلى مطبخ شقّتك!`);render();}catch(e){}}
+setTimeout(claimStoreBag,1500);addEventListener("pageshow",()=>setTimeout(claimStoreBag,500));addEventListener("focus",()=>setTimeout(claimStoreBag,300));
 </script>
 <script type="module">
 /* ================= 🧊 3D building: lobby, lifts, cab buttons, floor corridor with doors & bells =================

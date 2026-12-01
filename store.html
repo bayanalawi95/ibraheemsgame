@@ -131,10 +131,24 @@ const DEF=[
  ["🧸","دبدوب","dabdub","teddy bear",30],["⚽","كرة","kura","ball",20],["🧩","أحجية","uhjiyya","puzzle",35],["✏️","قلم","qalam","pencil",1],["📒","دفتر","daftar","notebook",5],["🎨","ألوان","alwan","paints",10]];
 const KEY="store-shelf-v1";
 let SLOTS;try{SLOTS=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}
-if(!Array.isArray(SLOTS)||SLOTS.length!==36)SLOTS=DEF.map(d=>({e:d[0],ar:d[1],tr:d[2],en:d[3],p:d[4],off:0}));
+/* every visit the shelves get different products: each section has a bigger pool, and things on the shelves last time are put back */
+const MORE=[
+ [["🍓","فراولة","farawla","strawberries",7],["🍊","برتقال","burtuqal","oranges",3],["🥑","أفوكادو","afukadu","avocado",6],["🥒","خيار","khiyar","cucumbers",2],["🥔","بطاطس","batatis","potatoes",2],["🍍","أناناس","ananas","pineapple",8],["🍋","ليمون","laymun","lemons",2]],
+ [["🥖","خبز فرنسيّ","khubz faransi","baguette",3],["🧇","وافل","wafil","waffles",6],["🥞","فطائر","fata'ir","pancakes",7],["🧁","كب كيك","kab kayk","cupcakes",4],["🍰","كعكة","kaʿka","cake",15],["🍗","دجاج","dajaj","chicken",14]],
+ [["☕","قهوة","qahwa","coffee",10],["🍵","شاي","shay","tea",7],["🍦","آيس كريم","ays krim","ice cream",5],["🍬","حلوى","halwa","sweets",2],["🍩","دونات","dunat","doughnuts",4],["🍟","بطاطس مقليّة","batatis maqliyya","fries",6]],
+ [["🧹","مكنسة","miknasa","broom",15],["🧺","سلّة غسيل","sallat ghasil","laundry basket",18],["🧴","معقّم","muʿaqqim","sanitiser",9],["🧻","ورق مطبخ","waraq matbakh","kitchen roll",8],["🪥","معجون أسنان","maʿjun asnan","toothpaste",6],["🧼","سائل غسيل","sa'il ghasil","washing liquid",14]],
+ [["💻","حاسوب","hasub","laptop",1500],["⌚","ساعة","saʿa","watch",200],["📷","كاميرا","kamira","camera",600],["🎮","يد تحكّم","yad tahakkum","game controller",180],["📺","تلفاز","tilfaz","TV",1200],["⌨️","لوحة مفاتيح","lawhat mafatih","keyboard",80]],
+ [["🪁","طائرة ورقيّة","ta'ira waraqiyya","kite",15],["🤖","روبوت","rubut","robot",60],["🎲","نرد","nard","dice",3],["🛴","سكوتر","skutar","scooter",250],["✂️","مقصّ","miqass","scissors",6],["🎒","حقيبة مدرسيّة","haqiba madrasiyya","school bag",45]]];
+const POOL=FACES.map((_,fi)=>DEF.slice(fi*6,fi*6+6).concat(MORE[fi]));
+const LASTK="store-last-v1";
+function rollShelves(){let last=[];try{last=JSON.parse(localStorage.getItem(LASTK)||"[]");}catch(e){}
+  const keep=Array.isArray(SLOTS)&&SLOTS.length===36?SLOTS:[];const out=[];
+  POOL.forEach((pool,fi)=>{const fresh=shuf(pool.filter(d=>!last.includes(d[1]))),old=shuf(pool.filter(d=>last.includes(d[1])));const pick=fresh.concat(old).slice(0,6);
+    pick.forEach((d,k)=>{const i=fi*6+k;out[i]=keep[i]&&keep[i].custom?keep[i]:{e:d[0],ar:d[1],tr:d[2],en:d[3],p:d[4],off:0};});});
+  SLOTS=out;shuf([...Array(36).keys()]).filter(i=>!SLOTS[i].custom).slice(0,3).forEach(i=>{SLOTS[i].off=Math.max(1,Math.round(SLOTS[i].p*0.7));});
+  try{localStorage.setItem(LASTK,JSON.stringify(SLOTS.map(x=>x.ar)));}catch(e){}save();}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(SLOTS));}catch(e){}};
-// daily offers if none chosen
-if(!SLOTS.some(s=>s.off)){shuf([...Array(36).keys()]).slice(0,3).forEach(i=>{SLOTS[i].off=Math.max(1,Math.round(SLOTS[i].p*0.7));});}
+rollShelves();
 const price=s=>s.off&&s.off<s.p?s.off:s.p;
 
 /* ---------- three.js scene ---------- */
@@ -365,9 +379,9 @@ const EMO="🍎 🍌 🍇 🍉 🍓 🍒 🍑 🥭 🍍 🥥 🥝 🍋 🍊 🥑
 function openEdit(){const draw=()=>{panel(`<h2><span>🛠️ إدارة الرفوف</span><button class="x">✕</button></h2>
   <div class="center" style="font-size:.85rem">${L("اضغط على أيّ منتج لتغييره أو تغيير سعره. 🔥 = عرض","idghat ʿala ayyi muntaj","Tap a product to change it or its price. 🔥 = offer")}</div>
   ${FACES.map((f,fi)=>`<div class="facehd">${f[0]} ${f[1]} <small class="en" style="display:inline">${f[2]}</small></div><div class="grid">${SLOTS.slice(fi*6,fi*6+6).map((s,k)=>`<div class="slot ${s.off?"offer":""}" data-s="${fi*6+k}"><span>${s.e}</span><small>${esc(s.ar)}</small><small>${s.off?"🔥"+ar(s.off):ar(s.p)} ر.س</small></div>`).join("")}</div>`).join("")}
-  <div class="opts"><button class="btn" id="reset">↺ إرجاع المنتجات الأصليّة</button></div>`);
+  <div class="opts"><button class="btn" id="reset">↺ منتجات جديدة عشوائيّة</button></div>`);
   $("pcard").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>editSlot(+b.dataset.s));
-  $("reset").onclick=()=>{if(!confirmReset())return;SLOTS=DEF.map(d=>({e:d[0],ar:d[1],tr:d[2],en:d[3],p:d[4],off:0}));save();refreshShelves();draw();};};
+  $("reset").onclick=()=>{if(!confirmReset())return;SLOTS=[];rollShelves();refreshShelves();draw();};};
   let armed=false;function confirmReset(){if(armed)return true;armed=true;$("reset").textContent="⚠️ اضغط مرّة أخرى للتأكيد";setTimeout(()=>armed=false,3000);return false;}
   draw();window._editDraw=draw;}
 function editSlot(si){const s=Object.assign({},SLOTS[si]);let err="";
@@ -383,7 +397,7 @@ function editSlot(si){const s=Object.assign({},SLOTS[si]);let err="";
     $("cn").onclick=()=>openEdit();
     $("sv").onclick=()=>{const nm=$("nm").value.trim(),p=parseInt(String($("pr").value).replace(/[٠-٩]/g,d=>AD.indexOf(d))),of=parseInt(String($("of").value||"0").replace(/[٠-٩]/g,d=>AD.indexOf(d)))||0;
       if(!nm){err="اكتب اسم المنتج ✍️";draw();return;}if(!(p>0)){err="اكتب سعراً أكبر من صفر";draw();return;}if(of&&of>=p){err="سعر العرض يجب أن يكون أقلّ من السعر 🔥";draw();return;}
-      const enV=$("en").value.trim();SLOTS[si]={e:s.e,ar:nm,tr:s.tr&&nm===SLOTS[si].ar?s.tr:"",en:nm!==SLOTS[si].ar&&enV===(SLOTS[si].en||"")?"":enV,p,off:of};save();refreshShelves();tone(880,.08);tone(1320,.1,.1);openEdit();};};draw();}
+      const enV=$("en").value.trim();SLOTS[si]={e:s.e,ar:nm,tr:s.tr&&nm===SLOTS[si].ar?s.tr:"",en:nm!==SLOTS[si].ar&&enV===(SLOTS[si].en||"")?"":enV,p,off:of,custom:true};save();refreshShelves();tone(880,.08);tone(1320,.1,.1);openEdit();};};draw();}
 
 
 /* =====================================================================
@@ -391,7 +405,7 @@ function editSlot(si){const s=Object.assign({},SLOTS[si]);let err="";
    ===================================================================== */
 const WK="store-wallet-v1";let WAL;try{WAL=JSON.parse(localStorage.getItem(WK)||"null");}catch(e){}
 if(!WAL||typeof WAL.cash!=="number")WAL={cash:80,bank:300};
-let SCORE=0,BOUGHT=[],TRIP=null;
+let SCORE=0,BOUGHT=[],TRIP=null,TRIPS=0;
 function drawWal(){const c=$("walchip");if(c)c.innerHTML=`💵 ${ar(WAL.cash)} <small class="en" style="display:inline">cash</small> · 💳 ${ar(WAL.bank)} <small class="en" style="display:inline">card</small>`;const s=$("scorechip");if(s)s.textContent=`⭐ ${ar(SCORE)}`;}
 const saveW=()=>{try{localStorage.setItem(WK,JSON.stringify(WAL));}catch(e){}drawWal();};
 function rollMoney(){const r=Math.random();
@@ -545,7 +559,7 @@ function tickWorld(dt,now){if(TRIP||mode!=="shop"){return;}
 function tripBox(html){const t=$("trip");t.innerHTML=`<div class="tcard">${html}</div>`;t.hidden=false;}
 function tsay(a,tr,en){return `<div class="tsay">${a}<small class="tr">${tr}</small><small class="en">${en}</small></div>`;}
 function startTrip(dir){TRIP=dir;closeP();setHint("");$("actB").hidden=true;Object.keys(keys).forEach(k=>keys[k]=0);
-  if(dir==="go"){rollMoney();BOUGHT=[];aptDoor();}else carStep();
+  if(dir==="go"){rollMoney();BOUGHT=[];if(TRIPS++){rollShelves();try{refreshShelves();}catch(e){}if(typeof newList==="function")newList();}aptDoor();}else carStep();
   function aptDoor(){tripBox(`<h2>🏢 ${L("عمارتك","ʿimaratuk","Your building")}</h2>${tsay(`${G("أنتَ","أنتِ")} ذاهب${G("","ة")} إلى السوبرماركت! اضغط${G("","ي")} زرّ الخروج بجانب باب العمارة.`,"anta dhahib ila al-subirmarkit! idghat zirr al-khuruj bi-janib bab al-ʿimara.","You're going to the supermarket! Press the exit button next to the building door.")}
       <div class="tdoorwrap"><div class="tframe"><div class="tdoor" id="tDoor"><i></i><b>🚪</b></div><div class="tout">🌤️🌳🚗</div></div><button class="texit" id="tEx"><b>🔓</b>${L("زرّ الخروج","zirr al-khuruj","Exit button")}</button></div>
       <div class="center tmoney">${L(`في محفظتك 💵 ${ar(WAL.cash)} · في بطاقتك 💳 ${ar(WAL.bank)}`,"",`Wallet: ${WAL.cash} · Card: ${WAL.bank}`)}</div>`);
@@ -570,8 +584,10 @@ function startTrip(dir){TRIP=dir;closeP();setHint("");$("actB").hidden=true;Obje
       <div class="tdoorwrap"><div class="tframe"><div class="tdoor" id="tD2"><i></i><b>🏠</b></div><div class="tout home">🛋️📺🪴</div></div></div>`);
     setTimeout(()=>{$("tD2").classList.add("open");tone(400,.2,0,"triangle");tone(600,.2,.15,"triangle");},600);setTimeout(home,2000);}
   function home(){const sum=BOUGHT.reduce((a,x)=>a+x.p*x.q,0);yay();
+    if(BOUGHT.length&&!home.sent){home.sent=true;try{let pl="ib";try{const a=JSON.parse(localStorage.getItem("tower-auth")||"null");if(a&&a.pl)pl=a.pl;}catch(e){}
+      const q=JSON.parse(localStorage.getItem("tower-bag-in")||"[]");BOUGHT.forEach(x=>q.push({pl,e:x.e,ar:x.ar,q:x.q}));localStorage.setItem("tower-bag-in",JSON.stringify(q));}catch(e){}}
     tripBox(`<div class="center big-e">🏠✨</div>${tsay(`أهلاً بك في البيت يا ${me.name}!`,"ahlan bika fi al-bayt!","Welcome home!")}
-      ${BOUGHT.length?`<div class="rcpt"><b>🛍️ ما اشتريتَه اليوم</b>${BOUGHT.map(x=>`<div><span>${x.e} ${esc(x.ar)} × ${ar(x.q)}</span><span>${ar(x.p*x.q)}</span></div>`).join("")}<div class="t"><span>المجموع</span><span>${ar(sum)} ر.س</span></div></div>`.replace("اشتريتَه",G("اشتريتَه","اشتريتِه")):`<div class="center">${L("لم تشترِ شيئاً هذه المرّة 🙂","","You didn't buy anything this time.")}</div>`}
+      ${BOUGHT.length?`<div class="rcpt"><b>🛍️ ما اشتريتَه اليوم</b>${BOUGHT.map(x=>`<div><span>${x.e} ${esc(x.ar)} × ${ar(x.q)}</span><span>${ar(x.p*x.q)}</span></div>`).join("")}<div class="t"><span>المجموع</span><span>${ar(sum)} ر.س</span></div><div class="center" style="margin-top:6px">🧺 ${L("وضعتَ المشتريات في مطبخ شقّتك","wadaʿta al-mushtarayat fi matbakh shaqqatik","Your shopping is now in your apartment kitchen")}</div></div>`.replace("اشتريتَه",G("اشتريتَه","اشتريتِه")):`<div class="center">${L("لم تشترِ شيئاً هذه المرّة 🙂","","You didn't buy anything this time.")}</div>`}
       <div class="center tmoney">💵 ${ar(WAL.cash)} · 💳 ${ar(WAL.bank)} · ⭐ ${ar(SCORE)}</div>
       <div class="opts"><button class="btn big green" id="tAgain">${L("🛒 اذهب للتسوّق مرّة أخرى","idhhab lil-tasawwuq marratan ukhra","Go shopping again")}</button><button class="btn big" id="tBack">${L("🏢 ارجع إلى لعبة العمارة","irjiʿ ila luʿbat al-ʿimara","Back to the building game")}</button></div>`);
     $("tAgain").onclick=()=>startTrip("go");$("tBack").onclick=()=>{location.href="./";};}
