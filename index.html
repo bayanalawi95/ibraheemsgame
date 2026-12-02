@@ -1278,7 +1278,7 @@ CHAT.forEach(m=>{if(!m.id)m.id=m.ts+"-"+m.from;if(!m.from&&m.by)m.from=m.by;});
 function saveChat(){try{localStorage.setItem("tower-chat-v1",JSON.stringify(CHAT.slice(-400)));}catch(e){}}
 const REQ_TAG="§REQ§",ACC_TAG="§ACC§",DEN_TAG="§DEN§",CAN_TAG="§CAN§",IMG_TAG="§IMG§";
 const CLR_TAG="§CLR§";
-const isCtl=m=>typeof m.text==="string"&&/^§(REQ|ACC|DEN|CAN|CLR|HW|HWA|HWG)§/.test(m.text);
+const isCtl=m=>typeof m.text==="string"&&/^§(REQ|ACC|DEN|CAN|CLR|HW|HWA|HWG|RPT)§/.test(m.text);
 const DEL_TAG="§DEL§",isDel=m=>m.text===DEL_TAG;
 const AUD_TAG="§AUD§",isAud=m=>typeof m.text==="string"&&m.text.startsWith(AUD_TAG);
 const isImg=m=>typeof m.text==="string"&&m.text.startsWith(IMG_TAG);
@@ -5754,6 +5754,95 @@ var _openAdvV=openAdv;openAdv=function(){_openAdvV.apply(this,arguments);const g
   g.querySelector('[data-adv="call"]').onclick=e=>{e.stopPropagation();$("advBox").hidden=true;startCall();};
   g.querySelector('[data-adv="monster"]').onclick=e=>{e.stopPropagation();$("advBox").hidden=true;startMonster();};};
 if(typeof ACT_LBL==="object"){ACT_LBL.call=["📞","مكالمة صوتية"];ACT_LBL.monster=["👾","وحش الكلام"];}
+
+/* =====================================================================
+   🚗 FREE DRIVE: drive anywhere in town; every place has its own car park —
+   park there (gear on P) and you go inside that place
+   ===================================================================== */
+const FREE_GO={masjid:()=>startPlace("masjid"),doctor:()=>scDoctor(),pharmacy:()=>scPharmacy(),barber:()=>scBarber(),restaurant:()=>scRestaurant(),
+  souq:()=>startSouq(),airport:()=>startPlace("airport"),beach:()=>startPlace("beach"),park:()=>startPlace("park"),
+  work:()=>pop("🏢","وصلتَ إلى العمل! 👔"),home:()=>pop("🏠","رجعتَ إلى موقف العمارة 🚗")};
+function startFreeDrive(){const o=$("gameBox");if(GAME)closeGame(false);GAME={kind:"free"};
+  o.innerHTML=`<div class="gcard commcard">${gHead("🚗","قيادة حرّة","qiyada hurra")}<div class="csay">${P("قُد إلى أيّ مكان في المدينة! اركن في موقف المكان وضع الناقل على P لتدخله.","qud ila ayy makan!")}</div><div id="rdBox"></div></div>`;o.hidden=false;gBind(o);
+  ROADDRIVE.open({el:$("rdBox"),dir:"free",dest:"🏢",destAr:"العمل",destTr:"al-ʿamal",destEn:"work",g:GV("m","f"),name:PL_INFO[CUR].name,nameTr:PL_INFO[CUR].tr,tone,
+    onDone:r=>{const st=Math.max(1,Math.min(3,Math.round((r.stars||0)/2)||1));addStars(st);try{logAct("drive",{s:st,ok:[r.place||""]});}catch(e){}closeGame(false);
+      const go=FREE_GO[r.place];if(go)setTimeout(()=>{try{go();}catch(e){console.warn(e);}},350);}});}
+(function(){const a=$("workB");if(a&&!$("freeB")){a.insertAdjacentHTML("afterend",`<button id="freeB" class="big advb">🚗 ${P("قيادة حرّة","qiyada hurra")}</button>`);$("freeB").onclick=startFreeDrive;}})();
+var _openAdvF=openAdv;openAdv=function(){_openAdvF.apply(this,arguments);const g=$("advBox").querySelector(".advgrid");if(!g||g.querySelector('[data-adv="free"]'))return;
+  g.insertAdjacentHTML("afterbegin",`<button class="advc" data-adv="free"><span class="ae">🚗</span><b>${P("قيادة حرّة","qiyada hurra")}</b><small>اركن عند المسجد، العيادة، المطار…</small></button>`);
+  g.querySelector('[data-adv="free"]').onclick=e=>{e.stopPropagation();$("advBox").hidden=true;startFreeDrive();};};
+if(typeof ACT_LBL==="object")ACT_LBL.drive=["🚗","قيادة حرّة"];
+
+/* =====================================================================
+   📝 LESSON REPORT: the student tells the teacher how today's lesson was —
+   rating, what he liked / didn't like, wishes for next time (+ optional voice).
+   Written in English + Arabic in English letters, like the homework.
+   ===================================================================== */
+const RPT_TAG="§RPT§";
+const RPT_RATE=[["😞","Not good","laysa jayyidan"],["😕","OK","maqbul"],["🙂","Good","jayyid"],["😃","Very good","jayyid jiddan"],["🤩","Amazing!","ra'iʿ!"]];
+const RPT_LIKE=[["drive","🚗","Driving","al-qiyada"],["lift","🛗","The lift","al-misʿad"],["voice","🎤","Speaking with the mic","al-kalam bil-mikrufun"],["shop","🛒","Shopping","al-tasawwuq"],["call","📞","Phone call","al-mukalama"],["monster","👾","Talking monster","wahsh al-kalam"],["role","🎭","Role-play","al-tamthil"],["hw","📚","Homework","al-wajib"],["teacher","👩‍🏫","My teacher","muʿallimati"]];
+const RPT_DIS=[["hard","😓","Too hard","saʿb jiddan"],["easy","😴","Too easy","sahl jiddan"],["long","⏳","Too long","tawil jiddan"],["fast","💨","Too fast","sariʿ jiddan"],["boring","😐","Some parts were boring","baʿd al-ajza' mumilla"],["mic","🎤","The mic didn't work","al-mikrufun lam yaʿmal"],["none","🎉","Nothing — I liked everything!","la shay' — ahbabtu kulla shay'!"]];
+const RQ=(en,tr)=>`<label class="sec" style="display:block">${en}<small style="display:block;color:#607d8b;font-weight:700">${tr}</small></label>`;
+let RPT=null;
+const rptNew=()=>({rate:0,like:[],dislike:[],likeTxt:"",dislikeTxt:"",next:"",aud:null});
+function rptHtml(){const r=RPT||(RPT=rptNew()),T="Teacher Bayan",chip=(L,sel,k)=>`<div class="rptchips">${L.map(c=>`<button data-${k}="${c[0]}" class="${sel.includes(c[0])?"on":""}">${c[1]} ${c[2]}<small>${c[3]}</small></button>`).join("")}</div>`;
+  return `<div class="tog"><button id="rptBack">→ ${P("الواجبات","al-wajibat")}</button></div>
+  <div class="hwed rpt"><h3 style="margin:4px 0">📝 Lesson report<small style="display:block;color:#607d8b">taqrir al-dars</small></h3>
+  <div class="hint">Tell ${T} about today's lesson. Be honest — it helps her make the next lesson better! 💪<small style="display:block">qul lil-muʿallima bayan ʿan dars al-yawm.</small></div>
+  ${RQ(`1. How was ${T} today?`,"kayfa kanat al-muʿallima bayan al-yawm?")}
+  <div class="rptrate">${RPT_RATE.map((x,i)=>`<button data-rr="${i+1}" class="${r.rate===i+1?"on":""}"><span>${x[0]}</span>${x[1]}<small>${x[2]}</small></button>`).join("")}</div>
+  ${RQ("2. What did you like in today's lesson?","madha ahbabta fi dars al-yawm?")}${chip(RPT_LIKE,r.like,"rl")}
+  <input id="rptLikeT" value="${esc(r.likeTxt)}" placeholder="Anything else you liked? (write in English or Arabic)">
+  ${RQ("3. What didn't you like?","madha lam tuhibb?")}${chip(RPT_DIS,r.dislike,"rd")}
+  <input id="rptDisT" value="${esc(r.dislikeTxt)}" placeholder="Tell her more… (optional)">
+  ${RQ("4. What do you want to do next lesson?","madha turidu an tafʿala fi al-dars al-qadim?")}
+  <input id="rptNext" value="${esc(r.next)}" placeholder="e.g. more driving, a new game, the airport…">
+  ${RQ("5. 🎙️ Say something to her in Arabic! (optional)","qul laha shay'an bil-ʿarabiyya! — e.g. «shukran ya muʿallima!»")}
+  <div class="hwbtns"><button class="rec ${HWV.recKey==="rpt"?"on":""}" id="rptRec">${HWV.recKey==="rpt"?`⏹ Stop & save ${ar(HWV.recSec)}`:r.aud?"🎙️ Record again":"🎙️ Record"}</button>${r.aud&&okAud(r.aud)?`<audio controls src="${esc(r.aud)}" style="height:36px"></audio>`:""}</div>
+  ${HWV.msg?`<div class="hint center">${HWV.msg}</div>`:""}
+  <div class="tog center"><button class="big huge" id="rptSend" ${r.rate?"":"disabled"}>📤 Send to ${T}<small style="display:block">arsil ila al-muʿallima bayan</small></button></div>
+  ${r.rate?"":`<div class="hint center">Choose a face in question 1 first 🙂</div>`}</div>`;}
+function rptBind(o){const r=RPT,on=(id,f)=>{const e=o.querySelector("#"+id);if(e)e.onclick=f;};
+  const keep=()=>{const v=id=>{const e=o.querySelector("#"+id);return e?e.value:"";};r.likeTxt=v("rptLikeT");r.dislikeTxt=v("rptDisT");r.next=v("rptNext");};
+  on("rptBack",()=>{keep();HWV.view="list";HWV.msg="";hwDraw();});
+  o.querySelectorAll("[data-rr]").forEach(b=>b.onclick=()=>{keep();r.rate=+b.dataset.rr;tone(800,.05);hwDraw();});
+  o.querySelectorAll("[data-rl]").forEach(b=>b.onclick=()=>{keep();const k=b.dataset.rl;r.like=r.like.includes(k)?r.like.filter(x=>x!==k):r.like.concat(k);hwDraw();});
+  o.querySelectorAll("[data-rd]").forEach(b=>b.onclick=()=>{keep();const k=b.dataset.rd;if(k==="none")r.dislike=r.dislike.includes("none")?[]:["none"];else{r.dislike=r.dislike.filter(x=>x!=="none");r.dislike=r.dislike.includes(k)?r.dislike.filter(x=>x!==k):r.dislike.concat(k);}hwDraw();});
+  on("rptRec",async()=>{keep();if(HWV.recKey==="rpt"){HWV.msg="⏳ Saving…";hwDraw();try{r.aud=await hwRecStop();HWV.msg="✅ Saved! Listen ▶️";vcAdd&&vcAdd(1);}catch(e){HWV.msg="⚠️ Couldn't save — check the internet and try again.";}HWV.recKey=null;hwDraw();return;}
+    if(HWR)return;HWV.recSec=0;HWV.msg="";try{await hwRecStart(30,s=>{HWV.recSec=s;const bb=o.querySelector("#rptRec");if(bb)bb.textContent=`⏹ Stop & save ${ar(s)}`;},()=>{const bb=o.querySelector("#rptRec");if(bb)bb.click();});HWV.recKey="rpt";}catch(e){HWV.msg="🎤 Allow the microphone (address bar) and try again.";}hwDraw();});
+  on("rptSend",()=>{keep();if(!r.rate)return;const rep={id:"rp"+newId(),ts:Date.now(),from:CUR,rate:r.rate,like:r.like,likeTxt:r.likeTxt.trim().slice(0,300),dislike:r.dislike,dislikeTxt:r.dislikeTxt.trim().slice(0,300),next:r.next.trim().slice(0,300),aud:r.aud};
+    sendChat(RPT_TAG+JSON.stringify(rep),CUR,HW_TEACHER);const L=PL[CUR].rptSent=PL[CUR].rptSent||[];L.push({id:rep.id,ts:rep.ts});if(L.length>30)L.splice(0,L.length-30);saveHome();
+    addStars(1);yay();confetti(30);pop("📝","Report sent to Teacher Bayan! Thank you 🌟");RPT=null;HWV.view="list";HWV.msg="";hwDraw();});}
+/* student window: a report button on top of the homework list */
+var _hwSH=hwStudentHtml;hwStudentHtml=function(){if(HWV.view==="report")return rptHtml();let h=_hwSH.apply(this,arguments);
+  if(HWV.view==="list"){const last=(PL[CUR].rptSent||[]).slice(-1)[0],today=last&&new Date(last.ts).toDateString()===new Date().toDateString();
+    h=`<div class="tog center"><button class="big ${today?"":"huge"}" id="rptGo">📝 ${today?"✅ ":""}Lesson report<small style="display:block">taqrir al-dars — tell Teacher Bayan about today</small></button></div>`+h;}return h;};
+var _hwSB=hwStudentBind;hwStudentBind=function(o){if(HWV.view==="report"){rptBind(o);return;}_hwSB.apply(this,arguments);const g=o.querySelector("#rptGo");if(g)g.onclick=()=>{HWV.view="report";HWV.msg="";hwDraw();};};
+/* teacher: receive reports */
+function rptProcess(){if(!isTeacher())return;const me=PL[CUR];me.rptSeen=me.rptSeen||[];let n=0;
+  CHAT.forEach(m=>{if(m.to!==CUR||typeof m.text!=="string"||!m.text.startsWith(RPT_TAG)||me.rptSeen.includes(m.id))return;me.rptSeen.push(m.id);
+    try{const d=JSON.parse(m.text.slice(RPT_TAG.length));d.from=PL_INFO[m.from]?m.from:d.from;const L=me.reports=me.reports||[];if(!L.some(x=>x.id===d.id)){L.push(Object.assign(d,{seen:false}));if(L.length>40)L.splice(0,L.length-40);n++;}}catch(e){}});
+  if(me.rptSeen.length>200)me.rptSeen=me.rptSeen.slice(-200);
+  if(n){saveHome();pop("📝",`وصلكِ تقرير درس جديد! افتحي «📚 الواجبات» ← التقارير`);hwBadge();if(HWV.open)hwDraw();}}
+var _handleCtlR=handleCtl;handleCtl=function(){const r=_handleCtlR.apply(this,arguments);try{rptProcess();}catch(e){}return r;};setTimeout(()=>{try{rptProcess();}catch(e){}},2700);
+var _hwBadgeR=hwBadge;hwBadge=function(){_hwBadgeR.apply(this,arguments);const b=$("hwB");if(!b||!isTeacher())return;const n=(PL[CUR].reports||[]).filter(x=>!x.seen).length;if(n&&!b.querySelector(".rptn"))b.insertAdjacentHTML("beforeend",` <b class="hwn rptn" style="background:#7b1fa2">📝${ar(n)}</b>`);if(n)b.classList.add("ping");};
+const lbl=(L,k)=>{const c=L.find(x=>x[0]===k);return c?`${c[1]} ${c[2]}`:k;};
+var _hwTH=hwTeacherHtml;hwTeacherHtml=function(){const R=PL[CUR].reports||[];
+  if(HWV.view==="rlist")return `<div class="tog"><button id="rptTBack">→ ${P("الواجبات","al-wajibat")}</button></div><h3>📝 ${P("تقارير الدروس من الطلّاب","")}</h3>`+(R.length?`<div class="hwlist">${R.slice().reverse().map(x=>`<button class="hwli" data-rp="${esc(x.id)}"><span><b>${PL_INFO[x.from]?PL_INFO[x.from].e+" "+PL_INFO[x.from].name:""} — ${RPT_RATE[x.rate-1]?RPT_RATE[x.rate-1][0]:""}</b><br><small>${new Date(x.ts).toLocaleString("ar")}</small></span>${x.seen?"":`<span class="hwst s">جديد</span>`}</button>`).join("")}</div>`:`<div class="hint center">${P("لا توجد تقارير بعد.","")}</div>`);
+  if(HWV.view==="rview"){const x=R.find(y=>y.id===HWV.rid);if(!x)return "";if(!x.seen){x.seen=true;saveHome();}const rt=RPT_RATE[x.rate-1]||["","",""];
+    return `<div class="tog"><button id="rptTList">→ ${P("التقارير","al-taqarir")}</button></div><h3>📝 ${PL_INFO[x.from]?PL_INFO[x.from].name:""} · ${new Date(x.ts).toLocaleDateString("ar")}</h3>
+      <div class="win center"><div style="font-size:3rem">${rt[0]}</div><b>${rt[1]}</b> <small>(${ar(x.rate)}/٥)</small><div><small>How was Teacher Bayan today?</small></div></div>
+      <div class="hwrow"><b>👍 What he liked</b><div>${(x.like||[]).map(k=>`<span class="rptpill">${lbl(RPT_LIKE,k)}</span>`).join(" ")||"—"}</div>${x.likeTxt?`<div>💬 ${esc(x.likeTxt)}</div>`:""}</div>
+      <div class="hwrow"><b>👎 What he didn't like</b><div>${(x.dislike||[]).map(k=>`<span class="rptpill">${lbl(RPT_DIS,k)}</span>`).join(" ")||"—"}</div>${x.dislikeTxt?`<div>💬 ${esc(x.dislikeTxt)}</div>`:""}</div>
+      <div class="hwrow"><b>🔜 Next lesson he wants</b><div>${x.next?esc(x.next):"—"}</div></div>
+      ${x.aud&&okAud(x.aud)?`<div class="hwrow"><b>🎙️ His voice message</b><audio controls src="${esc(x.aud)}" style="width:100%;height:36px"></audio></div>`:""}`;}
+  let h=_hwTH.apply(this,arguments);if(HWV.view==="tlist"){const n=R.filter(x=>!x.seen).length;h=`<div class="tog center"><button class="big" id="rptTGo">📝 ${P("تقارير الدروس من الطلّاب","taqarir al-durus")}${n?` <b class="hwn">${ar(n)}</b>`:""}</button></div>`+h;}return h;};
+var _hwTB=hwTeacherBind;hwTeacherBind=function(o){const on=(id,f)=>{const e=o.querySelector("#"+id);if(e)e.onclick=f;};
+  if(HWV.view==="rlist"||HWV.view==="rview"){on("rptTBack",()=>{HWV.view="tlist";hwDraw();});on("rptTList",()=>{HWV.view="rlist";hwDraw();});o.querySelectorAll("[data-rp]").forEach(b=>b.onclick=()=>{HWV.rid=b.dataset.rp;HWV.view="rview";hwDraw();});return;}
+  _hwTB.apply(this,arguments);on("rptTGo",()=>{HWV.view="rlist";hwDraw();});};
+(function(){const st=document.createElement("style");st.textContent=`.rptrate{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0}.rptrate button{border:2px solid #e0e0e0;background:#fff;border-radius:14px;padding:6px 2px;cursor:pointer;font:inherit;font-weight:800;font-size:.85rem}.rptrate button span{display:block;font-size:2rem}.rptrate button small{display:block;color:#78909c;font-size:.7rem}.rptrate button.on{border-color:#ff9800;background:#fff3e0;transform:scale(1.05)}
+  .rptchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.rptchips button{border:2px solid #e0e0e0;background:#fff;border-radius:12px;padding:5px 9px;cursor:pointer;font:inherit;font-weight:800;font-size:.9rem;direction:ltr}.rptchips button small{display:block;color:#78909c;font-size:.7rem;font-weight:700}.rptchips button.on{border-color:#43a047;background:#e8f5e9}
+  .rpt{direction:ltr;text-align:left}.rpt input{direction:auto}.rptpill{display:inline-block;background:#e3f2fd;border-radius:10px;padding:2px 8px;margin:2px;font-weight:700;direction:ltr}`;document.head.appendChild(st);})();
 </script>
 <script type="module">
 /* ================= 🧊 3D building: lobby, lifts, cab buttons, floor corridor with doors & bells =================
