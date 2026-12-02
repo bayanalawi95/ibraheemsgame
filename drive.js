@@ -538,14 +538,14 @@ function open(o){addCss();
         RD.forEach(r=>{flat(m.W,RW2*2,rm,m.W/2,r,.4);const v=flat(m.W,RW2*2,rm,r,m.H/2,.45);v.rotation.z=Math.PI/2;});
         m.lights.forEach(L=>{flat(RW2*2,RW2*2,"#546e7a",L.x,L.y,.6);const lm=lightMesh();dyn.add(lm);lightM.push(lm);const sl=flat(RW2,6,new T.MeshBasicMaterial({color:"#ffffff"}),L.x,L.y,.8,dyn);stopM.push(sl);});
         const lt=m.lot;flat(lt.w,lt.h,"#78909c",lt.x+lt.w/2,lt.y+lt.h/2,.5);for(let i=0;i<=6;i++)flat(3,80,"#ffffff",lt.x+12+i*64,lt.y+50,.6);
-        const ll=label("🅿️ اركن هنا وضع الناقل على P",{bg:"#0d47a1",fs:46});ll.position.set(lt.x+lt.w/2,30,lt.y+lt.h-70);ll.scale.set(260,65,1);stat.add(ll);
+        const ll=label("🅿️ اركن هنا وضع الناقل على P",{bg:"#0d47a1",fs:46});ll.position.set(lt.x+lt.w/2,40,lt.y+lt.h-40);ll.scale.set(150,38,1);stat.add(ll);
         const F=m.fuel;flat(F.w,F.h+60,"#78909c",F.x+F.w/2,F.y+(F.h+60)/2,.5);box(240,4,120,"#eeeeee",F.x+F.w/2+30,58,F.y+70);[[F.x+90,F.y+20],[F.x+290,F.y+20],[F.x+90,F.y+120],[F.x+290,F.y+120]].forEach(([x,z])=>box(5,56,5,"#bdbdbd",x,28,z));
-        const fl=label("⛽ محطة البنزين",{bg:"#c62828",fs:52});fl.position.set(F.x+F.w/2+30,84,F.y+70);fl.scale.set(240,60,1);stat.add(fl);
+        const fl=label("⛽ محطة البنزين",{bg:"#c62828",fs:52});fl.position.set(F.x+F.w/2+30,80,F.y+70);fl.scale.set(150,38,1);stat.add(fl);
         flat(96,340,"#78909c",1460,730,.5);
         zoneM.fuel=flat(F.zone.w,F.zone.h,new T.MeshBasicMaterial({color:"#ffd600",transparent:true,opacity:.45}),F.zone.x+F.zone.w/2,F.zone.y+F.zone.h/2,.9);
         zoneM.order=flat(m.food.order.w,m.food.order.h,new T.MeshBasicMaterial({color:"#ffd600",transparent:true,opacity:.45}),m.food.order.x+35,m.food.order.y+40,.9);
         zoneM.win=flat(m.food.win.w,m.food.win.h,new T.MeshBasicMaterial({color:"#ffd600",transparent:true,opacity:.45}),m.food.win.x+35,m.food.win.y+40,.9);
-        const ob=label("🎤 اطلب هنا",{bg:"#ffd600",col:"#3e2723",fs:54});ob.position.set(1395,34,810);ob.scale.set(130,33,1);stat.add(ob);const wb=label("🪟 النافذة",{bg:"#ffd600",col:"#3e2723",fs:54});wb.position.set(1505,34,670);wb.scale.set(120,30,1);stat.add(wb);
+        const ob=label("🎤 اطلب هنا",{bg:"#ffd600",col:"#3e2723",fs:54});ob.position.set(1395,34,810);ob.scale.set(96,24,1);stat.add(ob);const wb=label("🪟 النافذة",{bg:"#ffd600",col:"#3e2723",fs:54});wb.position.set(1505,34,670);wb.scale.set(88,22,1);stat.add(wb);
         flat(m.tunnel.w,m.tunnel.h,"#546e7a",m.tunnel.x+m.tunnel.w/2,m.tunnel.y+m.tunnel.h/2,.5);
         gateP=new T.Group();gateP.position.set(m.gate.x+4,12,m.gate.y);stat.add(gateP);const arm=new T.Group();gateP.add(arm);
         for(let k=0;k<9;k++)box(6,5,10,k%2?"#ffffff":"#e53935",0,0,5+k*10,arm);box(10,24,10,"#37474f",m.gate.x+4,12,m.gate.y-6);
@@ -556,10 +556,10 @@ function open(o){addCss();
           const hgt=(H2[s.k]||(()=>30))(s),col=s.k==="bld"?s.col:s.k==="cp"?"#90a4ae":s.k==="dest"?"#fff3e0":s.k==="fshop"?"#ffebee":s.k==="pump"?"#d32f2f":s.k==="food"?"#fff8e1":s.k==="fence"?"#5d4037":"#9e9e9e";
           box(s.w,hgt,s.h,col,cx,hgt/2,cz);if(s.k!=="fence"&&s.k!=="pump")box(s.w+2,3,s.h+2,"#00000033"===col?"#455a64":"#cfd8dc",cx,hgt+1.5,cz);
           if(s.k==="bld"&&s.e){const e=emo(s.e,50);e.position.set(cx,hgt+30,cz);stat.add(e);}
-          if(s.k==="dest"){const e=emo(m.dest.e,90);e.position.set(cx,hgt+55,cz);stat.add(e);if(m.dest.ar){const l=label(m.dest.ar,{bg:"#bf360c",fs:60});l.position.set(cx,hgt+12,cz+s.h/2+4);l.scale.set(220,55,1);stat.add(l);}}
-          if(s.k==="food"){const e=emo("🍔",70);e.position.set(cx,hgt+40,cz);stat.add(e);const l=label("مطعم البرجر",{bg:"#e65100",fs:56});l.position.set(cx,hgt+8,cz+s.h/2+3);l.scale.set(180,45,1);stat.add(l);}
+          if(s.k==="dest"){const e=emo(m.dest.e,90);e.position.set(cx,hgt+55,cz);stat.add(e);if(m.dest.ar){const l=label(m.dest.ar,{bg:"#bf360c",fs:60});l.position.set(cx,hgt+20,cz);l.scale.set(150,38,1);stat.add(l);}}
+          if(s.k==="food"){const e=emo("🍔",70);e.position.set(cx,hgt+40,cz);stat.add(e);const l=label("مطعم البرجر",{bg:"#e65100",fs:56});l.position.set(cx,hgt+16,cz);l.scale.set(130,33,1);stat.add(l);}
           if(s.k==="pump"){const e=emo("⛽",24);e.position.set(cx,hgt+14,cz);stat.add(e);}});
-        const cl=label("🅿️ موقف العمارة",{bg:"#1565c0",fs:54});cl.position.set(m.cp.x+m.cp.w/2,96,m.cp.y+m.cp.h/2);cl.scale.set(200,50,1);stat.add(cl);
+        const cl=label("🅿️ موقف العمارة",{bg:"#1565c0",fs:54});cl.position.set(m.cp.x+m.cp.w/2,96,m.cp.y+m.cp.h/2);cl.scale.set(140,35,1);stat.add(cl);
         m.ai.forEach(a=>{const c=carMesh(a.col);dyn.add(c);aiM.push(c);});
         police3=new T.Group();const pc=carMesh("#eceff1");pc.userData.isP=1;police3.add(pc);const siren=box(14,4,6,new T.MeshBasicMaterial({color:"#2962ff"}),0,24,2,pc);pc.userData.siren=siren;
         const off=emo("👮",44);off.position.set(0,26,0);police3.add(off);police3.userData={pc,off,cones:[0,1,2].map(()=>{const c=new T.Mesh(new T.ConeGeometry(5,14,10),mat("#ff6d00"));police3.add(c);return c;})};dyn.add(police3);}
@@ -602,7 +602,7 @@ function open(o){addCss();
     return {ok:true,draw};}
   function loop(now){if(done)return;if(!el.isConnected){cleanup();return;}const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);render();requestAnimationFrame(loop);}
   render();requestAnimationFrame(loop);
-  return {_talk:k=>{if(!map||map.kind!=="world")loadWorld();startTalk(k);},_okTalk:()=>{if(talk&&talk.state!=="good")passStep(false);},stop:cleanup,state:()=>({talk:talk&&talk.kind,stops:pending().map(x=>x.k+(x.stage||"")),police:police.on&&!police.done,spoken,fuel:+fuel.toFixed(2),h:car.h,mx:Math.round(man.x),my:Math.round(man.y),mh:+man.h.toFixed(2),phase,gear,map:map.kind,floor:map.kind==="deck"?deckF:0,x:Math.round(car.x),y:Math.round(car.y),speed:kmh(),done,stars,hits,reds,PF})};
+  return {_dbg:(x,y,h)=>{phase="drive";boardEl.hidden=true;liftEl.hidden=true;if(!map||map.kind!=="world")loadWorld();car={x,y,h};gear="D";setGearUI();},_talk:k=>{if(!map||map.kind!=="world")loadWorld();startTalk(k);},_okTalk:()=>{if(talk&&talk.state!=="good")passStep(false);},stop:cleanup,state:()=>({talk:talk&&talk.kind,stops:pending().map(x=>x.k+(x.stage||"")),police:police.on&&!police.done,spoken,fuel:+fuel.toFixed(2),h:car.h,mx:Math.round(man.x),my:Math.round(man.y),mh:+man.h.toFixed(2),phase,gear,map:map.kind,floor:map.kind==="deck"?deckF:0,x:Math.round(car.x),y:Math.round(car.y),speed:kmh(),done,stars,hits,reds,PF})};
 }
 window.ROADDRIVE={open,pickerHtml,bindPicker,getFloor,setFloor,FLAR};
 })();
