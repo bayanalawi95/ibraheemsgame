@@ -529,7 +529,7 @@ function open(o){addCss();
         const wallM=new T.MeshLambertMaterial({color:"#37474f",transparent:true,opacity:.45});
         m.solids.forEach(s=>{if(s.k==="wall")box(s.w,40,s.h,wallM,s.x+s.w/2,20,s.y+s.h/2);else if(s.k==="pillar"){box(s.w,40,s.h,"#bdbdbd",s.x+s.w/2,20,s.y+s.h/2);box(s.w+1,6,s.h+1,"#ffd54f",s.x+s.w/2,3,s.y+s.h/2);}
           else if(s.k==="car"){const c=carMesh(s.col);c.position.set(s.x+s.w/2,0,s.y+s.h/2);stat.add(c);}});
-        box(4,32,50,"#b0bec5",22,16,210);const le=emo("🛗",34);le.position.set(30,30,210);stat.add(le);}
+        box(2,30,44,"#b0bec5",21,15,210);const le=emo("🛗",18);le.position.set(23,36,210);stat.add(le);}
       else{scene.background=new T.Color("#9ddcff");scene.fog=new T.Fog("#9ddcff",700,2300);
         const gt=ctex(256,256,(x,w,h)=>{x.fillStyle="#7cb342";x.fillRect(0,0,w,h);for(let i=0;i<900;i++){x.fillStyle=Math.random()<.5?"#73a83c":"#86bd4c";x.fillRect(Math.random()*w,Math.random()*h,3,3);}});gt.wrapS=gt.wrapT=T.RepeatWrapping;gt.repeat.set(30,30);
         flat(m.W+1600,m.H+1600,new T.MeshLambertMaterial({map:gt}),m.W/2,m.H/2,0);
@@ -596,7 +596,7 @@ function open(o){addCss();
       const walking=phase!=="drive",deck=m.kind==="deck",dist=walking?62:deck?92:118,hgt=walking?34:deck?44:58;
       const fx=Math.sin(me.h),fz=-Math.cos(me.h),sh=bump>0?Math.sin(bump*50)*3:0;
       /* don't put the camera inside a building/wall: come closer instead */
-      let dd=dist;if(m.kind==="world")for(let k=14;k<=dist;k+=8){if(hitAt(me.x-fx*k,me.y-fz*k,8)){dd=Math.max(18,k-12);break;}}
+      let dd=dist;for(let k=10;k<=dist;k+=6){const px=me.x-fx*k,py=me.y-fz*k;if(hitAt(px,py,6)||px<4||py<4||px>m.W-4||py>m.H-4){dd=Math.max(14,k-10);break;}}
       const hh=hgt*(.55+.45*dd/dist),tx=me.x-fx*dd+sh,tz=me.y-fz*dd;
       if(camSnap){cp.set(tx,hh,tz);camSnap=false;}else{const k=dd<dist?.35:.12;cp.x+=(tx-cp.x)*k;cp.y+=(hh-cp.y)*k;cp.z+=(tz-cp.z)*k;}
       cam.position.copy(cp);lk.set(me.x+fx*(walking?30:55),walking?14:10,me.y+fz*(walking?30:55));cam.lookAt(lk);
