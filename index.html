@@ -5599,6 +5599,161 @@ function hwTeacherBind(o){const on=(id,f)=>{const e=o.querySelector("#"+id);if(e
   o.querySelectorAll("[data-gs]").forEach(b=>b.onclick=()=>{HWV.grade.note=val("hwGNote");HWV.grade.stars=+b.dataset.gs;hwDraw();});
   on("hwGSend",()=>{const x=(PL[CUR].hwT||[]).find(y=>y.id===HWV.id);if(!x)return;const g={stars:HWV.grade.stars,note:val("hwGNote").trim()};x.grade=Object.assign({ts:Date.now()},g);saveHome();
     sendChat(HWG_TAG+JSON.stringify(Object.assign({id:x.id},g)),CUR,x.to);yay();pop("✅",`أُرسل التصحيح إلى ${PL_INFO[x.to].name}`);HWV.view="tlist";hwDraw();});}
+
+/* =====================================================================
+   🎤 SPEAK MORE: lift by voice · talk with the mic instead of «قالها» · confidence meter ·
+   voice phone call with a friend · speed challenge (the talking monster)
+   uses ARSPEAK (Arabic speech recognition) from drive.js
+   ===================================================================== */
+const VA=()=>window.ARSPEAK||null;
+const vNorm=t=>String(t||"").replace(/<[^>]*>/g," ").replace(/[ً-ْٰـ]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^ء-ي0-9 ]/g," ").replace(/\s+/g," ").trim();
+const vText=html=>{const d=document.createElement("div");d.innerHTML=html;return (d.textContent||"").replace(/\s+/g," ").trim();};
+let VBUSY=false;
+/* listen once; cb(bestScore, heardText, allAlternatives) — targets: string or array of strings */
+function vListen(targets,cb){const A=VA();if(!A||!A.supported){cb(-1,"",[],"nosr");return;}if(VBUSY)return;VBUSY=true;
+  A.listenAr((alts,err)=>{VBUSY=false;if(err&&err!=="no-speech"){cb(-1,"",[],err);return;}
+    const T=[].concat(targets||[]);let best=0,bh=(alts&&alts[0])||"";(alts||[]).forEach(h=>T.forEach(t=>{const r=A.scoreSay(h,t);if(r.sc>best){best=r.sc;bh=h;}}));cb(best,bh,alts||[],err);});}
+const vErrMsg=err=>err==="nosr"?"🎤 الميكروفون لا يعمل في هذا المتصفّح — جرّب Chrome":err==="not-allowed"||err==="service-not-allowed"?"🎤 اسمح للعبة باستخدام الميكروفون (من شريط العنوان)":"🎤 لم يعمل الميكروفون، حاول مرّة أخرى";
+const V_PRAISE=["ممتاز! 🎉","صوتك رائع! 💪","أحسنت! ⭐","واضح جداً! 👏","يا بطل! 🦸","نطق جميل! 😍"];
+const vPraise=()=>V_PRAISE[Math.floor(Math.random()*V_PRAISE.length)];
+
+/* ---------- 3. confidence meter: every sentence said by voice fills it; every 10 = new level + reward ---------- */
+function vcAdd(n){n=n||1;const p=PL[CUR];p.vc=(p.vc||0)+n;const lv=Math.floor(p.vc/10);
+  if(lv>(p.vcLv||0)){p.vcLv=lv;addStars(5);setTimeout(()=>{confetti(60);yay();pop("🎤",`مستوى ${ar(lv)} في الكلام! قلتَ ${ar(p.vc)} جملة بصوتك 🏆 +٥ ⭐`);},400);}
+  saveHome();vcDraw();}
+window.onArSpoke=()=>{try{vcAdd(1);}catch(e){}};
+function vcDraw(){const b=$("vcB");if(!b)return;const v=PL[CUR].vc||0,lv=Math.floor(v/10),r=v%10;
+  b.innerHTML=`🎤 ${ar(lv)} <span class="vcbar"><i style="width:${r*10}%"></i></span>`;b.title=`قلتَ ${v} جملة بصوتك`;}
+function vcInfo(){const v=PL[CUR].vc||0,lv=Math.floor(v/10),o=$("advBox");
+  o.innerHTML=`<div class="homecard advcard"><div class="homehead"><h2>🎤 ${P("مقياس الثقة","miqyas al-thiqa")}</h2><button id="advX">✕</button></div>
+    <div class="center" style="font-size:3rem">🎤</div><div class="win center"><b style="font-size:1.4rem">${P(`المستوى ${ar(lv)}`,"")}</b><br>${P(`قلتَ ${ar(v)} جملة بصوتك`,`qulta ${v} jumla bi-sawtik`)}</div>
+    <div class="vcbig"><i style="width:${(v%10)*10}%"></i></div><div class="hint center">${P(`${ar(10-v%10)} جمل أخرى للمستوى التالي (+٥ ⭐)`,"")}</div>
+    <div class="hint center">${P("كلّ مرّة تقول جملة بالميكروفون يمتلئ المقياس: في المصعد، مع المحاسب والجيران، في القيادة، في المكالمة ووحش الكلام.","")}</div>
+    <div class="tog center"><button class="big" id="vcMon">👾 ${P("تحدّي وحش الكلام","")}</button><button class="big" id="vcCall">📞 ${P("مكالمة مع صديق","")}</button></div></div>`;
+  o.hidden=false;$("advX").onclick=()=>o.hidden=true;$("vcMon").onclick=()=>{o.hidden=true;startMonster();};$("vcCall").onclick=()=>{o.hidden=true;startCall();};}
+(function(){const a=$("hwB")||$("storeB")||$("advB");if(a&&!$("vcB")){a.insertAdjacentHTML("afterend",`<button id="vcB" class="big vcb">🎤</button>`);$("vcB").onclick=vcInfo;}
+  const st=document.createElement("style");st.textContent=`.vcb{display:inline-flex;align-items:center;gap:6px}.vcbar{display:inline-block;width:46px;height:8px;background:#e0e0e0;border-radius:6px;overflow:hidden;vertical-align:middle}.vcbar i,.vcbig i{display:block;height:100%;background:linear-gradient(90deg,#ff7043,#ffca28,#66bb6a)}
+  .vcbig{height:18px;background:#eceff1;border-radius:10px;overflow:hidden;margin:8px 20px}
+  .vbtn{border:0;border-radius:14px;padding:8px 14px;font-weight:900;background:#e53935;color:#fff;cursor:pointer;box-shadow:0 2px 5px #0003;font:inherit;font-weight:900}.vbtn.on{background:#43a047;animation:rdp 1s infinite}.vbtn.ok{background:#2e7d32}
+  .vmsg{font-size:.9rem;font-weight:800;margin-top:4px;text-align:center}.vmsg.bad{color:#c62828}.vmsg.good{color:#2e7d32}
+  .callcard{max-width:480px;text-align:center;background:linear-gradient(#263238,#37474f);color:#fff}.callcard .homehead h2,.callcard small{color:#fff}.callav{font-size:4.5rem;margin:6px 0}.callq{background:#fff;color:#263238;border-radius:16px;padding:10px;margin:8px 0}
+  .callsug{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}.callsug span{background:#fff3e0;color:#5d4037;border-radius:10px;padding:4px 8px;font-weight:800;font-size:.95rem}
+  .ring{animation:ringA .5s infinite}@keyframes ringA{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
+  .moncard{max-width:560px;text-align:center}.monster{font-size:5.5rem;transition:transform .15s}.monster.hit{transform:scale(.8) rotate(-15deg);filter:hue-rotate(90deg)}.monhp{display:flex;gap:4px;justify-content:center;font-size:1.4rem}
+  .montime{height:12px;background:#eceff1;border-radius:8px;overflow:hidden;margin:6px 10px}.montime i{display:block;height:100%;background:#ef5350;transition:width .25s linear}
+  .monline{font-size:1.6rem;font-weight:900;margin:8px 0;line-height:1.5}`;document.head.appendChild(st);setTimeout(vcDraw,300);})();
+var _renderVC=render;render=function(){const r=_renderVC.apply(this,arguments);try{vcDraw();vLiftInject();}catch(e){}return r;};
+
+/* ---------- 2. talk with the mic: a 🎤 button next to every «قالها» ---------- */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-vsay]");if(!b)return;e.preventDefault();e.stopPropagation();
+  const id=b.dataset.vsay,pts=+b.dataset.pts||0,t=b.dataset.vt;if(S.said[id])return;
+  let msg=b.parentNode.querySelector(".vmsg");if(!msg){msg=document.createElement("div");msg.className="vmsg";b.parentNode.appendChild(msg);}
+  b.classList.add("on");b.textContent="👂 أسمعك… تكلّم الآن";msg.textContent="";
+  vListen(t,(sc,heard,alts,err)=>{b.classList.remove("on");
+    if(sc<0){b.textContent="🎤 قُلها بصوتك";msg.className="vmsg bad";msg.textContent=vErrMsg(err);return;}
+    if(sc>=.5){b.classList.add("ok");b.textContent="✅ "+vPraise();msg.className="vmsg good";msg.textContent=heard?`«${heard}»`:"";tone(900,.08);tone(1200,.1,.1);vcAdd(1);setTimeout(()=>star(id,pts+1),900);}
+    else{b.textContent="🎤 حاول مرّة أخرى";msg.className="vmsg bad";msg.textContent=heard?`👂 سمعتُ: «${heard}» — قريب! 💪`:"👂 لم أسمعك — تكلّم بصوت أعلى 🙂";tone(300,.1);}});},true);
+/* add the button into the builder's «قالها» row (after it is drawn) */
+var _builderViewV=builderView;builderView=function(l){let h=_builderViewV.apply(this,arguments);
+  if(h.includes('class="say" data-say="')&&VA()&&VA().supported){const m=h.match(/data-say="([^"]+)" data-pts="(\d+)"/);if(m)h=h.replace(/<button class="say" data-say=/,`<button class="vbtn" data-vsay="${m[1]}" data-pts="${m[2]}" data-vt="${esc(vText(l.a))}">🎤 ${P("قُلها بصوتك","qulha bi-sawtik")} +⭐</button> <button class="say" data-say=`);}
+  return h;};
+
+/* ---------- 1. the lift by voice ---------- */
+const V_CARD={"واحد":1,"اثنين":2,"اثنان":2,"ثلاثه":3,"اربعه":4,"خمسه":5,"سته":6,"سبعه":7,"ثمانيه":8,"تسعه":9,"عشره":10};
+function vFloorFrom(text){const t=vNorm(text);const d=t.match(/\d+/);if(d){const n=+d[0];if(n>=0&&n<=TOP)return n;}
+  if(/ارضي|الارض/.test(t))return 0;
+  for(let n=TOP;n>=1;n--){const ws=vNorm(FL[n].ar.replace("الطابق ","")).split(" ").map(w=>w.replace(/^ال/,""));if(ws.every(w=>t.split(" ").some(x=>x.replace(/^ال/,"")===w)))return n;}
+  for(const [w,n] of Object.entries(V_CARD))if(t.split(" ").includes(w)&&n<=TOP)return n;return null;}
+function vLiftInject(){if(S.phase!=="inside"||!VA()||!VA().supported)return;const pn=$("panel");if(!pn)return;const kp=pn.querySelector(".keypad");if(!kp||pn.querySelector("#vLift"))return;
+  kp.insertAdjacentHTML("beforebegin",`<div class="tog center"><button class="vbtn" id="vLift">🎤 ${P("قُل الطابق: «الطابق الخامس من فضلك»","qul al-tabiq")}</button></div><div class="vmsg" id="vLiftMsg"></div>`);
+  $("vLift").onclick=()=>{const b=$("vLift"),m=$("vLiftMsg");b.classList.add("on");b.textContent="👂 أسمعك… قُل رقم الطابق";m.textContent="";
+    vListen(["الطابق من فضلك"],(sc,heard,alts,err)=>{b.classList.remove("on");b.textContent="🎤 قُل الطابق مرّة أخرى";
+      if(sc<0&&err!=="no-speech"&&!heard){m.className="vmsg bad";m.textContent=vErrMsg(err);return;}
+      let f=null;for(const h of (alts.length?alts:[heard])){f=vFloorFrom(h);if(f!=null)break;}
+      if(f==null||f===S.pos){m.className="vmsg bad";m.textContent=heard?`👂 سمعتُ: «${heard}» — قُل مثلاً «الطابق الثالث»`:"👂 لم أسمعك — تكلّم بصوت أعلى 🙂";tone(300,.1);return;}
+      m.className="vmsg good";m.textContent=`✅ ${vPraise()} «${heard}» → ${FL[f].ar}`;tone(900,.08);vcAdd(1);addStars(1);setTimeout(()=>{if(S.phase==="inside")pressFloor(f);},700);});};}
+
+/* ---------- 4. voice phone call with a friend ---------- */
+const CALLERS=[{e:"🧒",ar:"سامي",g:"m"},{e:"👧",ar:"ليلى",g:"f"},{e:"👵",ar:"الجدّة",g:"f"},{e:"👨",ar:"العمّ خالد",g:"m"},{e:"🧑‍🚀",ar:"رائد الفضاء نجم",g:"m"}];
+const CALLQ=[
+  [["السلام عليكم! كيف حالك؟","al-salamu ʿalaykum! kayfa haluk?","Hello! How are you?"],["وعليكم السلام، أنا بخير والحمد لله.","أنا بخير، شكراً. وأنت؟"]],
+  [["ماذا تفعل الآن؟","madha tafʿal al-an?","What are you doing now?"],["أنا ألعب في البيت.","أنا في المطبخ.","أنا أدرس العربية."]],
+  [["ماذا أكلتَ اليوم؟","madha akalta al-yawm?","What did you eat today?"],["أكلتُ الأرز والدجاج.","أكلتُ بيتزا.","أكلتُ تفّاحاً وخبزاً."]],
+  [["ما لونك المفضّل؟","ma lawnuka al-mufaddal?","What's your favourite colour?"],["لوني المفضّل الأزرق.","أحبّ اللون الأحمر."]],
+  [["هل تريد أن نلعب معاً غداً؟","hal turid an nalʿaba maʿan ghadan?","Shall we play together tomorrow?"],["نعم، أريد أن نلعب غداً!","نعم، فكرة جميلة!","لا، أنا مشغول غداً."]],
+  [["كيف الجوّ عندكم اليوم؟","kayfa al-jaww ʿindakum al-yawm?","How's the weather where you are?"],["الجوّ حارّ اليوم.","الجوّ جميل ومشمس.","الجوّ بارد قليلاً."]],
+  [["أين أنت الآن؟","ayna anta al-an?","Where are you now?"],["أنا في شقّتي.","أنا في غرفتي.","أنا في السيّارة."]],
+  [["ما لعبتك المفضّلة؟","ma luʿbatuka al-mufaddala?","What's your favourite game?"],["لعبتي المفضّلة كرة القدم.","أحبّ ألعاب الفيديو."]]];
+let CALL=null;
+function startCall(){const c=CALLERS[Math.floor(Math.random()*CALLERS.length)];const qs=[CALLQ[0]].concat(shuffle(CALLQ.slice(1)).slice(0,3));
+  CALL={c,qs,i:-1,ok:0,state:"ring"};tone(800,.3);tone(1000,.3,.4);callDraw();
+  CALL.ringT=setInterval(()=>{if(CALL&&CALL.state==="ring"){tone(800,.25);tone(1000,.25,.35);}},1600);}
+function callEnd(won){const C=CALL;if(!C)return;clearInterval(C.ringT);CALL=null;try{speechSynthesis.cancel();}catch(e){}$("gameBox").hidden=true;
+  if(won){addStars(C.ok>=3?3:2);confetti(40);yay();pop("📞",`مكالمة رائعة مع ${C.c.ar}! أجبتَ ${ar(C.ok)} أسئلة بصوتك`);try{logAct("call",{s:C.ok,ok:[C.c.ar]});}catch(e){}}}
+function callDraw(){const C=CALL;if(!C)return;const o=$("gameBox"),q=C.i>=0?C.qs[C.i]:null;
+  let body="";
+  if(C.state==="ring")body=`<div class="callav ring">📱</div><h3>${C.c.e} ${C.c.ar} ${C.c.g==="f"?"تتّصل":"يتّصل"} بك!</h3><div class="tog center"><button class="big huge" id="callYes" style="background:#43a047;color:#fff">📞 ${P("ردّ: ألو!","rudd: alu!")}</button><button class="big" id="callNo" style="background:#e53935;color:#fff">✖</button></div>
+    <div class="hint" style="color:#cfd8dc">${P("اضغط «ردّ» وقُل «ألو» بصوتك","")}</div>`;
+  else if(C.state==="hello")body=`<div class="callav">${C.c.e}</div><h3>${C.c.ar}</h3><div class="tog center"><button class="vbtn on" style="font-size:1.2rem;padding:12px 20px">👂 ${P("قُل: «ألو!»","qul: alu!")}</button></div>`;
+  else if(C.state==="done")body=`<div class="callav">${C.c.e}</div><div class="callq"><div class="ar big">${P("مع السلامة! كان كلامك جميلاً 😊","maʿa al-salama!")}</div></div><div class="tog center"><button class="big huge" id="callBye">👋 ${P("مع السلامة","maʿa al-salama")}</button></div>`;
+  else body=`<div class="callav">${C.c.e}</div><div><small>${C.c.ar} · ${ar(C.i+1)}/${ar(C.qs.length)}</small></div>
+    <div class="callq"><div class="ar big">${q[0][0]}</div>${S.tr?`<div class="tr">${q[0][1]}</div>`:""}<div class="en" style="display:block">${q[0][2]}</div><button class="small" id="callRep">🔊</button></div>
+    <div class="hint" style="color:#fff">${P("أجب بصوتك بجملة كاملة. أمثلة:","ajib bi-sawtik")}</div><div class="callsug">${q[1].map(x=>`<span>${x}</span>`).join("")}</div>
+    <div class="tog center"><button class="vbtn ${C.state==="listen"?"on":""}" id="callMic" style="font-size:1.2rem;padding:12px 20px">${C.state==="listen"?"👂 أسمعك…":"🎤 اضغط وأجب"}</button></div><div class="vmsg ${C.mcls||""}" style="color:${C.mcls==="bad"?"#ffab91":"#b9f6ca"}">${C.msg||""}</div>
+    <div class="tog center"><button class="small" id="callSkip">${P("تخطَّ السؤال","takhatta")}</button></div>`;
+  o.innerHTML=`<div class="homecard callcard"><div class="homehead"><h2>📞 ${P("مكالمة","mukalama")}</h2><button id="callX">✕</button></div>${body}</div>`;o.hidden=false;
+  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f;};
+  on("callX",()=>callEnd(false));on("callNo",()=>callEnd(false));on("callBye",()=>callEnd(true));
+  on("callYes",()=>{clearInterval(C.ringT);C.state="hello";callDraw();
+    vListen(["ألو","السلام عليكم","مرحبا"],(sc,heard)=>{if(CALL!==C)return;C.msg=heard?`✅ «${heard}»`:"";C.mcls="good";if(heard)vcAdd(1);C.i=-1;callNext();});});
+  on("callRep",()=>hwSpeak(q[0][0]));
+  on("callSkip",()=>{C.msg="";callNext();});
+  on("callMic",()=>{if(C.state==="listen")return;C.state="listen";C.msg="";callDraw();
+    vListen(q[1],(sc,heard,alts,err)=>{if(CALL!==C)return;C.state="ask";
+      if(sc<0&&!heard){C.msg=vErrMsg(err);C.mcls="bad";callDraw();return;}
+      const words=vNorm(heard).split(" ").filter(w=>w.length>1).length;
+      if(sc>=.4||words>=2){C.ok++;vcAdd(1);C.msg=`✅ ${vPraise()} «${heard}»`;C.mcls="good";tone(900,.08);tone(1200,.1,.1);callDraw();setTimeout(()=>{if(CALL===C)callNext();},1400);}
+      else{C.msg=heard?`👂 سمعتُ: «${heard}» — قُل جملة أطول قليلاً 💪`:"👂 لم أسمعك — تكلّم بصوت أعلى 🙂";C.mcls="bad";tone(300,.1);callDraw();}});});}
+function callNext(){const C=CALL;if(!C)return;C.i++;if(C.i>=C.qs.length){C.state="done";callDraw();hwSpeak("مع السلامة! كان كلامك جميلاً");return;}C.state="ask";callDraw();setTimeout(()=>hwSpeak(C.qs[C.i][0][0]),300);}
+/* a friend sometimes calls while you're in your apartment */
+setInterval(()=>{try{if(S.phase==="myhome"&&!CALL&&!MON&&$("gameBox").hidden&&$("advBox").hidden&&VA()&&VA().supported&&Date.now()-(window.__vcLastCall||0)>6*60*1000&&Math.random()<.35){window.__vcLastCall=Date.now();startCall();}}catch(e){}},45000);
+
+/* ---------- 7. speed challenge: beat the talking monster — say 5 sentences before time runs out ---------- */
+const MON_LINES=[["أنا أحبّ العربية.","ana uhibbu al-ʿarabiyya."],["صباح الخير!","sabah al-khayr!"],["اسمي إبراهيم.","ismi ibrahim."],["أنا في المطبخ.","ana fi al-matbakh."],["أريد ماء من فضلك.","uridu ma' min fadlak."],["السيّارة زرقاء.","al-sayyara zarqa'."],["أين المصعد؟","ayna al-misʿad?"],["الطابق الخامس من فضلك.","al-tabiq al-khamis min fadlak."],["شكراً جزيلاً!","shukran jazilan!"],["أنا جائع جداً.","ana ja'iʿ jiddan."],["هذا بيتي.","hadha bayti."],["أين القطّة؟","ayna al-qitta?"],["الجوّ جميل اليوم.","al-jaww jamil al-yawm."],["أنا أشرب الحليب.","ana ashrabu al-halib."],["افتح الباب من فضلك.","iftah al-bab min fadlak."],["مع السلامة!","maʿa al-salama!"]];
+const MONS=["👾","🐉","🤖","👹","🦖","👻"];
+let MON=null;
+function startMonster(){const name=PL_INFO[CUR].name;const lines=shuffle(MON_LINES.map(l=>[l[0].replace("إبراهيم",name),l[1]])).slice(0,8);
+  MON={e:MONS[Math.floor(Math.random()*MONS.length)],hp:5,i:0,lines,t:45,state:"intro",msg:"",hit:false};monDraw();}
+function monEnd(win){const M=MON;if(!M)return;clearInterval(M.iv);M.state=win?"win":"lose";M.listen=false;monDraw();
+  if(win){addStars(3);confetti(70);yay();try{logAct("monster",{s:3});}catch(e){}}else tone(200,.4);}
+function monListen(){const M=MON;if(!M||M.state!=="play"||M.listen)return;M.listen=true;monDraw();const line=M.lines[M.i%M.lines.length][0];
+  vListen(line,(sc,heard,alts,err)=>{if(MON!==M)return;M.listen=false;if(M.state!=="play")return;
+    if(sc<0&&!heard&&err!=="no-speech"){M.msg=vErrMsg(err);monDraw();return;}
+    if(sc>=.5){M.hp--;M.i++;M.hit=true;vcAdd(1);M.msg=`💥 ${vPraise()}`;tone(500,.06);tone(900,.1,.06);monDraw();setTimeout(()=>{if(MON===M){M.hit=false;if(M.hp<=0)monEnd(true);else{monDraw();monListen();}}},600);}
+    else{M.msg=heard?`👂 «${heard}» — مرّة أخرى!`:"👂 بصوت أعلى!";monDraw();setTimeout(()=>monListen(),400);}});}
+function monDraw(){const M=MON;if(!M)return;const o=$("gameBox"),line=M.lines[M.i%M.lines.length];let body="";
+  if(M.state==="intro")body=`<div class="monster">${M.e}</div><h3>${P("وحش الكلام يهاجم!","wahsh al-kalam yuhajim!")}</h3><div class="hint">${P("قُل ٥ جمل صحيحة بصوتك قبل أن ينتهي الوقت لتهزمه! الميكروفون يسمعك طوال اللعبة.","")}</div>
+    <div class="tog center"><button class="big huge" id="monGo">⚔️ ${P("ابدأ!","ibda'!")}</button></div>`;
+  else if(M.state==="win")body=`<div class="monster">🏆</div><h3>${P("هزمتَ الوحش بصوتك! 🎉","hazamta al-wahsh!")}</h3><div class="win center">+٣ ⭐</div><div class="tog center"><button class="big" id="monAgain">🔁 ${P("مرّة أخرى","marra ukhra")}</button><button class="big huge" id="monClose">✓</button></div>`;
+  else if(M.state==="lose")body=`<div class="monster">${M.e}💨</div><h3>${P("هرب الوحش! كدتَ تهزمه 💪","haraba al-wahsh!")}</h3><div class="hint">${P(`ضربته ${ar(5-M.hp)} مرّات`,"")}</div><div class="tog center"><button class="big huge" id="monAgain">🔁 ${P("حاول مرّة أخرى","hawil marra ukhra")}</button><button class="big" id="monClose">✕</button></div>`;
+  else body=`<div class="monhp">${"❤️".repeat(M.hp)}${"🖤".repeat(5-M.hp)}</div><div class="monster ${M.hit?"hit":""}">${M.e}</div>
+    <div class="montime"><i style="width:${M.t/45*100}%"></i></div><div><small>⏱️ ${ar(Math.ceil(M.t))}</small></div>
+    <div class="monline">${line[0]}</div>${S.tr?`<div class="tr">${line[1]}</div>`:""}
+    <div class="tog center"><button class="vbtn ${M.listen?"on":""}" id="monMic">${M.listen?"👂 قُلها الآن!":"🎤 اضغط وقُلها"}</button><button class="small" id="monSkip">${P("جملة أخرى","jumla ukhra")}</button><button class="small" id="monHear">🔊</button></div>
+    <div class="vmsg">${M.msg||""}</div>`;
+  o.innerHTML=`<div class="homecard moncard"><div class="homehead"><h2>👾 ${P("وحش الكلام","wahsh al-kalam")}</h2><button id="monX">✕</button></div>${body}</div>`;o.hidden=false;
+  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f;};
+  on("monX",()=>{if(MON)clearInterval(MON.iv);MON=null;try{speechSynthesis.cancel();}catch(e){}o.hidden=true;});on("monClose",()=>{MON=null;o.hidden=true;});on("monAgain",()=>startMonster());
+  on("monGo",()=>{M.state="play";M.t=45;M.iv=setInterval(()=>{if(MON!==M){clearInterval(M.iv);return;}M.t-=.25;const bar=o.querySelector(".montime i");if(bar)bar.style.width=(M.t/45*100)+"%";const sm=o.querySelector(".montime+div small");if(sm)sm.textContent="⏱️ "+ar(Math.ceil(Math.max(0,M.t)));if(M.t<=0)monEnd(false);},250);monDraw();monListen();});
+  on("monMic",()=>monListen());on("monSkip",()=>{M.i++;M.msg="";monDraw();});on("monHear",()=>hwSpeak(line[0]));}
+
+/* adventures menu: add the two new games */
+var _openAdvV=openAdv;openAdv=function(){_openAdvV.apply(this,arguments);const g=$("advBox").querySelector(".advgrid");if(!g||g.querySelector('[data-adv="call"]'))return;
+  g.insertAdjacentHTML("afterbegin",`<button class="advc" data-adv="call"><span class="ae">📞</span><b>${P("مكالمة مع صديق","mukalama maʿa sadiq")}</b><small>أجب على الأسئلة بصوتك</small></button>
+    <button class="advc" data-adv="monster"><span class="ae">👾</span><b>${P("وحش الكلام","wahsh al-kalam")}</b><small>٥ جمل بصوتك لتهزمه!</small></button>`);
+  g.querySelector('[data-adv="call"]').onclick=e=>{e.stopPropagation();$("advBox").hidden=true;startCall();};
+  g.querySelector('[data-adv="monster"]').onclick=e=>{e.stopPropagation();$("advBox").hidden=true;startMonster();};};
+if(typeof ACT_LBL==="object"){ACT_LBL.call=["📞","مكالمة صوتية"];ACT_LBL.monster=["👾","وحش الكلام"];}
 </script>
 <script type="module">
 /* ================= 🧊 3D building: lobby, lifts, cab buttons, floor corridor with doors & bells =================

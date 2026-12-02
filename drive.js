@@ -222,7 +222,7 @@ function open(o){addCss();
       if(best.sc>=.5){t.hit=best.hit||op.ar.split(" ").map(()=>true);passStep(true);return;}
       t.hit=best.hit;t.msg=bestH?`👂 سمعتُ: «${bestH}» — قريب! جرّب مرّة أخرى 💪`:"👂 لم أسمعك جيّداً — تكلّم بصوت أعلى قليلاً 🙂";tone(300,.1);drawTalk();});}
   function passStep(byVoice){const t=talk,st=t.steps[t.i];if(st.pick&&st.pick[t.ch])foodOrder.push(st.pick[t.ch]);
-    if(byVoice){spoken++;stars++;const p=PRAISE[(t.i+spoken)%PRAISE.length];t.msg=`${p[0]} <small>${p[1]}${t.heard?" · «"+t.heard+"»":""}</small>`;tone(900,.08);tone(1200,.1,.1);}else t.msg="👍";
+    if(byVoice){spoken++;stars++;try{window.onArSpoke&&window.onArSpoke();}catch(e){}const p=PRAISE[(t.i+spoken)%PRAISE.length];t.msg=`${p[0]} <small>${p[1]}${t.heard?" · «"+t.heard+"»":""}</small>`;tone(900,.08);tone(1200,.1,.1);}else t.msg="👍";
     t.state="good";drawTalk();
     setTimeout(()=>{if(talk!==t)return;t.i++;if(t.i<t.steps.length){stepEnter();return;}endTalk();},byVoice?1300:600);}
   function endTalk(){const k=talk.kind;talk=null;talkEl.hidden=true;phase="drive";tone(600,.08);tone(900,.1,.1);
