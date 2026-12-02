@@ -595,8 +595,10 @@ function open(o){addCss();
       /* chase camera */
       const walking=phase!=="drive",deck=m.kind==="deck",dist=walking?62:deck?92:118,hgt=walking?34:deck?44:58;
       const fx=Math.sin(me.h),fz=-Math.cos(me.h),sh=bump>0?Math.sin(bump*50)*3:0;
-      const tx=me.x-fx*dist+sh,tz=me.y-fz*dist;
-      if(camSnap){cp.set(tx,hgt,tz);camSnap=false;}else{cp.x+=(tx-cp.x)*.12;cp.y+=(hgt-cp.y)*.12;cp.z+=(tz-cp.z)*.12;}
+      /* don't put the camera inside a building/wall: come closer instead */
+      let dd=dist;if(m.kind==="world")for(let k=14;k<=dist;k+=8){if(hitAt(me.x-fx*k,me.y-fz*k,8)){dd=Math.max(18,k-12);break;}}
+      const hh=hgt*(.55+.45*dd/dist),tx=me.x-fx*dd+sh,tz=me.y-fz*dd;
+      if(camSnap){cp.set(tx,hh,tz);camSnap=false;}else{const k=dd<dist?.35:.12;cp.x+=(tx-cp.x)*k;cp.y+=(hh-cp.y)*k;cp.z+=(tz-cp.z)*k;}
       cam.position.copy(cp);lk.set(me.x+fx*(walking?30:55),walking?14:10,me.y+fz*(walking?30:55));cam.lookAt(lk);
       ren.render(scene,cam);}
     return {ok:true,draw};}
