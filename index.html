@@ -4690,7 +4690,7 @@ function scBarber(){
     ],winMsg:()=>P("شكلك رائع! ✨ وتعلّمتَ: نعيماً ← أنعم الله عليك","")});
 }
 /* ---------- 🍽️ restaurant ---------- */
-var MENU_M=[{e:"🍔",ar:"برجر",tr:"burgir",p:12},{e:"🍕",ar:"بيتزا",tr:"bitza",p:15},{e:"🍗",ar:"دجاج مشويّ",tr:"dajaj mashwi",p:18},{e:"🥙",ar:"شاورما",tr:"shawarma",p:9},{e:"🍝",ar:"معكرونة",tr:"maʿkaruna",p:14},{e:"🍚",ar:"كبسة",tr:"kabsa",p:20}];
+var MENU_M=[{e:"🍚",ar:"كبسة دجاج",tr:"kabsat dajaj",p:22},{e:"🍛",ar:"مندي لحم",tr:"mandi lahm",p:30},{e:"🍚",ar:"رز بخاري",tr:"ruzz bukhari",p:20},{e:"🍛",ar:"برياني",tr:"biryani",p:24},{e:"🍚",ar:"مضغوط دجاج",tr:"madghut dajaj",p:21},{e:"🍲",ar:"مقلوبة",tr:"maqluba",p:25},{e:"🍚",ar:"رز بالخضار",tr:"ruzz bil-khudar",p:15}];
 var MENU_D=[{e:"🧃",ar:"عصير برتقال",tr:"ʿasir burtuqal",p:4},{e:"🍋",ar:"عصير ليمون",tr:"ʿasir laymun",p:5},{e:"🥛",ar:"لبن",tr:"laban",p:3},{e:"💧",ar:"ماء",tr:"ma'",p:1}];
 function scRestaurant(){
   const ms=lshuf(MENU_M),ds=lshuf(MENU_D),m=ms[0],d=ds[0],tot=m.p+d.p,ord=(a,b)=>LT(`أريد ${a.ar} و${b.ar} من فضلك.`,`uridu ${a.tr} wa ${b.tr} min fadlik.`);
