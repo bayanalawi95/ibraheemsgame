@@ -207,13 +207,14 @@ function open(o){addCss();
   /* controls */
   const KD=e=>{const t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"))return;const c=e.code;let u=true;
     if(mode==="talk"){if((c==="Space"||c==="Enter")&&!e.repeat){micPress();e.preventDefault();}return;}
+    if(mode==="sit"){if(["KeyW","ArrowUp","KeyS","ArrowDown","KeyE","Enter"].includes(c)&&!e.repeat){standUp();e.preventDefault();}return;}
     if(mode!=="walk")return;
     if(c==="KeyW"||c==="ArrowUp")keys.f=1;else if(c==="KeyS"||c==="ArrowDown")keys.b=1;else if(c==="KeyA"||c==="ArrowLeft")keys.l=1;else if(c==="KeyD"||c==="ArrowRight")keys.r=1;else if((c==="KeyE"||c==="Enter")&&!e.repeat)use();else u=false;if(u)e.preventDefault();};
   const KU=e=>{const c=e.code;if(c==="KeyW"||c==="ArrowUp")keys.f=0;if(c==="KeyS"||c==="ArrowDown")keys.b=0;if(c==="KeyA"||c==="ArrowLeft")keys.l=0;if(c==="KeyD"||c==="ArrowRight")keys.r=0;};
   addEventListener("keydown",KD);addEventListener("keyup",KU);
-  el.querySelectorAll(".p3ctl button").forEach(b=>{const k=b.dataset.k;if("flbr".includes(k)){const on=e=>{e.preventDefault();keys[k]=1;b.classList.add("down");},off=()=>{keys[k]=0;b.classList.remove("down");};b.addEventListener("pointerdown",on);b.addEventListener("pointerup",off);b.addEventListener("pointerleave",off);b.addEventListener("pointercancel",off);}
+  el.querySelectorAll(".p3ctl button").forEach(b=>{const k=b.dataset.k;if("flbr".includes(k)){const on=e=>{e.preventDefault();if(mode==="sit"){standUp();return;}keys[k]=1;b.classList.add("down");},off=()=>{keys[k]=0;b.classList.remove("down");};b.addEventListener("pointerdown",on);b.addEventListener("pointerup",off);b.addEventListener("pointerleave",off);b.addEventListener("pointercancel",off);}
     else b.onclick=()=>{if(k==="t")use();if(k==="x")askExit();};});
-  let drag=null;cv.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,moved:0};});addEventListener("pointermove",e=>{if(!drag||mode!=="walk")return;const dx=e.clientX-drag.x;drag.x=e.clientX;drag.moved+=Math.abs(dx);P.yaw-=dx*.006;});
+  let drag=null;cv.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,moved:0};});addEventListener("pointermove",e=>{if(!drag||(mode!=="walk"&&mode!=="sit"))return;const dx=e.clientX-drag.x;drag.x=e.clientX;drag.moved+=Math.abs(dx);P.yaw-=dx*.006;});
   addEventListener("pointerup",PU);function PU(e){if(drag&&drag.moved<6&&mode==="walk"&&e.target===cv)clickAt(e);drag=null;}
   prEl.onclick=()=>use();
   /* ---------- 3D ---------- */
@@ -235,7 +236,7 @@ function open(o){addCss();
   /* a wall side with an optional door gap in the middle */
   function side(ax,c,a,b,gap,F){if(!gap){ax==="x"?wallSeg(a,c,b,c,F):wallSeg(c,a,c,b,F);return;}const m=(a+b)/2,g=gap/2;
     if(ax==="x"){wallSeg(a,c,m-g,c,F);wallSeg(m+g,c,b,c,F);box(gap,.5,.18,F.wallM,m,2.95,c);}else{wallSeg(c,a,c,m-g,F);wallSeg(c,m+g,c,b,F);box(.18,.5,gap,F.wallM,c,2.95,m);}}
-  function buildFloor(n,first){fi=n;const F=Object.assign({},P0.floors[n]);if(R.grp){R.scene.remove(R.grp);}R.grp=new T.Group();R.scene.add(R.grp);R.solids=[];R.clicks=[];R.npcs=[];R.objs=[];R.lift=null;
+  function buildFloor(n,first){fi=n;const F=Object.assign({},P0.floors[n]);if(R.grp){R.scene.remove(R.grp);}R.grp=new T.Group();R.scene.add(R.grp);R.solids=[];R.clicks=[];R.npcs=[];R.objs=[];R.seats=[];R.lift=null;
     const W=F.w,D=F.d;F.wallM=mat(F.wall||"#eeeeee");
     R.scene.background=new T.Color(F.out?"#90caf9":"#263238");R.scene.fog=F.out?new T.Fog("#90caf9",30,90):null;
     flat(W+(F.out?60:0),D+(F.out?60:0),F.floor,0,0,0);
@@ -266,8 +267,8 @@ function open(o){addCss();
     else if(k==="sign")sign(p[1],p[2],p[3],p[4],p[5],p[6]);
     else if(k==="carpet")flat(p[3],p[4],p[5],p[1],p[2],.01);
     else if(k==="rows"){for(let z=p[2]-p[4]/2+1.2;z<p[2]+p[4]/2;z+=1.4)flat(p[3],.06,"#a5d6a7",p[1],z,.02);}
-    else if(k==="chairs"){for(let i=0;i<p[3];i++){const x=p[1]-(p[3]-1)*.35+i*.7;box(.5,.45,.5,"#5c6bc0",x,.22,p[2],true);box(.5,.5,.08,"#3949ab",x,.7,p[2]+(p[4]?-.22:.22));}}
-    else if(k==="table"){box(1.4,.75,1,"#8d6e63",p[1],.375,p[2],true);[[-1,0],[1,0]].forEach(([a])=>box(.45,.45,.45,"#6d4c41",p[1]+a*1,.22,p[2],true));}
+    else if(k==="chairs"){for(let i=0;i<p[3];i++){const x=p[1]-(p[3]-1)*.35+i*.7;box(.5,.45,.5,"#5c6bc0",x,.22,p[2],true);box(.5,.5,.08,"#3949ab",x,.7,p[2]+(p[4]?-.22:.22));R.seats.push({x,z:p[2],yaw:p[4]?Math.PI:0});}}
+    else if(k==="table"){box(1.4,.75,1,"#8d6e63",p[1],.375,p[2],true);[[-1,0],[1,0]].forEach(([a])=>{box(.45,.45,.45,"#6d4c41",p[1]+a*1,.22,p[2],true);R.seats.push({x:p[1]+a*1,z:p[2],yaw:a<0?-Math.PI/2:Math.PI/2});});}
     else if(k==="desk"){box(1.6,.75,.8,"#90a4ae",p[1],.375,p[2],true);const s=sprite(emoTex("💻"),.5,.5);s.position.set(p[1],1,p[2]);R.grp.add(s);box(.5,.5,.5,"#37474f",p[1],.25,p[2]+.7,true);}
     else if(k==="bed")bed3d(p[1],p[2],p[3]);
     else if(k==="tree"){const tr=new T.Mesh(new T.CylinderGeometry(.2,.28,2.2,8),mat("#6d4c41"));tr.position.set(p[1],1.1,p[2]);R.grp.add(tr);const fo=new T.Mesh(new T.SphereGeometry(1.4,14,10),mat("#2e7d32"));fo.position.set(p[1],2.8,p[2]);R.grp.add(fo);R.solids.push({x1:p[1]-.4,x2:p[1]+.4,z1:p[2]-.4,z2:p[2]+.4});}
@@ -317,10 +318,15 @@ function open(o){addCss();
     near=null;let best=3.3;const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);
     R.npcs.forEach(nn=>{const dx=nn.x-P.x,dz=nn.z-P.z,d=Math.hypot(dx,dz);if(d<best&&(dx*fx+dz*fz)/d>.5){best=d;near={t:"npc",id:nn.id,name:nn.name,e:nn.e};}});
     R.objs.forEach(ob=>{const dx=ob.x-P.x,dz=ob.z-P.z,d=Math.hypot(dx,dz);if(d<best&&(dx*fx+dz*fz)/d>.3){best=d;near={t:"obj",id:ob.id,name:ob.label,e:""};}});
+    if(!near&&R.seats){let bs=1.5;R.seats.forEach(st=>{const d=Math.hypot(st.x-P.x,st.z-P.z);if(d<bs){bs=d;near={t:"seat",seat:st};}});}
     if(!near&&R.exit&&Math.hypot(P.x-R.exit.x,P.z-R.exit.z)<1.6)near={t:"exit"};
-    const pr=near?(near.t==="npc"?`💬 كلّم ${near.name} ${near.e}<small>Press E or tap to talk</small>`:near.t==="obj"?`👆 ${near.name}<small>Press E or tap</small>`:`🚪 اخرج إلى السيّارة<small>Press E to leave</small>`):"";
+    const pr=near?(near.t==="npc"?`💬 كلّم ${near.name} ${near.e}<small>Press E or tap to talk</small>`:near.t==="obj"?`👆 ${near.name}<small>Press E or tap</small>`:near.t==="seat"?`🪑 اجلس على الكرسي<small>Press E to sit</small>`:`🚪 اخرج إلى السيّارة<small>Press E to leave</small>`):"";
     if(prEl.innerHTML!==pr)prEl.innerHTML=pr;prEl.hidden=!pr;}
-  function use(){if(mode!=="walk")return;if(!near)return;if(near.t==="npc")startTalk(near.id);else if(near.t==="obj")useObj(near.id);else askExit();}
+  function use(){if(mode==="sit"){standUp();return;}if(mode!=="walk")return;if(!near)return;if(near.t==="seat"){sitDown(near.seat);return;}if(near.t==="npc")startTalk(near.id);else if(near.t==="obj")useObj(near.id);else askExit();}
+  let sitFrom=null;const SIT_MSG=[["🪑 جلستَ على الكرسي. قُل: «أنا أنتظر دوري.»","You sat down. Say: I'm waiting for my turn."],["🪑 جلستَ. استرح قليلاً 😌","You sat down. Have a rest."]];
+  function sitDown(st){sitFrom={x:P.x,z:P.z};mode="sit";keys={};P.x=st.x;P.z=st.z;P.yaw=st.yaw;tone(500,.06);const m=SIT_MSG[place==="doctor"?0:1];say(m[0],m[1]+" — press E or ⬆️ to stand up",4000);
+    prEl.innerHTML=`🧍 قُم<small>Press E to stand up</small>`;prEl.hidden=false;}
+  function standUp(){if(mode!=="sit")return;mode="walk";if(sitFrom){P.x=sitFrom.x;P.z=sitFrom.z;}sitFrom=null;tone(700,.05);}
   function clickAt(e){if(!R)return;const r=cv.getBoundingClientRect(),v=new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),ray=new T.Raycaster();ray.setFromCamera(v,R.cam);ray.far=6;
     const h=ray.intersectObjects(R.clicks,false)[0];if(!h)return;const u=h.object.userData;if(u.npc)startTalk(u.npc);else if(u.obj)useObj(u.obj);else if(u.prod)buy(u.prod,h.object);}
   function buy(pr,s){const g=curGoal();const n=bag.reduce((a,x)=>a+x.q,0);if(n>=8){say("🧺 السلّة ممتلئة! اذهب إلى الكاشيرة 💳","Basket full — go to the cashier");return;}
@@ -377,7 +383,7 @@ function open(o){addCss();
   let last=performance.now(),bob=0;
   function loop(now){if(done)return;if(!el.isConnected){cleanup();return;}const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);
     const cw=cv.clientWidth|0,ch=cv.clientHeight|0,pr=R.ren.getPixelRatio();if(cw&&ch&&(cv.width!==Math.round(cw*pr)||cv.height!==Math.round(ch*pr))){R.ren.setSize(cw,ch,false);R.cam.aspect=cw/ch;R.cam.updateProjectionMatrix();}
-    if(mode==="walk"&&(keys.f||keys.b))bob+=dt*9;R.cam.position.set(P.x,1.6+Math.sin(bob)*.03,P.z);R.cam.rotation.y=P.yaw;R.cam.rotation.x=-.05;
+    if(mode==="walk"&&(keys.f||keys.b))bob+=dt*9;R.cam.position.set(P.x,(mode==="sit"?1.12:1.6)+Math.sin(bob)*.03,P.z);R.cam.rotation.y=P.yaw;R.cam.rotation.x=-.05;
     R.npcs.forEach((nn,i)=>{const dx=P.x-nn.x,dz=P.z-nn.z,d=Math.hypot(dx,dz);if(d<7){const want=Math.atan2(-dx,-dz);let df=want-nn.s.rotation.y;while(df>Math.PI)df-=2*Math.PI;while(df<-Math.PI)df+=2*Math.PI;nn.s.rotation.y+=df*Math.min(1,dt*4);}
       nn.s.position.y=Math.sin(now/700+i)*.01;const A2=nn.s.userData.arms;if(A2){const tk=talk&&talk.id===nn.id;A2[1].rotation.x=tk?Math.sin(now/180)*.5-.3:Math.sin(now/900+i)*.06;A2[0].rotation.x=-Math.sin(now/900+i)*.06;}});
     if(performance.now()>msgT)msgEl.hidden=true;R.ren.render(R.scene,R.cam);requestAnimationFrame(loop);}
