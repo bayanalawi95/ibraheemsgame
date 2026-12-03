@@ -5811,7 +5811,7 @@ function rptBind(o){const r=RPT,on=(id,f)=>{const e=o.querySelector("#"+id);if(e
   on("rptRec",async()=>{keep();if(HWV.recKey==="rpt"){HWV.msg="⏳ Saving…";hwDraw();try{r.aud=await hwRecStop();HWV.msg="✅ Saved! Listen ▶️";vcAdd&&vcAdd(1);}catch(e){HWV.msg="⚠️ Couldn't save — check the internet and try again.";}HWV.recKey=null;hwDraw();return;}
     if(HWR)return;HWV.recSec=0;HWV.msg="";try{await hwRecStart(30,s=>{HWV.recSec=s;const bb=o.querySelector("#rptRec");if(bb)bb.textContent=`⏹ Stop & save ${ar(s)}`;},()=>{const bb=o.querySelector("#rptRec");if(bb)bb.click();});HWV.recKey="rpt";}catch(e){HWV.msg="🎤 Allow the microphone (address bar) and try again.";}hwDraw();});
   on("rptSend",()=>{keep();if(!r.rate)return;const rep={id:"rp"+newId(),ts:Date.now(),from:CUR,rate:r.rate,like:r.like,likeTxt:r.likeTxt.trim().slice(0,300),dislike:r.dislike,dislikeTxt:r.dislikeTxt.trim().slice(0,300),next:r.next.trim().slice(0,300),aud:r.aud};
-    sendChat(RPT_TAG+JSON.stringify(rep),CUR,HW_TEACHER);const L=PL[CUR].rptSent=PL[CUR].rptSent||[];L.push({id:rep.id,ts:rep.ts});if(L.length>30)L.splice(0,L.length-30);saveHome();
+    sendChat(RPT_TAG+JSON.stringify(rep),CUR,HW_TEACHER);const L=PL[CUR].rptSent=PL[CUR].rptSent||[];L.push(rep);if(L.length>15)L.splice(0,L.length-15);saveHome();
     addStars(1);yay();confetti(30);pop("📝","Report sent to Teacher Bayan! Thank you 🌟");RPT=null;HWV.view="list";HWV.msg="";hwDraw();});}
 /* student window: a report button on top of the homework list */
 var _hwSH=hwStudentHtml;hwStudentHtml=function(){if(HWV.view==="report")return rptHtml();let h=_hwSH.apply(this,arguments);
@@ -5843,6 +5843,24 @@ var _hwTB=hwTeacherBind;hwTeacherBind=function(o){const on=(id,f)=>{const e=o.qu
 (function(){const st=document.createElement("style");st.textContent=`.rptrate{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0}.rptrate button{border:2px solid #e0e0e0;background:#fff;border-radius:14px;padding:6px 2px;cursor:pointer;font:inherit;font-weight:800;font-size:.85rem}.rptrate button span{display:block;font-size:2rem}.rptrate button small{display:block;color:#78909c;font-size:.7rem}.rptrate button.on{border-color:#ff9800!important;background:#fff3e0!important;color:#e65100!important;transform:scale(1.05)}
   .rptchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.rptchips button{border:2px solid #e0e0e0;background:#fff;border-radius:12px;padding:5px 9px;cursor:pointer;font:inherit;font-weight:800;font-size:.9rem;direction:ltr}.rptchips button small{display:block;color:#78909c;font-size:.7rem;font-weight:700}.rptchips button.on{border-color:#43a047!important;background:#e8f5e9!important;color:#1b5e20!important}
   .rpt{direction:ltr;text-align:left}.rpt input{direction:auto}.rptpill{display:inline-block;background:#e3f2fd;border-radius:10px;padding:2px 8px;margin:2px;font-weight:700;direction:ltr}`;document.head.appendChild(st);})();
+
+/* ---------- homework & reports sync through the players' own saves (survives «clear chat») ----------
+   teacher's save holds the homework + grades (PL.by.hwT); each student's save holds his answers (PL[x].hw) and reports (PL[x].rptSent). */
+let _hwRowT=0;
+function hwRowSync(){const me=PL[CUR];if(!me)return;let ch=false,news=[];
+  if(!isTeacher()){const T=(PL[HW_TEACHER]&&PL[HW_TEACHER].hwT)||[];const L=me.hw=me.hw||[];
+    T.filter(h=>h&&h.to===CUR&&h.id).forEach(h=>{let x=L.find(y=>y.id===h.id);
+      if(!x){x=Object.assign(JSON.parse(JSON.stringify(h)),{ans:{},sub:null,grade:null});L.push(x);if(L.length>12)L.splice(0,L.length-12);ch=true;news.push("h");}
+      if(h.grade&&!x.grade){x.grade={stars:+h.grade.stars||0,note:String(h.grade.note||"").slice(0,400),ts:Date.now()};if(x.grade.stars)addStars(x.grade.stars);ch=true;news.push("g");}});}
+  else{const T=me.hwT||[];hwStudents().forEach(st=>{const L=(PL[st]&&PL[st].hw)||[];
+      T.filter(h=>h.to===st).forEach(h=>{const a=L.find(y=>y.id===h.id);if(a&&a.sub&&!h.sub){h.ans=a.ans||{};h.sub=a.sub;ch=true;news.push("a:"+st);}});
+      const R=me.reports=me.reports||[];((PL[st]&&PL[st].rptSent)||[]).forEach(r=>{if(r&&r.rate&&!R.some(x=>x.id===r.id)){R.push(Object.assign(JSON.parse(JSON.stringify(r)),{from:st,seen:false}));if(R.length>40)R.splice(0,R.length-40);ch=true;news.push("r");}});});}
+  if(ch){saveHome();hwBadge();
+    if(news.includes("h"))pop("📚","واجب جديد من بيان! اضغط «📚 واجبي»");else if(news.includes("g"))pop("⭐","بيان صحّحت واجبك! افتح «📚 واجبي»");
+    else if(news.includes("r"))pop("📝","وصلكِ تقرير درس جديد! افتحي «📚 الواجبات»");else{const a=news.find(x=>x.startsWith("a:"));if(a)pop("📚",`${PL_INFO[a.slice(2)].name} سلّم الواجب! افتح «📚 الواجبات»`);}
+    if(HWV.open)hwDraw();}}
+var _renderHWS=render;render=function(){const r=_renderHWS.apply(this,arguments);if(Date.now()-_hwRowT>1500){_hwRowT=Date.now();try{hwRowSync();}catch(e){console.warn(e);}}return r;};
+setTimeout(()=>{try{hwRowSync();}catch(e){}},3000);setInterval(()=>{try{hwRowSync();}catch(e){}},20000);
 </script>
 <script type="module">
 /* ================= 🧊 3D building: lobby, lifts, cab buttons, floor corridor with doors & bells =================
