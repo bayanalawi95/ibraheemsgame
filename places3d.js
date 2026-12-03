@@ -49,7 +49,7 @@ const LIFT=(x,z,door)=>({x,z,w:2.4,d:2.4,door:door||"e",label:"🛗 المصعد
 function PLACES(){return {
   doctor:{name:"🏥 مستشفى المدينة",floors:[
     {name:"الاستقبال",w:22,d:18,floor:"#eceff1",wall:"#e0f2f1",rooms:[{x:7.5,z:-5.5,w:6,d:6,door:"w",label:"💊 الصيدليّة"},LIFT(-9.3,-6.8),{x:-8.6,z:1.5,w:3.8,d:4,door:"e",label:"🚻 دورة المياه"}],
-      props:[["box",0,-3,4.6,1,1.1,"#90a4ae"],["sign","🛎️ الاستقبال",0,-3.55,0,1.7,"#00796b"],["sign","🏥 مستشفى المدينة",0,-8.9,0,2.5,"#00695c"],["chairs",3.2,3,5,Math.PI],["chairs",3.2,5,5,Math.PI],["emo","🪴",-3,-8.3,1.2],["emo","🪴",10,8.2,1.2],["emo","📺",-4,-8.85,1.1,2.2],["emo","🚰",-5.5,-8.4,.9],["box",9,-7.4,4,.8,1.1,"#80cbc4"]],
+      props:[["box",0,-3,4.6,1,1.1,"#90a4ae"],["sign","🛎️ الاستقبال",0,-5.2,0,2.7,"#00796b"],["sign","🏥 مستشفى المدينة",0,-8.9,0,2.5,"#00695c"],["chairs",3.2,3,5,Math.PI],["chairs",3.2,5,5,Math.PI],["emo","🪴",-3,-8.3,1.2],["emo","🪴",10,8.2,1.2],["emo","📺",-4,-8.85,1.1,2.2],["emo","🚰",-5.5,-8.4,.9],["box",9,-7.4,4,.8,1.1,"#80cbc4"]],
       npcs:[{id:"recep",e:"👩‍💼",name:"موظّفة الاستقبال",x:0,z:-4},{id:"pharm",e:"🧑‍⚕️",name:"الصيدلي",x:9,z:-8.2},{id:"old",e:"👴",name:"رجل ينتظر",x:5.6,z:3.9}]},
     {name:"الممرّضة والأشعّة",w:22,d:18,floor:"#e3f2fd",wall:"#e0f2f1",rooms:[{x:-1.5,z:-5.5,w:6,d:6,door:"s",label:"🌡️ غرفة الممرّضة"},{x:6.5,z:-5.5,w:6,d:6,door:"s",label:"🩻 الأشعّة"},LIFT(-9.3,-6.8)],
       props:[["chairs",2,3,6,Math.PI],["emo","⚖️",-3.5,-7.5,1],["emo","🩻",6.5,-7.6,2.2],["box",6.5,-6.8,2.2,1,.8,"#b0bec5"],["emo","🪴",10,8,1.2],["sign","الطابق الأوّل",-6.8,-8.9,0,2.5,"#1565c0"]],
@@ -71,11 +71,11 @@ function PLACES(){return {
     goals:[["npc","guard","سلّم على حارس الأمن 💂"],["npc","sara","اركب المصعد 🛗 إلى الطابق الأوّل وكلّم زميلتك سارة"],["npc","boss","اصعد إلى الطابق الثاني — مكتب المدير 👔"]]},
   airport:{name:"✈️ المطار",floors:[
     {name:"صالة المغادرة",w:30,d:22,floor:"#eceff1",wall:"#e3f2fd",rooms:[LIFT(-12.8,-8.8)],
-      props:[["box",-5,-6,3,1,1.1,"#90a4ae"],["box",0,-6,3,1,1.1,"#90a4ae"],["box",5,-6,3,1,1.1,"#90a4ae"],["sign","🧳 تسجيل الحقائب",0,-6.55,0,1.8,"#1565c0"],["sign","🛫 المغادرة: الرياض ١٠:٣٠ · جدّة ١١:١٥ · دبي ١٢:٠٠",0,-10.9,0,2.6,"#263238"],
+      props:[["box",-5,-6,3,1,1.1,"#90a4ae"],["box",0,-6,3,1,1.1,"#90a4ae"],["box",5,-6,3,1,1.1,"#90a4ae"],["sign","🧳 تسجيل الحقائب",0,-8.4,0,2.8,"#1565c0"],["sign","🛫 المغادرة: الرياض ١٠:٣٠ · جدّة ١١:١٥ · دبي ١٢:٠٠",0,-10.9,0,2.6,"#263238"],
         ["box",9,2,.3,.6,2.4,"#78909c"],["box",11,2,.3,.6,2.4,"#78909c"],["box",10,2,2.3,.6,.25,"#78909c",2.3],["sign","🛃 التفتيش",10,1.65,0,2.9,"#c62828"],["emo","🧳",-9,4,1],["emo","🧳",-8,4.2,.8],["emo","☕",12,8,1.1],["emo","🪴",-13,9,1.3]],
       npcs:[{id:"agent",e:"👩‍✈️",name:"موظّفة الطيران",x:0,z:-7},{id:"police",e:"👮",name:"ضابط التفتيش",x:12.2,z:2.3}]},
     {name:"البوّابات",w:30,d:22,floor:"#cfd8dc",wall:"#e3f2fd",win:1,rooms:[LIFT(-12.8,-8.8)],
-      props:[["chairs",-4,2,6,0],["chairs",-4,4,6,Math.PI],["chairs",6,2,6,0],["chairs",6,4,6,Math.PI],["box",0,-7,3,1,1.1,"#90a4ae"],["sign","🚪 البوّابة ٣",0,-7.55,0,1.8,"#1565c0"],["emo","✈️",4,-14,7,3],["emo","✈️",-9,-16,5,4]],
+      props:[["chairs",-4,2,6,0],["chairs",-4,4,6,Math.PI],["chairs",6,2,6,0],["chairs",6,4,6,Math.PI],["box",0,-7,3,1,1.1,"#90a4ae"],["sign","🚪 البوّابة ٣",0,-9.4,0,2.8,"#1565c0"],["emo","✈️",4,-14,7,3],["emo","✈️",-9,-16,5,4]],
       npcs:[{id:"gate",e:"🧑‍✈️",name:"موظّف البوّابة",x:0,z:-8},{id:"trav",e:"🧕",name:"مسافرة",x:6,z:2.8}]}],
     goals:[["npc","agent","سجّل حقيبتك عند موظّفة الطيران 🧳"],["npc","police","مُرّ من التفتيش 🛃 وكلّم الضابط"],["npc","gate","اركب المصعد 🛗 إلى البوّابات وكلّم موظّف البوّابة"]]},
   masjid:{name:"🕌 المسجد",floors:[
@@ -87,7 +87,7 @@ function PLACES(){return {
     goals:[["obj","shoes","اخلع حذاءك وضعه في الرفّ 👟"],["obj","wudu","توضّأ في مكان الوضوء 🚰"],["npc","imam","سلّم على الإمام 👳"],["obj","pray","قِف في الصفّ الأوّل وصلِّ 🧎"]]},
   souq:{name:"🛒 السوبرماركت",floors:[
     {name:"السوبرماركت",w:26,d:20,floor:"#fafafa",wall:"#fff8e1",rooms:[],
-      props:[["shelf",-8,-3,9,0],["shelf",-3,-3,9,1],["shelf",2,-3,9,2],["shelf",7,-3,9,3],["box",-6,5,2.6,1,1,"#90a4ae"],["box",-1,5,2.6,1,1,"#90a4ae"],["sign","💳 الكاشير",-3.5,4.45,0,1.9,"#c62828"],["emo","🛒",9,7.5,1.3],["emo","🛒",10,7.8,1.3],["sign","🛒 سوبرماركت المدينة",0,-9.9,0,2.6,"#6a1b9a"]],
+      props:[["shelf",-8,-3,9,0],["shelf",-3,-3,9,1],["shelf",2,-3,9,2],["shelf",7,-3,9,3],["box",-6,5,2.6,1,1,"#90a4ae"],["box",-1,5,2.6,1,1,"#90a4ae"],["sign","💳 الكاشير",-3.5,7.2,Math.PI,2.7,"#c62828"],["emo","🛒",9,7.5,1.3],["emo","🛒",10,7.8,1.3],["sign","🛒 سوبرماركت المدينة",0,-9.9,0,2.6,"#6a1b9a"]],
       npcs:[{id:"cash",e:"👩‍💼",name:"الكاشيرة",x:-6,z:5.9},{id:"worker",e:"🧑‍🔧",name:"موظّف السوبرماركت",x:-0.5,z:-6.5}]}],
     goals:[["buy",3,"خذ ٣ أشياء: انقر على المنتجات في الرفوف 🧺"],["npc","cash","ادفع عند الكاشيرة 💳"]]},
   restaurant:{name:"🍚 مطعم الرز",floors:[
@@ -221,7 +221,7 @@ function open(o){addCss();
   (window.__rd3=window.__rd3||import(THREE_URL)).then(Tm=>{if(done)return;T=Tm;try{R=init3D();buildFloor(0,true);requestAnimationFrame(loop);}catch(e){console.error(e);hud.textContent="⚠️ 3D error";}}).catch(e=>{hud.textContent="⚠️ لم يتحمّل العرض ثلاثي الأبعاد — تحقّق من الإنترنت";});
   function init3D(){const ren=new T.WebGLRenderer({canvas:cv,antialias:true});ren.setPixelRatio(Math.min(2,devicePixelRatio||1));
     const scene=new T.Scene(),cam=new T.PerspectiveCamera(70,16/9,.05,300);cam.rotation.order="YXZ";
-    scene.add(new T.HemisphereLight(0xffffff,0x8d8d8d,1.15));const d=new T.DirectionalLight(0xffffff,.55);d.position.set(5,12,4);scene.add(d);
+    scene.add(new T.HemisphereLight(0xffffff,0xb0b0b0,1.1));scene.add(new T.AmbientLight(0xffffff,.55));const d=new T.DirectionalLight(0xffffff,.55);d.position.set(5,12,4);scene.add(d);
     return {ren,scene,cam,grp:null,solids:[],clicks:[],npcs:[],objs:[],lift:null,exit:null,MC:{},TX:{}};}
   const mat=(c,o2)=>{const k=c+JSON.stringify(o2||{});return R.MC[k]||(R.MC[k]=new T.MeshLambertMaterial(Object.assign({color:c},o2||{})));};
   const ctex=(w,h,fn)=>{const c=document.createElement("canvas");c.width=w;c.height=h;fn(c.getContext("2d"),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t;};
@@ -241,8 +241,8 @@ function open(o){addCss();
     flat(W+(F.out?60:0),D+(F.out?60:0),F.floor,0,0,0);
     if(!F.out){const ceil=flat(W,D,"#fafafa",0,0,3.2);ceil.rotation.x=Math.PI/2;
       for(let x=-W/2+3;x<W/2;x+=5)for(let z=-D/2+3;z<D/2;z+=5){const lp=new T.Mesh(new T.PlaneGeometry(1.4,.5),new T.MeshBasicMaterial({color:"#ffffff"}));lp.rotation.x=Math.PI/2;lp.position.set(x,3.18,z);R.grp.add(lp);}
-      side("x",-D/2,-W/2,W/2,0,F);side("z",-W/2,-D/2,D/2,0,F);side("z",W/2,-D/2,D/2,0,F);side("x",D/2,-W/2,W/2,n===0?2.4:0,F);
-      if(F.win){const gl=new T.Mesh(new T.PlaneGeometry(W*.8,2.2),new T.MeshBasicMaterial({color:"#81d4fa",transparent:true,opacity:.55}));gl.position.set(0,1.7,-D/2+.12);R.grp.add(gl);const sky=new T.Mesh(new T.PlaneGeometry(80,30),new T.MeshBasicMaterial({color:"#90caf9"}));sky.position.set(0,5,-D/2-12);R.grp.add(sky);const tar=flat(80,20,"#78909c",0,-D/2-10,-.01);}
+      if(F.win){const wm=F.wallM;F.wallM=new T.MeshLambertMaterial({color:"#b3e5fc",transparent:true,opacity:.35});side("x",-D/2,-W/2,W/2,0,F);F.wallM=wm;}else side("x",-D/2,-W/2,W/2,0,F);side("z",-W/2,-D/2,D/2,0,F);side("z",W/2,-D/2,D/2,0,F);side("x",D/2,-W/2,W/2,n===0?2.4:0,F);
+      if(F.win){const sky=new T.Mesh(new T.PlaneGeometry(80,30),new T.MeshBasicMaterial({color:"#90caf9"}));sky.position.set(0,5,-D/2-12);R.grp.add(sky);const tar=flat(80,20,"#78909c",0,-D/2-10,-.01);}
       if(n===0){const dm=new T.MeshLambertMaterial({color:"#b3e5fc",transparent:true,opacity:.45});box(1.1,2.6,.06,dm,-1.75,1.3,D/2-.02);box(1.1,2.6,.06,dm,1.75,1.3,D/2-.02);sign("🚪 الخروج إلى السيّارة",0,D/2-.15,Math.PI,2.9,"#2e7d32");R.exit={x:0,z:D/2-.6};}}
     else{R.solids.push({x1:-W/2-1,x2:W/2+1,z1:-D/2-1,z2:-D/2},{x1:-W/2-1,x2:-W/2,z1:-D/2,z2:D/2},{x1:W/2,x2:W/2+1,z1:-D/2,z2:D/2});R.exit={x:0,z:D/2-1};const car=new T.Group();R.grp.add(car);
       const cb=new T.Mesh(new T.BoxGeometry(1.8,.9,4),mat("#1565c0"));cb.position.set(0,.6,D/2+2.5);R.grp.add(cb);const ct=new T.Mesh(new T.BoxGeometry(1.6,.7,2),mat("#1565c0"));ct.position.set(0,1.3,D/2+2.3);R.grp.add(ct);
@@ -255,9 +255,9 @@ function open(o){addCss();
         const pn=sprite(emoTex("🔢"),.4,.4);pn.position.set(r.x+(r.door==="e"?-1:r.door==="w"?1:0)*.0,1.4,r.z);R.grp.add(pn);}
       else if(r.label){const ry=r.door==="s"?0:r.door==="n"?Math.PI:r.door==="e"?Math.PI/2:-Math.PI/2,ox=r.door==="e"?x2+.12:r.door==="w"?x1-.12:r.x,oz=r.door==="s"?z2+.12:r.door==="n"?z1-.12:r.z;sign(r.label,ox,oz,ry,3.0,"#00695c");}});
     (F.props||[]).forEach(p=>prop(p,F));
-    (F.npcs||[]).forEach(nn=>{const s=sprite(emoTex(nn.e),1.5,1.5);s.position.set(nn.x,.9,nn.z);s.userData={npc:nn.id};R.grp.add(s);R.clicks.push(s);
-      const lb=sprite(textTex(nn.name,"#263238cc"),1.9,.3);lb.position.set(nn.x,1.85,nn.z);R.grp.add(lb);R.npcs.push(Object.assign({s,lb},nn));R.solids.push({x1:nn.x-.35,x2:nn.x+.35,z1:nn.z-.35,z2:nn.z+.35});});
-    if(first){const D2=P0.floors[0].d;P={x:0,z:D2/2-1.4,yaw:0};}
+    (F.npcs||[]).forEach(nn=>{const s=sprite(emoTex(nn.e),1.45,1.45);s.position.set(nn.x,1.1,nn.z);s.userData={npc:nn.id};R.grp.add(s);R.clicks.push(s);
+      const lb=sprite(textTex(nn.name,"#263238cc"),1.9,.3);lb.position.set(nn.x,2.05,nn.z);R.grp.add(lb);R.npcs.push(Object.assign({s,lb},nn));R.solids.push({x1:nn.x-.35,x2:nn.x+.35,z1:nn.z-.35,z2:nn.z+.35});});
+    if(first){const D2=P0.floors[0].d;P={x:0,z:D2/2-(P0.floors[0].out?2.2:2.8),yaw:0};}
     drawHud();}
   function prop(p,F){const k=p[0];
     if(k==="box"){box(p[3],p[5],p[4],p[6],p[1],(p[7]||0)+p[5]/2,p[2],!p[7]);}
@@ -281,8 +281,8 @@ function open(o){addCss();
     /* lift */
     const L2=R.lift;const inL=L2&&P.x>L2.x1&&P.x<L2.x2&&P.z>L2.z1&&P.z<L2.z2;if(inL&&!inLiftShown){inLiftShown=true;openLift();}if(!inL)inLiftShown=false;
     /* who/what is in front of me */
-    near=null;let best=2.3;const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);
-    R.npcs.forEach(nn=>{const dx=nn.x-P.x,dz=nn.z-P.z,d=Math.hypot(dx,dz);if(d<best&&(dx*fx+dz*fz)/d>.35){best=d;near={t:"npc",id:nn.id,name:nn.name,e:nn.e};}});
+    near=null;let best=3.3;const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);
+    R.npcs.forEach(nn=>{const dx=nn.x-P.x,dz=nn.z-P.z,d=Math.hypot(dx,dz);if(d<best&&(dx*fx+dz*fz)/d>.5){best=d;near={t:"npc",id:nn.id,name:nn.name,e:nn.e};}});
     R.objs.forEach(ob=>{const dx=ob.x-P.x,dz=ob.z-P.z,d=Math.hypot(dx,dz);if(d<best&&(dx*fx+dz*fz)/d>.3){best=d;near={t:"obj",id:ob.id,name:ob.label,e:""};}});
     if(!near&&R.exit&&Math.hypot(P.x-R.exit.x,P.z-R.exit.z)<1.6)near={t:"exit"};
     const pr=near?(near.t==="npc"?`💬 كلّم ${near.name} ${near.e}<small>Press E or tap to talk</small>`:near.t==="obj"?`👆 ${near.name}<small>Press E or tap</small>`:`🚪 اخرج إلى السيّارة<small>Press E to leave</small>`):"";
@@ -345,7 +345,7 @@ function open(o){addCss();
   function loop(now){if(done)return;if(!el.isConnected){cleanup();return;}const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);
     const cw=cv.clientWidth|0,ch=cv.clientHeight|0,pr=R.ren.getPixelRatio();if(cw&&ch&&(cv.width!==Math.round(cw*pr)||cv.height!==Math.round(ch*pr))){R.ren.setSize(cw,ch,false);R.cam.aspect=cw/ch;R.cam.updateProjectionMatrix();}
     if(mode==="walk"&&(keys.f||keys.b))bob+=dt*9;R.cam.position.set(P.x,1.6+Math.sin(bob)*.03,P.z);R.cam.rotation.y=P.yaw;R.cam.rotation.x=-.05;
-    R.npcs.forEach((nn,i)=>{nn.s.position.y=.9+Math.sin(now/600+i)*.03;});
+    R.npcs.forEach((nn,i)=>{nn.s.position.y=1.1+Math.sin(now/600+i)*.03;});
     if(performance.now()>msgT)msgEl.hidden=true;R.ren.render(R.scene,R.cam);requestAnimationFrame(loop);}
   function finish(){if(done)return;cleanup();setTimeout(()=>o.onDone&&o.onDone({place,stars,spoken,bought:place==="souq"&&goalI>=goals.length?bag.map(x=>({e:x.e,ar:x.ar,q:x.q})):[],done:goalI>=goals.length}),200);}
   function cleanup(){done=true;removeEventListener("keydown",KD);removeEventListener("keyup",KU);removeEventListener("pointerup",PU);widened.forEach(([pp,a,b])=>{pp.style.maxWidth=a;pp.style.width=b;});try{speechSynthesis.cancel();}catch(e){}try{R&&R.ren.dispose();}catch(e){}}
