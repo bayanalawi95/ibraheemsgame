@@ -27,7 +27,7 @@ const css=`.p3w{position:relative;max-width:min(1180px,98vw,112vh);margin:6px au
 .p3btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:5px 0}.p3btns button{border:0;border-radius:14px;padding:8px 14px;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 2px 5px #0003}
 .p3mic{background:#e53935;color:#fff}.p3mic.on{background:#43a047;animation:p3p2 1s infinite}@keyframes p3p2{50%{transform:scale(1.07)}}.p3hear{background:#e3f2fd}.p3ok{background:#c8e6c9}
 .p3heard{font-size:13px;font-weight:800;min-height:16px}.p3heard.good{color:#2e7d32}.p3heard.bad{color:#c62828}
-.p3lbar{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:#263238e6;color:#fff;border-radius:14px;padding:8px 12px;display:flex;gap:10px;align-items:center;font-weight:800;max-width:94%;z-index:3}.p3lbar small{display:block;font-weight:500;font-size:11px;opacity:.85}.p3lbar button{background:#e53935;color:#fff;border:none;border-radius:10px;padding:8px 10px;font-weight:800;cursor:pointer}
+.p3lbar{position:absolute;left:50%;top:62px;transform:translateX(-50%);background:#263238e6;color:#fff;border-radius:14px;padding:8px 12px;display:flex;gap:10px;align-items:center;font-weight:800;max-width:94%;z-index:3}.p3lbar small{display:block;font-weight:500;font-size:11px;opacity:.85}.p3lbar button{background:#e53935;color:#fff;border:none;border-radius:10px;padding:8px 10px;font-weight:800;cursor:pointer}
 .p3lift{background:#cfd8dc;border:6px solid #455a64;border-radius:14px;padding:12px 16px;text-align:center;box-shadow:inset 0 0 0 3px #eceff1;max-width:94%}
 .p3disp{display:inline-block;background:#111;color:#ff5252;font:900 30px monospace;border-radius:8px;padding:2px 18px;min-width:70px;margin-bottom:6px}
 .p3keys{display:flex;flex-direction:column-reverse;gap:8px;align-items:center}.p3keys button{border:3px solid #78909c;border-radius:14px;min-width:230px;padding:8px 12px;font-weight:900;font-size:16px;background:#eceff1;cursor:pointer}.p3keys button small{display:block;font-size:11px;color:#607d8b}.p3keys button.cur{background:#fff59d;border-color:#f9a825}
@@ -326,10 +326,10 @@ function open(o){addCss();
     /* sliding doors parked open on each side */
     [1,-1].forEach(sd=>{const p=at(hw+.05,sd*1.45);box(dz?.9:.06,2.2,dz?.06:.9,new T.MeshLambertMaterial({color:"#cfd8dc"}),p[0],1.1,p[1]);});
     /* button panel on the right-hand wall, next to the doors */
-    const n=P0.floors.length,rows=Math.ceil(n/2),ph=Math.max(.75,rows*.17+.42),pc=at(hw-.62,hw-.02),py=.7+ph/2;
+    const n=P0.floors.length,rows=Math.ceil(n/2),ph=Math.max(.75,rows*.17+.42),pc=at(hw-.62,hw-.02),py=.95+ph/2;
     box(dz?.04:.62,ph,dz?.62:.04,new T.MeshLambertMaterial({color:"#37474f"}),pc[0],py,pc[1]);
     const ryP=Math.atan2(-lx,-lz);   // panel faces +l (into the cab); columns run along the door axis
-    for(let f=0;f<n;f++){const col=f%2,row=Math.floor(f/2);const a=hw-.62+(col?-.13:.13),q=at(a,hw-.045);const b=pl(.2,.2,new T.MeshBasicMaterial({map:btnTex(f,f===fi),transparent:true}),q[0],.86+row*.17,q[1],ryP);b.userData={fl:f};R.clicks.push(b);}
+    for(let f=0;f<n;f++){const col=f%2,row=Math.floor(f/2);const a=hw-.62+(col?-.13:.13),q=at(a,hw-.045);const b=pl(.2,.2,new T.MeshBasicMaterial({map:btnTex(f,f===fi),transparent:true}),q[0],1.11+row*.17,q[1],ryP);b.userData={fl:f};R.clicks.push(b);}
     const bq=at(hw-.62,hw-.045);const bell=pl(.2,.2,new T.MeshBasicMaterial({map:ctex(96,96,(x,w,h)=>{x.fillStyle="#e53935";x.beginPath();x.arc(w/2,h/2,40,0,7);x.fill();x.font='52px "Segoe UI Emoji","Noto Color Emoji"';x.textAlign="center";x.textBaseline="middle";x.fillText("🔔",w/2,h/2+4);}),transparent:true}),bq[0],py+ph/2-.14,bq[1],ryP);bell.userData={bell:1};R.clicks.push(bell);}
   function bed3d(x,z,ry){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry||0;const B=(w,h,d,c,px,py,pz)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(c));m.position.set(px,py,pz);g.add(m);};
     B(.95,.45,2,"#b0bec5",0,.25,0);B(.9,.15,1.9,"#ffffff",0,.55,0);B(.6,.12,.35,"#e3f2fd",0,.66,-.75);B(.88,.06,1.1,"#90caf9",0,.63,.35);B(.95,.7,.06,"#90a4ae",0,.6,-1);R.grp.add(g);R.solids.push({x1:x-.6,x2:x+.6,z1:z-1.05,z2:z+1.05});}
