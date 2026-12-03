@@ -9,7 +9,8 @@
 const LS="tower-carpark";
 const FLAR=["الأرضي","الأوّل","الثاني","الثالث","الرابع","الخامس","السادس"];
 const ARD=n=>String(n).replace(/[0-9]/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
-const CARK="tower-carcolor";const CAR_COLS=[["#1565c0","أزرق"],["#d32f2f","أحمر"],["#fafafa","أبيض"],["#212121","أسود"],["#2e7d32","أخضر"],["#fbc02d","أصفر"],["#ef6c00","برتقالي"],["#7b1fa2","بنفسجي"],["#90a4ae","فضّي"],["#ec407a","وردي"]];
+const CARK="tower-carcolor";const CAR_COLS=[["#1565c0","أزرق"],["#d32f2f","أحمر"],["#fafafa","أبيض"],["#212121","أسود"],["#2e7d32","أخضر"],["#fbc02d","أصفر"],["#ef6c00","برتقالي"],["#7b1fa2","بنفسجي"],["#90a4ae","فضّي"],["#ec407a","وردي"],["#d4af37","ذهبي",3],["#b9f2ff","ألماسي",6],["#00e676","نيون",12]];
+const colLocked=c=>c[2]&&((window.passCount&&window.passCount())||0)<c[2];
 function getCarColor(){try{const v=localStorage.getItem(CARK);return CAR_COLS.some(c=>c[0]===v)?v:"#1565c0";}catch(e){return "#1565c0";}}
 function getFloor(){try{const v=+localStorage.getItem(LS);return v>=1&&v<=6?v:5;}catch(e){return 5;}}
 function setFloor(v){v=Math.max(1,Math.min(6,+v||5));try{localStorage.setItem(LS,String(v));}catch(e){}return v;}
@@ -153,7 +154,7 @@ function open(o){addCss();
   if(dir==="in"){PF=setFloor(1+Math.floor(Math.random()*6));}      // today you park on a new floor — remember it for next time!
   el.innerHTML=`<div class="rdw"><canvas class="rdgl"></canvas><canvas class="rdhud" width="1100" height="620"></canvas><div class="rdmsg" id="rdMsg"></div><button class="rdboard" id="rdBoard" hidden></button><div class="rdlift" id="rdLift" hidden></div><div class="rdtalk" id="rdTalk" hidden></div><div class="rdtalk" id="rdPick" hidden></div></div>
     <div class="rdgear">${FREE?`<button id="rdGoB" class="rdgo">📍 إلى أين؟<small>Where to?</small></button>`:""}<b>⚙️ ناقل الحركة<br><small>Gear</small></b><button data-gear="P">P<small>وقوف · Park ⌨️P</small></button><button data-gear="R">R<small>رجوع · Reverse ⌨️R</small></button><button data-gear="D">D<small>قيادة · Drive ⌨️D</small></button></div>
-    <div class="rdcol">🎨 لون سيّارتك:${CAR_COLS.map(c=>`<button data-col="${c[0]}" title="${c[1]}" style="background:${c[0]}"></button>`).join("")}</div>
+    <div class="rdcol">🎨 لون سيّارتك:${CAR_COLS.map(c=>colLocked(c)?`<button disabled title="🔒 ${c[1]} — ${c[2]} أختام في جوازك" style="background:${c[0]};opacity:.35;cursor:not-allowed">🔒</button>`:`<button data-col="${c[0]}" title="${c[1]}" style="background:${c[0]}"></button>`).join("")}</div>
     <div class="rdctl"><button class="ind" data-k="il">⬅️💡<small>إشارة يسار Q</small></button><button data-k="l">↩️<small>يسار ⬅️</small></button><button class="brk" data-k="b">🛑<small>فرامل S ⬇️</small></button><button class="gas" data-k="g">⬆️<small>سِر W ⬆️</small></button><button data-k="r">↪️<small>يمين ➡️</small></button><button class="ind" data-k="ir">💡➡️<small>إشارة يمين E</small></button></div>
     <div class="rdkeys">⌨️ <b>P</b> وقوف · <b>R</b> رجوع · <b>D</b> قيادة · ⬆️ أو W سِر · ⬇️ أو S فرامل · ⬅️➡️ لفّ المقود · Q / E الإشارات</div>`;
   /* make the window around the game wide enough for the big 3D view */

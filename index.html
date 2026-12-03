@@ -1,4 +1,29 @@
 <!doctype html><html lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}.wawho{display:flex;gap:6px;padding:6px 8px;background:#075e54;justify-content:center}.wawho button{flex:1;border:0;border-radius:12px;padding:6px 10px;font-weight:800;background:#ffffff26;color:#fff;cursor:pointer}.wawho button.on{background:#fff;color:#075e54}.wawho i{font-style:normal;background:#25d366;color:#fff;border-radius:10px;padding:0 6px;margin-inline-start:4px}
+.pstampFx{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:9999;pointer-events:none}
+.pstampIn{background:#fffde7;border:3px dashed #c62828;border-radius:18px;padding:18px 26px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.35);animation:pstIn .5s cubic-bezier(.2,2,.4,1)}
+.pstampIn b{display:block;font-size:20px;color:#b71c1c;margin-top:8px}.pstampIn span{color:#4e342e}
+@keyframes pstIn{0%{transform:scale(3) rotate(-25deg);opacity:0}100%{transform:scale(1) rotate(-6deg);opacity:1}}
+.pstamp{display:flex;flex-direction:column;align-items:center;justify-content:center;width:84px;height:84px;border-radius:50%;font-size:30px;position:relative;margin:auto}
+.pstamp small{font-size:10px;font-weight:700;line-height:1.1;text-align:center;max-width:70px}
+.pstamp.got{border:3px double #c62828;color:#b71c1c;background:#ffebee}.pstamp.no{border:2px dashed #bdbdbd;filter:grayscale(1);opacity:.4}
+.pstamp.big{width:110px;height:110px;font-size:42px;border:4px double #c62828;color:#b71c1c;background:#ffebee}
+.pstamp i{position:absolute;top:-4px;left:-4px;background:#c62828;color:#fff;border-radius:10px;font-size:11px;padding:1px 5px;font-style:normal}
+.passcard{background:linear-gradient(#e8f5e9,#fff)}.passid{display:flex;gap:12px;align-items:center;background:#1b5e20;color:#fff;border-radius:14px;padding:10px 14px;margin:6px 0}
+.passid .pface{font-size:44px;background:#fff;border-radius:10px;padding:2px 8px}.passid b{font-size:20px;display:block}.passid small{display:block;opacity:.9}
+.pbar{height:12px;background:#c8e6c9;border-radius:8px;overflow:hidden;margin:6px 0}.pbar i{display:block;height:100%;background:linear-gradient(90deg,#43a047,#fdd835)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin:10px 0}
+.prws{display:grid;gap:6px}.prw{display:flex;gap:10px;align-items:center;background:#f5f5f5;border-radius:10px;padding:6px 10px;opacity:.65}.prw.ok{background:#fff8e1;opacity:1}.prw b{font-size:24px}.prw span{flex:1}
+.zzcard{text-align:center}.zzbot{font-size:84px;line-height:1;position:relative;display:inline-block;animation:zzb 2s ease-in-out infinite}.zzbot.happy{animation:zzj .5s ease-in-out 3}
+.zhat{position:absolute;top:-30px;left:50%;transform:translateX(-50%);font-size:40px}
+@keyframes zzb{50%{transform:translateY(-6px) rotate(3deg)}}@keyframes zzj{50%{transform:translateY(-22px) scale(1.1)}}
+.zzbrain{width:160px;height:10px;margin:6px auto 2px;background:#e0e0e0;border-radius:6px;overflow:hidden}.zzbrain i{display:block;height:100%;background:linear-gradient(90deg,#29b6f6,#ab47bc)}
+.zzbubble{background:#e3f2fd;border-radius:16px;padding:8px 14px;margin:8px auto;display:inline-block;font-size:20px;font-weight:700}
+.zzthing{font-size:90px;margin:4px 0}.zzdots{display:flex;gap:6px;justify-content:center;margin-bottom:6px}.zzdots i{width:14px;height:14px;border-radius:50%;background:#e0e0e0}.zzdots i.d{background:#43a047}.zzdots i.c{background:#ffb300;transform:scale(1.3)}
+.lsfx{position:fixed;inset:0;background:rgba(10,20,60,.75);display:flex;align-items:center;justify-content:center;z-index:9998}
+.lsin{background:linear-gradient(#fffde7,#fff);border-radius:24px;padding:22px 26px;text-align:center;max-width:420px;width:92%;box-shadow:0 0 60px #ffd54f;animation:pstIn .6s cubic-bezier(.2,1.8,.4,1)}
+.lsstar{font-size:110px;animation:lsspin 2.4s ease-in-out infinite;filter:drop-shadow(0 0 20px #ffca28)}@keyframes lsspin{50%{transform:scale(1.15) rotate(12deg)}}
+.lsin h2{color:#f57f17;margin:4px 0}.lsm{font-size:22px;font-weight:800;margin:6px 0}.lstr{color:#6d4c41;font-size:13px}.lsplus{font-size:28px;font-weight:900;color:#2e7d32}
+.lsrow{font-size:30px;margin:8px 0}.lsrow span{filter:grayscale(1);opacity:.3}.lsrow span.on{filter:none;opacity:1}.lsin .big{margin-top:10px}
 </style><title>عمارة المصاعد الثلاثة</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -5875,6 +5900,110 @@ function hwRowSync(){const me=PL[CUR];if(!me)return;let ch=false,news=[];
     if(HWV.open)hwDraw();}}
 var _renderHWS=render;render=function(){const r=_renderHWS.apply(this,arguments);if(Date.now()-_hwRowT>1500){_hwRowT=Date.now();try{hwRowSync();}catch(e){console.warn(e);}}return r;};
 setTimeout(()=>{try{hwRowSync();}catch(e){}},3000);setInterval(()=>{try{hwRowSync();}catch(e){}},20000);
+
+/* =====================================================================
+   🛂 PASSPORT & STAMPS — every place where you speak Arabic gives a stamp;
+   stamps unlock special car colours, titles and bonus stars
+   ===================================================================== */
+const PASS_ST={doctor:["🏥","المستشفى","al-mustashfa"],pharmacy:["💊","الصيدليّة","as-saydaliyya"],barber:["💈","الحلّاق","al-hallaq"],restaurant:["🍚","مطعم الرز","mat'am ar-ruzz"],souq:["🛒","السوبرماركت","as-supermarket"],
+  masjid:["🕌","المسجد","al-masjid"],airport:["✈️","المطار","al-matar"],beach:["🏖️","الشاطئ","ash-shati'"],park:["🌳","الحديقة","al-hadiqa"],work:["🏢","العمل","al-'amal"],
+  road:["🚓","مغامرة الطريق","mughamarat at-tariq"],call:["📞","المكالمة","al-mukalama"],monster:["👾","وحش الكلام","wahsh al-kalam"],taxi:["🚕","التاكسي","at-taxi"],teach:["🤖","معلّم زيزو","mu'allim zizo"]};
+const PASS_RW=[[3,"🟡","لون سيّارة ذهبي","lawn dhahabi"],[6,"💎","لون سيّارة ألماسي","lawn almasi"],[9,"🧭","لقب: المستكشف + ١٠ ⭐","laqab: al-mustakshif"],[12,"💚","لون سيّارة نيون","lawn niyun"],[15,"👑","لقب: سفير العربيّة + ٢٠ ⭐","laqab: safir al-'arabiyya"]];
+function passGet(){HOME.pass=HOME.pass||{};return HOME.pass;}
+function passCount(){return Object.keys(passGet()).filter(k=>PASS_ST[k]).length;}
+window.passCount=passCount;
+function passStamp(k){if(!PASS_ST[k])return;const ps=passGet();const isNew=!ps[k];ps[k]=(ps[k]||0)+1;saveHome();if(!isNew)return;const n=passCount(),st=PASS_ST[k];
+  setTimeout(()=>{const d=document.createElement("div");d.className="pstampFx";d.innerHTML=`<div class="pstampIn"><div class="pstamp big">${st[0]}<small>${st[1]}</small></div><b>🛂 ختم جديد في جوازك!</b><span>${P(st[1],st[2])} · ${ar(n)}/${ar(Object.keys(PASS_ST).length)}</span></div>`;document.body.appendChild(d);tone(300,.08);setTimeout(()=>tone(180,.12),120);setTimeout(()=>d.remove(),2600);
+    const rw=PASS_RW.find(r=>r[0]===n);if(rw){if(n===9)addStars(10);if(n===15)addStars(20);setTimeout(()=>{confetti(80);yay();pop(rw[1],`مكافأة الجواز: ${rw[2]}!`);},2700);}},1200);}
+/* stamps from 3D places */
+(function(){if(!window.PLACE3D)return;const _o=PLACE3D.open;PLACE3D.open=function(o){const od=o.onDone,k=o.place;o.onDone=function(r){try{if(r&&(r.spoken>0||r.done))passStamp(k);}catch(e){}return od&&od.apply(this,arguments);};return _o.call(this,o);};})();
+/* stamps from voice games & adventures */
+var _logActP=logAct;logAct=function(kind,data){const r=_logActP.apply(this,arguments);try{const m={drive:"road",call:"call",monster:"monster",taxi:"taxi",work:"work",doctor:"doctor",pharmacy:"pharmacy",barber:"barber",restaurant:"restaurant",souq:"souq"}[kind];if(m&&(!data||data.s==null||data.s>0))passStamp(m);}catch(e){}return r;};
+function passTitle(){const n=passCount();return n>=15?"👑 سفير العربيّة":n>=9?"🧭 المستكشف":"";}
+function openPassport(){const o=$("gameBox"),ps=passGet(),n=passCount(),tot=Object.keys(PASS_ST).length,next=PASS_RW.find(r=>r[0]>n),name=PL_INFO[CUR].name;
+  const grid=Object.entries(PASS_ST).map(([k,s],i)=>ps[k]?`<div class="pstamp got" style="transform:rotate(${(i*37%17)-8}deg)">${s[0]}<small>${s[1]}</small>${ps[k]>1?`<i>×${ar(ps[k])}</i>`:""}</div>`:`<div class="pstamp no">${s[0]}<small>${s[1]}</small></div>`).join("");
+  const rws=PASS_RW.map(r=>`<div class="prw ${n>=r[0]?"ok":""}"><b>${r[1]}</b><span>${P(r[2],r[3])}</span><small>${n>=r[0]?"✅":"🔒 "+ar(r[0])+" أختام"}</small></div>`).join("");
+  o.innerHTML=`<div class="homecard passcard"><div class="homehead"><h2>🛂 ${P("جواز سفري","jawaz safari")}</h2><button id="paX">✕</button></div>
+    <div class="passid"><span class="pface">${PL_INFO[CUR].e}</span><div><b>${name}</b>${passTitle()?`<small>${passTitle()}</small>`:""}<small>${P(`الأختام: ${ar(n)} من ${ar(tot)}`,`al-akhtam: ${n} min ${tot}`)}</small></div></div>
+    <div class="pbar"><i style="width:${n/tot*100}%"></i></div>
+    ${next?`<div class="hint">${P(`باقي ${ar(next[0]-n)} أختام لتحصل على: ${next[2]} ${next[1]}`,"")}</div>`:`<div class="hint">🏆 جمعتَ كل الأختام!</div>`}
+    <div class="pgrid">${grid}</div>
+    <div class="hint">${P("كيف تحصل على ختم؟ اذهب إلى المكان وتكلّم بالعربيّة بصوتك!","kayfa tahsul 'ala khatm? idhhab ila al-makan wa takallam bil-'arabiyya!")}</div>
+    <h3>🎁 ${P("المكافآت","al-mukafa'at")}</h3><div class="prws">${rws}</div></div>`;o.hidden=false;$("paX").onclick=()=>{o.hidden=true;};}
+
+/* =====================================================================
+   🤖 «أنت المعلّم» — Zizo the robot doesn't know Arabic; you teach him with your voice
+   ===================================================================== */
+const ZW=[["🍎","تفّاحة","tuffaha","apple",1],["🐱","قطّة","qitta","cat",1],["🐶","كلب","kalb","dog",0],["🚗","سيّارة","sayyara","car",1],["🏠","بيت","bayt","house",0],["📚","كتاب","kitab","book",0],
+  ["⚽","كرة","kura","ball",1],["🌙","قمر","qamar","moon",0],["☀️","شمس","shams","sun",1],["💧","ماء","ma'","water",0],["🍌","موزة","mawza","banana",1],["🐟","سمكة","samaka","fish",1],
+  ["✏️","قلم","qalam","pen",0],["🚪","باب","bab","door",0],["🪑","كرسي","kursi","chair",0],["🛏️","سرير","sarir","bed",0],["🍞","خبز","khubz","bread",0],["🥛","حليب","halib","milk",0],
+  ["🐘","فيل","fil","elephant",0],["🦁","أسد","asad","lion",0],["🐦","عصفور","'usfur","bird",0],["🌳","شجرة","shajara","tree",1],["🌸","وردة","warda","flower",1],["⭐","نجمة","najma","star",1],
+  ["✈️","طائرة","ta'ira","plane",1],["🚌","حافلة","hafila","bus",1],["📱","هاتف","hatif","phone",0],["💻","حاسوب","hasub","computer",0],["⌚","ساعة","sa'a","watch",1],["👟","حذاء","hidha'","shoe",0],
+  ["🍚","رز","ruzz","rice",0],["🥚","بيضة","bayda","egg",1],["🔑","مفتاح","miftah","key",0],["🎒","حقيبة","haqiba","bag",1],["🐪","جمل","jamal","camel",0],["🐎","حصان","hisan","horse",0],
+  ["🍊","برتقالة","burtuqala","orange",1],["🧸","دبدوب","dabdub","teddy bear",0],["🕌","مسجد","masjid","mosque",0],["🏥","مستشفى","mustashfa","hospital",0]];
+let ZZ=null;
+const ZZ_ROUND=6;
+function zzGarble(w){const a=[...w.replace(/[ًٌٍَُِّْ]/g,"")];return a.length<3?a.reverse().join("")+"؟":a[0]+"... "+a.slice(0,2).join("")+"... "+a.slice(-2).join("")+"؟";}
+function startZizo(){HOME.zizo=HOME.zizo||[];const pool=shuffle(ZW.slice()),items=pool.slice(0,ZZ_ROUND).map((w,i)=>{const wrong=i%3===2?pool[ZZ_ROUND+i]:null;return {w,wrong};});
+  ZZ={items,i:0,state:"intro",msg:"",listen:false,ok:0,face:"🤖"};zzDraw();setTimeout(()=>{if(ZZ&&ZZ.state==="intro")hwSpeak("مرحباً! أنا زيزو. أنا لا أعرف العربيّة. علّمني من فضلك!");},300);}
+function zzTarget(it){const w=it.w;return it.wrong?[`لا هذه ${w[1]}`,`لا هذا ${w[1]}`,`لا ${w[1]}`,`هذه ${w[1]}`,`هذا ${w[1]}`,w[1]]:[w[1],`هذه ${w[1]}`,`هذا ${w[1]}`];}
+function zzSayLine(it){const w=it.w;return it.wrong?(w[4]?`لا، هذه ${w[1]}.`:`لا، هذا ${w[1]}.`):w[1];}
+function zzAsk(){const it=ZZ.items[ZZ.i];ZZ.msg="";ZZ.face="🤖";zzDraw();if(it.wrong)hwSpeak(it.wrong[4]?`هذه ${it.wrong[1]}؟`:`هذا ${it.wrong[1]}؟`);else hwSpeak("ما هذا؟");}
+function zzGood(){const Z=ZZ,it=Z.items[Z.i];Z.ok++;Z.face="🤩";vcAdd(1);tone(500,.06);tone(900,.1,.06);
+  if(!HOME.zizo.includes(it.w[1]))HOME.zizo.push(it.w[1]);saveHome();
+  Z.msg=it.wrong?`🤖 «آه! ${it.w[1]}! شكراً يا معلّم!» ${vPraise()}`:`🤖 «${zzGarble(it.w[1])}» … «${it.w[1]}!» ${vPraise()}`;zzDraw();
+  setTimeout(()=>{if(ZZ!==Z)return;hwSpeak(it.w[1]);},it.wrong?100:900);
+  setTimeout(()=>{if(ZZ!==Z)return;Z.i++;if(Z.i>=Z.items.length)zzEnd();else zzAsk();},2600);}
+function zzListen(){const Z=ZZ;if(!Z||Z.state!=="play"||Z.listen)return;Z.listen=true;Z.msg="";zzDraw();const it=Z.items[Z.i];
+  vListen(zzTarget(it),(sc,heard,alts,err)=>{if(ZZ!==Z)return;Z.listen=false;
+    if(sc<0&&!heard&&err!=="no-speech"){Z.msg=vErrMsg(err)+" — أو اضغط «قلتُها» ✋";zzDraw();return;}
+    if(sc>=.5)zzGood();else{Z.face="🤔";Z.msg=heard?`🤖 «${heard}»؟ لم أفهم… قُلها مرّة أخرى!`:"🤖 لم أسمعك… بصوت أعلى!";zzDraw();}});}
+function zzEnd(){const Z=ZZ;Z.state="end";const st=Math.max(1,Math.round(Z.ok/2));addStars(st);confetti(60);yay();try{logAct("teach",{s:st});}catch(e){}passStamp("teach");Z.stars=st;zzDraw();
+  setTimeout(()=>hwSpeak("شكراً يا معلّم! تعلّمت كلمات جديدة!"),400);}
+function zzLevel(){const n=(HOME.zizo||[]).length;return {n,lv:Math.floor(n/5)+1,hat:n>=30?"👑":n>=20?"🎓":n>=10?"🧢":""};}
+function zzDraw(){const Z=ZZ;if(!Z)return;const o=$("gameBox"),L=zzLevel();let body="";
+  const robot=`<div class="zzbot ${Z.face==="🤩"?"happy":""}"><span class="zhat">${L.hat}</span>${Z.face}</div><div class="zzbrain"><i style="width:${Math.min(100,(L.n%5)/5*100)}%"></i></div><small>${P(`عقل زيزو: مستوى ${ar(L.lv)} · يعرف ${ar(L.n)} كلمة`,`zizo knows ${L.n} words`)}</small>`;
+  if(Z.state==="intro")body=`${robot}<h3>${P("زيزو لا يعرف العربيّة!","zizo la ya'rif al-'arabiyya!")}</h3><div class="hint">${P("أنتَ المعلّم اليوم 👨‍🏫 قُل لزيزو اسم كل شيء بصوتك. وانتبه! أحياناً يخطئ زيزو، فصحّح له: «لا، هذا…»","anta al-mu'allim al-yawm!")}</div><div class="tog center"><button class="big huge" id="zzGo">👨‍🏫 ${P("ابدأ التعليم","ibda' at-ta'lim")}</button></div>`;
+  else if(Z.state==="end")body=`<div class="zzbot happy"><span class="zhat">${L.hat||"🎓"}</span>🤩</div><h3>${P("شكراً يا معلّم! 🎉","shukran ya mu'allim!")}</h3><div class="hint">${P(`علّمتَ زيزو ${ar(Z.ok)} من ${ar(Z.items.length)}`,"")}</div><div class="win center">+${ar(Z.stars)} ⭐</div><div class="tog center"><button class="big" id="zzAgain">🔁 ${P("درس آخر لزيزو","dars akhar")}</button><button class="big huge" id="zzClose">✓</button></div>`;
+  else{const it=Z.items[Z.i],w=it.w;
+    body=`<div class="zzdots">${Z.items.map((_,j)=>`<i class="${j<Z.i?"d":j===Z.i?"c":""}"></i>`).join("")}</div>${robot}
+      <div class="zzbubble">${it.wrong?`🤖 ${P(it.wrong[4]?`«هذه ${it.wrong[1]}؟»`:`«هذا ${it.wrong[1]}؟»`,`hadha ${it.wrong[2]}?`)}`:`🤖 ${P("«ما هذا؟» I don't know Arabic!","ma hadha?")}`}</div>
+      <div class="zzthing">${w[0]}</div>
+      ${it.wrong?`<div class="hint">${P("زيزو أخطأ! صحّح له بجملة:","zizo akhta'! sahhih lahu:")} <b>«${zzSayLine(it)}»</b></div>`:`<div class="hint">${P("قُل اسمه بالعربيّة","qul ismahu bil-'arabiyya")}<small> (${w[3]})</small></div>`}
+      ${Z.showHint||it.wrong?`<div class="tr">${it.wrong?(w[4]?"la, hadhihi ":"la, hadha ")+w[2]:w[1]+" · "+w[2]}</div>`:`<button class="small" id="zzHint">💡 ${P("مساعدة","musa'ada")}</button>`}
+      <div class="tog center"><button class="vbtn ${Z.listen?"on":""}" id="zzMic">${Z.listen?"👂 زيزو يسمعك…":"🎤 اضغط وعلّمه"}</button><button class="small" id="zzSaid">✋ ${P("قلتُها","qultuha")}</button><button class="small" id="zzHear">🔊</button></div>
+      <div class="vmsg">${Z.msg||""}</div>`;}
+  o.innerHTML=`<div class="homecard zzcard"><div class="homehead"><h2>🤖 ${P("علّم زيزو","'allim zizo")}</h2><button id="zzX">✕</button></div>${body}</div>`;o.hidden=false;
+  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f;};
+  on("zzX",()=>{ZZ=null;try{speechSynthesis.cancel();}catch(e){}o.hidden=true;});on("zzClose",()=>{ZZ=null;o.hidden=true;});on("zzAgain",()=>startZizo());
+  on("zzGo",()=>{Z.state="play";zzAsk();});on("zzMic",()=>zzListen());on("zzSaid",()=>{if(Z.state==="play"&&!Z.listen)zzGood();});
+  on("zzHint",()=>{Z.showHint=true;zzDraw();hwSpeak(Z.items[Z.i].w[1]);});on("zzHear",()=>hwSpeak(zzSayLine(Z.items[Z.i])));
+  if(Z.state==="play"){const nx=Z.i;if(Z._hi!==nx){Z._hi=nx;Z.showHint=false;}}}
+if(typeof ACT_LBL==="object"){ACT_LBL.teach=["🤖","علّم زيزو"];ACT_LBL.lessonstar=["🌟","نجمة الدرس"];}
+
+/* header buttons + adventures menu */
+(function(){const a=$("freeB")||$("workB");if(a&&!$("passB")){a.insertAdjacentHTML("afterend",`<button id="passB" class="big advb">🛂 ${P("جوازي","jawazi")}</button><button id="zzB" class="big advb">🤖 ${P("علّم زيزو","'allim zizo")}</button>`);$("passB").onclick=openPassport;$("zzB").onclick=startZizo;}})();
+var _openAdvZ=openAdv;openAdv=function(){_openAdvZ.apply(this,arguments);const g=$("advBox").querySelector(".advgrid");if(!g||g.querySelector('[data-adv="zizo"]'))return;
+  g.insertAdjacentHTML("afterbegin",`<button class="advc" data-adv="zizo"><span class="ae">🤖</span><b>${P("علّم زيزو","'allim zizo")}</b><small>أنت المعلّم اليوم!</small></button>`);
+  g.querySelector('[data-adv="zizo"]').onclick=e=>{e.stopPropagation();$("advBox").hidden=true;startZizo();};};
+
+/* =====================================================================
+   🌟 LESSON STAR — after the lesson ends (Mon–Thu, 11:20 Saudi time) a big motivational star, once per day
+   ===================================================================== */
+const LS_MSG=[["أنتَ بطل العربيّة اليوم!","anta batal al-'arabiyya al-yawm!","You're today's Arabic hero!"],["كلامك يتحسّن كل يوم!","kalamuka yatahassan kull yawm!","Your speaking gets better every day!"],
+  ["أنا فخورة بك!","ana fakhura bik!","I'm proud of you!"],["صوتك العربي رائع!","sawtuka al-'arabi ra'i'!","Your Arabic voice is great!"],["درس ممتاز! استمرّ!","dars mumtaz! istamirr!","Excellent lesson! Keep going!"],["خطوة جديدة نحو القمّة!","khutwa jadida nahwa al-qimma!","A new step to the top!"]];
+function riyadhNow(){const d=new Date(Date.now()+3*3600e3);return {day:d.getUTCDay(),min:d.getUTCHours()*60+d.getUTCMinutes(),key:d.toISOString().slice(0,10)};}
+function lessonStarCheck(){try{if(!PL||!PL[CUR]||!HOME)return;const t=riyadhNow();if(t.day<1||t.day>4||t.min<11*60+20)return;if(HOME.lstarDay===t.key)return;if($("lsFx"))return;
+  HOME.lstarDay=t.key;HOME.lstarN=(HOME.lstarN||0)+1;const n=HOME.lstarN;addStars(5);try{logAct("lessonstar",{s:5});}catch(e){}saveHome();
+  const m=LS_MSG[Math.floor(Math.random()*LS_MSG.length)],name=PL_INFO[CUR].name,trophy=n%4===0;if(trophy)addStars(10);
+  const d=document.createElement("div");d.id="lsFx";d.className="lsfx";d.innerHTML=`<div class="lsin"><div class="lsstar">🌟</div><h2>${P("نجمة الدرس!","najmat ad-dars!")}</h2>
+    <p class="lsm">${m[0].replace("أنتَ","أنتَ يا "+name)}</p><p class="lstr">${m[1]} · ${m[2]}</p><div class="lsplus">+٥ ⭐</div>
+    <div class="lsrow">${Array.from({length:4},(_,i)=>`<span class="${i<((n-1)%4)+1?"on":""}">🌟</span>`).join("")}<b>🏆</b></div>
+    <small>${trophy?P("🏆 جمعتَ ٤ نجوم دروس! كأس + ١٠ ⭐","jama'ta arba' nujum!"):P(`نجوم الدروس: ${ar(n)} — كل ٤ نجوم = كأس 🏆`,`lesson stars: ${n}`)}</small>
+    <button class="big huge" id="lsOk">💪 ${P("شكراً!","shukran!")}</button></div>`;document.body.appendChild(d);confetti(90);yay();
+  setTimeout(()=>{try{hwSpeak(m[0]);}catch(e){}},500);$("lsOk").onclick=()=>d.remove();}catch(e){}}
+setTimeout(lessonStarCheck,2500);setInterval(lessonStarCheck,30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(lessonStarCheck,800);});
 </script>
 <script type="module">
 /* ================= 🧊 3D building: lobby, lifts, cab buttons, floor corridor with doors & bells =================
