@@ -24,6 +24,14 @@
 .lsstar{font-size:110px;animation:lsspin 2.4s ease-in-out infinite;filter:drop-shadow(0 0 20px #ffca28)}@keyframes lsspin{50%{transform:scale(1.15) rotate(12deg)}}
 .lsin h2{color:#f57f17;margin:4px 0}.lsm{font-size:22px;font-weight:800;margin:6px 0}.lstr{color:#6d4c41;font-size:13px}.lsplus{font-size:28px;font-weight:900;color:#2e7d32}
 .lsrow{font-size:30px;margin:8px 0}.lsrow span{filter:grayscale(1);opacity:.3}.lsrow span.on{filter:none;opacity:1}.lsin .big{margin-top:10px}
+.lkfx{position:fixed;inset:0;z-index:9990;background:radial-gradient(circle at 50% 20%,#3949ab,#0d1b4a 70%);display:flex;align-items:center;justify-content:center;overflow:auto;padding:14px}
+.lkin{background:#fff;border-radius:26px;padding:22px;max-width:440px;width:100%;text-align:center;position:relative;box-shadow:0 0 50px rgba(255,255,255,.25)}
+.lkmoon{font-size:70px;animation:zzb 2.4s ease-in-out infinite}.lkin h2{margin:6px 0;color:#283593;font-size:1.7rem}.lken{color:#5c6bc0;margin:0 0 10px}
+.lkbox{background:#e8eaf6;border-radius:16px;padding:12px;display:grid;gap:4px}.lkbox b{color:#1a237e}.lkbox small{color:#7986cb}
+.lkcd{display:flex;gap:8px;justify-content:center;margin-top:6px;direction:rtl}.lkcd span{background:#283593;color:#fff;border-radius:10px;padding:6px 8px;min-width:56px;display:grid;font-size:.75rem}.lkcd b{font-size:1.4rem}
+.lkhint{margin:12px 0 8px;color:#455a64}.lkhw{background:#43a047!important;color:#fff!important;border-color:#2e7d32!important}
+.lkst{margin-top:10px;color:#607d8b;font-weight:700}.lkt{position:absolute;top:10px;left:10px;background:none;border:none;font-size:20px;opacity:.35;cursor:pointer}
+.lkpin{display:flex;gap:6px;justify-content:center;margin-top:8px}.lkpin input{width:130px;text-align:center;font-size:1.1rem;padding:6px;border-radius:10px;border:2px solid #9fa8da}.lkpin input.bad{animation:pshake .35s;border-color:#e53935}
 </style><title>عمارة المصاعد الثلاثة</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -6004,6 +6012,42 @@ function lessonStarCheck(){try{if(!PL||!PL[CUR]||!HOME)return;const t=riyadhNow(
   setTimeout(()=>{try{hwSpeak(m[0]);}catch(e){}},500);$("lsOk").onclick=()=>d.remove();}catch(e){}}
 setTimeout(lessonStarCheck,2500);setInterval(lessonStarCheck,30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(lessonStarCheck,800);});
+
+/* =====================================================================
+   🔒 LESSON-TIME LOCK — the game opens only during the lesson
+   (Mon–Thu 10:30–11:20 Saudi time). Outside it: «انتهت حصتنا لليوم»
+   with homework only. The teacher's device is never locked.
+   ===================================================================== */
+const LK_DAYS=[1,2,3,4],LK_FROM=10*60+30,LK_TO=11*60+20,LK_CODE="9520",LK_DEV="tower-teacher-device";
+const LK_DN=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"],LK_DT=["al-ahad","al-ithnayn","ath-thulatha'","al-arbi'a'","al-khamis","al-jum'a","as-sabt"];
+function lkTeacherDev(){try{return localStorage.getItem(LK_DEV)==="1";}catch(e){return false;}}
+function lkOpenNow(){const t=riyadhNow();return LK_DAYS.includes(t.day)&&t.min>=LK_FROM&&t.min<LK_TO;}
+function lkNext(){const now=Date.now()+3*3600e3;for(let i=0;i<8;i++){const d=new Date(now+i*864e5);d.setUTCHours(10,30,0,0);if(d.getTime()>now&&LK_DAYS.includes(d.getUTCDay()))return {ms:d.getTime()-now,day:d.getUTCDay(),today:i===0,tomorrow:i===1};}return null;}
+let LKHW=false;
+function lkHwOpen(){return (typeof HWV==="object"&&HWV.open)||!$("gameBox").hidden||!!GAME;}
+function lkTick(){let o=$("lkFx");const locked=!lkTeacherDev()&&!lkOpenNow();
+  if(!locked){if(o)o.remove();LKHW=false;return;}
+  if(LKHW){if(lkHwOpen()){if(o)o.hidden=true;return;}LKHW=false;}
+  if(!o){if(typeof closeHW==="function"&&HWV&&HWV.open)closeHW();if(GAME)try{closeGame(false);}catch(e){}try{$("gameBox").hidden=true;}catch(e){}
+    o=document.createElement("div");o.id="lkFx";o.className="lkfx";document.body.appendChild(o);lkDraw(o);}
+  o.hidden=false;lkCount(o);}
+function lkDraw(o){const n=lkNext(),name=PL_INFO[CUR]?PL_INFO[CUR].name:"";let pend=0;try{pend=(typeof hwStudents==="function"&&typeof HW_LIST==="function")?HW_LIST().length:0;}catch(e){}
+  const when=n?(n.today?"اليوم":n.tomorrow?"غداً، يوم "+LK_DN[n.day]:"يوم "+LK_DN[n.day]):"";
+  o.innerHTML=`<div class="lkin"><div class="lkmoon">🌙📚</div><h2>${P("انتهت حصّتنا لليوم!","intahat hissatuna lil-yawm!")}</h2><p class="lken">Our lesson is over for today${name?", "+(PL_INFO[CUR].tr||""):""}! 👋</p>
+    <div class="lkbox"><b>${P("الحصّة القادمة","al-hissa al-qadima")}</b><span>${when} · ${P("الساعة ١٠:٣٠ صباحاً","as-sa'a 10:30 sabahan")}</span>${n?`<small>${LK_DT[n.day]} · 10:30 AM</small>`:""}<div class="lkcd" id="lkCd"></div></div>
+    <p class="lkhint">${P("اللعبة ستُفتح في وقت الحصّة. الآن يمكنك حلّ الواجب فقط 📝","al-lu'ba satuftah fi waqt al-hissa. al-an yumkinuka hall al-wajib faqat")}</p>
+    <button class="big huge lkhw" id="lkHW">📚 ${P("حُلّ الواجب","hulla al-wajib")}</button>
+    <div class="lkst">⭐ ${ar(S.stars||0)} · 🛂 ${ar(typeof passCount==="function"?passCount():0)} · 🌟 ${ar((HOME&&HOME.lstarN)||0)}</div>
+    <button class="lkt" id="lkT" title="المعلّمة">👩‍🏫</button><div class="lkpin" id="lkPin" hidden><input id="lkCode" inputmode="numeric" maxlength="6" placeholder="رمز المعلّمة"><button id="lkGo">✓</button></div></div>`;
+  $("lkHW").onclick=()=>{LKHW=true;o.hidden=true;try{openHW();}catch(e){LKHW=false;o.hidden=false;}};
+  $("lkT").onclick=()=>{$("lkPin").hidden=!$("lkPin").hidden;if(!$("lkPin").hidden)$("lkCode").focus();};
+  const go=()=>{if($("lkCode").value.trim()===LK_CODE){try{localStorage.setItem(LK_DEV,"1");}catch(e){}o.remove();pop("👩‍🏫","هذا الجهاز للمعلّمة — لن يُقفل");}else{$("lkCode").value="";$("lkCode").classList.add("bad");setTimeout(()=>$("lkCode").classList.remove("bad"),400);}};
+  $("lkGo").onclick=go;$("lkCode").onkeydown=e=>{if(e.key==="Enter")go();e.stopPropagation();};}
+function lkCount(o){const n=lkNext(),c=o.querySelector("#lkCd");if(!n||!c)return;let s=Math.floor(n.ms/1000);const d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600);s%=3600;const m=Math.floor(s/60);s%=60;
+  c.innerHTML=(d?`<span><b>${ar(d)}</b>يوم</span>`:"")+`<span><b>${ar(h)}</b>ساعة</span><span><b>${ar(m)}</b>دقيقة</span><span><b>${ar(s)}</b>ثانية</span>`;}
+/* while locked, other keys/buttons behind the screen do nothing */
+document.addEventListener("keydown",e=>{const o=$("lkFx");if(o&&!o.hidden&&e.target.id!=="lkCode"){e.stopPropagation();}},true);
+setTimeout(lkTick,300);setInterval(lkTick,1000);
 </script>
 <script type="module">
 /* ================= 🧊 3D building: lobby, lifts, cab buttons, floor corridor with doors & bells =================
