@@ -6025,7 +6025,8 @@ function lkOpenNow(){const t=riyadhNow();return LK_DAYS.includes(t.day)&&t.min>=
 function lkNext(){const now=Date.now()+3*3600e3;for(let i=0;i<8;i++){const d=new Date(now+i*864e5);d.setUTCHours(10,30,0,0);if(d.getTime()>now&&LK_DAYS.includes(d.getUTCDay()))return {ms:d.getTime()-now,day:d.getUTCDay(),today:i===0,tomorrow:i===1};}return null;}
 let LKHW=false;
 function lkHwOpen(){return (typeof HWV==="object"&&HWV.open)||!$("gameBox").hidden||!!GAME;}
-function lkTick(){let o=$("lkFx");const locked=!lkTeacherDev()&&!lkOpenNow();
+function lkStudentOpen(){try{const o=((PL.by&&PL.by.lkOpen)||{})[CUR];if(!o)return false;if(o.always)return true;return !!(o.until&&Date.now()<o.until);}catch(e){return false;}}
+function lkTick(){let o=$("lkFx");const locked=!lkTeacherDev()&&!lkOpenNow()&&!lkStudentOpen();
   if(!locked){if(o)o.remove();LKHW=false;return;}
   if(LKHW){if(lkHwOpen()){if(o)o.hidden=true;return;}LKHW=false;}
   if(!o){if(typeof closeHW==="function"&&HWV&&HWV.open)closeHW();if(GAME)try{closeGame(false);}catch(e){}try{$("gameBox").hidden=true;}catch(e){}
@@ -6048,6 +6049,20 @@ function lkCount(o){const n=lkNext(),c=o.querySelector("#lkCd");if(!n||!c)return
 /* while locked, other keys/buttons behind the screen do nothing */
 document.addEventListener("keydown",e=>{const o=$("lkFx");if(o&&!o.hidden&&e.target.id!=="lkCode"){e.stopPropagation();}},true);
 setTimeout(lkTick,300);setInterval(lkTick,1000);
+
+/* teacher control: open the game for a student outside lesson time (saved in the teacher's row, so it reaches his device) */
+function lkEndOfDay(){const n=Date.now()+3*3600e3,d=new Date(n);d.setUTCHours(23,59,59,0);return d.getTime()-3*3600e3;}
+function lkStatus(k){const o=((PL.by&&PL.by.lkOpen)||{})[k];if(o&&o.always)return ["🔓","مفتوحة دائماً"];if(o&&o.until&&Date.now()<o.until)return ["⏰","مفتوحة حتى نهاية اليوم"];return ["🔒","مفتوحة وقت الحصّة فقط"];}
+function lkSet(k,v){PL.by=PL.by||{};PL.by.lkOpen=PL.by.lkOpen||{};if(v)PL.by.lkOpen[k]=v;else delete PL.by.lkOpen[k];try{localStorage.setItem("tower-players-v1",JSON.stringify(PL));}catch(e){}try{syncPlayerKey("by");}catch(e){}openLockCtl();}
+function openLockCtl(){const o=$("gameBox");const studs=Object.keys(PL_INFO).filter(k=>k!=="by");
+  o.innerHTML=`<div class="homecard"><div class="homehead"><h2>🔐 ${P("وقت اللعب","waqt al-la'ib")}</h2><button id="lcX">✕</button></div>
+    <div class="hint">اللعبة تُفتح للطلاب وقت الحصّة فقط (الاثنين–الخميس ١٠:٣٠–١١:٢٠). من هنا تفتحينها لطالب خارج الحصّة.</div>
+    ${studs.map(k=>{const st=lkStatus(k);return `<div class="lcrow"><b>${PL_INFO[k].e} ${PL_INFO[k].name}</b><span>${st[0]} ${st[1]}</span>
+      <div class="lcbtns"><button data-lk="${k}" data-v="always">🔓 مفتوحة دائماً</button><button data-lk="${k}" data-v="today">⏰ اليوم فقط</button><button data-lk="${k}" data-v="lesson">🔒 وقت الحصّة فقط</button></div></div>`;}).join("")}</div>`;
+  o.hidden=false;$("lcX").onclick=()=>{o.hidden=true;};
+  o.querySelectorAll("[data-lk]").forEach(b=>b.onclick=()=>{const v=b.dataset.v;lkSet(b.dataset.lk,v==="always"?{always:true}:v==="today"?{until:lkEndOfDay()}:null);pop("🔐","تمّ الحفظ ✓");});}
+(function(){const st=document.createElement("style");st.textContent=`.lcrow{background:#f5f5f5;border-radius:14px;padding:10px;margin:8px 0;display:grid;gap:6px}.lcrow span{color:#455a64;font-weight:700}.lcbtns{display:flex;gap:6px;flex-wrap:wrap}.lcbtns button{border:2px solid #cfd8dc;background:#fff;border-radius:10px;padding:6px 10px;font:inherit;font-weight:800;cursor:pointer}`;document.head.appendChild(st);
+  const a=$("passB")||$("freeB");if(a&&!$("lockB")&&lkTeacherDev()){a.insertAdjacentHTML("afterend",`<button id="lockB" class="big advb">🔐 ${P("وقت اللعب","waqt al-la'ib")}</button>`);$("lockB").onclick=openLockCtl;}})();
 </script>
 <script type="module">
 /* ================= 🧊 3D building: lobby, lifts, cab buttons, floor corridor with doors & bells =================

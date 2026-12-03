@@ -311,23 +311,23 @@ function open(o){addCss();
   function btnTex(f,on){const k="B"+f+on;return R.TX[k]||(R.TX[k]=ctex(96,96,(x,w,h)=>{x.fillStyle=on?"#ffd54f":"#eceff1";if(on){x.shadowColor="#ffeb3b";x.shadowBlur=18;}x.beginPath();x.arc(w/2,h/2,40,0,7);x.fill();x.shadowBlur=0;x.lineWidth=5;x.strokeStyle=on?"#ff6f00":"#90a4ae";x.stroke();x.fillStyle="#263238";x.font=`900 ${f===0?30:40}px "Noto Sans Arabic",Tahoma`;x.textAlign="center";x.textBaseline="middle";x.fillText(f===0?"أرضي":ARD(f),w/2,h/2+3);}));}
   function dispTex(t){return ctex(256,96,(x,w,h)=>{x.fillStyle="#111";x.fillRect(0,0,w,h);x.fillStyle="#ffab00";x.font=`900 64px "Noto Sans Arabic",Tahoma`;x.textAlign="center";x.textBaseline="middle";x.fillText(t,w/2,h/2+4);});}
   function liftCab(r,F){const dx=r.door==="e"?1:r.door==="w"?-1:0,dz=r.door==="s"?1:r.door==="n"?-1:0,lx=-dz,lz=dx,hw=r.w/2-.14;
-    const at=(a,b)=>[r.x+dx*a+lx*b,r.z+dz*a+lz*b];const steel=new T.MeshStandardMaterial({color:"#b0bec5",metalness:.6,roughness:.3});const pl=(w,h,m,x,y,z,ry)=>{const o=new T.Mesh(new T.PlaneGeometry(w,h),m);o.position.set(x,y,z);o.rotation.y=ry;R.grp.add(o);return o;};
+    const at=(a,b)=>[r.x+dx*a+lx*b,r.z+dz*a+lz*b];const steel=new T.MeshLambertMaterial({color:"#cfd8dc",side:T.DoubleSide});const pl=(w,h,m,x,y,z,ry)=>{const o=new T.Mesh(new T.PlaneGeometry(w,h),m);o.position.set(x,y,z);o.rotation.y=ry;R.grp.add(o);return o;};
     const ryF=Math.atan2(dx,dz);   // facing toward the door (out)
     flat(r.w-.3,r.d-.3,"#6d4c41",r.x,r.z,.02);
     const bk=at(-hw,0);pl(r.w-.3,2.5,steel,bk[0],1.25,bk[1],ryF);                       // back wall
     const s1=at(0,hw),s2=at(0,-hw);pl(r.d-.3,2.5,steel,s1[0],1.25,s1[1],Math.atan2(-lx,-lz));pl(r.d-.3,2.5,steel,s2[0],1.25,s2[1],Math.atan2(lx,lz));
-    const mr=at(-hw+.01,0);pl(1.5,1.3,new T.MeshStandardMaterial({color:"#cfe8f3",metalness:.9,roughness:.1}),mr[0],1.55,mr[1],ryF);
-    const hr=at(-hw+.08,0);const rail=box(dz?1.9:.05,.05,dz?.05:1.9,new T.MeshStandardMaterial({color:"#ffd54f",metalness:.6}),hr[0],.95,hr[1]);
+    const mr=at(-hw+.01,0);pl(1.5,1.3,new T.MeshBasicMaterial({color:"#d6eef8"}),mr[0],1.55,mr[1],ryF);
+    const hr=at(-hw+.08,0);const rail=box(dz?1.9:.05,.05,dz?.05:1.9,new T.MeshLambertMaterial({color:"#ffd54f"}),hr[0],.95,hr[1]);
     const cl=new T.Mesh(new T.PlaneGeometry(r.w-.3,r.d-.3),new T.MeshBasicMaterial({color:"#fafafa",side:T.DoubleSide}));cl.rotation.x=Math.PI/2;cl.position.set(r.x,2.55,r.z);R.grp.add(cl);
     const lp=new T.Mesh(new T.PlaneGeometry(1.2,.4),new T.MeshBasicMaterial({color:"#fffde7",side:T.DoubleSide}));lp.rotation.x=Math.PI/2;lp.position.set(r.x,2.54,r.z);R.grp.add(lp);
     const lab=fi?ARD(fi):"أرضي";const din=at(hw-.02,0);pl(.8,.3,new T.MeshBasicMaterial({map:dispTex(lab)}),din[0],2.3,din[1],ryF+Math.PI);   // display inside, above the doors
     const dout=at(hw+.2,0);pl(.9,.34,new T.MeshBasicMaterial({map:dispTex(lab)}),dout[0],2.75,dout[1],ryF);                                   // display outside
-    const lt=at(hw+.15,0);box(dz?2.4:.15,.25,dz?.15:2.4,new T.MeshStandardMaterial({color:"#90a4ae",metalness:.5}),lt[0],2.36,lt[1]);
+    const lt=at(hw+.15,0);box(dz?2.4:.15,.25,dz?.15:2.4,new T.MeshLambertMaterial({color:"#90a4ae"}),lt[0],2.36,lt[1]);
     /* sliding doors parked open on each side */
-    [1,-1].forEach(sd=>{const p=at(hw+.05,sd*1.45);box(dz?.9:.06,2.2,dz?.06:.9,new T.MeshStandardMaterial({color:"#cfd8dc",metalness:.7,roughness:.35}),p[0],1.1,p[1]);});
+    [1,-1].forEach(sd=>{const p=at(hw+.05,sd*1.45);box(dz?.9:.06,2.2,dz?.06:.9,new T.MeshLambertMaterial({color:"#cfd8dc"}),p[0],1.1,p[1]);});
     /* button panel on the right-hand wall, next to the doors */
     const n=P0.floors.length,rows=Math.ceil(n/2),ph=Math.max(.75,rows*.17+.42),pc=at(hw-.62,hw-.02),py=.7+ph/2;
-    box(dz?.62:.04,ph,dz?.04:.62,new T.MeshStandardMaterial({color:"#37474f",metalness:.5}),pc[0],py,pc[1]);
+    box(dz?.62:.04,ph,dz?.04:.62,new T.MeshLambertMaterial({color:"#37474f"}),pc[0],py,pc[1]);
     const ryP=Math.atan2(-lx,-lz);   // panel faces +l (into the cab); columns run along the door axis
     for(let f=0;f<n;f++){const col=f%2,row=Math.floor(f/2);const a=hw-.62+(col?-.13:.13),q=at(a,hw-.045);const b=pl(.2,.2,new T.MeshBasicMaterial({map:btnTex(f,f===fi),transparent:true}),q[0],.86+row*.17,q[1],ryP);b.userData={fl:f};R.clicks.push(b);}
     const bq=at(hw-.62,hw-.045);const bell=pl(.2,.2,new T.MeshBasicMaterial({map:ctex(96,96,(x,w,h)=>{x.fillStyle="#e53935";x.beginPath();x.arc(w/2,h/2,40,0,7);x.fill();x.font='52px "Segoe UI Emoji","Noto Color Emoji"';x.textAlign="center";x.textBaseline="middle";x.fillText("🔔",w/2,h/2+4);}),transparent:true}),bq[0],py+ph/2-.14,bq[1],ryP);bell.userData={bell:1};R.clicks.push(bell);}
@@ -347,7 +347,7 @@ function open(o){addCss();
     if(inL&&P0.floors.length>1&&mode==="walk")near={t:"lift"};
     if(!near&&R.seats){let bs=1.5;R.seats.forEach(st=>{const d=Math.hypot(st.x-P.x,st.z-P.z);if(d<bs){bs=d;near={t:"seat",seat:st};}});}
     if(!near&&R.exit&&Math.hypot(P.x-R.exit.x,P.z-R.exit.z)<1.6)near={t:"exit"};
-    const pr=near?(near.t==="npc"?`💬 كلّم ${near.name} ${near.e}<small>Press E or tap to talk</small>`:near.t==="obj"?`👆 ${near.name}<small>Press E or tap</small>`:near.t==="seat"?`🪑 اجلس على الكرسي<small>Press E to sit</small>`:near.t==="lift"?`🔢 اضغط زرّ الطابق<small>Tap the panel · E = list</small>`:`🚪 اخرج إلى السيّارة<small>Press E to leave</small>`):"";
+    const pr=near?(near.t==="npc"?`💬 كلّم ${near.name} ${near.e}<small>Press E or tap to talk</small>`:near.t==="obj"?`👆 ${near.name}<small>Press E or tap</small>`:near.t==="seat"?`🪑 اجلس على الكرسي<small>Press E to sit</small>`:near.t==="lift"?"":`🚪 اخرج إلى السيّارة<small>Press E to leave</small>`):"";
     if(prEl.innerHTML!==pr)prEl.innerHTML=pr;prEl.hidden=!pr;}
   function use(){if(mode==="sit"){standUp();return;}if(mode!=="walk")return;if(!near)return;if(near.t==="seat"){sitDown(near.seat);return;}if(near.t==="lift"){liftBar(false);openLift();return;}if(near.t==="npc")startTalk(near.id);else if(near.t==="obj")useObj(near.id);else askExit();}
   let sitFrom=null;const SIT_MSG=[["🪑 جلستَ على الكرسي. قُل: «أنا أنتظر دوري.»","You sat down. Say: I'm waiting for my turn."],["🪑 جلستَ. استرح قليلاً 😌","You sat down. Have a rest."]];
