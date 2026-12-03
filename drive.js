@@ -9,6 +9,8 @@
 const LS="tower-carpark";
 const FLAR=["الأرضي","الأوّل","الثاني","الثالث","الرابع","الخامس","السادس"];
 const ARD=n=>String(n).replace(/[0-9]/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+const CARK="tower-carcolor";const CAR_COLS=[["#1565c0","أزرق"],["#d32f2f","أحمر"],["#fafafa","أبيض"],["#212121","أسود"],["#2e7d32","أخضر"],["#fbc02d","أصفر"],["#ef6c00","برتقالي"],["#7b1fa2","بنفسجي"],["#90a4ae","فضّي"],["#ec407a","وردي"]];
+function getCarColor(){try{const v=localStorage.getItem(CARK);return CAR_COLS.some(c=>c[0]===v)?v:"#1565c0";}catch(e){return "#1565c0";}}
 function getFloor(){try{const v=+localStorage.getItem(LS);return v>=1&&v<=6?v:5;}catch(e){return 5;}}
 function setFloor(v){v=Math.max(1,Math.min(6,+v||5));try{localStorage.setItem(LS,String(v));}catch(e){}return v;}
 /* the "your car" card: tells you which car-park floor your car is on — you go there yourself in the lift */
@@ -33,6 +35,7 @@ const css=`.cpk{background:#eceff1;border-radius:14px;padding:8px 10px;margin:8p
 .rlkeys button small{display:block;font-size:11px;color:#607d8b}.rlkeys button.lit{background:#fff59d;border-color:#f9a825;box-shadow:0 0 12px #ffeb3b}.rlkeys button:disabled{opacity:.6;cursor:default}
 .rlok{color:#2e7d32}.rlbad{color:#c62828}
 .rdw [hidden],.rdlift[hidden],.rdboard[hidden]{display:none!important}
+.rdcol{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:6px;font-weight:800;font-size:13px;color:#455a64}.rdcol button{width:26px;height:26px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #90a4ae;cursor:pointer;padding:0}.rdcol button.on{box-shadow:0 0 0 3px #ff9800;transform:scale(1.15)}
 .rdgo{background:#ffd600!important;color:#3e2723!important;min-width:110px!important;font-size:18px!important}
 .pkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin:8px 0}.pkgrid button{border:2px solid #e0e0e0;background:#fff;border-radius:14px;padding:8px 4px;cursor:pointer;font:inherit;font-weight:900;font-size:15px}.pkgrid button span{display:block;font-size:30px}.pkgrid button small{display:block;color:#78909c;font-size:11px;font-weight:700}.pkgrid button.on{border-color:#ff9800;background:#fff3e0}
 .rdtalk{position:absolute;inset:0;border-radius:16px;background:#000a;display:flex;align-items:center;justify-content:center;z-index:4;padding:4px}
@@ -149,9 +152,10 @@ function open(o){addCss();
   let PF=getFloor();
   if(dir==="in"){PF=setFloor(1+Math.floor(Math.random()*6));}      // today you park on a new floor — remember it for next time!
   el.innerHTML=`<div class="rdw"><canvas class="rdgl"></canvas><canvas class="rdhud" width="1100" height="620"></canvas><div class="rdmsg" id="rdMsg"></div><button class="rdboard" id="rdBoard" hidden></button><div class="rdlift" id="rdLift" hidden></div><div class="rdtalk" id="rdTalk" hidden></div><div class="rdtalk" id="rdPick" hidden></div></div>
-    <div class="rdgear">${FREE?`<button id="rdGoB" class="rdgo">📍 إلى أين؟<small>Where to?</small></button>`:""}<b>⚙️ ناقل الحركة<br><small>Gear</small></b><button data-gear="P">P<small>وقوف · Park</small></button><button data-gear="R">R<small>رجوع · Reverse</small></button><button data-gear="D">D<small>قيادة · Drive</small></button></div>
-    <div class="rdctl"><button class="ind" data-k="il">⬅️💡<small>إشارة يسار Q</small></button><button data-k="l">↩️<small>يسار A ⬅️</small></button><button class="brk" data-k="b">🛑<small>فرامل S ⬇️</small></button><button class="gas" data-k="g">⬆️<small>سِر W ⬆️</small></button><button data-k="r">↪️<small>يمين D ➡️</small></button><button class="ind" data-k="ir">💡➡️<small>إشارة يمين E</small></button></div>
-    <div class="rdkeys">⬆️ W سِر (للأمام في D، للخلف في R) · ⬇️ S فرامل · ⬅️➡️ A D لفّ المقود · P / R / F (أو ١ ٢ ٣) الناقل · Q / E الإشارات</div>`;
+    <div class="rdgear">${FREE?`<button id="rdGoB" class="rdgo">📍 إلى أين؟<small>Where to?</small></button>`:""}<b>⚙️ ناقل الحركة<br><small>Gear</small></b><button data-gear="P">P<small>وقوف · Park ⌨️P</small></button><button data-gear="R">R<small>رجوع · Reverse ⌨️R</small></button><button data-gear="D">D<small>قيادة · Drive ⌨️D</small></button></div>
+    <div class="rdcol">🎨 لون سيّارتك:${CAR_COLS.map(c=>`<button data-col="${c[0]}" title="${c[1]}" style="background:${c[0]}"></button>`).join("")}</div>
+    <div class="rdctl"><button class="ind" data-k="il">⬅️💡<small>إشارة يسار Q</small></button><button data-k="l">↩️<small>يسار ⬅️</small></button><button class="brk" data-k="b">🛑<small>فرامل S ⬇️</small></button><button class="gas" data-k="g">⬆️<small>سِر W ⬆️</small></button><button data-k="r">↪️<small>يمين ➡️</small></button><button class="ind" data-k="ir">💡➡️<small>إشارة يمين E</small></button></div>
+    <div class="rdkeys">⌨️ <b>P</b> وقوف · <b>R</b> رجوع · <b>D</b> قيادة · ⬆️ أو W سِر · ⬇️ أو S فرامل · ⬅️➡️ لفّ المقود · Q / E الإشارات</div>`;
   /* make the window around the game wide enough for the big 3D view */
   const widened=[];try{let pp=el.parentElement;for(let i=0;pp&&pp!==document.body&&i<6;i++,pp=pp.parentElement){const mw=getComputedStyle(pp).maxWidth;if(mw&&mw!=="none"&&parseFloat(mw)<1100){widened.push([pp,pp.style.maxWidth,pp.style.width]);pp.style.maxWidth="min(1200px,99vw)";pp.style.width="min(1200px,99vw)";break;}}}catch(e){}
   const cv=el.querySelector("canvas.rdhud"),glc=el.querySelector("canvas.rdgl"),g=cv.getContext("2d"),W=cv.width,H=cv.height,msgEl=el.querySelector("#rdMsg"),boardEl=el.querySelector("#rdBoard"),liftEl=el.querySelector("#rdLift"),talkEl=el.querySelector("#rdTalk");
@@ -168,15 +172,18 @@ function open(o){addCss();
     else if(gr==="R")say("↩️ R — رجوع: السهم ⬆️ يرجع بالسيّارة للخلف","R — Reverse: the ⬆️ arrow drives backwards");
     else say("🚗 D — قيادة: السهم ⬆️ يسير للأمام","D — Drive: the ⬆️ arrow drives forward");}
   setGearUI();
+  let CARC=o.carColor||getCarColor();
+  function setColUI(){el.querySelectorAll("[data-col]").forEach(b=>b.classList.toggle("on",b.dataset.col===CARC));}setColUI();
+  el.querySelectorAll("[data-col]").forEach(b=>b.onclick=()=>{CARC=b.dataset.col;try{localStorage.setItem(CARK,CARC);}catch(e){}setColUI();tone(900,.05);if(R3&&R3.recolor)R3.recolor(CARC);const nm=(CAR_COLS.find(c=>c[0]===CARC)||[])[1];if(nm)say(`🎨 سيّارتك الآن لونها ${nm}!`,"New car colour!",2200);});
   const setInd=d=>{if(phase!=="drive")return;ind=ind===d?0:d;tone(ind?900:500,.04);el.querySelectorAll(".rdctl .ind").forEach(b=>b.classList.toggle("on",(b.dataset.k==="il"&&ind<0)||(b.dataset.k==="ir"&&ind>0)));};
   const KD=e=>{const t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"))return;const c=e.code;let used=true;
     if(phase==="talk"){if((c==="Space"||c==="Enter")&&!e.repeat){e.preventDefault();micPress();}return;}
-    if(c==="KeyW"||c==="ArrowUp")keys.g=1;else if(c==="KeyS"||c==="ArrowDown"||c==="Space")keys.b=1;else if(c==="KeyA"||c==="ArrowLeft")keys.l=1;else if(c==="KeyD"||c==="ArrowRight")keys.r=1;
+    if(c==="KeyW"||c==="ArrowUp")keys.g=1;else if(c==="KeyS"||c==="ArrowDown"||c==="Space")keys.b=1;else if(c==="ArrowLeft")keys.l=1;else if(c==="ArrowRight")keys.r=1;
     else if(c==="Enter"&&!e.repeat){if(phase==="walk"||phase==="board")boardNext();}
     else if(c==="KeyQ"&&!e.repeat)setInd(-1);else if(c==="KeyE"&&!e.repeat)setInd(1);
-    else if((c==="KeyP"||c==="Digit1"||c==="Numpad1")&&!e.repeat)setGear("P");else if((c==="KeyR"||c==="Digit2"||c==="Numpad2")&&!e.repeat)setGear("R");else if((c==="KeyF"||c==="Digit3"||c==="Numpad3")&&!e.repeat)setGear("D");
+    else if((c==="KeyP"||c==="Digit1"||c==="Numpad1")&&!e.repeat)setGear("P");else if((c==="KeyR"||c==="Digit2"||c==="Numpad2")&&!e.repeat)setGear("R");else if((c==="KeyD"||c==="KeyF"||c==="Digit3"||c==="Numpad3")&&!e.repeat)setGear("D");
     else used=false;if(used)e.preventDefault();};
-  const KU=e=>{const c=e.code;if(c==="KeyW"||c==="ArrowUp")keys.g=0;if(c==="KeyS"||c==="ArrowDown"||c==="Space")keys.b=0;if(c==="KeyA"||c==="ArrowLeft")keys.l=0;if(c==="KeyD"||c==="ArrowRight")keys.r=0;};
+  const KU=e=>{const c=e.code;if(c==="KeyW"||c==="ArrowUp")keys.g=0;if(c==="KeyS"||c==="ArrowDown"||c==="Space")keys.b=0;if(c==="ArrowLeft")keys.l=0;if(c==="ArrowRight")keys.r=0;};
   addEventListener("keydown",KD);addEventListener("keyup",KU);
   el.querySelectorAll(".rdctl button").forEach(b=>{const k=b.dataset.k;
     if(k==="g"||k==="b"||k==="l"||k==="r"){const on=e=>{e.preventDefault();keys[k]=1;b.classList.add("down");},off=()=>{keys[k]=0;b.classList.remove("down");};b.addEventListener("pointerdown",on);b.addEventListener("pointerup",off);b.addEventListener("pointerleave",off);b.addEventListener("pointercancel",off);}
@@ -296,7 +303,7 @@ function open(o){addCss();
     else{bstep++;tone(bstep===1?900:700,.08);if(bstep>=BSTEPS.length){startDriving();return;}}
     const b=BSTEPS[bstep];boardEl.innerHTML=`${b[0]}<small>${b[1]}</small>`;boardEl.hidden=false;}
   boardEl.onclick=boardNext;
-  function startDriving(){phase="drive";boardEl.hidden=true;const mc=myCarPos();car={x:mc.x,y:mc.y,h:mc.h};speed=0;gear="P";setGearUI();
+  function startDriving(){if(SA&&!pickAsked){pickAsked=true;setTimeout(openPick,1500);}phase="drive";boardEl.hidden=true;const mc=myCarPos();car={x:mc.x,y:mc.y,h:mc.h};speed=0;gear="P";setGearUI();
     tone(110,.4,0,"sawtooth",.06);tone(170,.4,.3,"sawtooth",.05);
     say("🔑 السيّارة تعمل! الناقل على P. سيّارتك أمام الجدار — ضع الناقل على R وارجع للخلف ↩️","The car is on! It's in P. Put it in R and back out of the bay",6000);}
   /* ---------- the car-park lift: you must go to the floor where your car is ---------- */
@@ -310,7 +317,7 @@ function open(o){addCss();
   function arrived(n){liftBusy=false;
     if(n===PF){if(liftTries===1){stars++;}
       liftUI(`✅ وصلتَ إلى الطابق ${FLAR[n]} (P${n})! هنا سيّارتك 🚗<small>You reached P${n} — your car is here!</small>`,"rlok");
-      setTimeout(()=>{if(done)return;liftEl.hidden=true;phase="walk";say("🚶 امشِ إلى سيّارتك الزرقاء (⬆️ W للمشي، ⬅️➡️ للدوران)","Walk to your blue car (W to walk, A/D to turn)",4000);},1500);}
+      setTimeout(()=>{if(done)return;liftEl.hidden=true;phase="walk";say("🚶 امشِ إلى سيّارتك (⬆️ للمشي، ⬅️➡️ للدوران)","Walk to your car (↑ to walk, ←/→ to turn)",4000);},1500);}
     else liftUI(n===0?`🙈 هذا الطابق الأرضي! سيّارتك في الطابق ${FLAR[PF]} (P${PF}).<small>This is the ground floor. Your car is on P${PF}.</small>`:`🙈 هذا الطابق ${FLAR[n]} (P${n})! سيّارتك ليست هنا. اضغط زرّ طابق سيّارتك.<small>This is P${n} — your car isn't here. Press your car's floor.</small>`,"rlbad");}
   /* ---------- loading maps ---------- */
   let deckF=0;
@@ -318,14 +325,18 @@ function open(o){addCss();
     say(`🅿️ الطابق ${FLAR[f]} (P${f})`,`Car-park floor P${f}`,2200);tone(700,.06);}
   let world=null;
   function loadWorld(spawn){if(!world)world=worldMap(o);map=world;if(spawn==="out"){car={x:map.spawnOut.x,y:map.spawnOut.y,h:map.spawnOut.h};}}
-  if(dir==="out"){loadDeck(PF);man={x:50,y:210,h:Math.PI/2};phase="lift";liftEl.hidden=false;
+  const SA=FREE&&o.startAt?o.startAt:null;
+  if(SA){loadWorld();const pl=map.places.find(p=>p.k===SA)||(SA==="work"?{lot:map.lot,bld:map.dest}:null)||map.places[0];const L=pl.lot,B=pl.bld,cx=L.x+L.w/2,cy=L.y+L.h/2,bx=B.x+B.w/2,by=B.y+B.h/2;
+    map.lotMine={x:cx,y:cy,h:Math.atan2(bx-cx,-(by-cy))};const ey=by>cy?L.y+L.h-10:L.y+10;man={x:cx+60,y:ey,h:Math.atan2(cx-(cx+60),-(cy-ey))};phase="walk";leftCP=true;
+    say("🚶 امشِ إلى سيّارتك، ثمّ اختر مكاناً جديداً 📍","Walk back to your car",4000);}
+  else if(dir==="out"){loadDeck(PF);man={x:50,y:210,h:Math.PI/2};phase="lift";liftEl.hidden=false;
     liftUI(`🛗 سيّارتك في الطابق ${FLAR[PF]} (P${PF}).<br>اضغط زرّ الطابق الذي فيه سيّارتك!<small>Your car is on floor P${PF}. Press the button for your car's floor!</small>`);}
   else{loadWorld();const L=map.lot;man={x:L.x+40,y:L.y+150,h:Math.PI/2};phase="walk";
-    say(`🚶 امشِ إلى سيّارتك الزرقاء. اليوم ستركنها في الطابق ${FLAR[PF]} (P${PF})`,`Walk to your car. Today you'll park on floor P${PF}`,5000);}
+    say(`🚶 امشِ إلى سيّارتك. اليوم ستركنها في الطابق ${FLAR[PF]} (P${PF})`,`Walk to your car. Today you'll park on floor P${PF}`,5000);}
   /* ---------- collisions ---------- */
   function solidList(){const s=map.solids.slice();if(map.kind==="world"&&map.gate&&map.gate.open<1)s.push(map.gate);
     if(map.kind==="deck"&&phase!=="drive"&&map.mine)s.push({x:map.mine.x-15,y:map.mine.y-26,w:30,h:52});
-    if(map.kind==="world"&&phase!=="drive"&&dir==="in")s.push({x:map.lotMine.x-15,y:map.lotMine.y-26,w:30,h:52});return s;}
+    if(map.kind==="world"&&phase!=="drive"&&(dir==="in"||SA))s.push({x:map.lotMine.x-15,y:map.lotMine.y-26,w:30,h:52});return s;}
   function hitAt(x,y,r){return solidList().some(s=>x+r>s.x&&x-r<s.x+s.w&&y+r>s.y&&y-r<s.y+s.h);}
   /* ---------- intersections: lights + indicators ---------- */
   const xs={};               // per light: {in, h0, ax}
@@ -381,7 +392,7 @@ function open(o){addCss();
       else loadDeck(deckF+1,"drive");}
     if(dir==="in"&&map.kind==="world"&&car.x<190&&inR(car,map.tunnel)){if(pending().length){car.x=200;speed=0;say(`✋ أوّلاً: ${pending()[0].k==="fuel"?"⛽ عبّئ البنزين":"🍔 خذ طلبك من المطعم"} — اتبع السهم`,"First finish your stop — follow the arrow",3500);}else loadDeck(1,"drive");}
     /* --- parking: in the right place, stopped, and the gear on P --- */
-    if(FREE&&map.kind==="world"&&!parked){const pl=map.places.find(p=>inR(car,p.lot))||(inR(car,map.lot)?{k:"work",e:map.dest.e,ar:"العمل"}:null);
+    if(FREE&&map.kind==="world"&&!parked&&distW>250){const pl=map.places.find(p=>inR(car,p.lot))||(inR(car,map.lot)?{k:"work",e:map.dest.e,ar:"العمل"}:null);
       if(pl&&gear==="P"){parked=true;stars++;tone(900,.1);tone(1200,.12,.12);say(`🅿️ ركنتَ في موقف ${pl.ar}! هيّا ندخل ${pl.e}`,`Parked at the ${pl.k} — let's go in!`,3000);donePlace=pl.k;setTimeout(finish,1500);}
       if(car.x>300)leftCP=true;
       if(leftCP&&car.x<190&&inR(car,map.tunnel)){parked=true;donePlace="home";say("🏠 رجعتَ إلى موقف العمارة!","Back at the building",2500);setTimeout(finish,1200);}}
@@ -421,7 +432,7 @@ function open(o){addCss();
     if(m.target){const t=m.target,blink=Math.floor(performance.now()/500)%2;g.fillStyle=blink?"#1e88e5aa":"#42a5f566";g.fillRect(t.x,t.y,t.w,t.h);g.strokeStyle="#fff";g.lineWidth=3;g.strokeRect(t.x,t.y,t.w,t.h);label("🅿️ مكانك",t.x+t.w/2,t.y+t.h/2,15,"#fff","#0d47a1");}
     const lf=m.lift;g.fillStyle="#b0bec5";g.fillRect(lf.x,lf.y,lf.w+6,lf.h);label("🛗",lf.x+24,lf.y+lf.h/2,22,"#000");
     m.solids.forEach(s=>{if(s.k==="wall"){g.fillStyle="#37474f";g.fillRect(s.x,s.y,s.w,s.h);}else if(s.k==="pillar"){g.fillStyle="#bdbdbd";g.fillRect(s.x,s.y,s.w,s.h);g.fillStyle="#ffd54f";g.fillRect(s.x,s.y+s.h-4,s.w,4);}else if(s.k==="car")carShape(s.x+s.w/2,s.y+s.h/2,0,s.col);});
-    if(m.mine&&phase!=="drive"){carShape(m.mine.x,m.mine.y,m.mine.h,"#1565c0");label(`⬇ سيّارتك`,m.mine.x,m.mine.y+44,14,"#3e2723","#ffd54f");}}
+    if(m.mine&&phase!=="drive"){carShape(m.mine.x,m.mine.y,m.mine.h,CARC);label(`⬇ سيّارتك`,m.mine.x,m.mine.y+44,14,"#3e2723","#ffd54f");}}
   /* a real traffic light (Malaysian style): black box, yellow edge, red on top, amber, green at the bottom — always upright on screen */
   function trafficLight(x,y,st){upright(x,y,()=>{const w=20,h=54,bt=-h-14;
     g.fillStyle="#0005";g.beginPath();g.ellipse(0,2,9,4,0,0,7);g.fill();
@@ -479,7 +490,7 @@ function open(o){addCss();
       else if(s.k==="food"){g.fillStyle="#fff8e1";g.fillRect(s.x,s.y,s.w,s.h);g.strokeStyle="#ff8f00";g.lineWidth=5;g.strokeRect(s.x,s.y,s.w,s.h);emoji("🍔",s.x+s.w/2,s.y+s.h/2-12,70);label("مطعم البرجر",s.x+s.w/2,s.y+s.h-24,18,"#e65100");}
       else if(s.k==="car")carShape(s.x+s.w/2,s.y+s.h/2,0,s.col);});
     label("🅿️ موقف العمارة",m.cp.x+m.cp.w/2,m.cp.y+50,16,"#fff","#1565c0");
-    if(dir==="in"&&phase!=="drive"){carShape(m.lotMine.x,m.lotMine.y,0,"#1565c0");label("⬇ سيّارتك",m.lotMine.x,m.lotMine.y+44,14,"#3e2723","#ffd54f");}
+    if((dir==="in"||SA)&&phase!=="drive"){carShape(m.lotMine.x,m.lotMine.y,m.lotMine.h||0,CARC);label("⬇ سيّارتك",m.lotMine.x,m.lotMine.y+44,14,"#3e2723","#ffd54f");}
     m.ai.forEach(a=>{const p=aiPos(a);carShape(p.x,p.y,p.h,a.col,{brake:a.stop});});}
   function target(){if(FREE&&map.kind==="world"&&!(police.active&&!police.done)&&!pending().length){if(!goal)return null;const d=freeDests().find(x=>x.k===goal);if(!d)return null;if(goal==="home")return {x:map.tunnel.x+30,y:map.tunnel.y+45};return {x:d.z.x+d.z.w/2,y:d.z.y+d.z.h/2};}if(map.kind==="world"){if(police.active&&!police.done)return {x:police.x,y:police.y};const p=pending()[0];if(p){const z=p.k==="fuel"?map.fuel.zone:(p.stage?map.food.win:map.food.order);return {x:z.x+z.w/2,y:z.y+z.h/2};}}
     if(dir==="out")return map.kind==="deck"?(map.ramp?{x:map.ramp.x+50,y:map.ramp.y+100}:null):{x:map.lot.x+map.lot.w/2,y:map.lot.y+map.lot.h/2};
@@ -492,7 +503,7 @@ function open(o){addCss();
     g.fillStyle=map.kind==="deck"?"#263238":"#7cb342";g.fillRect(0,0,W,H);
     g.save();const sh=bump>0?Math.sin(bump*50)*4:0;g.translate(W/2+sh,H*.66);g.rotate(-me.h);g.translate(-me.x,-me.y);
     if(map.kind==="deck")drawDeck(map);else drawWorld(map);
-    if(inCar())carShape(car.x,car.y,car.h,"#1565c0",{brake:keys.b||gear==="P",rev:gear==="R",ind});
+    if(inCar())carShape(car.x,car.y,car.h,CARC,{brake:keys.b||gear==="P",rev:gear==="R",ind});
     else if(phase!=="lift"){g.fillStyle="#0003";g.beginPath();g.arc(man.x,man.y+3,11,0,7);g.fill();emoji("🧍",man.x,man.y,30);g.save();g.translate(man.x,man.y);g.rotate(man.h);g.fillStyle="#ffd54f";g.beginPath();g.moveTo(0,-22);g.lineTo(-6,-14);g.lineTo(6,-14);g.fill();g.restore();}
     g.restore();}
     /* HUD */
@@ -511,7 +522,7 @@ function open(o){addCss();
   function autoMsg(){
     if(phase==="lift")return "";
     if(phase==="walk"){const mc=myCarPos();if(mc&&Math.hypot(man.x-mc.x,man.y-mc.y)<85)return "🚗 وصلتَ إلى سيّارتك! اضغط «اركب السيّارة» أو Enter<small>You reached your car — press Get in / Enter</small>";
-      return "🚶 امشِ إلى سيّارتك الزرقاء (⬆️ للمشي، ⬅️➡️ للدوران)<small>Walk to your blue car</small>";}
+      return "🚶 امشِ إلى سيّارتك (⬆️ للمشي، ⬅️➡️ للدوران)<small>Walk to your blue car</small>";}
     if(phase==="board")return "🚗 جلستَ في السيّارة — اتبع الخطوات<small>You're in the car — follow the steps</small>";
     if(map.kind==="world"){for(const L of map.lights){const dx=L.x-car.x,dy=L.y-car.y,fx=Math.sin(car.h),fy=-Math.cos(car.h),ahead=dx*fx+dy*fy,side=Math.abs(dx*fy-dy*fx);
         if(ahead>RW2&&ahead<RW2+190&&side<RW2&&onRoadXY(car.x,car.y)){const ax=Math.abs(fx)>Math.abs(fy)?"h":"v",st=lightState(L,ax);
@@ -555,7 +566,7 @@ function open(o){addCss();
       const sp=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sp.scale.set(size,size,1);return sp;};
     /* a little car: body, cabin, windows, lights */
     const glass=mat("#263238"),tyre=mat("#212121"),head=new T.MeshBasicMaterial({color:"#fff59d"});
-    function carMesh(col){const gr=new T.Group(),c=mat(col);
+    function carMesh(col,own){const gr=new T.Group(),c=own?new T.MeshLambertMaterial({color:col}):mat(col);gr.userData.body=c;
       box(26,10,48,c,0,8,0,gr);box(22,9,24,c,0,17,2,gr);box(22.4,6,.6,glass,0,17,-10.3,gr);box(22.4,6,.6,glass,0,17,14.3,gr);box(.6,6,20,glass,11.2,17,2,gr);box(.6,6,20,glass,-11.2,17,2,gr);
       [[-12,-15],[12,-15],[-12,15],[12,15]].forEach(([x,z])=>{const w=new T.Mesh(new T.CylinderGeometry(5,5,4,14),tyre);w.rotation.z=Math.PI/2;w.position.set(x,5,z);gr.add(w);});
       box(6,3,.6,head,-8,9,-24.2,gr);box(6,3,.6,head,8,9,-24.2,gr);
@@ -569,7 +580,7 @@ function open(o){addCss();
     let stat=new T.Group(),dyn=new T.Group();scene.add(stat,dyn);let builtFor=null,mine=null,me3=null,man3=null,aiM=[],lightM=[],stopM=[],zoneM={},police3=null,gateP=null,target3=null;
     function clear(gr){while(gr.children.length){const c=gr.children.pop();c.traverse&&c.traverse(o=>{if(o.material&&o.material.map&&!Object.values(TXC).includes(o.material.map))o.material.map.dispose();});}}
     function build(m){clear(stat);clear(dyn);aiM=[];lightM=[];stopM=[];zoneM={};police3=null;gateP=null;target3=null;
-      me3=carMesh("#1565c0");dyn.add(me3);man3=personMesh();dyn.add(man3);mine=carMesh("#1565c0");dyn.add(mine);
+      me3=carMesh(CARC,1);dyn.add(me3);man3=personMesh();dyn.add(man3);mine=carMesh(CARC,1);dyn.add(mine);
       if(m.kind==="deck"){scene.background=new T.Color("#263238");scene.fog=new T.Fog("#263238",500,1300);
         flat(m.W,m.H,"#616161",m.W/2,m.H/2,0);
         for(let row=0;row<2;row++)for(let i=0;i<=8;i++)flat(3,90,"#ffffff",BAYX(i),(row?330:20)+45,.6);
@@ -636,7 +647,7 @@ function open(o){addCss();
       if(me3.visible){setCar(me3,car.x,car.y,car.h);me3.userData.brake.forEach(b=>b.material.color.set(keys.b||gear==="P"?"#ff1744":gear==="R"?"#ffffff":"#7f0000"));
         me3.userData.ind.forEach((b,i)=>{const side=i%2?1:-1;b.material.color.set(ind===side&&blink?"#ffab00":"#5d4037");});}
       if(man3.visible){man3.position.set(man.x,0,man.y);man3.rotation.y=-man.h;}
-      const mc=!inCar()?(m.kind==="deck"?m.mine:(dir==="in"?m.lotMine:null)):null;mine.visible=!!mc;if(mc)setCar(mine,mc.x,mc.y,mc.h||0);
+      const mc=!inCar()?(m.kind==="deck"?m.mine:(dir==="in"||SA?m.lotMine:null)):null;mine.visible=!!mc;if(mc)setCar(mine,mc.x,mc.y,mc.h||0);
       if(zoneM.target)zoneM.target.material.opacity=Math.floor(t/500)%2?.6:.3;
       if(m.kind==="world"){
         m.ai.forEach((a,i)=>{const p=aiPos(a);setCar(aiM[i],p.x,p.y,p.h);aiM[i].userData.brake.forEach(b=>b.material.color.set(a.stop?"#ff1744":"#7f0000"));});
@@ -662,10 +673,10 @@ function open(o){addCss();
       if(camSnap){cp.set(tx,hh,tz);camSnap=false;}else{const k=dd<dist?.35:.12;cp.x+=(tx-cp.x)*k;cp.y+=(hh-cp.y)*k;cp.z+=(tz-cp.z)*k;}
       cam.position.copy(cp);lk.set(me.x+fx*(walking?30:55),walking?14:10,me.y+fz*(walking?30:55));cam.lookAt(lk);
       ren.render(scene,cam);}
-    return {ok:true,draw};}
+    return {ok:true,draw,recolor:c=>{[me3,mine].forEach(g=>{if(g&&g.userData.body)g.userData.body.color.set(c);});}};}
   function loop(now){if(done)return;if(!el.isConnected){cleanup();return;}const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);render();requestAnimationFrame(loop);}
   render();requestAnimationFrame(loop);
   return {_dbg:(x,y,h)=>{phase="drive";boardEl.hidden=true;liftEl.hidden=true;if(!map||map.kind!=="world")loadWorld();car={x,y,h};gear="D";setGearUI();},_talk:k=>{if(!map||map.kind!=="world")loadWorld();startTalk(k);},_okTalk:()=>{if(talk&&talk.state!=="good")passStep(false);},stop:cleanup,state:()=>({talk:talk&&talk.kind,stops:pending().map(x=>x.k+(x.stage||"")),police:police.on&&!police.done,spoken,fuel:+fuel.toFixed(2),h:car.h,mx:Math.round(man.x),my:Math.round(man.y),mh:+man.h.toFixed(2),phase,gear,map:map.kind,floor:map.kind==="deck"?deckF:0,x:Math.round(car.x),y:Math.round(car.y),speed:kmh(),done,stars,hits,reds,PF})};
 }
-window.ROADDRIVE={_world:worldMap,open,pickerHtml,bindPicker,getFloor,setFloor,FLAR};
+window.ROADDRIVE={_world:worldMap,getCarColor,open,pickerHtml,bindPicker,getFloor,setFloor,FLAR};
 })();

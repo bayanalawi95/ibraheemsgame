@@ -764,7 +764,7 @@ img.emoji{height:1em;width:1em;margin:0 .05em;vertical-align:-0.12em;display:inl
 .mpp small{font-size:.75rem;color:#666}
 .mpp .mpe{font-size:2rem;line-height:1}.mpp .mpn{font-weight:700;font-size:.92rem;text-align:center}
 .mprand{background:#fff7d6;border-color:#f2c94c}
-</style><script src="/config.js"></script><script src="/drive.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script><script src="https://cdn.jsdelivr.net/npm/@twemoji/api@15.1.0/dist/twemoji.min.js"></script></head><body>
+</style><script src="/config.js"></script><script src="/drive.js"></script><script src="/places3d.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script><script src="https://cdn.jsdelivr.net/npm/@twemoji/api@15.1.0/dist/twemoji.min.js"></script></head><body>
 
 <div class="wrap" dir="rtl">
   <header>
@@ -5762,11 +5762,20 @@ if(typeof ACT_LBL==="object"){ACT_LBL.call=["📞","مكالمة صوتية"];AC
 const FREE_GO={masjid:()=>startPlace("masjid"),doctor:()=>scDoctor(),pharmacy:()=>scPharmacy(),barber:()=>scBarber(),restaurant:()=>scRestaurant(),
   souq:()=>startSouq(),airport:()=>startPlace("airport"),beach:()=>startPlace("beach"),park:()=>startPlace("park"),
   work:()=>pop("🏢","وصلتَ إلى العمل! 👔"),home:()=>pop("🏠","رجعتَ إلى موقف العمارة 🚗")};
-function startFreeDrive(){const o=$("gameBox");if(GAME)closeGame(false);GAME={kind:"free"};
+function startFreeDrive(startAt){if(typeof startAt!=="string")startAt=null;const o=$("gameBox");if(GAME)closeGame(false);GAME={kind:"free"};
   o.innerHTML=`<div class="gcard commcard">${gHead("🚗","قيادة حرّة","qiyada hurra")}<div class="csay">${P("قُد إلى أيّ مكان في المدينة! اركن في موقف المكان وضع الناقل على P لتدخله.","qud ila ayy makan!")}</div><div id="rdBox"></div></div>`;o.hidden=false;gBind(o);
-  ROADDRIVE.open({el:$("rdBox"),dir:"free",dest:"🏢",destAr:"العمل",destTr:"al-ʿamal",destEn:"work",g:GV("m","f"),name:PL_INFO[CUR].name,nameTr:PL_INFO[CUR].tr,tone,
+  ROADDRIVE.open({el:$("rdBox"),dir:"free",startAt,dest:"🏢",destAr:"العمل",destTr:"al-ʿamal",destEn:"work",g:GV("m","f"),name:PL_INFO[CUR].name,nameTr:PL_INFO[CUR].tr,tone,
     onDone:r=>{const st=Math.max(1,Math.min(3,Math.round((r.stars||0)/2)||1));addStars(st);try{logAct("drive",{s:st,ok:[r.place||""]});}catch(e){}closeGame(false);
+      if(r.place&&r.place!=="home"&&window.PLACE3D&&PLACE3D.list().includes(r.place)){setTimeout(()=>goPlace3D(r.place),350);return;}
       const go=FREE_GO[r.place];if(go)setTimeout(()=>{try{go();}catch(e){console.warn(e);}},350);}});}
+/* walk inside the place in 3D; when you leave you walk back to your car in its car park */
+const P3_NAME={doctor:["🏥","المستشفى"],work:["🏢","العمل"],airport:["✈️","المطار"],masjid:["🕌","المسجد"],souq:["🛒","السوبرماركت"],restaurant:["🍚","مطعم الرز"],pharmacy:["💊","الصيدليّة"],barber:["💈","الحلّاق"],beach:["🏖️","الشاطئ"],park:["🌳","الحديقة"]};
+function goPlace3D(k){const o=$("gameBox");if(GAME)closeGame(false);GAME={kind:"place3d"};const nm=P3_NAME[k]||["📍",k];
+  o.innerHTML=`<div class="gcard commcard">${gHead(nm[0],nm[1],"")}<div id="p3Box"></div></div>`;o.hidden=false;gBind(o);
+  PLACE3D.open({el:$("p3Box"),place:k,g:GV("m","f"),name:PL_INFO[CUR].name,nameTr:PL_INFO[CUR].tr,tone,
+    onDone:r=>{if(r.stars)addStars(r.stars);try{logAct(k==="doctor"?"doctor":k==="souq"?"souq":k==="restaurant"?"restaurant":k==="pharmacy"?"pharmacy":k==="barber"?"barber":"drive",{s:r.stars,ok:[nm[1]]});}catch(e){}
+      if(r.bought&&r.bought.length){r.bought.forEach(x=>addToBag(x.e,x.ar,x.q));saveHome();setTimeout(()=>pop("🧺","مشترياتك في مطبخ شقّتك!"),900);}
+      if(r.done)pop("⭐",`أحسنت في ${nm[1]}! +${ar(r.stars)} ⭐`);closeGame(false);setTimeout(()=>startFreeDrive(k),300);}});}
 (function(){const a=$("workB");if(a&&!$("freeB")){a.insertAdjacentHTML("afterend",`<button id="freeB" class="big advb">🚗 ${P("قيادة حرّة","qiyada hurra")}</button>`);$("freeB").onclick=startFreeDrive;}})();
 var _openAdvF=openAdv;openAdv=function(){_openAdvF.apply(this,arguments);const g=$("advBox").querySelector(".advgrid");if(!g||g.querySelector('[data-adv="free"]'))return;
   g.insertAdjacentHTML("afterbegin",`<button class="advc" data-adv="free"><span class="ae">🚗</span><b>${P("قيادة حرّة","qiyada hurra")}</b><small>اركن عند المسجد، العيادة، المطار…</small></button>`);
@@ -6285,7 +6294,7 @@ let ON=false,last=0,bdSave=null;
 function size(){const r=cv.getBoundingClientRect();if(!r.width)return;renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix();}
 addEventListener("resize",size);
 function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
-  const gb=document.getElementById("gameBox"),bdK=ON&&gb&&!gb.hidden&&window.GAME&&GAME.kind&&GAME.kind!=="work"?(KIND_THEME[GAME.kind]||"house"):null;
+  const gb=document.getElementById("gameBox"),bdK=ON&&gb&&!gb.hidden&&window.GAME&&GAME.kind&&!["work","free","place3d"].includes(GAME.kind)?(KIND_THEME[GAME.kind]||"house"):null;
   if(bdK){if(!wrap.classList.contains("bd")){wrap.classList.add("bd");document.body.classList.add("bd3");bdSave={where,x:P.x,z:P.z,yaw:P.yaw,pitch:P.pitch};size();}
     setTheme(bdK);stProps.forEach(p=>{p.visible=false;if(p._lbl)p._lbl.visible=false;if(p._ring)p._ring.visible=false;if(p._shelf)p._shelf.visible=bdK==="souq";});stCompanions.forEach(c=>c.visible=false);
     where="set";setG.visible=true;apt.visible=lobby.visible=corr.visible=cab.visible=false;P.x=SX+Math.sin(t/9000)*2.5;P.z=3.6;P.yaw=Math.sin(t/7000)*.45;P.pitch=-.08;
