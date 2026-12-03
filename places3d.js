@@ -327,7 +327,7 @@ function open(o){addCss();
     [1,-1].forEach(sd=>{const p=at(hw+.05,sd*1.45);box(dz?.9:.06,2.2,dz?.06:.9,new T.MeshLambertMaterial({color:"#cfd8dc"}),p[0],1.1,p[1]);});
     /* button panel on the right-hand wall, next to the doors */
     const n=P0.floors.length,rows=Math.ceil(n/2),ph=Math.max(.75,rows*.17+.42),pc=at(hw-.62,hw-.02),py=.7+ph/2;
-    box(dz?.62:.04,ph,dz?.04:.62,new T.MeshLambertMaterial({color:"#37474f"}),pc[0],py,pc[1]);
+    box(dz?.04:.62,ph,dz?.62:.04,new T.MeshLambertMaterial({color:"#37474f"}),pc[0],py,pc[1]);
     const ryP=Math.atan2(-lx,-lz);   // panel faces +l (into the cab); columns run along the door axis
     for(let f=0;f<n;f++){const col=f%2,row=Math.floor(f/2);const a=hw-.62+(col?-.13:.13),q=at(a,hw-.045);const b=pl(.2,.2,new T.MeshBasicMaterial({map:btnTex(f,f===fi),transparent:true}),q[0],.86+row*.17,q[1],ryP);b.userData={fl:f};R.clicks.push(b);}
     const bq=at(hw-.62,hw-.045);const bell=pl(.2,.2,new T.MeshBasicMaterial({map:ctex(96,96,(x,w,h)=>{x.fillStyle="#e53935";x.beginPath();x.arc(w/2,h/2,40,0,7);x.fill();x.font='52px "Segoe UI Emoji","Noto Color Emoji"';x.textAlign="center";x.textBaseline="middle";x.fillText("🔔",w/2,h/2+4);}),transparent:true}),bq[0],py+ph/2-.14,bq[1],ryP);bell.userData={bell:1};R.clicks.push(bell);}
