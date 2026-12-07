@@ -38,6 +38,16 @@ const css=`.p3w{position:relative;max-width:min(1180px,98vw,112vh);margin:6px au
 .p3bag{position:absolute;bottom:8px;left:8px;background:#fffde7;border-radius:12px;padding:4px 10px;font-weight:800;font-size:15px;box-shadow:0 2px 6px #0004;pointer-events:none}`;
 let cssDone=false;function addCss(){if(cssDone)return;cssDone=true;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s);}
 
+/* ======================= where you can fly (chosen at the check-in desk) ======================= */
+const DESTS={
+  dubai:{ar:"دبي",tr:"dubay",en:"Dubai",e:"🏙️",cty:"الإمارات",cur:"درهم",curTr:"dirham",curEn:"dirhams",amt:"ثمانية وتسعين درهماً",amtTr:"thamaniya wa tisʿin dirhaman",n:98,fare:"خمسون درهماً",tree:"🌴"},
+  cairo:{ar:"القاهرة",tr:"al-qahira",en:"Cairo",e:"🏜️",cty:"مصر",cur:"جنيه مصري",curTr:"junayh misri",curEn:"Egyptian pounds",amt:"ألفاً وثلاثمئة جنيه",amtTr:"alfan wa thalathumi'at junayh",n:1300,fare:"مئتا جنيه",tree:"🐪"},
+  amman:{ar:"عمّان",tr:"ʿamman",en:"Amman",e:"🏛️",cty:"الأردن",cur:"دينار أردني",curTr:"dinar urduni",curEn:"Jordanian dinars",amt:"تسعة عشر ديناراً",amtTr:"tisʿata ʿashara dinaran",n:19,fare:"خمسة دنانير",tree:"🫒"},
+  doha:{ar:"الدوحة",tr:"al-dawha",en:"Doha",e:"🌊",cty:"قطر",cur:"ريال قطري",curTr:"riyal qatari",curEn:"Qatari riyals",amt:"سبعة وتسعين ريالاً قطرياً",amtTr:"sabʿa wa tisʿin riyalan qatariyyan",n:97,fare:"أربعون ريالاً",tree:"🌴"},
+  kuwait:{ar:"الكويت",tr:"al-kuwayt",en:"Kuwait",e:"🗼",cty:"الكويت",cur:"دينار كويتي",curTr:"dinar kuwayti",curEn:"Kuwaiti dinars",amt:"ثمانية دنانير كويتية",amtTr:"thamaniyat dananir kuwaytiyya",n:8,fare:"ثلاثة دنانير",tree:"🌴"},
+  muscat:{ar:"مسقط",tr:"masqat",en:"Muscat",e:"⛰️",cty:"عُمان",cur:"ريال عماني",curTr:"riyal ʿumani",curEn:"Omani rials",amt:"عشرة ريالات عمانية",amtTr:"ʿasharat riyalat ʿumaniyya",n:10,fare:"خمسة ريالات",tree:"🌴"}};
+let TRIP_DEST="dubai";const DST=()=>DESTS[TRIP_DEST]||DESTS.dubai;
+
 /* ======================= the places (data) =======================
    floor: {name, w, d, out(outdoor), floor, wall, rooms:[{x,z,w,d,door,label,lift}], props:[...], npcs:[{id,e,name,x,z}]}
    props: ["box",x,z,w,d,h,col] · ["emo",e,x,z,size,y] · ["sign",text,x,z,ry,y,bg] · ["carpet",x,z,w,d,col] · ["chairs",x,z,n,ry]
@@ -112,17 +122,17 @@ function PLACES(){return {
       props:[["water",0,-11,40,8],["emo","⛱️",-8,-2,2.4],["emo","⛱️",3,-3,2.4],["emo","⛱️",12,-1,2.4],["emo","🏰",-2,1,1.2],["emo","🐚",6,3,.6],["emo","⛵",6,-16,3,1.6],["box",9.5,-4.5,1.4,1.4,2.4,"#ffffff"],["emo","🏊",9.5,-4.5,1.4,3.2],["box",-12,2,1.6,1,1,"#ff8a65"],["emo","🍦",-12,2,1,1.6],["emo","🌴",-17,-3,4],["emo","🌴",17,-3,4]],
       npcs:[{id:"ice",e:"🧑‍🍳",name:"بائع الآيس كريم",x:-12,z:3.2},{id:"guard",e:"🏊",name:"المنقذ",x:8,z:-4},{id:"kid",e:"👧",name:"بنت تلعب",x:-1,z:2.2}]}],
     goals:[["npc","ice","اشترِ آيس كريم 🍦"],["npc","guard","اسأل المنقذ عن البحر 🏊"]]},
-  plane:{name:"✈️ الطائرة — الرياض ← دبي",after:"fly",floors:[
+  plane:{name:"✈️ الطائرة — الرياض ← "+DST().ar,after:"fly",floors:[
     {name:"داخل الطائرة",w:6,d:26,floor:"#3949ab",wall:"#eceff1",plane:1,noExit:1,rooms:[{x:0,z:-11,w:6,d:4,door:"s",label:"🧑‍✈️ قمرة القيادة"}],
-      props:[["chairs",-1.75,-7.0,2,0],["chairs",1.75,-7.0,2,0],["chairs",-1.75,-5.4,2,0],["chairs",1.75,-5.4,2,0],["chairs",-1.75,-3.8,2,0],["chairs",1.75,-3.8,2,0],["chairs",-1.75,-2.2,2,0],["chairs",1.75,-2.2,2,0],["chairs",-1.75,-0.6,2,0],["chairs",1.75,-0.6,2,0],["chairs",-1.75,1.0,2,0],["chairs",1.75,1.0,2,0],["chairs",-1.75,2.6,2,0],["chairs",1.75,2.6,2,0],["chairs",-1.75,4.2,2,0],["chairs",1.75,4.2,2,0],["chairs",-1.75,5.8,2,0],["chairs",1.75,5.8,2,0],["chairs",-1.75,7.4,2,0],["chairs",1.75,7.4,2,0],["chairs",-1.75,9.0,2,0],["chairs",1.75,9.0,2,0],["box",-2.55,1,.8,17,.45,"#cfd8dc",2.2],["box",2.55,1,.8,17,.45,"#cfd8dc",2.2],["sign","✈️ الرياض ← دبي",-1.9,-8.85,0,2.3,"#0d47a1"],
+      props:[["chairs",-1.75,-7.0,2,0],["chairs",1.75,-7.0,2,0],["chairs",-1.75,-5.4,2,0],["chairs",1.75,-5.4,2,0],["chairs",-1.75,-3.8,2,0],["chairs",1.75,-3.8,2,0],["chairs",-1.75,-2.2,2,0],["chairs",1.75,-2.2,2,0],["chairs",-1.75,-0.6,2,0],["chairs",1.75,-0.6,2,0],["chairs",-1.75,1.0,2,0],["chairs",1.75,1.0,2,0],["chairs",-1.75,2.6,2,0],["chairs",1.75,2.6,2,0],["chairs",-1.75,4.2,2,0],["chairs",1.75,4.2,2,0],["chairs",-1.75,5.8,2,0],["chairs",1.75,5.8,2,0],["chairs",-1.75,7.4,2,0],["chairs",1.75,7.4,2,0],["chairs",-1.75,9.0,2,0],["chairs",1.75,9.0,2,0],["box",-2.55,1,.8,17,.45,"#cfd8dc",2.2],["box",2.55,1,.8,17,.45,"#cfd8dc",2.2],["sign","✈️ الرياض ← "+DST().ar,-1.9,-8.85,0,2.3,"#0d47a1"],
         ["box",0,-12.5,5.6,.8,.95,"#263238"],["box",-.9,-11.4,.7,.7,.5,"#5d4037"],["box",.9,-11.4,.7,.7,.5,"#5d4037"],["obj","pilot","💺",-.9,-11.3,.7,"مقعد الطيّار"],["emo","🕹️",-.9,-12.2,.35,1.05],["emo","🕹️",.9,-12.2,.35,1.05]],
       npcs:[{id:"stew",e:"👩‍✈️",name:"المضيفة",x:-.7,z:8.2},{id:"capt",e:"🧑‍✈️",name:"الكابتن",x:.9,z:-10.2}]}],
     goals:[["npc","stew","أعطِ المضيفة بطاقة الصعود 🎫"],["npc","capt","ادخل قمرة القيادة وكلّم الكابتن 🧑‍✈️"],["obj","pilot","اجلس في مقعد الطيّار وقُد الطائرة ✈️"]]},
-  arrivals:{name:"🛬 مطار دبي — الوصول",next:"hotels",floors:[
+  arrivals:{name:"🛬 مطار "+DST().ar+" — الوصول",next:"hotels",floors:[
     {name:"صالة الوصول",w:28,d:20,floor:"#eceff1",wall:"#fff3e0",noExit:1,rooms:[],
       props:[["box",-7,-4,8,2.2,.7,"#455a64"],["emo","🧳",-9.5,-4,.8,1.1],["emo","💼",-8,-4.3,.7,1.05],["emo","🧳",-5,-3.8,.8,1.1],["obj","bag","🧳",-6.6,-2.4,.9,"حقيبتك"],["sign","🧳 سير الحقائب — الرحلة ٣٠٤",-8,-9.85,0,2.7,"#0d47a1"],
-        ["box",5.5,-6,3.2,1,1.1,"#00897b"],["sign","💱 صرف العملات",5.5,-9.85,0,2.7,"#00695c"],["sign","أهلاً بكم في دبي 🌴",-1.2,-9.85,0,3.1,"#ef6c00"],
-        ["box",11.5,2,1,3.2,1.1,"#fbc02d"],["sign","🚕 حجز تاكسي",13.85,2,-Math.PI/2,2.7,"#f57f17"],["emo","🌴",-13,8,2.2],["emo","🌴",13,8,2.2],["chairs",-2,5,5,0]],
+        ["box",5.5,-6,3.2,1,1.1,"#00897b"],["sign","💱 صرف العملات",5.5,-9.85,0,2.7,"#00695c"],["sign","أهلاً بكم في "+DST().ar+" "+DST().e,-1.2,-9.85,0,3.1,"#ef6c00"],
+        ["box",11.5,2,1,3.2,1.1,"#fbc02d"],["sign","🚕 حجز تاكسي",13.85,2,-Math.PI/2,2.7,"#f57f17"],["emo",DST().tree,-13,8,2.2],["emo",DST().tree,13,8,2.2],["chairs",-2,5,5,0]],
       npcs:[{id:"exch",e:"🧑‍💼",name:"موظّف الصرافة",x:5.5,z:-7},{id:"taxitk",e:"👨‍💼",name:"موظّف التاكسي",x:12.6,z:2},{id:"porter",e:"🧑‍🔧",name:"عامل المطار",x:-2.5,z:-3}]}],
     goals:[["obj","bag","خذ حقيبتك من سير الحقائب 🧳"],["npc","exch","اصرف الريالات إلى دراهم 💱"],["npc","taxitk","احجز تاكسي إلى الفندق 🚕"]]},
   newapt:{name:"🏢 عمارة اللؤلؤة — شقّتك الجديدة",final:1,floors:[
@@ -181,7 +191,7 @@ function TALKS(G,ctx){const N=ctx.name||"إبراهيم",NT=ctx.nameTr||"ibrahim
   boss:[{npc:L(`أهلاً ${N}! ${G("تفضّل","تفضّلي")} ${G("اجلس","اجلسي")}.`,`ahlan ${NT}! tafaddal ijlis.`,"Hello! Please sit down."),opts:[L("شكراً يا أستاذ.","shukran ya ustadh.","Thank you, sir.")]},
     {npc:L(`هل ${G("أنهيتَ","أنهيتِ")} التقرير؟`,"hal anhayta al-taqrir?","Did you finish the report?"),opts:[L("نعم، أنهيتُ التقرير.","naʿam, anhaytu al-taqrir.","Yes, I finished the report."),L("ليس بعد، سأنهيه اليوم.","laysa baʿd, sa'unhihi al-yawm.","Not yet, I'll finish it today.")]},
     {npc:L("ممتاز! شغلك جميل. شكراً لك.","mumtaz! shughluk jamil. shukran lak.","Excellent! Good work. Thank you."),opts:[L("العفو! مع السلامة.","al-ʿafw! maʿa al-salama.","You're welcome! Goodbye.")]}],
-  agent:[{npc:L("أهلاً! إلى أين تسافر اليوم؟","ahlan! ila ayna tusafiru al-yawm?","Hello! Where are you flying today?"),opts:[L("أسافر إلى جدّة.","usafiru ila jidda.","I'm flying to Jeddah."),L("أسافر إلى دبي.","usafiru ila dubay.","I'm flying to Dubai.")]},
+  agent:[{npc:L("أهلاً! إلى أين تسافر اليوم؟","ahlan! ila ayna tusafiru al-yawm?","Hello! Where are you flying today?"),opts:Object.values(DESTS).map(d=>L(`أسافر إلى ${d.ar}. ${d.e}`,`usafiru ila ${d.tr}.`,`I'm flying to ${d.en}.`,[`اسافر الى ${d.ar}`,`الى ${d.ar}`,d.ar])),pick:Object.keys(DESTS).map(k=>["dest",k])},
     {npc:L(`جواز سفرك من فضلك.`,"jawaz safarik min fadlak.","Your passport, please."),opts:[L("تفضّلي الجواز.","tafaddali al-jawaz.","Here's my passport.")]},
     {npc:L("كم حقيبة معك؟","kam haqiba maʿak?","How many bags do you have?"),opts:[L("حقيبة واحدة.","haqiba wahida.","One bag."),L("حقيبتان.","haqibatan.","Two bags.")]},
     {npc:L("هذه بطاقة الصعود. البوّابة ثلاثة في الطابق الأوّل.","hadhihi bitaqat al-suʿud. al-bawwaba thalatha fi al-tabiq al-awwal.","Here's your boarding pass. Gate 3, first floor."),opts:[L("شكراً جزيلاً!","shukran jazilan!","Thank you very much!")]}],
@@ -190,10 +200,10 @@ function TALKS(G,ctx){const N=ctx.name||"إبراهيم",NT=ctx.nameTr||"ibrahim
   stew:[{npc:L("أهلاً وسهلاً على متن الطائرة! بطاقة الصعود من فضلك.","ahlan wa sahlan ʿala matn al-ta'ira! bitaqat al-suʿud min fadlak.","Welcome aboard! Boarding pass, please."),opts:[L("تفضّلي بطاقة الصعود.","tafaddali bitaqat al-suʿud.","Here's my boarding pass.")]},
     {npc:L(`شكراً! الكابتن يريد أن يراك في قمرة القيادة.`,"shukran! al-kabtin yuridu an yarak fi qumrat al-qiyada.","Thanks! The captain wants to see you in the cockpit."),opts:[L("حقّاً؟ رائع! سأذهب الآن.","haqqan? ra'iʿ! sa'adhhabu al-an.","Really? Great! I'll go now.")]}],
   capt:[{npc:L(`أهلاً ${N}! أنا الكابتن. هل تحبّ الطائرات؟`,`ahlan ${NT}! ana al-kabtin. hal tuhibbu al-ta'irat?`,"Hello! I'm the captain. Do you like planes?"),opts:[L("نعم، أحبّ الطائرات كثيراً!","naʿam, uhibbu al-ta'irat kathiran!","Yes, I love planes!")]},
-    {npc:L(`اليوم ${G("أنتَ","أنتِ")} الطيّار! ${G("اجلس","اجلسي")} في مقعد الطيّار وقُد الطائرة إلى دبي.`,"al-yawm anta al-tayyar! ijlis fi maqʿad al-tayyar wa qud al-ta'ira ila dubay.","Today YOU are the pilot! Sit in the pilot's seat and fly the plane to Dubai."),opts:[L("حاضر يا كابتن! أنا جاهز.","hadir ya kabtin! ana jahiz.","Yes, captain! I'm ready.")]}],
+    {npc:L(`اليوم ${G("أنتَ","أنتِ")} الطيّار! ${G("اجلس","اجلسي")} في مقعد الطيّار وقُد الطائرة إلى ${DST().ar}.`,`al-yawm anta al-tayyar! ijlis fi maqʿad al-tayyar wa qud al-ta'ira ila ${DST().tr}.`,`Today YOU are the pilot! Sit in the pilot's seat and fly the plane to ${DST().en}.`),opts:[L("حاضر يا كابتن! أنا جاهز.","hadir ya kabtin! ana jahiz.","Yes, captain! I'm ready.")]}],
   porter:[{npc:L("حمداً لله على السلامة! حقيبتك على السير هناك.","hamdan lillah ʿala al-salama! haqibatuk ʿala al-sayr hunak.","Welcome! Your bag is on the belt over there."),opts:[L("شكراً جزيلاً!","shukran jazilan!","Thank you very much!")]}],
-  exch:[{npc:L("أهلاً! كيف أساعدك؟","ahlan! kayfa usaʿiduk?","Hello! How can I help?"),opts:[L("أريد أن أصرف مئة ريال إلى درهم من فضلك.","uridu an asrifa mi'at riyal ila dirham min fadlak.","I'd like to change 100 riyals into dirhams, please.")]},
-    {npc:L("حاضر. مئة ريال تساوي ثمانية وتسعين درهماً تقريباً. تفضّل نقودك.","hadir. mi'at riyal tusawi thamaniya wa tisʿin dirhaman taqriban. tafaddal nuqudak.","Sure. 100 riyals is about 98 dirhams. Here's your money."),opts:[L("شكراً جزيلاً!","shukran jazilan!","Thank you very much!")]}],
+  exch:[{npc:L("أهلاً! كيف أساعدك؟","ahlan! kayfa usaʿiduk?","Hello! How can I help?"),opts:[L(`أريد أن أصرف مئة ريال سعودي إلى ${DST().cur} من فضلك.`,`uridu an asrifa mi'at riyal suʿudi ila ${DST().curTr} min fadlak.`,`I'd like to change 100 Saudi riyals into ${DST().curEn}, please.`)]},
+    {npc:L(`حاضر. مئة ريال سعودي تساوي ${DST().amt} تقريباً. تفضّل نقودك.`,`hadir. mi'at riyal tusawi ${DST().amtTr} taqriban. tafaddal nuqudak.`,`Sure. 100 riyals is about ${DST().n} ${DST().curEn}. Here's your money.`),opts:[L("شكراً جزيلاً!","shukran jazilan!","Thank you very much!")]}],
   taxitk:[{npc:L(`مرحباً! إلى أين ${G("تريد","تريدين")} أن ${G("تذهب","تذهبي")}؟`,"marhaban! ila ayna turidu an tadhhab?","Hello! Where would you like to go?"),opts:[L("أريد تاكسي إلى الفندق من فضلك.","uridu taksi ila al-funduq min fadlak.","I'd like a taxi to the hotel, please.")]},
     {npc:L(`بكلّ سرور! أيّ فندق؟ ${G("اختر","اختاري")} من القائمة، والتاكسي ينتظرك في الخارج.`,"bi-kull surur! ayy funduq? ikhtar min al-qa'ima.","With pleasure! Which hotel? Choose from the list — the taxi is waiting outside."),opts:[L("حسناً، شكراً!","hasanan, shukran!","OK, thanks!")]}],
   hrecep:[{npc:L(`أهلاً وسهلاً في ${(ctx.hotel||{}).name||"الفندق"}! هل عندك حجز؟`,"ahlan wa sahlan fi al-funduq! hal ʿindaka hajz?","Welcome to the hotel! Do you have a booking?"),opts:[L(`نعم، عندي حجز باسم ${N}.`,`naʿam, ʿindi hajz bi-ism ${NT}.`,`Yes, I have a booking under ${NT}.`)]},
@@ -201,7 +211,7 @@ function TALKS(G,ctx){const N=ctx.name||"إبراهيم",NT=ctx.nameTr||"ibrahim
     {npc:L(`هذا مفتاح غرفتك رقم ${ARD((ctx.hotel||{}).num||302)}، في الطابق ${FLN[(ctx.hotel||{}).rf||3]}. المصعد هناك.`,`hadha miftah ghurfatik raqm ${(ctx.hotel||{}).num||302}.`,`Here's the key to room ${(ctx.hotel||{}).num||302}. The lift is over there.`),opts:[L("شكراً جزيلاً!","shukran jazilan!","Thank you very much!")]}],
   door:[{npc:L("أهلاً وسهلاً! أنت الساكن الجديد؟","ahlan wa sahlan! anta al-sakin al-jadid?","Welcome! Are you the new resident?"),opts:[L(`نعم، أنا ${N}. شقّتي في الطابق الثاني.`,`naʿam, ana ${NT}. shaqqati fi al-tabiq al-thani.`,`Yes, I'm ${NT}. My flat is on the second floor.`)]},
     {npc:L("مبروك البيت الجديد! المصعد هناك.","mabruk al-bayt al-jadid! al-misʿad hunak.","Congratulations on the new home! The lift is over there."),opts:[L("الله يبارك فيك، شكراً!","allah yubarik fik, shukran!","Thank you!")]}],
-  trav:[{npc:L("مرحباً! إلى أين تسافر؟","marhaban! ila ayna tusafir?","Hi! Where are you going?"),opts:[L("أنا مسافر إلى جدّة.","ana musafir ila jidda.","I'm travelling to Jeddah.")]}],
+  trav:[{npc:L("مرحباً! إلى أين تسافر؟","marhaban! ila ayna tusafir?","Hi! Where are you going?"),opts:[L(`أنا مسافر إلى ${DST().ar}.`,`ana musafir ila ${DST().tr}.`,`I'm travelling to ${DST().en}.`)]}],
   imam:[{npc:L("السلام عليكم ورحمة الله.","al-salamu ʿalaykum wa rahmatu allah.","Peace and mercy of Allah be upon you."),opts:[L("وعليكم السلام ورحمة الله وبركاته.","wa ʿalaykum al-salamu wa rahmatu allah wa barakatuh.","And peace, mercy and blessings upon you.")]},
     {npc:L("ما شاء الله! هل تأتي إلى المسجد كثيراً؟","ma sha' allah! hal ta'ti ila al-masjid kathiran?","Masha'Allah! Do you come to the mosque often?"),opts:[L("نعم، أصلّي هنا يوم الجمعة.","naʿam, usalli huna yawm al-jumuʿa.","Yes, I pray here on Fridays."),L("نعم، مع أبي.","naʿam, maʿa abi.","Yes, with my dad.")]},
     {npc:L("بارك الله فيك. الصلاة بعد قليل.","baraka allahu fik. al-salat baʿda qalil.","May Allah bless you. Prayer is soon."),opts:[L("وفيك بارك الله.","wa fika baraka allah.","And you too.")]}],
@@ -451,11 +461,11 @@ function open(o){addCss();
     else if(f.ph==="climb"){f.alt=Math.min(1,f.alt+dt*.26);f.pitch+=(.25-f.pitch)*Math.min(1,dt*2);if(f.alt>=1)f.ph="cruise";}
     else if(f.ph==="cruise"){const tp=(keys.f?.18:0)-(keys.b?.18:0);f.pitch+=(tp-f.pitch)*Math.min(1,dt*2);const el2=(now-f.t0)/1000;
       if(!f.ann&&el2>6){f.ann=1;say(nightR()?"🌙 الكابتن: «انظر إلى النجوم! نحن نطير في الليل.»":"☁️ الكابتن: «نحن الآن فوق الغيوم!»",nightR()?"Look at the stars!":"We're above the clouds!",4000);speakAr(nightR()?"انظر إلى النجوم! نحن نطير في الليل":"نحن الآن فوق الغيوم");}
-      if(el2>15){f.ph="descend";say("🛬 «سيّداتي وسادتي، نستعدّ للهبوط في دبي.»","Preparing to land in Dubai",4000);speakAr("سيداتي وسادتي، نستعد للهبوط في دبي");flyBar(`<span>🛬 نهبط الآن… انظر إلى المدرج!<small>Landing…</small></span>`);}}
+      if(el2>15){f.ph="descend";say(`🛬 «سيّداتي وسادتي، نستعدّ للهبوط في ${DST().ar}.»`,`Preparing to land in ${DST().en}`,4000);speakAr("سيداتي وسادتي، نستعد للهبوط في "+DST().ar);flyBar(`<span>🛬 نهبط الآن… انظر إلى المدرج!<small>Landing…</small></span>`);}}
     else if(f.ph==="descend"){f.alt=Math.max(0,f.alt-dt*.26);f.pitch+=(-.12-f.pitch)*Math.min(1,dt*2);if(f.alt<=0){f.ph="roll";f.pitch=0;tone(180,.25);}}
     else if(f.ph==="roll"){f.spd=Math.max(0,f.spd-dt*.4);f.pitch*=.9;if(f.spd<=0){f.ph="landed";stars+=2;flyBar(null);try{window.confetti&&confetti(70);}catch(e){}
-      say("🎉 هبطنا بسلام في دبي! الحمد لله على السلامة","We landed safely in Dubai!",4000);speakAr("هبطنا بسلام في دبي! الحمد لله على السلامة");setTimeout(()=>finish("arrivals"),3800);}}
-    if(now>f.hudT){f.hudT=now+250;hud.innerHTML=`✈️ السرعة ${ARD(Math.round(f.spd*280))} كم/س · الارتفاع ${ARD(Math.round(f.alt*10000))} م<small>الرياض ← دبي ${nightR()?"🌙":"☀️"}</small>`;}}
+      say(`🎉 هبطنا بسلام في ${DST().ar}! الحمد لله على السلامة`,`We landed safely in ${DST().en}!`,4000);speakAr("هبطنا بسلام في "+DST().ar+"! الحمد لله على السلامة");setTimeout(()=>finish("arrivals"),3800);}}
+    if(now>f.hudT){f.hudT=now+250;hud.innerHTML=`✈️ السرعة ${ARD(Math.round(f.spd*280))} كم/س · الارتفاع ${ARD(Math.round(f.alt*10000))} م<small>الرياض ← ${DST().ar} ${nightR()?"🌙":"☀️"}</small>`;}}
   /* ---------- 🏨 hotel → book a flat → get your car ---------- */
   function bookApt(){if(done)return;mode="exit";
     ov.innerHTML=`<div class="p3box"><div class="p3t">🛏️ ${G("أنتَ","أنتِ")} في غرفتك في الفندق. الآن ${G("ابحث","ابحثي")} عن شقّة تسكن فيها!</div><div class="p3btns"><button class="p3ok" id="bkA">🏠 احجز شقّة<small>Book a flat</small></button></div></div>`;ov.hidden=false;
@@ -506,7 +516,7 @@ function open(o){addCss();
     A().listenAr((alts,err)=>{if(talk!==t)return;t.state="idle";if(err==="not-allowed"||err==="service-not-allowed"||err==="nosr"||err==="start"){t.micOff=true;t.msg="🎤 اسمح للمتصفّح باستخدام الميكروفون — أو قُلها واضغط ✓";drawTalk();return;}
       const op=t.steps[t.i].opts[t.ch],tg=[op.ar].concat(op.alt||[]);let best=0,hit=null,bh="";(alts||[]).forEach(h=>tg.forEach((x,xi)=>{const r=A().scoreSay(h,x);if(r.sc>best){best=r.sc;hit=xi===0?r.hit:null;bh=h;}}));
       t.tries++;if(best>=.5){t.hit=hit||op.ar.split(" ").map(()=>true);t.heard=bh;pass(true);return;}t.hit=hit;t.msg=bh?`👂 سمعتُ: «${bh}» — قريب! جرّب مرّة أخرى 💪`:"👂 لم أسمعك — تكلّم بصوت أعلى 🙂";tone(300,.1);drawTalk();});}
-  function pass(v){const t=talk,st=t.steps[t.i];if(st.pick&&st.pick[t.ch]){const [k,val]=st.pick[t.ch];order[k]=val;}
+  function pass(v){const t=talk,st=t.steps[t.i];if(st.pick&&st.pick[t.ch]){const [k,val]=st.pick[t.ch];order[k]=val;if(k==="dest"){TRIP_DEST=val;say(`✈️ رحلتك إلى ${DST().ar} ${DST().e}`,`Your flight to ${DST().en}`,3000);}}
     if(v){spoken++;try{window.onArSpoke&&onArSpoke();}catch(e){}tone(900,.08);tone(1200,.1,.1);t.msg=`${PRAISE[(t.i+spoken)%PRAISE.length]} ${t.heard?"«"+t.heard+"»":""}`;}else t.msg="👍";t.state="good";drawTalk();
     setTimeout(()=>{if(talk!==t)return;t.i++;if(t.i<t.steps.length){stepEnter();return;}ov.hidden=true;mode="walk";talked[t.id]=1;const id=t.id;talk=null;if(t.isGoal)goalDone("npc",id);},v?1200:500);}
   /* ---------- loop ---------- */
@@ -524,5 +534,5 @@ function open(o){addCss();
   setTimeout(()=>{say(`${P0.name} — أهلاً بك!`,"Walk with W/S, turn with A/D or drag. Press E to talk.",4500);},400);
   return {stop:cleanup,state:()=>({place,fi,x:+P.x.toFixed(2),z:+P.z.toFixed(2),yaw:+P.yaw.toFixed(2),mode,goal:goalI,goals:goals.length,stars,spoken,bag:bag.length,near:near&&(near.id||near.t)}),
     _tp:(x,z,yaw,f)=>{if(f!=null&&f!==fi)buildFloor(f);P.x=x;P.z=z;if(yaw!=null)P.yaw=yaw;},_talk:id=>startTalk(id),_ok:()=>{if(talk&&talk.state!=="good")pass(false);},_use:()=>use(),_ride:f=>ride(f),_buy:i=>{const s=R.clicks.filter(c=>c.userData.prod)[i||0];if(s)buy(s.userData.prod,s);}};}
-window.PLACE3D={open,list:()=>Object.keys(PLACES())};
+window.PLACE3D={open,list:()=>Object.keys(PLACES()),dest:()=>Object.assign({k:TRIP_DEST},DST()),setDest:k=>{if(DESTS[k])TRIP_DEST=k;},dests:()=>DESTS};
 })();

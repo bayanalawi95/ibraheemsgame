@@ -5819,7 +5819,7 @@ function startFreeDrive(startAt){if(typeof startAt!=="string")startAt=null;const
       if(r.place&&r.place!=="home"&&window.PLACE3D&&PLACE3D.list().includes(r.place)){setTimeout(()=>goPlace3D(r.place),350);return;}
       const go=FREE_GO[r.place];if(go)setTimeout(()=>{try{go();}catch(e){console.warn(e);}},350);}});}
 /* walk inside the place in 3D; when you leave you walk back to your car in its car park */
-const P3_NAME={plane:["✈️","الطائرة"],arrivals:["🛬","مطار دبي"],newapt:["🏢","شقّتك الجديدة"],hotel:["🏨","الفندق"],doctor:["🏥","المستشفى"],work:["🏢","العمل"],airport:["✈️","المطار"],masjid:["🕌","المسجد"],souq:["🛒","السوبرماركت"],restaurant:["🍚","مطعم الرز"],pharmacy:["💊","الصيدليّة"],barber:["💈","الحلّاق"],beach:["🏖️","الشاطئ"],park:["🌳","الحديقة"]};
+const P3_NAME={plane:["✈️","الطائرة"],arrivals:["🛬","مطار الوصول"],newapt:["🏢","شقّتك الجديدة"],hotel:["🏨","الفندق"],doctor:["🏥","المستشفى"],work:["🏢","العمل"],airport:["✈️","المطار"],masjid:["🕌","المسجد"],souq:["🛒","السوبرماركت"],restaurant:["🍚","مطعم الرز"],pharmacy:["💊","الصيدليّة"],barber:["💈","الحلّاق"],beach:["🏖️","الشاطئ"],park:["🌳","الحديقة"]};
 function goPlace3D(k,noDrive,extra){const o=$("gameBox");if(GAME)closeGame(false);GAME={kind:"place3d"};const nm=k==="hotel"&&extra?["🏨",extra.name]:(P3_NAME[k]||["📍",k]);
   o.innerHTML=`<div class="gcard commcard">${gHead(nm[0],nm[1],"")}<div id="p3Box"></div></div>`;o.hidden=false;gBind(o);
   PLACE3D.open({el:$("p3Box"),place:k,hotel:extra,g:GV("m","f"),name:PL_INFO[CUR].name,nameTr:PL_INFO[CUR].tr,tone,
@@ -6086,25 +6086,26 @@ function openLockCtl(){const o=$("gameBox");const studs=Object.keys(PL_INFO).fil
    ✈️ THE BIG TRIP: airport → fly the plane → Dubai arrivals (bag, money, taxi)
    → choose a hotel → taxi ride → hotel room → book a flat → drive → your new flat
    ===================================================================== */
+const TD=()=>(window.PLACE3D&&PLACE3D.dest)?PLACE3D.dest():{ar:"دبي",tr:"dubay",cur:"درهم",curEn:"dirhams",fare:"خمسون درهماً"};
 function tripNext(n){if(n==="hotels")return showHotels();if(n==="drivehome"){window.__trip={goal:"home"};pop("🚗","استلمتَ سيّارتك! قُد إلى شقّتك الجديدة 🏠");return setTimeout(()=>startFreeDrive("airport"),900);}
   if(window.PLACE3D&&(PLACE3D.list().includes(n)))return goPlace3D(n,true);}
 const HOTEL_NAMES=["فندق النخلة","فندق اللؤلؤة الزرقاء","فندق البرج الذهبي","فندق الواحة","فندق البحر","فندق النجمة","فندق القمر","فندق الصقر"];
 function showHotels(){const o=$("gameBox");if(GAME)closeGame(false);GAME={kind:"hotels"};
   const H=shuffle(HOTEL_NAMES.slice()).slice(0,4).map((n,i)=>({name:n,floors:4+Math.floor(Math.random()*7),stars:3+Math.floor(Math.random()*3),price:(20+Math.floor(Math.random()*40))*10,col:["#5c6bc0","#26a69a","#ef6c00","#8d6e63"][i]}));
   const bld=h=>`<div class="htb" style="--c:${h.col}"><div class="htroof">🏨</div>${Array.from({length:h.floors},(_,i)=>`<div class="htfl"><i></i><i></i><i></i><span>${h.floors-1-i?ar(h.floors-1-i):"G"}</span></div>`).join("")}<div class="htdoor"></div></div>`;
-  o.innerHTML=`<div class="gcard commcard">${gHead("🏨","اختر فندقك في دبي","ikhtar funduqak fi dubay")}<div class="csay">${P("موظّف التاكسي: «أيّ فندق تريد؟» — كلّ فندق له عدد مختلف من الطوابق!","ayy funduq turid?")}</div>
-    <div class="htgrid">${H.map((h,i)=>`<button class="htc" data-h="${i}">${bld(h)}<b>${h.name}</b><span>${"⭐".repeat(h.stars)}</span><small>${P(`${ar(h.floors)} طوابق · ${ar(h.price)} درهماً لليلة`,`${h.floors} floors · ${h.price} dirhams a night`)}</small></button>`).join("")}</div></div>`;o.hidden=false;gBind(o);
+  o.innerHTML=`<div class="gcard commcard">${gHead("🏨","اختر فندقك في "+TD().ar,"ikhtar funduqak fi "+TD().tr)}<div class="csay">${P("موظّف التاكسي: «أيّ فندق تريد؟» — كلّ فندق له عدد مختلف من الطوابق!","ayy funduq turid?")}</div>
+    <div class="htgrid">${H.map((h,i)=>`<button class="htc" data-h="${i}">${bld(h)}<b>${h.name}</b><span>${"⭐".repeat(h.stars)}</span><small>${P(`${ar(h.floors)} طوابق · ${ar(h.price)} ${TD().cur} لليلة`,`${h.floors} floors · ${h.price} ${TD().curEn} a night`)}</small></button>`).join("")}</div></div>`;o.hidden=false;gBind(o);
   o.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{const h=H[+b.dataset.h];hwSpeak(h.name);setTimeout(()=>taxiRide(h),300);});}
 function taxiRide(h){const o=$("gameBox");GAME={kind:"taxi"};let st=0;const line=`إلى ${h.name} من فضلك.`;
   const draw=()=>{let body="";
     if(st===0)body=`<div class="taxbub">🚕 ${P("السائق: «السلام عليكم! إلى أين؟»","as-sa'iq: as-salamu ʿalaykum! ila ayn?")}</div><div class="monline">${line}</div>${S.tr?`<div class="tr">ila ${h.name} min fadlak.</div>`:""}
       <div class="tog center"><button class="vbtn" id="txMic">🎤 ${P("اضغط وقُلها","idghat wa qulha")}</button><button class="small" id="txOk">✋ ${P("قلتُها","qultuha")}</button><button class="small" id="txH">🔊</button></div><div class="vmsg" id="txMsg"></div>`;
     else if(st===1)body=`<div class="taxroad"><div class="taxcity">🏙️🌴🏢🕌🏬🌴🏙️🏢🌴🏬🏙️🕌🌴🏢</div><div class="taxcar">🚕</div></div><div class="hint center">${P(`في الطريق إلى ${h.name}…`,`fi al-tariq ila ${h.name}…`)}</div>`;
-    else body=`<div class="taxbub">🚕 ${P("السائق: «وصلنا! الأجرة خمسون درهماً.»","wasalna! al-ujra khamsun dirhaman.")}</div><div class="monline">تفضّل، شكراً جزيلاً!</div>
+    else body=`<div class="taxbub">🚕 ${P(`السائق: «وصلنا! الأجرة ${TD().fare}.»`,"wasalna!")}</div><div class="monline">تفضّل، شكراً جزيلاً!</div>
       <div class="tog center"><button class="big huge" id="txPay">💵 ${P("ادفع وادخل الفندق","idfaʿ wa udkhul al-funduq")}</button></div>`;
     o.innerHTML=`<div class="gcard commcard">${gHead("🚕","التاكسي","at-taksi")}${body}</div>`;o.hidden=false;gBind(o);
     const on=(id,f)=>{const e=$(id);if(e)e.onclick=f;};
-    const go=()=>{st=1;draw();setTimeout(()=>{if(GAME&&GAME.kind==="taxi"){st=2;draw();hwSpeak("وصلنا! الأجرة خمسون درهماً");}},5200);};
+    const go=()=>{st=1;draw();setTimeout(()=>{if(GAME&&GAME.kind==="taxi"){st=2;draw();hwSpeak("وصلنا! الأجرة "+TD().fare);}},5200);};
     on("txH",()=>hwSpeak(line));on("txOk",go);
     on("txMic",()=>{const m=$("txMic"),msg=$("txMsg");m.classList.add("on");m.textContent="👂 …";vListen([line,"الى "+h.name],(sc,heard,alts,err)=>{if(sc>=.45){vcAdd(1);addStars(1);msg.textContent=vPraise();setTimeout(go,700);}else{m.classList.remove("on");m.textContent="🎤 مرّة أخرى";msg.textContent=sc<0&&!heard?vErrMsg(err):heard?`👂 «${heard}»`:"👂 بصوت أعلى!";}});});
     on("txPay",()=>{tone(700,.06);goPlace3D("hotel",true,h);});};
