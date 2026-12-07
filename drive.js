@@ -271,9 +271,9 @@ function open(o){addCss();
       if(inR(car,z)&&Math.abs(speed)<15){startTalk(st.k==="fuel"?"fuel":(st.stage?"window":"order"));return;}}}
 
   /* ======================= 📍 free drive: choose where to go (tap or say it) and follow the arrow ======================= */
-  const pickEl=el.querySelector("#rdPick");let goal=null,pickPrev=null,pickMsg="",pickAsked=false;
+  const pickEl=el.querySelector("#rdPick");let goal=o.goal||null,pickPrev=null,pickMsg="",pickAsked=!!o.goal;
   function freeDests(){const w=world||worldMap(o);return w.places.map(p=>({k:p.k,e:p.e,ar:p.ar,tr:"",z:p.lot})).concat([
-    {k:"fuel",e:"⛽",ar:"محطة البنزين",z:w.fuel.zone},{k:"food",e:"🍔",ar:"مطعم البرجر",z:w.food.order},{k:"work",e:"🏢",ar:"العمل",z:w.lot},{k:"home",e:"🏠",ar:"البيت",z:w.tunnel}]);}
+    {k:"fuel",e:"⛽",ar:"محطة البنزين",z:w.fuel.zone},{k:"food",e:"🍔",ar:"مطعم البرجر",z:w.food.order},{k:"work",e:"🏢",ar:"العمل",z:w.lot},{k:"home",e:"🏠",ar:o.homeAr||"البيت",z:w.tunnel}]);}
   const DTR={restaurant:"al-matʿam",souq:"al-subirmarkit",masjid:"al-masjid",doctor:"al-ʿiyada",pharmacy:"al-saydaliyya",barber:"al-hallaq",airport:"al-matar",beach:"al-shati'",park:"al-hadiqa",fuel:"mahattat al-banzin",food:"matʿam al-burgar",work:"al-ʿamal",home:"al-bayt"};
   function openPick(){if(phase==="talk"||phase==="lift"||done)return;if(phase!=="pick"){pickPrev=phase;phase="pick";}speed=0;Object.keys(keys).forEach(k=>keys[k]=0);drawPick();setTimeout(()=>speakAr("إلى أين تريد أن تذهب؟"),200);}
   function closePick(){pickEl.hidden=true;if(phase==="pick")phase=pickPrev||"drive";}

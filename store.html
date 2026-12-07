@@ -76,7 +76,7 @@ small.tr{display:block;font-size:.7rem;font-weight:600;opacity:.75;direction:ltr
 .tcardk{position:fixed;z-index:99;pointer-events:none;width:120px;height:76px;transform:translate(-50%,-50%) rotate(-8deg);background:linear-gradient(135deg,#1565c0,#42a5f5);color:#fff;border-radius:10px;padding:6px 8px;box-shadow:0 6px 14px #0006;font-size:.72rem;display:flex;flex-direction:column}.tcardk span{font-weight:800;margin-top:auto}.tcardk i{position:absolute;right:6px;bottom:4px;font-style:normal;font-size:1.4rem}
 .atmscr{background:#0d47a1;color:#fff;border-radius:12px;padding:10px;text-align:center;font-weight:800;margin:6px 0}.atmscr small.tr{color:#bbdefb}.atmscr small.en{color:#90caf9}.atmmsg{background:#102027;border-radius:8px;padding:6px;margin-top:6px}
 </style>
-<script src="drive.js"></script>
+<script src="drive.js"></script><script src="needs.js"></script>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -139,7 +139,9 @@ const MORE=[
  [["🧹","مكنسة","miknasa","broom",15],["🧺","سلّة غسيل","sallat ghasil","laundry basket",18],["🧴","معقّم","muʿaqqim","sanitiser",9],["🧻","ورق مطبخ","waraq matbakh","kitchen roll",8],["🪥","معجون أسنان","maʿjun asnan","toothpaste",6],["🧼","سائل غسيل","sa'il ghasil","washing liquid",14]],
  [["💻","حاسوب","hasub","laptop",1500],["⌚","ساعة","saʿa","watch",200],["📷","كاميرا","kamira","camera",600],["🎮","يد تحكّم","yad tahakkum","game controller",180],["📺","تلفاز","tilfaz","TV",1200],["⌨️","لوحة مفاتيح","lawhat mafatih","keyboard",80]],
  [["🪁","طائرة ورقيّة","ta'ira waraqiyya","kite",15],["🤖","روبوت","rubut","robot",60],["🎲","نرد","nard","dice",3],["🛴","سكوتر","skutar","scooter",250],["✂️","مقصّ","miqass","scissors",6],["🎒","حقيبة مدرسيّة","haqiba madrasiyya","school bag",45]]];
-const POOL=FACES.map((_,fi)=>DEF.slice(fi*6,fi*6+6).concat(MORE[fi]));
+/* only the things you need at home (needs.js) — nothing else */
+const POOL=window.HOME_NEEDS?HOME_NEEDS.sections.map(sc=>sc[3].map(it=>it.slice(0,5))):FACES.map((_,fi)=>DEF.slice(fi*6,fi*6+6).concat(MORE[fi]));
+if(window.HOME_NEEDS)HOME_NEEDS.sections.forEach((sc,i)=>{FACES[i]=[sc[0],sc[1],sc[2]];});
 const LASTK="store-last-v1";
 function rollShelves(){let last=[];try{last=JSON.parse(localStorage.getItem(LASTK)||"[]");}catch(e){}
   const keep=Array.isArray(SLOTS)&&SLOTS.length===36?SLOTS:[];const out=[];

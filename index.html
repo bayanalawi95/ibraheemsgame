@@ -797,7 +797,7 @@ img.emoji{height:1em;width:1em;margin:0 .05em;vertical-align:-0.12em;display:inl
 .mpp small{font-size:.75rem;color:#666}
 .mpp .mpe{font-size:2rem;line-height:1}.mpp .mpn{font-weight:700;font-size:.92rem;text-align:center}
 .mprand{background:#fff7d6;border-color:#f2c94c}
-</style><script src="/config.js"></script><script src="/drive.js"></script><script src="/places3d.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script><script src="https://cdn.jsdelivr.net/npm/@twemoji/api@15.1.0/dist/twemoji.min.js"></script></head><body>
+</style><script src="/config.js"></script><script src="/drive.js"></script><script src="/needs.js"></script><script src="/places3d.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script><script src="https://cdn.jsdelivr.net/npm/@twemoji/api@15.1.0/dist/twemoji.min.js"></script></head><body>
 
 <div class="wrap" dir="rtl">
   <header>
@@ -1336,12 +1336,20 @@ function ingest(m){
   CHAT.push({id:m.id.slice(0,40),from:m.from,to:m.to,text:m.text.slice(0,MSG_CHARS),ts:m.ts,edited:!!m.edited,reacts:cleanReacts(m.reacts)});
   return true;
 }
+/* the database accepts at most 300 characters per message, so long messages are sent as several parts */
+const DB_MAX=290;
+function splitLong(t){const out=[];t=String(t);while(t.length>DB_MAX){let c=Math.max(t.lastIndexOf("\n",DB_MAX),t.lastIndexOf(" ",DB_MAX));if(c<DB_MAX*.5)c=DB_MAX;out.push(t.slice(0,c));t=t.slice(c).replace(/^[ \n]/,"");}if(t.length||!out.length)out.push(t);return out;}
+function sbInsertMsg(msg,tries){if(!SB)return;SB.from("tower_messages").insert({id:msg.id,from_pl:msg.from,to_pl:msg.to,body:msg.text,ts:msg.ts}).then(r=>{if(r&&r.error&&!/duplicate/i.test(r.error.message||"")){console.warn("message not sent",r.error);if((tries||0)<2)setTimeout(()=>sbInsertMsg(msg,(tries||0)+1),3000);}});}
 function sendChat(text,from=CUR,to){
-  const msg={id:newId(),from,to:to||(from===CUR?other():(from==="by"?CHATW:"by")),text:fitMsg(String(text)),ts:Date.now()};
-  CHAT.push(msg);saveChat();
-  if(SB)SB.from("tower_messages").insert({id:msg.id,from_pl:msg.from,to_pl:msg.to,body:msg.text,ts:msg.ts}).then(()=>{});
-  return msg;
+  text=fitMsg(String(text));const dest=to||(from===CUR?other():(from==="by"?CHATW:"by")),now=Date.now();
+  const parts=(/^§/.test(text)||text.length<=300)?[text]:splitLong(text);let msg=null;
+  parts.forEach((p,i)=>{msg={id:newId(),from,to:dest,text:p,ts:now+i};CHAT.push(msg);sbInsertMsg(msg);});
+  saveChat();return msg;
 }
+/* repair: long messages sent before this fix never reached the server — resend them in parts */
+setTimeout(()=>{try{if(!SB)return;let ch=false;const L=CHAT.slice();L.forEach(m=>{if(m.from!==CUR||typeof m.text!=="string"||m.text.length<=300||/^§/.test(m.text))return;
+  const parts=splitLong(m.text),at=CHAT.indexOf(m);const nm=parts.map((p,i)=>({id:i?newId():m.id,from:m.from,to:m.to,text:p,ts:m.ts+i,reacts:{}}));CHAT.splice(at,1,...nm);nm.forEach(x=>sbInsertMsg(x));ch=true;});
+  if(ch){saveChat();try{if(CHT.open)renderChat();}catch(e){}}}catch(e){console.warn(e);}},6000);
 
 /* ---- online sync through Supabase (messages + each player's progress) ---- */
 const SB_URL=(window.TOWER_CFG&&window.TOWER_CFG.url)||"", SB_KEY=(window.TOWER_CFG&&window.TOWER_CFG.key)||"";
@@ -1381,6 +1389,7 @@ function deleteChat(id){
 function editChat(id,text){
   const x=CHAT.find(y=>y.id===id);if(!x||x.from!==CUR||isEndMsg(x)||isCtl(x)||isImg(x)||isAud(x)||isDel(x))return;
   text=fitMsg(String(text).trim());if(!text||text===x.text)return;
+  if(text.length>300){text=text.slice(0,300);try{pop("✏️","التعديل حتى ٣٠٠ حرف — اكتب الباقي في رسالة جديدة");}catch(e){}}
   x.text=text;x.edited=true;saveChat();
   if(SB)SB.from("tower_messages").update({body:text,edited:true}).eq("id",id).eq("from_pl",CUR).then(()=>{});
 }
@@ -5391,8 +5400,12 @@ render=function(){
   chocolate:["🍫","شوكولاتة","shukulata",4],popcorn:["🍿","فشار","fushar",5],candy:["🍬","حلوى","halwa",2],soda:["🥤","مشروب غازيّ","mashrub ghazi",3],coffee:["☕","قهوة","qahwa",10],tea:["🍵","شاي","shay",7],salt:["🧂","ملح","milh",1],
   soap:["🧼","صابون","sabun",4],tissues:["🧻","مناديل","manadil",6],toothbrush:["🪥","فرشاة أسنان","furshat asnan",5],shampoo:["🧴","شامبو","shambu",12]};
   Object.entries(add).forEach(([k,v])=>{if(!PRODS[k])PRODS[k]={e:v[0],ar:v[1],tr:v[2],p:v[3]};});})();
+/* the supermarket sells ONLY things you need at home (needs.js) */
+if(window.HOME_NEEDS)HOME_NEEDS.sections.forEach((sc,si)=>sc[3].forEach((it,ii)=>{PRODS["need_"+si+"_"+ii]={e:it[0],ar:it[1],tr:it[2],p:it[4]};}));
+function roomsOf(arName){return window.HOME_NEEDS?HOME_NEEDS.roomsOf(arName):["k"];}
+function roomsText(arName){const R=window.HOME_NEEDS?HOME_NEEDS.rooms:{k:["🍳","المطبخ"]};return roomsOf(arName).map(r=>R[r][0]+" "+R[r][1]).join(" و");}
 function souqNewShelves(){
-  const pool=Object.keys(PRODS).filter(k=>!k.startsWith("my_")&&PRODS[k].p<=30),last=PL[CUR].souqLast||[];
+  const pool=Object.keys(PRODS).filter(k=>window.HOME_NEEDS?k.startsWith("need_"):(!k.startsWith("my_")&&PRODS[k].p<=30)),last=PL[CUR].souqLast||[];
   const pick=shuffle(pool.filter(k=>!last.includes(k))).concat(shuffle(pool.filter(k=>last.includes(k)))).slice(0,15);
   PL[CUR].souqLast=pick;SHELVES=[pick.slice(0,5),pick.slice(5,10),pick.slice(10,15)];}
 var _startSouqB=startSouq;
@@ -5405,20 +5418,22 @@ finishCard=function(key,icon,title){
   if(!m.delivered){m.delivered=true;cart.forEach(([id,q])=>addToBag(PRODS[id].e,PRODS[id].ar,q));saveHome();}
   return `<div class="finish"><div class="bigstar">🛍️</div><h2>${title}</h2>
     <div class="win center">🛍️ ${P(`${GV("أخذتَ","أخذتِ")} مشترياتك إلى البيت:`,"akhadhta mushtarayatak ila al-bayt:")}<div style="font-size:1.6rem;margin-top:4px">${cart.map(([id,q])=>`${PRODS[id].e}×${ar(q)}`).join("  ")}</div></div>
-    <div class="hint center">🧺 ${P("تجدها في مطبخ شقّتك: 🏠 شقّتي","tajiduha fi matbakh shaqqatik")}</div>
+    <div class="receipt">${cart.map(([id,q])=>`<div><span>${PRODS[id].e} ${esc(PRODS[id].ar)}</span><span>➜ ${roomsText(PRODS[id].ar)}</span></div>`).join("")}</div>
+    <div class="hint center">🏠 ${P("رتّبنا كلّ شيء في مكانه في شقّتك!","rattabna kulla shay' fi makanihi fi shaqqatik!")}</div>
     <div class="tog center"><button class="big" id="recClip">🎙️ ${P("سجّل صوتك في الألبوم","sajjil sawtaka fi al-album")}</button></div>
     <div class="tog center"><button class="big huge" id="next">🚀 ${P("مهمة جديدة","mahamma jadida")}</button></div></div>`;};
 /* what you bought, shown in your apartment */
 var _myHomePanelB=myHomePanel;
 myHomePanel=function(v){let h=_myHomePanelB(v);if(S.aptMove)return h;try{if(typeof aptVisiting==="function"&&aptVisiting())return h;}catch(e){}
   const bag=Object.values(PL[CUR].bag||{}).filter(x=>x.q>0);
-  if(bag.length)h+=`<div class="receipt"><b>🧺 ${P("مشترياتي في المطبخ","mushtarayati fi al-matbakh")}</b>${bag.map(x=>`<div><span>${x.e} ${esc(x.ar)}</span><span>× ${ar(x.q)}</span></div>`).join("")}</div>`;
+  if(bag.length){const R=window.HOME_NEEDS?HOME_NEEDS.rooms:{k:["🍳","المطبخ","al-matbakh"]},by={};bag.forEach(x=>roomsOf(x.ar).forEach(r=>{(by[r]=by[r]||[]).push(x);}));
+    h+=`<div class="receipt"><b>🧺 ${P("مشترياتي — كلّ شيء في مكانه","mushtarayati — kullu shay' fi makanih")}</b>${Object.keys(R).filter(r=>by[r]).map(r=>`<div style="display:block"><b>${R[r][0]} ${P(R[r][1],R[r][2])}</b>: ${by[r].map(x=>`${x.e} ${esc(x.ar)}×${ar(x.q)}`).join(" · ")}</div>`).join("")}</div>`;}
   return h;};
 /* shopping from the 3D supermarket (store.html) arrives in your apartment too */
 function claimStoreBag(){try{const q=JSON.parse(localStorage.getItem("tower-bag-in")||"[]");if(!q.length)return;
   const mine=q.filter(x=>x.pl===CUR),rest=q.filter(x=>x.pl!==CUR);if(!mine.length)return;
   mine.forEach(x=>addToBag(x.e,x.ar,+x.q||1));localStorage.setItem("tower-bag-in",JSON.stringify(rest));saveHome();
-  pop("🛍️",`${mine.map(x=>x.e).slice(0,6).join("")} وصلت مشترياتك إلى مطبخ شقّتك!`);render();}catch(e){}}
+  pop("🛍️",`${mine.map(x=>x.e).slice(0,6).join("")} رتّبنا مشترياتك في غرف شقّتك!`);render();}catch(e){}}
 setTimeout(claimStoreBag,1500);addEventListener("pageshow",()=>setTimeout(claimStoreBag,500));addEventListener("focus",()=>setTimeout(claimStoreBag,300));
 
 /* =====================================================================
@@ -5797,17 +5812,20 @@ const FREE_GO={masjid:()=>startPlace("masjid"),doctor:()=>scDoctor(),pharmacy:()
   work:()=>pop("🏢","وصلتَ إلى العمل! 👔"),home:()=>pop("🏠","رجعتَ إلى موقف العمارة 🚗")};
 function startFreeDrive(startAt){if(typeof startAt!=="string")startAt=null;const o=$("gameBox");if(GAME)closeGame(false);GAME={kind:"free"};
   o.innerHTML=`<div class="gcard commcard">${gHead("🚗","قيادة حرّة","qiyada hurra")}<div class="csay">${P("قُد إلى أيّ مكان في المدينة! اركن في موقف المكان وضع الناقل على P لتدخله.","qud ila ayy makan!")}</div><div id="rdBox"></div></div>`;o.hidden=false;gBind(o);
-  ROADDRIVE.open({el:$("rdBox"),dir:"free",startAt,dest:"🏢",destAr:"العمل",destTr:"al-ʿamal",destEn:"work",g:GV("m","f"),name:PL_INFO[CUR].name,nameTr:PL_INFO[CUR].tr,tone,
+  const TRIP=window.__trip||null;if(TRIP){const c=o.querySelector(".csay");if(c)c.innerHTML=P("🚗 استلمتَ سيّارتك! قُد إلى شقّتك الجديدة 🏠 — اتّبع السهم الأصفر، ثمّ اركن في موقف العمارة.","istalamta sayyarataka! qud ila shaqqatika al-jadida");}
+  ROADDRIVE.open({el:$("rdBox"),dir:"free",startAt,goal:TRIP?"home":undefined,homeAr:TRIP?"شقّتك الجديدة":undefined,dest:"🏢",destAr:"العمل",destTr:"al-ʿamal",destEn:"work",g:GV("m","f"),name:PL_INFO[CUR].name,nameTr:PL_INFO[CUR].tr,tone,
     onDone:r=>{const st=Math.max(1,Math.min(3,Math.round((r.stars||0)/2)||1));addStars(st);try{logAct("drive",{s:st,ok:[r.place||""]});}catch(e){}closeGame(false);
+      if(window.__trip){const tr=window.__trip;window.__trip=null;if(r.place==="home"){setTimeout(()=>goPlace3D("newapt",true),350);return;}}
       if(r.place&&r.place!=="home"&&window.PLACE3D&&PLACE3D.list().includes(r.place)){setTimeout(()=>goPlace3D(r.place),350);return;}
       const go=FREE_GO[r.place];if(go)setTimeout(()=>{try{go();}catch(e){console.warn(e);}},350);}});}
 /* walk inside the place in 3D; when you leave you walk back to your car in its car park */
-const P3_NAME={doctor:["🏥","المستشفى"],work:["🏢","العمل"],airport:["✈️","المطار"],masjid:["🕌","المسجد"],souq:["🛒","السوبرماركت"],restaurant:["🍚","مطعم الرز"],pharmacy:["💊","الصيدليّة"],barber:["💈","الحلّاق"],beach:["🏖️","الشاطئ"],park:["🌳","الحديقة"]};
-function goPlace3D(k,noDrive){const o=$("gameBox");if(GAME)closeGame(false);GAME={kind:"place3d"};const nm=P3_NAME[k]||["📍",k];
+const P3_NAME={plane:["✈️","الطائرة"],arrivals:["🛬","مطار دبي"],newapt:["🏢","شقّتك الجديدة"],hotel:["🏨","الفندق"],doctor:["🏥","المستشفى"],work:["🏢","العمل"],airport:["✈️","المطار"],masjid:["🕌","المسجد"],souq:["🛒","السوبرماركت"],restaurant:["🍚","مطعم الرز"],pharmacy:["💊","الصيدليّة"],barber:["💈","الحلّاق"],beach:["🏖️","الشاطئ"],park:["🌳","الحديقة"]};
+function goPlace3D(k,noDrive,extra){const o=$("gameBox");if(GAME)closeGame(false);GAME={kind:"place3d"};const nm=k==="hotel"&&extra?["🏨",extra.name]:(P3_NAME[k]||["📍",k]);
   o.innerHTML=`<div class="gcard commcard">${gHead(nm[0],nm[1],"")}<div id="p3Box"></div></div>`;o.hidden=false;gBind(o);
-  PLACE3D.open({el:$("p3Box"),place:k,g:GV("m","f"),name:PL_INFO[CUR].name,nameTr:PL_INFO[CUR].tr,tone,
+  PLACE3D.open({el:$("p3Box"),place:k,hotel:extra,g:GV("m","f"),name:PL_INFO[CUR].name,nameTr:PL_INFO[CUR].tr,tone,
     onDone:r=>{if(r.stars)addStars(r.stars);try{logAct(k==="doctor"?"doctor":k==="souq"?"souq":k==="restaurant"?"restaurant":k==="pharmacy"?"pharmacy":k==="barber"?"barber":"drive",{s:r.stars,ok:[nm[1]]});}catch(e){}
-      if(r.bought&&r.bought.length){r.bought.forEach(x=>addToBag(x.e,x.ar,x.q));saveHome();setTimeout(()=>pop("🧺","مشترياتك في مطبخ شقّتك!"),900);}
+      if(r.bought&&r.bought.length){r.bought.forEach(x=>addToBag(x.e,x.ar,x.q));saveHome();setTimeout(()=>pop("🧺","رتّبنا مشترياتك في غرف شقّتك: المطبخ والحمّام والغرف!"),900);}
+      if(r.next){closeGame(false);setTimeout(()=>tripNext(r.next),350);return;}
       if(r.done)pop("⭐",`أحسنت في ${nm[1]}! +${ar(r.stars)} ⭐`);closeGame(false);if(!noDrive)setTimeout(()=>startFreeDrive(k),300);}});}
 /* every other way into these places (adventures, homework, life scenes…) opens the real 3D place too */
 (function(){const MAP={scDoctor:"doctor",scPharmacy:"pharmacy",scBarber:"barber",scRestaurant:"restaurant"};
@@ -6063,6 +6081,43 @@ function openLockCtl(){const o=$("gameBox");const studs=Object.keys(PL_INFO).fil
   o.querySelectorAll("[data-lk]").forEach(b=>b.onclick=()=>{const v=b.dataset.v;lkSet(b.dataset.lk,v==="always"?{always:true}:v==="today"?{until:lkEndOfDay()}:null);pop("🔐","تمّ الحفظ ✓");});}
 (function(){const st=document.createElement("style");st.textContent=`.lcrow{background:#f5f5f5;border-radius:14px;padding:10px;margin:8px 0;display:grid;gap:6px}.lcrow span{color:#455a64;font-weight:700}.lcbtns{display:flex;gap:6px;flex-wrap:wrap}.lcbtns button{border:2px solid #cfd8dc;background:#fff;border-radius:10px;padding:6px 10px;font:inherit;font-weight:800;cursor:pointer}`;document.head.appendChild(st);
   const a=$("passB")||$("freeB");if(a&&!$("lockB")&&lkTeacherDev()){a.insertAdjacentHTML("afterend",`<button id="lockB" class="big advb">🔐 ${P("وقت اللعب","waqt al-la'ib")}</button>`);$("lockB").onclick=openLockCtl;}})();
+
+/* =====================================================================
+   ✈️ THE BIG TRIP: airport → fly the plane → Dubai arrivals (bag, money, taxi)
+   → choose a hotel → taxi ride → hotel room → book a flat → drive → your new flat
+   ===================================================================== */
+function tripNext(n){if(n==="hotels")return showHotels();if(n==="drivehome"){window.__trip={goal:"home"};pop("🚗","استلمتَ سيّارتك! قُد إلى شقّتك الجديدة 🏠");return setTimeout(()=>startFreeDrive("airport"),900);}
+  if(window.PLACE3D&&(PLACE3D.list().includes(n)))return goPlace3D(n,true);}
+const HOTEL_NAMES=["فندق النخلة","فندق اللؤلؤة الزرقاء","فندق البرج الذهبي","فندق الواحة","فندق البحر","فندق النجمة","فندق القمر","فندق الصقر"];
+function showHotels(){const o=$("gameBox");if(GAME)closeGame(false);GAME={kind:"hotels"};
+  const H=shuffle(HOTEL_NAMES.slice()).slice(0,4).map((n,i)=>({name:n,floors:4+Math.floor(Math.random()*7),stars:3+Math.floor(Math.random()*3),price:(20+Math.floor(Math.random()*40))*10,col:["#5c6bc0","#26a69a","#ef6c00","#8d6e63"][i]}));
+  const bld=h=>`<div class="htb" style="--c:${h.col}"><div class="htroof">🏨</div>${Array.from({length:h.floors},(_,i)=>`<div class="htfl"><i></i><i></i><i></i><span>${ar(h.floors-1-i)||"G"}</span></div>`).join("")}<div class="htdoor"></div></div>`;
+  o.innerHTML=`<div class="gcard commcard">${gHead("🏨","اختر فندقك في دبي","ikhtar funduqak fi dubay")}<div class="csay">${P("موظّف التاكسي: «أيّ فندق تريد؟» — كلّ فندق له عدد مختلف من الطوابق!","ayy funduq turid?")}</div>
+    <div class="htgrid">${H.map((h,i)=>`<button class="htc" data-h="${i}">${bld(h)}<b>${h.name}</b><span>${"⭐".repeat(h.stars)}</span><small>${P(`${ar(h.floors)} طوابق · ${ar(h.price)} درهماً لليلة`,`${h.floors} floors · ${h.price} dirhams a night`)}</small></button>`).join("")}</div></div>`;o.hidden=false;gBind(o);
+  o.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{const h=H[+b.dataset.h];hwSpeak(h.name);setTimeout(()=>taxiRide(h),300);});}
+function taxiRide(h){const o=$("gameBox");GAME={kind:"taxi"};let st=0;const line=`إلى ${h.name} من فضلك.`;
+  const draw=()=>{let body="";
+    if(st===0)body=`<div class="taxbub">🚕 ${P("السائق: «السلام عليكم! إلى أين؟»","as-sa'iq: as-salamu ʿalaykum! ila ayn?")}</div><div class="monline">${line}</div>${S.tr?`<div class="tr">ila ${h.name} min fadlak.</div>`:""}
+      <div class="tog center"><button class="vbtn" id="txMic">🎤 ${P("اضغط وقُلها","idghat wa qulha")}</button><button class="small" id="txOk">✋ ${P("قلتُها","qultuha")}</button><button class="small" id="txH">🔊</button></div><div class="vmsg" id="txMsg"></div>`;
+    else if(st===1)body=`<div class="taxroad"><div class="taxcity">🏙️🌴🏢🕌🏬🌴🏙️🏢🌴🏬🏙️🕌🌴🏢</div><div class="taxcar">🚕</div></div><div class="hint center">${P(`في الطريق إلى ${h.name}…`,`fi al-tariq ila ${h.name}…`)}</div>`;
+    else body=`<div class="taxbub">🚕 ${P("السائق: «وصلنا! الأجرة خمسون درهماً.»","wasalna! al-ujra khamsun dirhaman.")}</div><div class="monline">تفضّل، شكراً جزيلاً!</div>
+      <div class="tog center"><button class="big huge" id="txPay">💵 ${P("ادفع وادخل الفندق","idfaʿ wa udkhul al-funduq")}</button></div>`;
+    o.innerHTML=`<div class="gcard commcard">${gHead("🚕","التاكسي","at-taksi")}${body}</div>`;o.hidden=false;gBind(o);
+    const on=(id,f)=>{const e=$(id);if(e)e.onclick=f;};
+    const go=()=>{st=1;draw();setTimeout(()=>{if(GAME&&GAME.kind==="taxi"){st=2;draw();hwSpeak("وصلنا! الأجرة خمسون درهماً");}},5200);};
+    on("txH",()=>hwSpeak(line));on("txOk",go);
+    on("txMic",()=>{const m=$("txMic"),msg=$("txMsg");m.classList.add("on");m.textContent="👂 …";vListen([line,"الى "+h.name],(sc,heard,alts,err)=>{if(sc>=.45){vcAdd(1);addStars(1);msg.textContent=vPraise();setTimeout(go,700);}else{m.classList.remove("on");m.textContent="🎤 مرّة أخرى";msg.textContent=sc<0&&!heard?vErrMsg(err):heard?`👂 «${heard}»`:"👂 بصوت أعلى!";}});});
+    on("txPay",()=>{tone(700,.06);goPlace3D("hotel",true,h);});};
+  draw();setTimeout(()=>hwSpeak("السلام عليكم! إلى أين؟"),300);}
+(function(){const st=document.createElement("style");st.textContent=`.htgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:8px}
+.htc{border:3px solid #e0e0e0;background:#fff;border-radius:16px;padding:8px;cursor:pointer;font:inherit;display:grid;gap:3px;justify-items:center}.htc:hover{border-color:#ffb300;transform:translateY(-2px)}
+.htb{width:70px;background:var(--c);border-radius:6px 6px 0 0;padding:4px 4px 0;display:flex;flex-direction:column;gap:3px;align-items:center}.htroof{font-size:20px;line-height:1}
+.htfl{display:flex;gap:4px;align-items:center;width:100%;justify-content:center;position:relative}.htfl i{width:12px;height:9px;background:#fff59d;border-radius:2px}.htfl span{position:absolute;right:-18px;font-size:10px;color:#607d8b}
+.htdoor{width:16px;height:14px;background:#4e342e;border-radius:4px 4px 0 0;margin-top:2px}
+.taxbub{background:#fff8e1;border-radius:14px;padding:10px;font-weight:800;margin:8px 0}
+.taxroad{position:relative;height:110px;background:linear-gradient(#90caf9 0 55%,#616161 55% 100%);border-radius:14px;overflow:hidden;margin:10px 0}
+.taxcity{position:absolute;top:18px;white-space:nowrap;font-size:40px;animation:taxc 5s linear infinite}@keyframes taxc{from{transform:translateX(-40%)}to{transform:translateX(0)}}
+.taxcar{position:absolute;bottom:8px;left:42%;font-size:46px;transform:scaleX(-1);animation:taxb .35s ease-in-out infinite}@keyframes taxb{50%{bottom:11px}}`;document.head.appendChild(st);})();
 </script>
 <script type="module">
 /* ================= 🧊 3D building: lobby, lifts, cab buttons, floor corridor with doors & bells =================
@@ -6240,7 +6295,10 @@ const ADECOR=[];
 /* your shopping sits on the kitchen counter */
 let aBag=[],aBagSig="";
 function aptBagSync(k){const bag=Object.values((PL[k]&&PL[k].bag)||{}).filter(x=>x.q>0),sig=k+JSON.stringify(bag);if(sig===aBagSig)return;aBagSig=sig;
-  aBag.forEach(o=>apt.remove(o));aBag=[];bag.slice(0,8).forEach((x,i)=>{const sp=sprite(x.e,.42,apt);sp.position.set(AX+5.4+(i%4)*.4+(i>3?0:0),1.18,3.45-(i>3?.3:0)+(i%2)*.05);sp.userData.adecor={e:x.e,ar:x.ar,tr:"",en:"",q:x.q};aBag.push(sp);});}
+  aBag.forEach(o=>apt.remove(o));aBag=[];
+  if(!aptBagSync.sh){aptBagSync.sh=1;const wd=M("#8d6e63");box(2.4,.05,.32,wd,AX+10.2,.95,.4,apt);box(2.4,.05,.32,wd,AX+7.2,.95,0,apt);box(.32,.05,2,wd,AX+4.8,.95,0,apt);}
+  const SPOT={k:i=>[5.4+(i%4)*.4,1.18,3.45-(i>3?.3:0)],b:i=>[9.2+(i%6)*.4,1.17,.42-(i>5?.0:0)],r:i=>[6.2+(i%6)*.4,1.17,.0],l:i=>[4.8,1.17,-.85+(i%6)*.34]},cnt={k:0,b:0,r:0,l:0};
+  bag.forEach(x=>{const rs=window.HOME_NEEDS?HOME_NEEDS.roomsOf(x.ar):["k"];rs.forEach(r=>{if(!SPOT[r]||cnt[r]>=(r==="k"?8:6))return;const p=SPOT[r](cnt[r]++);const sp=sprite(x.e,.4,apt);sp.position.set(AX+p[0],p[1],p[2]);sp.userData.adecor={e:x.e,ar:x.ar,tr:(window.HOME_NEEDS&&HOME_NEEDS.item(x.ar)||[])[2]||"",en:(window.HOME_NEEDS&&HOME_NEEDS.item(x.ar)||[])[3]||"",q:x.q};aBag.push(sp);});});}
 function aptFree(x,z){const lx=x-AX,r=.33;if(!(lx>-4.6&&lx<12.6&&z>-3.6&&z<3.6))return false;
   if(AWALLS.v.some(([w,a,b])=>Math.abs(lx-w)<r&&z>a-.05&&z<b+.05))return false;if(AWALLS.h.some(([w,a,b])=>Math.abs(z-w)<r&&lx>a-.05&&lx<b+.05))return false;return true;}
 function aptRoom(){const lx=P.x-AX;if(lx<5)return null;if(P.z<.2)return ["🛏️","غرفة النوم","ghurfat al-nawm","bedroom"];return lx<9?["🍳","المطبخ","al-matbakh","kitchen"]:["🛁","الحمّام","al-hammam","bathroom"];}
