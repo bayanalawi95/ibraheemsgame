@@ -329,7 +329,7 @@ function open(o){addCss();
   const SA=FREE&&o.startAt?o.startAt:null;
   if(SA){loadWorld();const pl=map.places.find(p=>p.k===SA)||(SA==="work"?{lot:map.lot,bld:map.dest}:null)||map.places[0];const L=pl.lot,B=pl.bld,cx=L.x+L.w/2,cy=L.y+L.h/2,bx=B.x+B.w/2,by=B.y+B.h/2;
     map.lotMine={x:cx,y:cy,h:Math.atan2(bx-cx,-(by-cy))};const ey=by>cy?L.y+L.h-10:L.y+10;man={x:cx+60,y:ey,h:Math.atan2(cx-(cx+60),-(cy-ey))};phase="walk";leftCP=true;
-    say("🚶 امشِ إلى سيّارتك، ثمّ اختر مكاناً جديداً 📍","Walk back to your car",4000);}
+    say(o.goal?`🚶 امشِ إلى سيّارتك، ثمّ قُد إلى ${o.homeAr||"البيت"} 🏠`:"🚶 امشِ إلى سيّارتك، ثمّ اختر مكاناً جديداً 📍","Walk back to your car",4000);}
   else if(dir==="out"){loadDeck(PF);man={x:50,y:210,h:Math.PI/2};phase="lift";liftEl.hidden=false;
     liftUI(`🛗 سيّارتك في الطابق ${FLAR[PF]} (P${PF}).<br>اضغط زرّ الطابق الذي فيه سيّارتك!<small>Your car is on floor P${PF}. Press the button for your car's floor!</small>`);}
   else{loadWorld();const L=map.lot;man={x:L.x+40,y:L.y+150,h:Math.PI/2};phase="walk";

@@ -6091,7 +6091,7 @@ function tripNext(n){if(n==="hotels")return showHotels();if(n==="drivehome"){win
 const HOTEL_NAMES=["فندق النخلة","فندق اللؤلؤة الزرقاء","فندق البرج الذهبي","فندق الواحة","فندق البحر","فندق النجمة","فندق القمر","فندق الصقر"];
 function showHotels(){const o=$("gameBox");if(GAME)closeGame(false);GAME={kind:"hotels"};
   const H=shuffle(HOTEL_NAMES.slice()).slice(0,4).map((n,i)=>({name:n,floors:4+Math.floor(Math.random()*7),stars:3+Math.floor(Math.random()*3),price:(20+Math.floor(Math.random()*40))*10,col:["#5c6bc0","#26a69a","#ef6c00","#8d6e63"][i]}));
-  const bld=h=>`<div class="htb" style="--c:${h.col}"><div class="htroof">🏨</div>${Array.from({length:h.floors},(_,i)=>`<div class="htfl"><i></i><i></i><i></i><span>${ar(h.floors-1-i)||"G"}</span></div>`).join("")}<div class="htdoor"></div></div>`;
+  const bld=h=>`<div class="htb" style="--c:${h.col}"><div class="htroof">🏨</div>${Array.from({length:h.floors},(_,i)=>`<div class="htfl"><i></i><i></i><i></i><span>${h.floors-1-i?ar(h.floors-1-i):"G"}</span></div>`).join("")}<div class="htdoor"></div></div>`;
   o.innerHTML=`<div class="gcard commcard">${gHead("🏨","اختر فندقك في دبي","ikhtar funduqak fi dubay")}<div class="csay">${P("موظّف التاكسي: «أيّ فندق تريد؟» — كلّ فندق له عدد مختلف من الطوابق!","ayy funduq turid?")}</div>
     <div class="htgrid">${H.map((h,i)=>`<button class="htc" data-h="${i}">${bld(h)}<b>${h.name}</b><span>${"⭐".repeat(h.stars)}</span><small>${P(`${ar(h.floors)} طوابق · ${ar(h.price)} درهماً لليلة`,`${h.floors} floors · ${h.price} dirhams a night`)}</small></button>`).join("")}</div></div>`;o.hidden=false;gBind(o);
   o.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{const h=H[+b.dataset.h];hwSpeak(h.name);setTimeout(()=>taxiRide(h),300);});}
