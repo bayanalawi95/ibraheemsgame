@@ -158,7 +158,7 @@ function HOTEL(h){const N=Math.max(3,Math.min(11,h.floors||5)),rf=h.rf||(1+Math.
   for(let f=1;f<N;f++){const rooms=[LIFT(-8.3,-5.8)],props=[["sign","الطابق "+FLN[f],3,7.85,Math.PI,2.5,"#1565c0"],["emo","🪴",8.5,6,1.2]];
     [-2.5,2.2,6.9].forEach((x,i)=>{const mine=f===rf&&i===1;rooms.push({x,z:-4.5,w:4.4,d:6,door:"s",label:mine?"🔑 غرفتك "+ARD(num):"🚪 "+ARD(f*100+i+1)});props.push(["bed",x+.6,-6.2,0]);if(mine)props.push(["obj","myroom","🛏️",x-.8,-3.6,.8,"غرفتك "+ARD(num)],["emo","📺",x-1.6,-7.2,.8,1.5],["emo","🪟",x+.6,-7.35,1,1.9]);});
     fl.push({name:"الطابق "+FLN[f],w:20,d:16,floor:"#c5cae9",wall:"#fff8e1",rooms,props});}
-  return {name:"🏨 "+nm,after:"bookapt",hotel:{name:nm,num,rf},floors:fl,goals:[["npc","hrecep","سجّل الدخول في الاستقبال 🛎️"],["obj","myroom","اركب المصعد 🛗 إلى الطابق "+FLN[rf]+" وادخل غرفتك "+ARD(num)+" 🔑"]]};}
+  return {name:"🏨 "+nm,after:"bookapt",hotel:{name:nm,num,rf,nights:h.nights||0},floors:fl,goals:[["npc","hrecep","سجّل الدخول في الاستقبال 🛎️"],["obj","myroom","اركب المصعد 🛗 إلى الطابق "+FLN[rf]+" وادخل غرفتك "+ARD(num)+" 🔑"]]};}
 
 /* ======================= conversations ======================= */
 const L=(a,t,e,x)=>({ar:a,tr:t,en:e,alt:x||[]});
@@ -207,8 +207,8 @@ function TALKS(G,ctx){const N=ctx.name||"إبراهيم",NT=ctx.nameTr||"ibrahim
   taxitk:[{npc:L(`مرحباً! إلى أين ${G("تريد","تريدين")} أن ${G("تذهب","تذهبي")}؟`,"marhaban! ila ayna turidu an tadhhab?","Hello! Where would you like to go?"),opts:[L("أريد تاكسي إلى الفندق من فضلك.","uridu taksi ila al-funduq min fadlak.","I'd like a taxi to the hotel, please.")]},
     {npc:L(`بكلّ سرور! أيّ فندق؟ ${G("اختر","اختاري")} من القائمة، والتاكسي ينتظرك في الخارج.`,"bi-kull surur! ayy funduq? ikhtar min al-qa'ima.","With pleasure! Which hotel? Choose from the list — the taxi is waiting outside."),opts:[L("حسناً، شكراً!","hasanan, shukran!","OK, thanks!")]}],
   hrecep:[{npc:L(`أهلاً وسهلاً في ${(ctx.hotel||{}).name||"الفندق"}! هل عندك حجز؟`,"ahlan wa sahlan fi al-funduq! hal ʿindaka hajz?","Welcome to the hotel! Do you have a booking?"),opts:[L(`نعم، عندي حجز باسم ${N}.`,`naʿam, ʿindi hajz bi-ism ${NT}.`,`Yes, I have a booking under ${NT}.`)]},
-    {npc:L("مرحباً بك! كم ليلة ستبقى معنا؟","marhaban bik! kam layla satabqa maʿana?","Welcome! How many nights will you stay?"),opts:[L("ليلة واحدة.","layla wahida.","One night."),L("ليلتين من فضلك.","laylatayn min fadlak.","Two nights, please.")]},
-    {npc:L(`هذا مفتاح غرفتك رقم ${ARD((ctx.hotel||{}).num||302)}، في الطابق ${FLN[(ctx.hotel||{}).rf||3]}. المصعد هناك.`,`hadha miftah ghurfatik raqm ${(ctx.hotel||{}).num||302}.`,`Here's the key to room ${(ctx.hotel||{}).num||302}. The lift is over there.`),opts:[L("شكراً جزيلاً!","shukran jazilan!","Thank you very much!")]}],
+    {npc:L("مرحباً بك! كم ليلة ستبقى معنا؟","marhaban bik! kam layla satabqa maʿana?","Welcome! How many nights will you stay?"),opts:(()=>{const O={1:L("ليلة واحدة من فضلك.","layla wahida min fadlak.","One night, please."),2:L("ليلتين من فضلك.","laylatayn min fadlak.","Two nights, please."),10:L("عشرة أيّام من فضلك.","ʿasharat ayyam min fadlak.","Ten days, please.",["عشره ايام","عشر ايام"])},n=(ctx.hotel||{}).nights;return O[n]?[O[n]]:[O[1],O[2],O[10]];})()},
+    {npc:L(`${(ctx.hotel||{}).nights===10?"تمّ حجزك لعشرة أيّام. ":""}هذا مفتاح غرفتك رقم ${ARD((ctx.hotel||{}).num||302)}، في الطابق ${FLN[(ctx.hotel||{}).rf||3]}. المصعد هناك.`,`hadha miftah ghurfatik raqm ${(ctx.hotel||{}).num||302}.`,`Here's the key to room ${(ctx.hotel||{}).num||302}. The lift is over there.`),opts:[L("شكراً جزيلاً!","shukran jazilan!","Thank you very much!")]}],
   door:[{npc:L("أهلاً وسهلاً! أنت الساكن الجديد؟","ahlan wa sahlan! anta al-sakin al-jadid?","Welcome! Are you the new resident?"),opts:[L(`نعم، أنا ${N}. شقّتي في الطابق الثاني.`,`naʿam, ana ${NT}. shaqqati fi al-tabiq al-thani.`,`Yes, I'm ${NT}. My flat is on the second floor.`)]},
     {npc:L("مبروك البيت الجديد! المصعد هناك.","mabruk al-bayt al-jadid! al-misʿad hunak.","Congratulations on the new home! The lift is over there."),opts:[L("الله يبارك فيك، شكراً!","allah yubarik fik, shukran!","Thank you!")]}],
   trav:[{npc:L("مرحباً! إلى أين تسافر؟","marhaban! ila ayna tusafir?","Hi! Where are you going?"),opts:[L(`أنا مسافر إلى ${DST().ar}.`,`ana musafir ila ${DST().tr}.`,`I'm travelling to ${DST().en}.`)]}],
@@ -469,7 +469,8 @@ function open(o){addCss();
   /* ---------- 🏨 hotel → book a flat → get your car ---------- */
   function bookApt(){if(done)return;mode="exit";
     ov.innerHTML=`<div class="p3box"><div class="p3t">🛏️ ${G("أنتَ","أنتِ")} في غرفتك في الفندق. الآن ${G("ابحث","ابحثي")} عن شقّة تسكن فيها!</div><div class="p3btns"><button class="p3ok" id="bkA">🏠 احجز شقّة<small>Book a flat</small></button></div></div>`;ov.hidden=false;
-    ov.querySelector("#bkA").onclick=()=>{tone(900,.08);tone(1200,.1,.1);speakAr("تم حجز شقتك! مبروك");
+    ov.querySelector("#bkA").onclick=()=>{stars++;finish("bookflat");};
+    if(0)ov.querySelector("#bkA").onclick=()=>{tone(900,.08);tone(1200,.1,.1);speakAr("تم حجز شقتك! مبروك");
       ov.innerHTML=`<div class="p3box"><div class="p3t">✅ تمّ حجز شقّتك! 🎉</div><div class="p3npc"><span class="e">🏢</span><div style="flex:1"><div class="a">عمارة اللؤلؤة — الطابق الثاني، شقّة ٢٠١</div><small>Your flat: Al-Lu'lu'a building, 2nd floor, flat 201</small></div></div>
         <div class="p3btns"><button class="p3ok" id="bkC">🚗 استلم سيّارتك وقُد إلى شقّتك<small>Get your car and drive to your flat</small></button></div></div>`;
       ov.querySelector("#bkC").onclick=()=>{stars++;finish("drivehome");};};}

@@ -5812,10 +5812,10 @@ const FREE_GO={masjid:()=>startPlace("masjid"),doctor:()=>scDoctor(),pharmacy:()
   work:()=>pop("🏢","وصلتَ إلى العمل! 👔"),home:()=>pop("🏠","رجعتَ إلى موقف العمارة 🚗")};
 function startFreeDrive(startAt){if(typeof startAt!=="string")startAt=null;const o=$("gameBox");if(GAME)closeGame(false);GAME={kind:"free"};
   o.innerHTML=`<div class="gcard commcard">${gHead("🚗","قيادة حرّة","qiyada hurra")}<div class="csay">${P("قُد إلى أيّ مكان في المدينة! اركن في موقف المكان وضع الناقل على P لتدخله.","qud ila ayy makan!")}</div><div id="rdBox"></div></div>`;o.hidden=false;gBind(o);
-  const TRIP=window.__trip||null;if(TRIP){const c=o.querySelector(".csay");if(c)c.innerHTML=P("🚗 استلمتَ سيّارتك! قُد إلى شقّتك الجديدة 🏠 — اتّبع السهم الأصفر، ثمّ اركن في موقف العمارة.","istalamta sayyarataka! qud ila shaqqatika al-jadida");}
-  ROADDRIVE.open({el:$("rdBox"),dir:"free",startAt,goal:TRIP?"home":undefined,homeAr:TRIP?"شقّتك الجديدة":undefined,dest:"🏢",destAr:"العمل",destTr:"al-ʿamal",destEn:"work",g:GV("m","f"),name:PL_INFO[CUR].name,nameTr:PL_INFO[CUR].tr,tone,
+  const TRIP=window.__trip||null;if(TRIP){const c=o.querySelector(".csay");if(c)c.innerHTML=P(`🚗 استلمتَ سيّارتك! قُد إلى عمارة المصاعد الثلاثة 🏢 (شقّتك في الطابق ${ar(HOME.f||1)}) — اتّبع السهم الأصفر، ثمّ اركن في موقف العمارة.`,"istalamta sayyarataka! qud ila ʿimarat al-masaʿid al-thalatha");}
+  ROADDRIVE.open({el:$("rdBox"),dir:"free",startAt,goal:TRIP?"home":undefined,homeAr:TRIP?"عمارة المصاعد الثلاثة":undefined,dest:"🏢",destAr:"العمل",destTr:"al-ʿamal",destEn:"work",g:GV("m","f"),name:PL_INFO[CUR].name,nameTr:PL_INFO[CUR].tr,tone,
     onDone:r=>{const st=Math.max(1,Math.min(3,Math.round((r.stars||0)/2)||1));addStars(st);try{logAct("drive",{s:st,ok:[r.place||""]});}catch(e){}closeGame(false);
-      if(window.__trip){const tr=window.__trip;window.__trip=null;if(r.place==="home"){setTimeout(()=>goPlace3D("newapt",true),350);return;}}
+      if(window.__trip){const tr=window.__trip;window.__trip=null;if(r.place==="home"){setTimeout(()=>{pop("🏢",`وصلتَ إلى العمارة! اركب المصعد إلى الطابق ${ar(HOME.f||1)} 🛗`);startHomeTrip();},350);return;}}
       if(r.place&&r.place!=="home"&&window.PLACE3D&&PLACE3D.list().includes(r.place)){setTimeout(()=>goPlace3D(r.place),350);return;}
       const go=FREE_GO[r.place];if(go)setTimeout(()=>{try{go();}catch(e){console.warn(e);}},350);}});}
 /* walk inside the place in 3D; when you leave you walk back to your car in its car park */
@@ -6087,15 +6087,19 @@ function openLockCtl(){const o=$("gameBox");const studs=Object.keys(PL_INFO).fil
    → choose a hotel → taxi ride → hotel room → book a flat → drive → your new flat
    ===================================================================== */
 const TD=()=>(window.PLACE3D&&PLACE3D.dest)?PLACE3D.dest():{ar:"دبي",tr:"dubay",cur:"درهم",curEn:"dirhams",fare:"خمسون درهماً"};
-function tripNext(n){if(n==="hotels")return showHotels();if(n==="drivehome"){window.__trip={goal:"home"};pop("🚗","استلمتَ سيّارتك! قُد إلى شقّتك الجديدة 🏠");return setTimeout(()=>startFreeDrive("airport"),900);}
+function tripNext(n){if(n==="hotels")return showHotels();if(n==="bookflat")return bookFlat19();if(n==="drivehome"){window.__trip={goal:"home"};pop("🚗","استلمتَ سيّارتك! قُد إلى عمارة المصاعد الثلاثة 🏢");return setTimeout(()=>startFreeDrive("airport"),900);}
   if(window.PLACE3D&&(PLACE3D.list().includes(n)))return goPlace3D(n,true);}
 const HOTEL_NAMES=["فندق النخلة","فندق اللؤلؤة الزرقاء","فندق البرج الذهبي","فندق الواحة","فندق البحر","فندق النجمة","فندق القمر","فندق الصقر"];
 function showHotels(){const o=$("gameBox");if(GAME)closeGame(false);GAME={kind:"hotels"};
   const H=shuffle(HOTEL_NAMES.slice()).slice(0,4).map((n,i)=>({name:n,floors:4+Math.floor(Math.random()*7),stars:3+Math.floor(Math.random()*3),price:(20+Math.floor(Math.random()*40))*10,col:["#5c6bc0","#26a69a","#ef6c00","#8d6e63"][i]}));
   const bld=h=>`<div class="htb" style="--c:${h.col}"><div class="htroof">🏨</div>${Array.from({length:h.floors},(_,i)=>`<div class="htfl"><i></i><i></i><i></i><span>${h.floors-1-i?ar(h.floors-1-i):"G"}</span></div>`).join("")}<div class="htdoor"></div></div>`;
-  o.innerHTML=`<div class="gcard commcard">${gHead("🏨","اختر فندقك في "+TD().ar,"ikhtar funduqak fi "+TD().tr)}<div class="csay">${P("موظّف التاكسي: «أيّ فندق تريد؟» — كلّ فندق له عدد مختلف من الطوابق!","ayy funduq turid?")}</div>
-    <div class="htgrid">${H.map((h,i)=>`<button class="htc" data-h="${i}">${bld(h)}<b>${h.name}</b><span>${"⭐".repeat(h.stars)}</span><small>${P(`${ar(h.floors)} طوابق · ${ar(h.price)} ${TD().cur} لليلة`,`${h.floors} floors · ${h.price} ${TD().curEn} a night`)}</small></button>`).join("")}</div></div>`;o.hidden=false;gBind(o);
-  o.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{const h=H[+b.dataset.h];hwSpeak(h.name);setTimeout(()=>taxiRide(h),300);});}
+  let NI=window.__hotelNights||1;const NL={1:["ليلة واحدة","layla wahida"],2:["ليلتان","laylatan"],10:["عشرة أيّام","ʿasharat ayyam"]};
+  const draw=()=>{
+  o.innerHTML=`<div class="gcard commcard">${gHead("🏨","اختر فندقك في "+TD().ar,"ikhtar funduqak fi "+TD().tr)}
+    <div class="htnights"><b>${P("مدّة الإقامة:","muddat al-iqama:")}</b>${[1,2,10].map(n=>`<button data-ni="${n}" class="${n===NI?"on":""}">${P(NL[n][0],NL[n][1])}</button>`).join("")}</div><div class="csay">${P("موظّف التاكسي: «أيّ فندق تريد؟» — كلّ فندق له عدد مختلف من الطوابق!","ayy funduq turid?")}</div>
+    <div class="htgrid">${H.map((h,i)=>`<button class="htc" data-h="${i}">${bld(h)}<b>${h.name}</b><span>${"⭐".repeat(h.stars)}</span><small>${P(`${ar(h.floors)} طوابق · ${ar(h.price)} ${TD().cur} لليلة`,`${h.floors} floors · ${h.price} ${TD().curEn} a night`)}</small>${NI>1?`<small class="httot">${P(`${NL[NI][0]}: ${ar(h.price*NI)} ${TD().cur}`,`${NI} nights: ${h.price*NI}`)}</small>`:""}</button>`).join("")}</div></div>`;o.hidden=false;gBind(o);
+  o.querySelectorAll("[data-ni]").forEach(b=>b.onclick=()=>{NI=+b.dataset.ni;window.__hotelNights=NI;tone(800,.05);hwSpeak(NL[NI][0]);draw();});
+  o.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{const h=Object.assign({},H[+b.dataset.h],{nights:NI});hwSpeak(h.name);setTimeout(()=>taxiRide(h),300);});};draw();}
 function taxiRide(h){const o=$("gameBox");GAME={kind:"taxi"};let st=0;const line=`إلى ${h.name} من فضلك.`;
   const draw=()=>{let body="";
     if(st===0)body=`<div class="taxbub">🚕 ${P("السائق: «السلام عليكم! إلى أين؟»","as-sa'iq: as-salamu ʿalaykum! ila ayn?")}</div><div class="monline">${line}</div>${S.tr?`<div class="tr">ila ${h.name} min fadlak.</div>`:""}
@@ -6119,6 +6123,25 @@ function taxiRide(h){const o=$("gameBox");GAME={kind:"taxi"};let st=0;const line
 .taxroad{position:relative;height:110px;background:linear-gradient(#90caf9 0 55%,#616161 55% 100%);border-radius:14px;overflow:hidden;margin:10px 0}
 .taxcity{position:absolute;top:18px;white-space:nowrap;font-size:40px;animation:taxc 5s linear infinite}@keyframes taxc{from{transform:translateX(-40%)}to{transform:translateX(0)}}
 .taxcar{position:absolute;bottom:8px;left:42%;font-size:46px;transform:scaleX(-1);animation:taxb .35s ease-in-out infinite}@keyframes taxb{50%{bottom:11px}}`;document.head.appendChild(st);})();
+
+/* 🏢 booking your flat = a flat in OUR 19-floor building (عمارة المصاعد الثلاثة), then you drive there */
+function bookFlat19(){const o=$("gameBox");if(GAME)closeGame(false);GAME={kind:"bookflat"};let f=HOME.f||Math.min(TOP,5),done=false;const had=!!HOME.f;
+  const freeSide=fl=>{const taken=Object.keys(PL).filter(k=>k!==CUR&&PL[k].home&&PL[k].home.f===fl).map(k=>PL[k].home.s);for(let s=0;s<4;s++)if(!taken.includes(s))return s;return 0;};
+  const draw=()=>{const line=`أريد أن أحجز شقّة في الطابق ${FL[f]?FL[f].ar.replace(/^الطابق\s*/,""):ar(f)} من فضلك.`;
+    o.innerHTML=`<div class="gcard commcard">${gHead("🏢","احجز شقّتك","ihjiz shaqqatak")}
+      <div class="csay">${P(`شقّتك الجديدة في عمارة المصاعد الثلاثة — ${ar(TOP)} طابقاً! ${had?"شقّتك الآن في الطابق "+ar(HOME.f)+". يمكنك أن تبقى فيها أو تختار طابقاً آخر.":"اختر الطابق الذي تريده."}`,"shaqqatuka al-jadida fi ʿimarat al-masaʿid al-thalatha")}</div>
+      ${done?`<div class="win center">✅ ${P(`تمّ الحجز! شقّتك في الطابق ${ar(f)} 🏠`,`tamma al-hajz! shaqqatuka fi al-tabiq ${f}`)}</div>
+        <div class="tog center"><button class="big huge" id="bfCar">🚗 ${P("استلم سيّارتك وقُد إلى العمارة","istalim sayyarataka wa qud ila al-ʿimara")}</button></div>`
+      :`<div class="bf19">${Array.from({length:TOP},(_,i)=>TOP-i).map(n=>`<button data-bf="${n}" class="${n===f?"on":""} ${n===HOME.f?"mine":""}">${ar(n)}</button>`).join("")}</div>
+        <div class="monline">${line}</div><div class="tog center"><button class="vbtn" id="bfMic">🎤 ${P("قُلها واحجز","qulha wa ihjiz")}</button><button class="big" id="bfOk">✅ ${P(`احجز الطابق ${ar(f)}`,`ihjiz al-tabiq ${f}`)}</button><button class="small" id="bfH">🔊</button></div><div class="vmsg" id="bfMsg"></div>`}</div>`;o.hidden=false;gBind(o);
+    const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};
+    o.querySelectorAll("[data-bf]").forEach(b=>b.onclick=()=>{f=+b.dataset.bf;tone(700,.04);draw();});
+    const book=()=>{if(HOME.f!==f){HOME.f=f;HOME.s=freeSide(f);saveHome();try{applyHome();}catch(e){}}if(!had)addStars(2);yay();confetti(40);done=true;draw();hwSpeak("تمّ الحجز! مبروك");};
+    on("bfOk",book);on("bfH",()=>hwSpeak(line));on("bfCar",()=>{closeGame(false);tripNext("drivehome");});
+    on("bfMic",()=>{const m=$("bfMic"),msg=$("bfMsg");m.classList.add("on");m.textContent="👂 …";vListen([line,"الطابق "+ar(f)],(sc,heard,alts,err)=>{if(sc>=.45){vcAdd(1);addStars(1);msg.textContent=vPraise();setTimeout(book,600);}else{m.classList.remove("on");m.textContent="🎤 مرّة أخرى";msg.textContent=sc<0&&!heard?vErrMsg(err):heard?`👂 «${heard}»`:"👂 بصوت أعلى!";}});});};
+  draw();}
+(function(){const st=document.createElement("style");st.textContent=`.bf19{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:330px;margin:8px auto;direction:ltr}.bf19 button{border:2px solid #b0bec5;background:#eceff1;border-radius:50%;aspect-ratio:1;font:inherit;font-weight:900;font-size:1.1rem;cursor:pointer}.bf19 button.on{background:#ffd54f;border-color:#ff6f00}.bf19 button.mine{box-shadow:0 0 0 3px #43a047}
+.htnights{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin:8px 0}.htnights button{border:2px solid #cfd8dc;background:#fff;border-radius:12px;padding:6px 12px;font:inherit;font-weight:800;cursor:pointer}.htnights button.on{background:#fff3e0;border-color:#ff9800}.httot{color:#e65100;font-weight:800}`;document.head.appendChild(st);})();
 </script>
 <script type="module">
 /* ================= 🧊 3D building: lobby, lifts, cab buttons, floor corridor with doors & bells =================
