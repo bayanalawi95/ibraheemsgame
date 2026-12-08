@@ -30,6 +30,8 @@ const css=`.p3w{position:relative;max-width:min(1180px,98vw,112vh);margin:6px au
 .p3lbar{position:absolute;left:50%;top:62px;transform:translateX(-50%);background:#263238e6;color:#fff;border-radius:14px;padding:8px 12px;display:flex;gap:10px;align-items:center;font-weight:800;max-width:94%;z-index:3}.p3lbar small{display:block;font-weight:500;font-size:11px;opacity:.85}.p3lbar button{background:#e53935;color:#fff;border:none;border-radius:10px;padding:8px 10px;font-weight:800;cursor:pointer}
 .p3fly{top:auto!important;bottom:8px;font-size:13px;padding:5px 10px}.p3fly button{padding:5px 8px;font-size:12px}
 .p3dest{max-width:640px!important}.p3dtabs{display:flex;gap:6px;justify-content:center;margin:6px 0}.p3dtabs button{border:2px solid #cfd8dc;background:#fff;border-radius:12px;padding:6px 12px;font:inherit;font-weight:800;cursor:pointer}.p3dtabs button.on{background:#e3f2fd;border-color:#1e88e5}
+.p3cuts{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;max-height:52vh;overflow:auto}.p3cuts button{border:2px solid #e1bee7;background:#fff;border-radius:14px;padding:6px;cursor:pointer;font:inherit;display:grid;justify-items:center;gap:2px}.p3cuts button:hover{border-color:#8e24aa;background:#f3e5f5}.p3cimg{width:78px;height:78px;background:#e3f2fd;border-radius:50%;overflow:hidden}.p3cuts b{font-size:15px}.p3cuts small{font-size:10px;color:#607d8b}.p3cuts i{font-style:normal;color:#6a1b9a;font-weight:800;font-size:12px}.p3mirror{width:150px;height:150px;margin:6px auto;border:8px solid #90caf9;border-radius:50%;background:#e3f2fd;overflow:hidden}
+.p3mline{display:flex;justify-content:space-between;align-items:flex-start;position:relative;margin:10px 4px 6px;direction:rtl}.p3mline:before{content:"";position:absolute;top:8px;left:4%;right:4%;height:5px;background:#7b1fa2;border-radius:3px}.p3ms{display:grid;justify-items:center;gap:3px;width:12%;position:relative;z-index:1}.p3ms i{width:16px;height:16px;border-radius:50%;background:#fff;border:4px solid #7b1fa2}.p3ms span{font-size:10px;text-align:center;line-height:1.2;font-weight:700}.p3ms.want i{background:#ffd600}.p3ms.at i{background:#e53935;transform:scale(1.5)}.p3ms.want span{color:#6a1b9a;font-weight:900}
 .p3dq{width:100%;box-sizing:border-box;padding:8px 12px;border:2px solid #90caf9;border-radius:12px;font:inherit;font-size:15px;margin:4px 0}.p3dnone{grid-column:1/-1;text-align:center;padding:14px;color:#607d8b}.p3dtabs{flex-wrap:wrap}.p3dtabs button{font-size:12px;padding:5px 8px!important}
 .p3dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:6px;max-height:46vh;overflow:auto;padding:2px}.p3dgrid button{border:2px solid #e0e0e0;background:#fff;border-radius:12px;padding:6px 4px;cursor:pointer;font:inherit;display:grid;justify-items:center;gap:1px}.p3dgrid button:hover{border-color:#ffb300;background:#fff8e1}.p3dgrid span{font-size:28px}.p3dgrid b{font-size:15px}.p3dgrid small{font-size:10px;color:#607d8b}
 .p3lift{background:#cfd8dc;border:6px solid #455a64;border-radius:14px;padding:12px 16px;text-align:center;box-shadow:inset 0 0 0 3px #eceff1;max-width:94%}
@@ -120,9 +122,10 @@ function PLACES(){return {
     goals:[["npc","ph","اطلب الدواء من الصيدلانيّ 💊"]]},
   barber:{name:"💈 الحلّاق",floors:[
     {name:"محلّ الحلاقة",w:14,d:12,floor:"#fafafa",wall:"#e3f2fd",rooms:[],
-      props:[["sign","🪞",-3.5,-5.9,0,1.8,"#90caf9"],["sign","🪞",0,-5.9,0,1.8,"#90caf9"],["sign","🪞",3.5,-5.9,0,1.8,"#90caf9"],["emo","💺",-3.5,-4.8,1.3],["emo","💺",3.5,-4.8,1.3],["obj","chair","💺",0,-4.8,1.3,"كرسي الحلاقة"],["chairs",-3,3.6,4,Math.PI],["emo","💈",6.3,-5.5,1.4],["sign","💈 صالون الأناقة",0,5.9,Math.PI,2.5,"#c62828"]],
-      npcs:[{id:"barb",e:"💇‍♂️",name:"الحلّاق",x:1.4,z:-3.8}]}],
-    goals:[["npc","barb","قُل للحلّاق كيف تريد شعرك ✂️"],["obj","chair","اجلس على كرسي الحلاقة 💺"]]},
+      props:[["sign","🪞",-3.5,-5.9,0,1.8,"#90caf9"],["sign","🪞",0,-5.9,0,1.8,"#90caf9"],["sign","🪞",3.5,-5.9,0,1.8,"#90caf9"],["emo","💺",-3.5,-4.8,1.3],["emo","💺",3.5,-4.8,1.3],["obj","chair","💺",0,-4.8,1.3,"كرسي الحلاقة"],["chairs",-3,3.6,4,Math.PI],["emo","💈",6.3,-5.5,1.4],["sign","💈 صالون الأناقة",0,5.9,Math.PI,2.5,"#c62828"],
+        ["box",3.8,2.6,1.4,.8,.75,"#8d6e63"],["obj","catalog","📖",3.8,2.6,.6,"كتالوج القصّات"],["sign","📖 اختر قصّتك",3.8,5.9,Math.PI,2.3,"#6a1b9a"],["emo","🪴",6,4.8,1.1],["emo","📺",-6.6,0,1,1.9]],
+      npcs:[{id:"barb",e:"💇‍♂️",name:"الحلّاق",x:1.4,z:-3.8},{id:"w1",e:"🧔",name:"زبون ينتظر",x:-4.05,z:3.6,sit:1},{id:"w2",e:"👦",name:"ولد ينتظر",x:-2.65,z:3.6,sit:1},{id:"w3",e:"👴",name:"رجل كبير",x:-6.2,z:-1.5}]}],
+    goals:[["obj","catalog","اقرأ كتالوج القصّات 📖 واختر قصّة"],["npc","barb","قُل للحلّاق القصّة التي اخترتها ✂️"],["obj","chair","اجلس على كرسي الحلاقة 💺"],["npc","barb","ادفع للحلّاق واشكره 💵"]]},
   beach:{name:"🏖️ الشاطئ",floors:[
     {name:"الشاطئ",w:40,d:30,out:1,floor:"#ffe0a3",rooms:[],
       props:[["water",0,-11,40,8],["emo","⛱️",-8,-2,2.4],["emo","⛱️",3,-3,2.4],["emo","⛱️",12,-1,2.4],["emo","🏰",-2,1,1.2],["emo","🐚",6,3,.6],["emo","⛵",6,-16,3,1.6],["box",9.5,-4.5,1.4,1.4,2.4,"#ffffff"],["emo","🏊",9.5,-4.5,1.4,3.2],["box",-12,2,1.6,1,1,"#ff8a65"],["emo","🍦",-12,2,1,1.6],["emo","🌴",-17,-3,4],["emo","🌴",17,-3,4]],
@@ -150,6 +153,16 @@ function PLACES(){return {
       props:[["obj","aptdoor","🔑",2.5,3.4,.7,"باب شقّتك"],["bed",6,-5.3,0],["box",3.2,-6,1.2,.6,1.8,"#8d6e63"],["sign","🛏️ غرفة النوم",6,-6.35,0,2.5,"#3949ab"],["sign","🍳 المطبخ",-1,-6.35,0,2.5,"#ef6c00"],
         ["box",-1,-5.9,3,.8,1,"#eceff1"],["emo","🍳",-1.6,-5.9,.5,1.25],["emo","🚰",-.6,-5.9,.5,1.25],["emo","🧊",1,-6,1.2],["box",-1,-1.5,2.4,.9,.5,"#6d4c41"],["emo","🛋️",-1,-.9,1.3],["emo","📺",-1,1.8,1,1.2],["emo","🛁",7,1.5,1.2],["emo","🚽",5.8,1.8,.8],["obj","bagdown","🧳",4.3,-5.3,.8,"ضع الحقيبة هنا"]]}],
     goals:[["npc","door","سلّم على حارس العمارة 💂"],["obj","aptdoor","اركب المصعد 🛗 إلى الطابق الثاني وافتح باب شقّتك 🔑"],["obj","bagdown","ادخل شقّتك وضع حقيبتك في غرفة النوم 🧳"]]},
+  metro:{name:"🚇 مترو الرياض — محطّة العليا",after:"metro",floors:[
+    {name:"صالة المحطّة",w:20,d:16,floor:"#eceff1",wall:"#ede7f6",rooms:[LIFT(-8.3,-5.8)],
+      props:[["sign","🚇 مترو الرياض",0,-7.85,0,2.9,"#6a1b9a"],["box",3.5,-6.9,1.2,.8,1.6,"#7b1fa2"],["obj","ticket","🎫",3.5,-6.2,.7,"آلة التذاكر"],["sign","🎫 التذاكر",3.5,-7.85,0,2.4,"#4a148c"],
+        ["box",-1,-1,.3,1.6,1,"#9e9e9e"],["box",1,-1,.3,1.6,1,"#9e9e9e"],["box",-3,-1,.3,1.6,1,"#9e9e9e"],["sign","🗺️ خريطة المترو",7.5,-7.85,0,2.6,"#1565c0"],["chairs",3,4.5,4,Math.PI],["emo","🪴",-8.5,6,1.2],["sign","🛗 إلى الرصيف",-8.3,-3.2,0,2.6,"#2e7d32"]],
+      npcs:[{id:"mstaff",e:"🧑‍💼",name:"موظّف المحطّة",x:-1.8,z:-4},{id:"w1",e:"🧕",name:"مسافرة",x:2.3,z:4.5,sit:1},{id:"w2",e:"👨‍💼",name:"موظّف مسافر",x:4.4,z:4.5,sit:1}]},
+    {name:"الرصيف",w:20,d:16,floor:"#cfd8dc",wall:"#ede7f6",rooms:[LIFT(-8.3,-5.8)],
+      props:[["box",3,-7,13,1.6,2.6,"#fafafa"],["box",3,-6.15,13,.06,.35,"#7b1fa2",1],["box",3,-6.1,1.6,.1,2.1,"#455a64"],["obj","train","🚇",3,-5.5,.9,"باب القطار"],
+        ["box",3,-4.9,14,.25,.03,"#ffd600"],["sign","🚇 القطار إلى المطار",3,-7.85,0,3.3,"#6a1b9a"],["chairs",1,4.5,5,Math.PI]],
+      npcs:[{id:"w3",e:"👦",name:"ولد مع أبيه",x:-2,z:3}]}],
+    goals:[["npc","mstaff","اسأل موظّف المحطّة كيف تركب المترو 🗺️"],["obj","ticket","اشترِ تذكرة من الآلة 🎫"],["obj","train","اركب المصعد 🛗 إلى الرصيف وادخل القطار 🚇"]]},
   park:{name:"🌳 الحديقة",floors:[
     {name:"الحديقة",w:40,d:30,out:1,floor:"#8bc34a",rooms:[],
       props:[["tree",-12,-8],["tree",-6,-11],["tree",10,-9],["tree",14,-3],["tree",-15,3],["tree",13,8],["emo","🛝",-5,-3,3],["emo","🎠",3,-5,3],["box",8,3,2.6,.6,.5,"#8d6e63"],["box",-8,5,2.6,.6,.5,"#8d6e63"],["water",0,6,4,4],["emo","⛲",0,6,2.6],["emo","🌷",-3,9,.6],["emo","🌼",3,9,.6],["emo","🦋",6,-2,.6,2]],
@@ -158,13 +171,50 @@ function PLACES(){return {
 
 /* a hotel with any number of floors; your room is on a random floor */
 function HOTEL(h){const N=Math.max(3,Math.min(11,h.floors||5)),rf=h.rf||(1+Math.floor(Math.random()*(N-1))),num=rf*100+2,nm=h.name||"الفندق";
-  const fl=[{name:"الاستقبال",w:20,d:16,floor:"#efe6d2",wall:"#fff8e1",rooms:[LIFT(-8.3,-5.8)],
-    props:[["box",2,-5,4.4,1,1.1,"#795548"],["sign","🛎️ "+nm,2,-7.85,0,2.7,"#6d4c41"],["chairs",3,3,4,Math.PI],["emo","🪴",8.5,-7,1.3],["emo","🧳",-4,4,.9],["box",-4,1,2.6,.8,.5,"#8d6e63"],["emo","🛋️",-4,1.5,1.2],["emo","🕰️",6,-7.9,.9,2.3]],
-    npcs:[{id:"hrecep",e:"🤵",name:"موظّف الاستقبال",x:2,z:-6}]}];
-  for(let f=1;f<N;f++){const rooms=[LIFT(-8.3,-5.8)],props=[["sign","الطابق "+FLN[f],3,7.85,Math.PI,2.5,"#1565c0"],["emo","🪴",8.5,6,1.2]];
-    [-2.5,2.2,6.9].forEach((x,i)=>{const mine=f===rf&&i===1;rooms.push({x,z:-4.5,w:4.4,d:6,door:"s",label:mine?"🔑 غرفتك "+ARD(num):"🚪 "+ARD(f*100+i+1)});props.push(["bed",x+.6,-6.2,0]);if(mine)props.push(["obj","myroom","🛏️",x-.8,-3.6,.8,"غرفتك "+ARD(num)],["emo","📺",x-1.6,-7.2,.8,1.5],["emo","🪟",x+.6,-7.35,1,1.9]);});
-    fl.push({name:"الطابق "+FLN[f],w:20,d:16,floor:"#c5cae9",wall:"#fff8e1",rooms,props});}
+  const fl=[{name:"الاستقبال",w:20,d:16,floor:"#efe6d2",wall:"#f3e9d2",rooms:[LIFT(-8.3,-5.8)],
+    props:[["pat","marble",0,0,20,16,5,4],["pat","rug",-3.5,2.4,5,3.4,1,1,.02],["dec","counter",2,-5.3,0,4.4],["box",2,-7.7,6,.25,2.6,"#5d4037",.0],["sign","🛎️ "+nm,2,-7.5,0,2.75,"#4e342e"],["dec","bellc",4.6,-5.3,0],
+      ["dec","pillar",-4.5,-2.2,0],["dec","pillar",4.5,-2.2,0],["dec","pillar",-4.5,4.6,0],["dec","pillar",4.5,4.6,0],["dec","chand",0,0,0],["dec","chand",0,5,0],
+      ["dec","sofa",-3.5,.9,Math.PI,"#6d1b1b"],["dec","sofa",-3.5,3.9,0,"#6d1b1b"],["dec","ctable",-3.5,2.4,0],["dec","lamp",-5.9,.9,0],["dec","lamp",-1.1,3.9,0],
+      ["dec","cart",-7.5,4.8,.4],["dec","plant",8.8,-7.2,0],["dec","plant",-6.4,-7.2,0],["dec","plant",8.8,7,0],["dec","plant",-8.8,7,0],["emo","🕰️",6.5,-7.85,.9,2.3],["dec","sofa",6.5,3.5,-Math.PI/2,"#37474f"]],
+    npcs:[{id:"hrecep",e:"🤵",name:"موظّف الاستقبال",x:2,z:-6.2},{id:"w1",e:"🧑‍✈️",name:"حامل الحقائب",x:-6.6,z:4.2},{id:"w2",e:"👩‍💼",name:"نزيلة في الفندق",x:6.5,z:2.8,sit:1}]}];
+  for(let f=1;f<N;f++){const rooms=[LIFT(-8.3,-5.8)],props=[["pat","runner",0,0,18,2.4,9,1],["sign","الطابق "+FLN[f],3,7.85,Math.PI,2.5,"#4e342e"],["dec","plant",8.8,6.8,0],["dec","plant",-8.8,6.8,0],["dec","chand",0,3.5,0],
+      ["dec","sconce",-.15,-1.4,0],["dec","sconce",4.55,-1.4,0],["dec","sconce",9.2,-1.4,0],["dec","sofa",3,6.9,Math.PI,"#5d4037"]];
+    [-2.5,2.2,6.9].forEach((x,i)=>{const mine=f===rf&&i===1;rooms.push({x,z:-4.5,w:4.4,d:6,door:"s",label:mine?"🔑 غرفتك "+ARD(num):"🚪 "+ARD(f*100+i+1)});
+      props.push(["pat","wood",x,-4.5,4.2,5.8,2,3],["dec","dbed",x+.5,-6,0],["dec","nstand",x-.65,-6.9,0],["dec","nstand",x+1.65,-6.9,0],["dec","window",x+.5,-7.36,0],["dec","wardrobe",x-1.8,-3,Math.PI/2],["dec","tvw",x+2.06,-5.4,-Math.PI/2],["pat","rug",x+.5,-4.1,2.2,1.4,1,1,.02]);
+      if(mine)props.push(["obj","myroom","🛏️",x-.6,-4.3,.7,"غرفتك "+ARD(num)],["dec","desk",x+1.5,-2.6,Math.PI],["emo","🍫",x-.65,-6.9,.3,.7]);});
+    fl.push({name:"الطابق "+FLN[f],w:20,d:16,floor:"#3e2a2a",wall:"#f3e9d2",rooms,props});}
   return {name:"🏨 "+nm,after:"bookapt",hotel:{name:nm,num,rf,nights:h.nights||0},floors:fl,goals:[["npc","hrecep","سجّل الدخول في الاستقبال 🛎️"],["obj","myroom","اركب المصعد 🛗 إلى الطابق "+FLN[rf]+" وادخل غرفتك "+ARD(num)+" 🔑"]]};}
+
+/* ✂️ haircut catalogue: [key, Arabic, transliteration, English, price, hair type] */
+const CUTS=[["short","قصّة قصيرة","qassa qasira","short cut",25,"short"],["fade","قصّة التدريج","qassat al-tadrij","fade",35,"fade"],["buzz","حلاقة صفر","hilaqat sifr","buzz cut",20,"buzz"],["long","قصّة طويلة","qassa tawila","long hair",30,"long"],
+  ["curly","قصّة كيرلي","qassa kirli","curly cut",40,"curly"],["fringe","قصّة مع غُرّة","qassa maʿa ghurra","cut with a fringe",30,"fringe"],["spiky","قصّة سبايكي","qassa sbayki","spiky hair",35,"spiky"],["side","فرق على الجنب","farq ʿala al-janb","side parting",30,"side"]];
+function hairSVG(t,col){col=col||"#3e2723";const face='<circle cx="50" cy="56" r="26" fill="#f1c27d"/><circle cx="24" cy="58" r="5" fill="#e0ac69"/><circle cx="76" cy="58" r="5" fill="#e0ac69"/><circle cx="41" cy="56" r="3" fill="#263238"/><circle cx="59" cy="56" r="3" fill="#263238"/><path d="M41 68 Q50 75 59 68" stroke="#8d4a3c" stroke-width="3" fill="none"/>';
+  const H={short:`<path d="M24 52 Q24 26 50 26 Q76 26 76 52 Q70 38 50 37 Q30 38 24 52Z" fill="${col}"/>`,
+    fade:`<path d="M26 50 Q26 30 50 30 Q74 30 74 50 L70 44 Q50 40 30 44Z" fill="${col}" opacity=".45"/><path d="M32 40 Q34 20 50 19 Q66 20 68 40 Q58 33 50 33 Q42 33 32 40Z" fill="${col}"/>`,
+    buzz:`<path d="M24 52 Q24 28 50 28 Q76 28 76 52 Q70 40 50 39 Q30 40 24 52Z" fill="${col}" opacity=".35"/>`,
+    long:`<path d="M22 80 Q16 30 50 24 Q84 30 78 80 L72 80 Q74 44 50 38 Q26 44 28 80Z" fill="${col}"/>`,
+    curly:[30,40,50,60,70,36,64,50].map((x,i)=>`<circle cx="${x}" cy="${i<5?32:i<7?24:20}" r="9" fill="${col}"/>`).join("")+`<path d="M24 50 Q26 36 34 34 L30 52Z M76 50 Q74 36 66 34 L70 52Z" fill="${col}"/>`,
+    fringe:`<path d="M24 54 Q22 26 50 25 Q78 26 76 54 Q74 42 70 46 L66 40 L60 47 L54 40 L48 47 L42 40 L36 47 L30 41Z" fill="${col}"/>`,
+    spiky:`<path d="M26 48 L28 30 L34 40 L38 18 L44 36 L50 14 L56 36 L62 18 L66 40 L72 30 L74 48 Q50 36 26 48Z" fill="${col}"/>`,
+    side:`<path d="M24 52 Q22 26 46 25 L44 34 Q30 40 24 52Z" fill="${col}"/><path d="M48 25 Q78 26 76 52 Q72 36 50 35 Q46 34 48 25Z" fill="${col}"/><path d="M44 25 L42 36" stroke="#f1c27d" stroke-width="2"/>`};
+  return `<svg viewBox="0 0 100 100" width="100%" height="100%">${face}${H[t]||H.short}</svg>`;}
+
+/* small talk with people you meet (optional — talk to them only if you want) */
+const CHAT_POOL=(G)=>[
+  [{npc:L("السلام عليكم! هل تحبّ كرة القدم؟","as-salamu ʿalaykum! hal tuhibbu kurat al-qadam?","Hello! Do you like football?"),opts:[L("نعم، أحبّها كثيراً!","naʿam, uhibbuha kathiran!","Yes, I love it!"),L("قليلاً.","qalilan.","A little.")]},
+   {npc:L("أنا أشجّع الهلال. وأنت؟","ana ushajjiʿ al-hilal. wa anta?","I support Al-Hilal. And you?"),opts:[L("أنا أشجّع النصر!","ana ushajjiʿ al-nasr!","I support Al-Nassr!"),L("أنا أشجّع الهلال أيضاً!","ana ushajjiʿ al-hilal aydan!","Al-Hilal too!"),L("أنا أشجّع الاتّحاد!","ana ushajjiʿ al-ittihad!","I support Al-Ittihad!")]},
+   {npc:L("ما شاء الله! بالتوفيق لفريقك.","ma sha' allah! bil-tawfiq li-fariqak.","Good luck to your team!"),opts:[L("شكراً، ولفريقك أيضاً!","shukran, wa li-fariqak aydan!","Thanks, and yours too!")]}],
+  [{npc:L("الجوّ حارّ اليوم، صح؟","al-jaww harr al-yawm, sah?","It's hot today, right?"),opts:[L("نعم، حارّ جداً!","naʿam, harr jiddan!","Yes, very hot!"),L("لا، الجوّ جميل.","la, al-jaww jamil.","No, the weather is nice.")]},
+   {npc:L("أنا أحبّ الشتاء. وأنت؟","ana uhibbu al-shita'. wa anta?","I love winter. And you?"),opts:[L("أنا أحبّ الصيف.","ana uhibbu al-sayf.","I love summer."),L("أنا أحبّ الشتاء أيضاً.","ana uhibbu al-shita' aydan.","I love winter too.")]}],
+  [{npc:L("مرحباً! في أيّ صفّ أنت؟","marhaban! fi ayy saff anta?","Hi! What grade are you in?"),opts:[L("أنا في الصفّ الثالث.","ana fi al-saff al-thalith.","I'm in third grade."),L("أنا في الصفّ الرابع.","ana fi al-saff al-rabiʿ.","I'm in fourth grade.")]},
+   {npc:L("أنا أحبّ الرياضيّات. ما مادّتك المفضّلة؟","ana uhibbu al-riyadiyyat. ma maddatuk al-mufaddala?","I love maths. What's your favourite subject?"),opts:[L("أحبّ العلوم.","uhibbu al-ʿulum.","I love science."),L("أحبّ اللغة العربيّة!","uhibbu al-lugha al-ʿarabiyya!","I love Arabic!"),L("أحبّ الرياضة.","uhibbu al-riyada.","I love PE.")]}],
+  [{npc:L("هل تلعب ألعاب الفيديو؟","hal talʿab alʿab al-fidyu?","Do you play video games?"),opts:[L("نعم، ألعب ماينكرافت!","naʿam, alʿab mainkraft!","Yes, I play Minecraft!"),L("نعم، ألعب روبلوكس!","naʿam, alʿab roblox!","Yes, I play Roblox!")]},
+   {npc:L("رائع! أنا ألعب فيفا مع أخي.","ra'iʿ! ana alʿab fifa maʿa akhi.","Cool! I play FIFA with my brother."),opts:[L("فيفا لعبة حلوة!","fifa luʿba hilwa!","FIFA is a fun game!")]}],
+  [{npc:L("ماذا ستقصّ اليوم؟","madha sataqussu al-yawm?","What haircut are you getting today?"),opts:[L("سأختار من الكتالوج.","sa'akhtar min al-katalug.","I'll choose from the catalogue.")]},
+   {npc:L("قصّة التدريج حلوة! أنا دائماً أختارها.","qassat al-tadrij hilwa! ana da'iman akhtaruha.","The fade is nice! I always choose it."),opts:[L("فكرة جميلة، شكراً!","fikra jamila, shukran!","Nice idea, thanks!")]}],
+  [{npc:L("مرحباً يا بطل! من أين أنت؟","marhaban ya batal! min ayna anta?","Hello champ! Where are you from?"),opts:[L("أنا من الرياض.","ana min al-riyad.","I'm from Riyadh."),L("أنا من ماليزيا، وأسكن هنا.","ana min maliziya, wa askun huna.","I'm from Malaysia, and I live here.")]},
+   {npc:L("أهلاً وسهلاً! عربيّتك ممتازة!","ahlan wa sahlan! ʿarabiyyatuk mumtaza!","Welcome! Your Arabic is excellent!"),opts:[L("شكراً! أنا أتعلّم كلّ يوم.","shukran! ana ataʿallam kull yawm.","Thanks! I learn every day.")]}]];
+let CHATS_NOW=null;const CHATS=(G)=>CHATS_NOW||(CHATS_NOW=(a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;})(CHAT_POOL(G).slice()));
 
 /* ======================= conversations ======================= */
 const L=(a,t,e,x)=>({ar:a,tr:t,en:e,alt:x||[]});
@@ -203,6 +253,9 @@ function TALKS(G,ctx){const N=ctx.name||"إبراهيم",NT=ctx.nameTr||"ibrahim
     {npc:L("هذه بطاقة الصعود. البوّابة ثلاثة في الطابق الأوّل.","hadhihi bitaqat al-suʿud. al-bawwaba thalatha fi al-tabiq al-awwal.","Here's your boarding pass. Gate 3, first floor."),opts:[L("شكراً جزيلاً!","shukran jazilan!","Thank you very much!")]}],
   police:[{npc:L("ضع حقيبتك هنا وامشِ من البوّابة.","daʿ haqibataka huna wamshi min al-bawwaba.","Put your bag here and walk through the gate."),opts:[L("حسناً.","hasanan.","OK.")]},{npc:L("ممتاز، كلّ شيء تمام. رحلة سعيدة!","mumtaz, kull shay' tamam. rihla saʿida!","Great, all fine. Have a good trip!"),opts:[L("شكراً، مع السلامة.","shukran, maʿa al-salama.","Thanks, goodbye.")]}],
   gate:[{npc:L("بطاقة الصعود من فضلك.","bitaqat al-suʿud min fadlak.","Boarding pass, please."),opts:[L("تفضّل بطاقة الصعود.","tafaddal bitaqat al-suʿud.","Here's my boarding pass.")]},{npc:L("مقعدك رقم اثنا عشر. رحلة سعيدة!","maqʿaduk raqm ithna ʿashar. rihla saʿida!","Your seat is 12. Have a nice flight!"),opts:[L("شكراً! أنا متحمّس جداً.","shukran! ana mutahammis jiddan.","Thanks! I'm very excited.")]}],
+  w1:CHATS(G,N,NT)[0],w2:CHATS(G,N,NT)[1],w3:CHATS(G,N,NT)[2],
+  mstaff:[{npc:L("أهلاً وسهلاً! كيف أساعدك؟","ahlan wa sahlan! kayfa usaʿiduk?","Welcome! How can I help?"),opts:[L("كيف أركب المترو من فضلك؟","kayfa arkabu al-mitru min fadlak?","How do I take the metro, please?")]},
+    {npc:L(`${G("اشترِ","اشتري")} تذكرة من الآلة، ثمّ ${G("اركب","اركبي")} المصعد إلى الرصيف.`,"ishtari tadhkira min al-ala, thumma irkab al-misʿad ila al-rasif.","Buy a ticket from the machine, then take the lift to the platform."),opts:[L("شكراً جزيلاً!","shukran jazilan!","Thank you very much!")]}],
   stew:[{npc:L("أهلاً وسهلاً على متن الطائرة! بطاقة الصعود من فضلك.","ahlan wa sahlan ʿala matn al-ta'ira! bitaqat al-suʿud min fadlak.","Welcome aboard! Boarding pass, please."),opts:[L("تفضّلي بطاقة الصعود.","tafaddali bitaqat al-suʿud.","Here's my boarding pass.")]},
     {npc:L(`شكراً! الكابتن يريد أن يراك في قمرة القيادة.`,"shukran! al-kabtin yuridu an yarak fi qumrat al-qiyada.","Thanks! The captain wants to see you in the cockpit."),opts:[L("حقّاً؟ رائع! سأذهب الآن.","haqqan? ra'iʿ! sa'adhhabu al-an.","Really? Great! I'll go now.")]}],
   capt:[{npc:L(`أهلاً ${N}! أنا الكابتن. هل تحبّ الطائرات؟`,`ahlan ${NT}! ana al-kabtin. hal tuhibbu al-ta'irat?`,"Hello! I'm the captain. Do you like planes?"),opts:[L("نعم، أحبّ الطائرات كثيراً!","naʿam, uhibbu al-ta'irat kathiran!","Yes, I love planes!")]},
@@ -237,7 +290,12 @@ function TALKS(G,ctx){const N=ctx.name||"إبراهيم",NT=ctx.nameTr||"ibrahim
   ph:[{npc:L("أهلاً! كيف أساعدك؟","ahlan! kayfa usaʿiduk?","Hello! How can I help?"),opts:[L("عندي صداع. أريد دواء من فضلك.","ʿindi sudaʿ. uridu dawa' min fadlak.","I have a headache. I need medicine, please."),L("عندي زكام. أريد دواء من فضلك.","ʿindi zukam. uridu dawa' min fadlak.","I have a cold. I need medicine, please.")]},
     {npc:L(`${G("خذ","خذي")} هذا الدواء: حبّة كلّ ثماني ساعات.`,"khudh hadha al-dawa': habba kull thamani saʿat.","Take this: one pill every 8 hours."),opts:[L("شكراً! كم السعر؟","shukran! kam al-siʿr?","Thanks! How much?")]},
     {npc:L("عشرة ريالات. سلامتك!","ʿashrat riyalat. salamtak!","10 riyals. Get well soon!"),opts:[L("الله يسلّمك. مع السلامة!","allah yusallimak. maʿa al-salama!","Thank you. Goodbye!")]}],
-  barb:[{npc:L(`أهلاً! ${G("تفضّل","تفضّلي")}. كيف ${G("تريد","تريدين")} شعرك اليوم؟`,"ahlan! kayfa turidu shaʿrak al-yawm?","Welcome! How do you want your hair today?"),opts:[L("قصير من فضلك.","qasir min fadlak.","Short, please."),L("خفيف من الجوانب من فضلك.","khafif min al-jawanib min fadlak.","Short on the sides, please.")]},
+  barb:()=>{const c=ctx.cut&&ctx.cut();if(ctx.goal&&ctx.goal()>=3&&c)return [{npc:L(`انتهينا! ما رأيك في ${c[1]}؟`,`intahayna! ma ra'yuk fi ${c[2]}?`,`All done! What do you think of your ${c[3]}?`),opts:[L("رائعة! شكراً جزيلاً.","ra'iʿa! shukran jazilan.","Great! Thank you very much."),L("جميلة جداً! أعجبتني.","jamila jiddan! aʿjabatni.","Very nice! I like it.")]},
+      {npc:L(`الحمد لله! الحساب ${ARD(c[4])} ريالاً.`,`al-hamdu lillah! al-hisab ${c[4]} riyalan.`,`Great! That's ${c[4]} riyals.`),opts:[L("تفضّل. مع السلامة!","tafaddal. maʿa al-salama!","Here you are. Goodbye!")]}];
+    if(!c)return [{npc:L(`أهلاً! ${G("اختر","اختاري")} قصّة من الكتالوج أوّلاً 📖`,"ahlan! ikhtar qassa min al-katalug awwalan.","Hi! Choose a haircut from the catalogue first."),opts:[L("حسناً!","hasanan!","OK!")]}];
+    return [{npc:L(`أهلاً! ${G("تفضّل","تفضّلي")}. كيف ${G("تريد","تريدين")} شعرك اليوم؟`,"ahlan! kayfa turidu shaʿrak al-yawm?","Welcome! How do you want your hair today?"),opts:[L(`أريد ${c[1]} من فضلك.`,`uridu ${c[2]} min fadlak.`,`I'd like a ${c[3]}, please.`)]},
+      {npc:L(`${c[1]}؟ اختيار ممتاز! ${G("اجلس","اجلسي")} على الكرسي.`,`${c[2]}? ikhtiyar mumtaz! ijlis ʿala al-kursi.`,"Great choice! Sit on the chair."),opts:[L("حسناً، شكراً.","hasanan, shukran.","OK, thanks.")]}];},
+  barbOld:[{npc:L("","",""),opts:[L("","","")]},
     {npc:L(`حاضر! ${G("اجلس","اجلسي")} على الكرسي.`,"hadir! ijlis ʿala al-kursi.","Sure! Sit on the chair."),opts:[L("حسناً، شكراً.","hasanan, shukran.","OK, thanks.")]}],
   ice:[{npc:L("آيس كريم بارد! أيّ نكهة تريد؟","ays krim barid! ayy nakha turid?","Cold ice cream! Which flavour?"),opts:[L("فراولة من فضلك.","farawla min fadlak.","Strawberry, please."),L("شوكولاتة من فضلك.","shukulata min fadlak.","Chocolate, please."),L("فانيلا من فضلك.","fanila min fadlak.","Vanilla, please.")]},
     {npc:L(`${G("تفضّل","تفضّلي")}! ثلاثة ريالات.`,"tafaddal! thalathat riyalat.","Here you go! 3 riyals."),opts:[L("تفضّل، شكراً!","tafaddal, shukran!","Here you are, thanks!")]}],
@@ -246,6 +304,7 @@ function TALKS(G,ctx){const N=ctx.name||"إبراهيم",NT=ctx.nameTr||"ibrahim
       {npc:L("اسمي يوسف. هل تريد أن نلعب على الزحليقة؟","ismi yusuf. hal turidu an nalʿaba ʿala al-zuhliqa?","I'm Yusuf. Shall we play on the slide?"),opts:[L("نعم! هيّا نلعب!","naʿam! hayya nalʿab!","Yes! Let's play!")]}],
   gard:[{npc:L("أهلاً! أنا أسقي الزهور.","ahlan! ana asqi al-zuhur.","Hi! I'm watering the flowers."),opts:[L("ما اسم هذه الزهرة؟","ma ism hadhihi al-zahra?","What's this flower called?")]},{npc:L("هذه وردة، وتلك زهرة صفراء.","hadhihi warda, wa tilka zahra safra'.","This is a rose, and that one is a yellow flower."),opts:[L("جميلة جداً! شكراً.","jamila jiddan! shukran.","Very pretty! Thanks.")]}]};}
 const OBJ_TXT={shoes:["👟 خلعتَ حذاءك ووضعته في الرفّ.","Shoes off, on the rack."],wudu:["🚰 توضّأتَ. الماء بارد ومنعش!","You made wudu."],pray:["🧎 وقفتَ في الصفّ الأوّل وصلّيت. تقبّل الله!","You prayed in the first row."],
+  train:["🚇 دخلتَ القطار ووجدتَ مقعداً. اربط… لا، امسك العمود! 😄","You got on the train!"],ticket:["🎫",""],catalog:["📖",""],
   board:["🛫 مشيتَ في ممرّ الصعود… ودخلتَ الطائرة! ✈️","You walked down the jet bridge into the plane!"],pilot:["💺 جلستَ في مقعد الطيّار. اربط الحزام! 🧑‍✈️","You're in the pilot's seat. Seatbelt on!"],
   bag:["🧳 أخذتَ حقيبتك من السير. ممتاز!","You took your bag from the belt."],myroom:["🛏️ دخلتَ غرفتك في الفندق. غرفة جميلة!","You're in your hotel room."],aptdoor:["🔑 فتحتَ باب شقّتك الجديدة!","You opened the door of your new flat!"],bagdown:["🧳 وضعتَ حقيبتك في غرفة النوم. أهلاً بك في بيتك!","Bag in the bedroom — welcome home!"],
   table:["🪑 جلستَ على الطاولة… وجاء الأكل! بالعافية 😋","You sat down — the food arrived!"],chair:["💺 جلستَ… والحلّاق قصّ شعرك! شكلك رائع ✂️😎","Haircut done — looking great!"]};
@@ -261,14 +320,14 @@ function open(o){addCss();
   const widened=[];try{let pp=el.parentElement;for(let i=0;pp&&pp!==document.body&&i<6;i++,pp=pp.parentElement){const mw=getComputedStyle(pp).maxWidth;if(mw&&mw!=="none"&&parseFloat(mw)<1100){widened.push([pp,pp.style.maxWidth,pp.style.width]);pp.style.maxWidth="min(1200px,99vw)";pp.style.width="min(1200px,99vw)";break;}}}catch(e){}
   /* state */
   let done=false,T=null,fi=0,P={x:0,z:0,yaw:0},keys={},goalI=0,stars=0,spoken=0,talk=null,mode="walk",msgT=0,inLiftShown=false,near=null,bag=[],order={},sitDone=false,objDone={},talked={};
-  const ctx={name:o.name,nameTr:o.nameTr,place,hotel:P0.hotel,bag:()=>bag,menu:shuffle(RICE.slice()).slice(0,3),order};
-  let TK=TALKS(G,ctx);const goals=P0.goals;
+  let CUT=null;const ctx={cut:()=>CUT,goal:()=>goalI,name:o.name,nameTr:o.nameTr,place,hotel:P0.hotel,bag:()=>bag,menu:shuffle(RICE.slice()).slice(0,3),order};
+  CHATS_NOW=null;let TK=TALKS(G,ctx);const goals=P0.goals;
   /* the supermarket sells only things you need at home — 4 random sections, 6 random items each, different every visit */
   if(place==="souq"&&window.HOME_NEEDS){SHOP=shuffle(HOME_NEEDS.sections.slice()).slice(0,4).map(sc=>[sc[0]+" "+sc[1],shuffle(sc[3].slice()).slice(0,6).map(it=>{PRICE[it[1]]=it[4];return [it[0],it[1]];})]);}
   function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
   const say=(a,e,ms)=>{msgEl.innerHTML=`${a}<small>${e||""}</small>`;msgEl.hidden=false;msgT=performance.now()+(ms||3200);};
   const curGoal=()=>goals[goalI]||null;
-  function goalDone(kind,id){const g=curGoal();if(!g)return;if(g[0]===kind&&(kind==="buy"||g[1]===id)){goalI++;stars++;setTimeout(drawHud,0);tone(900,.08);tone(1200,.1,.1);if(goalI>=goals.length){if(P0.next){say("✅ أحسنت! هيّا إلى الخطوة التالية…","Well done! On to the next step…",3000);setTimeout(()=>finish(P0.next),2600);}else if(P0.after==="fly"){}else if(P0.after==="bookapt"){setTimeout(bookApt,1800);}
+  function goalDone(kind,id){const g=curGoal();if(!g)return;if(g[0]===kind&&(kind==="buy"||g[1]===id)){goalI++;stars++;setTimeout(drawHud,0);tone(900,.08);tone(1200,.1,.1);if(goalI>=goals.length){if(P0.next){say("✅ أحسنت! هيّا إلى الخطوة التالية…","Well done! On to the next step…",3000);setTimeout(()=>finish(P0.next),2600);}else if(P0.after==="fly"){}else if(P0.after==="metro"){setTimeout(metroRide,1500);}else if(P0.after==="bookapt"){setTimeout(bookApt,1800);}
       else if(P0.final){say("🎉 مبروك! وصلتَ إلى شقّتك الجديدة!","Congratulations — you're home!",7000);try{window.confetti&&confetti(100);}catch(e){}setTimeout(()=>speakAr("مبروك! وصلت إلى شقّتك الجديدة"),600);}
       else{say("✅ أحسنت! أنهيتَ كلّ شيء هنا. اخرج من الباب 🚪 إلى سيّارتك","All done! Leave through the door to your car",5000);try{window.confetti&&confetti(40);}catch(e){}}}else say(`🎯 ${goals[goalI][2]}`,"Next task",4000);}}
   function drawHud(){const g=curGoal();hud.innerHTML=g?`🎯 ${g[2]}${g[0]==="buy"?` (${ARD(bag.reduce((a,x)=>a+x.q,0))}/${ARD(g[1])})`:""}<small>${P0.name} · ${ARD(goalI)}/${ARD(goals.length)} ⭐</small>`:`✅ أحسنت! اخرج من الباب 🚪<small>${P0.name} — all done</small>`;
@@ -316,7 +375,6 @@ function open(o){addCss();
       for(let x=-W/2+3;x<W/2;x+=5)for(let z=-D/2+3;z<D/2;z+=5){const lp=new T.Mesh(new T.PlaneGeometry(1.4,.5),new T.MeshBasicMaterial({color:"#ffffff"}));lp.rotation.x=Math.PI/2;lp.position.set(x,3.18,z);R.grp.add(lp);}
       if(F.win){const wm=F.wallM;F.wallM=new T.MeshLambertMaterial({color:"#b3e5fc",transparent:true,opacity:.35});side("x",-D/2,-W/2,W/2,0,F);F.wallM=wm;}else side("x",-D/2,-W/2,W/2,0,F);side("z",-W/2,-D/2,D/2,0,F);side("z",W/2,-D/2,D/2,0,F);side("x",D/2,-W/2,W/2,n===0&&!F.noExit?2.4:0,F);
       if(F.win){const sky=new T.Mesh(new T.PlaneGeometry(80,30),new T.MeshBasicMaterial({color:"#90caf9"}));sky.position.set(0,5,-D/2-12);R.grp.add(sky);const tar=flat(80,20,"#78909c",0,-D/2-10,-.01);}
-      if(F.plane)planeExtras(F);
       if(n===0&&!F.noExit){const dm=new T.MeshLambertMaterial({color:"#b3e5fc",transparent:true,opacity:.45});box(1.1,2.6,.06,dm,-1.75,1.3,D/2-.02);box(1.1,2.6,.06,dm,1.75,1.3,D/2-.02);sign("🚪 الخروج إلى السيّارة",0,D/2-.15,Math.PI,2.9,"#2e7d32");R.exit={x:0,z:D/2-.6};}}
     else{R.solids.push({x1:-W/2-1,x2:W/2+1,z1:-D/2-1,z2:-D/2},{x1:-W/2-1,x2:-W/2,z1:-D/2,z2:D/2},{x1:W/2,x2:W/2+1,z1:-D/2,z2:D/2});R.exit={x:0,z:D/2-1};const car=new T.Group();R.grp.add(car);
       const cb=new T.Mesh(new T.BoxGeometry(1.8,.9,4),mat("#1565c0"));cb.position.set(0,.6,D/2+2.5);R.grp.add(cb);const ct=new T.Mesh(new T.BoxGeometry(1.6,.7,2),mat("#1565c0"));ct.position.set(0,1.3,D/2+2.3);R.grp.add(ct);
@@ -329,7 +387,8 @@ function open(o){addCss();
         liftCab(r,F);}
       else if(r.label){const ry=r.door==="s"?0:r.door==="n"?Math.PI:r.door==="e"?Math.PI/2:-Math.PI/2,ox=r.door==="e"?x2+.12:r.door==="w"?x1-.12:r.x,oz=r.door==="s"?z2+.12:r.door==="n"?z1-.12:r.z;sign(r.label,ox,oz,ry,3.0,"#00695c");}});
     (F.props||[]).forEach(p=>prop(p,F));
-    (F.npcs||[]).forEach(nn=>{const s=human(nn.e);s.position.set(nn.x,0,nn.z);s.rotation.y=Math.atan2(-(P.x-nn.x),-(P.z-nn.z));R.grp.add(s);
+    if(F.plane)planeExtras(F);
+    (F.npcs||[]).forEach(nn=>{const s=human(nn.e);s.position.set(nn.x,nn.sit?-.42:0,nn.z);if(nn.sit)R.seats=R.seats.filter(st=>Math.hypot(st.x-nn.x,st.z-nn.z)>.3);s.rotation.y=Math.atan2(-(P.x-nn.x),-(P.z-nn.z));R.grp.add(s);
       const hb=new T.Mesh(new T.BoxGeometry(.7,1.9,.7),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hb.position.set(nn.x,.95,nn.z);hb.userData={npc:nn.id};R.grp.add(hb);R.clicks.push(hb);
       const lb=sprite(textTex(nn.name,"#263238cc"),1.9,.3);lb.position.set(nn.x,2.05,nn.z);R.grp.add(lb);R.npcs.push(Object.assign({s,lb},nn));R.solids.push({x1:nn.x-.35,x2:nn.x+.35,z1:nn.z-.35,z2:nn.z+.35});});
     if(first){const D2=P0.floors[0].d;P={x:0,z:D2/2-(P0.floors[0].out?2.2:2.8),yaw:0};}
@@ -344,6 +403,8 @@ function open(o){addCss();
     else if(k==="table"){box(1.4,.75,1,"#8d6e63",p[1],.375,p[2],true);[[-1,0],[1,0]].forEach(([a])=>{box(.45,.45,.45,"#6d4c41",p[1]+a*1,.22,p[2],true);R.seats.push({x:p[1]+a*1,z:p[2],yaw:a<0?-Math.PI/2:Math.PI/2});});}
     else if(k==="desk"){box(1.6,.75,.8,"#90a4ae",p[1],.375,p[2],true);const s=sprite(emoTex("💻"),.5,.5);s.position.set(p[1],1,p[2]);R.grp.add(s);box(.5,.5,.5,"#37474f",p[1],.25,p[2]+.7,true);}
     else if(k==="bed")bed3d(p[1],p[2],p[3]);
+    else if(k==="dec")dec(p[1],p[2],p[3],p[4],p[5]);
+    else if(k==="pat"){const m=flat(p[4],p[5],new T.MeshLambertMaterial({map:patTex(p[1]).clone?(()=>{const t=patTex(p[1]).clone();t.needsUpdate=true;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(p[6]||1,p[7]||1);return t;})():patTex(p[1])}),p[2],p[3],p[8]||.012);}
     else if(k==="tree"){const tr=new T.Mesh(new T.CylinderGeometry(.2,.28,2.2,8),mat("#6d4c41"));tr.position.set(p[1],1.1,p[2]);R.grp.add(tr);const fo=new T.Mesh(new T.SphereGeometry(1.4,14,10),mat("#2e7d32"));fo.position.set(p[1],2.8,p[2]);R.grp.add(fo);R.solids.push({x1:p[1]-.4,x2:p[1]+.4,z1:p[2]-.4,z2:p[2]+.4});}
     else if(k==="water"){const m=flat(p[3],p[4],new T.MeshLambertMaterial({color:"#29b6f6",transparent:true,opacity:.9}),p[1],p[2],.03);R.solids.push({x1:p[1]-p[3]/2,x2:p[1]+p[3]/2,z1:p[2]-p[4]/2,z2:p[2]+p[4]/2});}
     else if(k==="shelf"){const [_,x,z,len,ci]=p,cat=SHOP[ci];box(1,2,len,"#eceff1",x,1,z,true);[.45,1.1,1.75].forEach(y=>box(1.04,.04,len,"#b0bec5",x,y,z));
@@ -402,6 +463,38 @@ function open(o){addCss();
     const ryP=Math.atan2(-lx,-lz);   // panel faces +l (into the cab); columns run along the door axis
     for(let f=0;f<n;f++){const col=f%2,row=Math.floor(f/2);const a=hw-.62+(col?-.13:.13),q=at(a,hw-.045);const b=pl(.2,.2,new T.MeshBasicMaterial({map:btnTex(f,f===fi),transparent:true}),q[0],1.11+row*.17,q[1],ryP);b.userData={fl:f};R.clicks.push(b);}
     const bq=at(hw-.62,hw-.045);const bell=pl(.2,.2,new T.MeshBasicMaterial({map:ctex(96,96,(x,w,h)=>{x.fillStyle="#e53935";x.beginPath();x.arc(w/2,h/2,40,0,7);x.fill();x.font='52px "Segoe UI Emoji","Noto Color Emoji"';x.textAlign="center";x.textBaseline="middle";x.fillText("🔔",w/2,h/2+4);}),transparent:true}),bq[0],py+ph/2-.14,bq[1],ryP);bell.userData={bell:1};R.clicks.push(bell);}
+  /* hotel-style furniture built from 3D shapes */
+  function patTex(kind){const k="P"+kind;return R.TX[k]||(R.TX[k]=ctex(256,256,(x,w,h)=>{
+    if(kind==="marble"){x.fillStyle="#f5f1ea";x.fillRect(0,0,w,h);x.strokeStyle="#d8cfc0";x.lineWidth=2;for(let i=0;i<=4;i++){x.beginPath();x.moveTo(i*64,0);x.lineTo(i*64,h);x.moveTo(0,i*64);x.lineTo(w,i*64);x.stroke();}x.strokeStyle="rgba(150,140,125,.35)";x.lineWidth=1.5;for(let i=0;i<14;i++){x.beginPath();let a=Math.random()*w,b=Math.random()*h;x.moveTo(a,b);for(let j=0;j<4;j++){a+=Math.random()*60-30;b+=Math.random()*60-30;x.lineTo(a,b);}x.stroke();}}
+    else if(kind==="rug"){x.fillStyle="#8e1b1b";x.fillRect(0,0,w,h);x.strokeStyle="#d4af37";x.lineWidth=10;x.strokeRect(14,14,w-28,h-28);x.lineWidth=3;x.strokeRect(34,34,w-68,h-68);x.fillStyle="#d4af37";x.beginPath();x.moveTo(w/2,60);x.lineTo(w-60,h/2);x.lineTo(w/2,h-60);x.lineTo(60,h/2);x.closePath();x.globalAlpha=.5;x.fill();}
+    else if(kind==="runner"){x.fillStyle="#5d1a2b";x.fillRect(0,0,w,h);x.fillStyle="#c9a227";x.fillRect(0,18,w,8);x.fillRect(0,h-26,w,8);for(let i=0;i<8;i++){x.beginPath();x.arc(i*32+16,h/2,9,0,7);x.fill();}}
+    else if(kind==="wood"){x.fillStyle="#6d4c41";x.fillRect(0,0,w,h);x.strokeStyle="rgba(0,0,0,.18)";for(let i=0;i<30;i++){x.beginPath();x.moveTo(0,i*9);x.bezierCurveTo(w/3,i*9+6,w*2/3,i*9-6,w,i*9);x.stroke();}}}));}
+  function dec(type,x,z,ry,a){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry||0;R.grp.add(g);
+    const B=(w,h,d,c,px,py,pz)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),typeof c==="string"?mat(c):c);m.position.set(px,py,pz);g.add(m);return m;};
+    const C=(rt,rb,h,c,px,py,pz,seg)=>{const m=new T.Mesh(new T.CylinderGeometry(rt,rb,h,seg||16),typeof c==="string"?mat(c):c);m.position.set(px,py,pz);g.add(m);return m;};
+    const glow=c=>new T.MeshBasicMaterial({color:c});const gold=new T.MeshStandardMaterial({color:"#d4af37",metalness:.7,roughness:.3});
+    const solid=(w,d)=>{const cs=Math.abs(Math.cos(ry||0))>.5;const W=cs?w:d,D=cs?d:w;R.solids.push({x1:x-W/2,x2:x+W/2,z1:z-D/2,z2:z+D/2});};
+    if(type==="sofa"){const c=a||"#5d4037";B(2,.42,.85,c,0,.25,0);B(2,.55,.18,c,0,.62,.34);B(.18,.35,.85,c,-.95,.55,0);B(.18,.35,.85,c,.95,.55,0);B(.85,.12,.6,"#efebe9",-.47,.52,-.05);B(.85,.12,.6,"#efebe9",.47,.52,-.05);B(.35,.3,.12,"#c9a227",-.6,.75,.2);solid(2,.9);}
+    else if(type==="ctable"){B(1.1,.06,.6,new T.MeshStandardMaterial({color:"#cfe8f3",transparent:true,opacity:.6}),0,.42,0);[[-.5,-.25],[.5,-.25],[-.5,.25],[.5,.25]].forEach(([a2,b])=>C(.02,.02,.42,gold,a2,.21,b,6));B(.3,.12,.2,"#2e7d32",0,.5,0);solid(1.1,.6);}
+    else if(type==="pillar"){C(.32,.32,3.2,"#f3eee6",0,1.6,0,20);C(.42,.42,.18,gold,0,.09,0);C(.42,.42,.18,gold,0,3.1,0);solid(.8,.8);}
+    else if(type==="chand"){C(.02,.02,.6,gold,0,2.9,0,6);const rg=new T.Mesh(new T.TorusGeometry(.55,.04,8,24),gold);rg.rotation.x=Math.PI/2;rg.position.y=2.55;g.add(rg);
+      for(let i=0;i<8;i++){const an=i/8*Math.PI*2;const b2=new T.Mesh(new T.SphereGeometry(.07,10,8),glow("#fff8e1"));b2.position.set(Math.cos(an)*.55,2.62,Math.sin(an)*.55);g.add(b2);const cr=new T.Mesh(new T.ConeGeometry(.04,.22,6),new T.MeshStandardMaterial({color:"#e1f5fe",transparent:true,opacity:.7}));cr.position.set(Math.cos(an)*.4,2.38,Math.sin(an)*.4);cr.rotation.x=Math.PI;g.add(cr);}
+      const cc=new T.Mesh(new T.ConeGeometry(.25,.5,12),new T.MeshStandardMaterial({color:"#e1f5fe",transparent:true,opacity:.75}));cc.rotation.x=Math.PI;cc.position.y=2.35;g.add(cc);}
+    else if(type==="lamp"){C(.18,.22,.04,gold,0,.02,0);C(.025,.025,1.45,gold,0,.74,0,6);C(.16,.26,.32,glow("#fff3e0"),0,1.55,0);}
+    else if(type==="tlamp"){C(.07,.09,.25,"#bcaaa4",0,.13,0);C(.1,.16,.2,glow("#fff3e0"),0,.35,0);}
+    else if(type==="nstand"){B(.5,.5,.42,"#5d4037",0,.25,0);B(.42,.02,.02,gold,0,.36,-.22);g.position.y=0;const l=new T.Group();g.add(l);C(.06,.08,.22,"#bcaaa4",0,.61,0);C(.1,.15,.2,glow("#fff3e0"),0,.82,0);solid(.5,.42);}
+    else if(type==="dbed"){B(1.7,.35,2.1,"#4e342e",0,.2,0);B(1.62,.22,2,"#ffffff",0,.48,0);B(1.66,.06,1.2,"#8e1b1b",0,.6,.35);B(1.66,.04,.25,"#d4af37",0,.62,-.15);B(.62,.16,.32,"#fafafa",-.4,.66,-.8);B(.62,.16,.32,"#fafafa",.4,.66,-.8);B(1.9,1.2,.12,"#6d4c41",0,.8,-1.08);B(1.6,.9,.04,"#a1887f",0,.95,-1.01);solid(1.8,2.2);}
+    else if(type==="tvw"){B(1.2,.7,.05,"#111",0,1.55,0);B(1.1,.62,.01,glow("#1e3a5f"),0,1.55,.03);}
+    else if(type==="window"){B(1.6,1.3,.03,glow(isNightW()?"#0d1b33":"#9fd3f7"),0,1.55,0);B(1.7,.06,.06,"#eceff1",0,2.22,.02);B(1.7,.06,.06,"#eceff1",0,.88,.02);B(.05,1.3,.05,"#eceff1",0,1.55,.03);B(.45,1.8,.06,"#c8b48a",-.95,1.45,.06);B(.45,1.8,.06,"#c8b48a",.95,1.45,.06);B(2.3,.1,.08,gold,0,2.38,.06);}
+    else if(type==="desk"){B(1.1,.05,.55,patTex("wood")?new T.MeshLambertMaterial({map:patTex("wood")}):"#6d4c41",0,.75,0);[[-.5,-.22],[.5,-.22],[-.5,.22],[.5,.22]].forEach(([a2,b])=>B(.05,.75,.05,"#4e342e",a2,.37,b));B(.45,.45,.45,"#8d6e63",0,.23,.5);B(.45,.5,.06,"#8d6e63",0,.7,.72);solid(1.1,.8);}
+    else if(type==="wardrobe"){B(1.1,2.1,.55,new T.MeshLambertMaterial({map:patTex("wood")}),0,1.05,0);B(.02,2,.01,"#3e2723",0,1.05,.28);B(.04,.25,.03,gold,-.08,1.1,.29);B(.04,.25,.03,gold,.08,1.1,.29);solid(1.1,.55);}
+    else if(type==="plant"){C(.22,.16,.4,"#d7ccc8",0,.2,0);for(let i=0;i<6;i++){const lf=new T.Mesh(new T.SphereGeometry(.22,10,8),mat(i%2?"#2e7d32":"#388e3c"));lf.position.set(Math.cos(i)*.15,.62+i*.07,Math.sin(i*1.7)*.15);lf.scale.set(1,1.5,1);g.add(lf);}solid(.45,.45);}
+    else if(type==="cart"){B(.9,.06,.5,gold,0,.12,0);C(.025,.025,1.4,gold,-.42,.8,0,6);C(.025,.025,1.4,gold,.42,.8,0,6);const tb=new T.Mesh(new T.TorusGeometry(.42,.025,6,16,Math.PI),gold);tb.position.y=1.5;g.add(tb);B(.6,.42,.3,"#1565c0",-.1,.38,0);B(.45,.32,.25,"#c62828",.15,.75,0);B(.35,.25,.2,"#2e7d32",-.05,1.03,0);solid(.9,.5);}
+    else if(type==="counter"){const w=a||4;B(w,1.05,.7,new T.MeshLambertMaterial({map:patTex("wood")}),0,.53,0);B(w+.1,.06,.8,"#f5f1ea",0,1.08,0);B(w*.8,.06,.02,gold,0,.8,-.36);solid(w,.7);}
+    else if(type==="sconce"){B(.12,.2,.06,gold,0,1.9,0);C(.06,.1,.14,glow("#fff3e0"),0,2.05,.06);}
+    else if(type==="bellc"){B(.5,1.1,.5,"#f5f1ea",0,.55,0);const bl=new T.Mesh(new T.SphereGeometry(.08,12,8,0,Math.PI*2,0,Math.PI/2),gold);bl.position.y=1.1;g.add(bl);}
+    return g;}
+  const isNightW=()=>{const h=new Date(Date.now()+3*3600e3).getUTCHours();return h<6||h>=18;};
   function bed3d(x,z,ry){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry||0;const B=(w,h,d,c,px,py,pz)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(c));m.position.set(px,py,pz);g.add(m);};
     B(.95,.45,2,"#b0bec5",0,.25,0);B(.9,.15,1.9,"#ffffff",0,.55,0);B(.6,.12,.35,"#e3f2fd",0,.66,-.75);B(.88,.06,1.1,"#90caf9",0,.63,.35);B(.95,.7,.06,"#90a4ae",0,.6,-1);R.grp.add(g);R.solids.push({x1:x-.6,x2:x+.6,z1:z-1.05,z2:z+1.05});}
 
@@ -430,9 +523,37 @@ function open(o){addCss();
   function buy(pr,s){const g=curGoal();const n=bag.reduce((a,x)=>a+x.q,0);if(n>=8){say("🧺 السلّة ممتلئة! اذهب إلى الكاشيرة 💳","Basket full — go to the cashier");return;}
     const x=bag.find(b=>b.ar===pr.ar);if(x)x.q++;else bag.push({e:pr.e,ar:pr.ar,p:pr.p,q:1});speakAr(pr.ar);tone(800,.06);say(`🧺 ${pr.e} ${pr.ar} — ${ARD(pr.p)} ريال`,"Added to your basket",1800);
     if(g&&g[0]==="buy"&&bag.reduce((a,y)=>a+y.q,0)>=g[1])goalDone("buy");drawHud();}
-  function useObj(id){const g=curGoal();if(g&&g[0]==="obj"&&g[1]===id){objDone[id]=1;const t=OBJ_TXT[id]||["✅",""];
+  function openCatalog(){mode="exit";
+    ov.innerHTML=`<div class="p3box p3dest"><div class="p3t">📖 كتالوج القصّات — ${G("اقرأ واختر","اقرئي واختاري")} قصّة!<small>Read the names and choose a haircut</small></div>
+      <div class="p3cuts">${CUTS.map((c,i)=>`<button data-cut="${i}"><div class="p3cimg">${hairSVG(c[5])}</div><b>${c[1]}</b><small>${c[2]} · ${c[3]}</small><i>${ARD(c[4])} ريالاً</i></button>`).join("")}</div></div>`;ov.hidden=false;
+    ov.querySelectorAll("[data-cut]").forEach(b=>b.onclick=()=>{CUT=CUTS[+b.dataset.cut];speakAr(CUT[1]);TK=TALKS(G,ctx);ov.hidden=true;mode="walk";say(`✂️ ${G("اخترتَ","اخترتِ")}: ${CUT[1]} — الآن ${G("قُل","قولي")} للحلّاق!`,`You chose: ${CUT[3]} — now tell the barber!`,3500);goalDone("obj","catalog");});}
+  function haircutDone(){mode="exit";say("✂️ قصّ… قصّ… قصّ…","Snip snip…",2200);tone(1400,.03);setTimeout(()=>tone(1500,.03),300);setTimeout(()=>tone(1300,.03),600);
+    setTimeout(()=>{const c=CUT||CUTS[0];ov.innerHTML=`<div class="p3box"><div class="p3t">🪞 شكلك الجديد!</div><div class="p3mirror">${hairSVG(c[5])}</div><div class="p3t">${c[1]}<small>${c[2]} · ${c[3]}</small></div>
+      <div class="p3btns"><button class="p3ok" id="cutOk">😃 ${G("أعجبتني!","أعجبتني!")}<small>I like it!</small></button></div></div>`;ov.hidden=false;speakAr("هذا شكلك الجديد!");
+      ov.querySelector("#cutOk").onclick=()=>{ov.hidden=true;mode="walk";say(`💵 ${G("ادفع","ادفعي")} للحلّاق ${G("واشكره","واشكريه")}`,"Now pay the barber",3000);};},2400);}
+  /* 🎫 ticket machine and 🚇 the ride: read the station names and get off at the right one */
+  const STATIONS=[["العليا","al-ʿulaya"],["برج المملكة","burj al-mamlaka"],["الفيصليّة","al-faysaliyya"],["المتحف الوطني","al-mathaf al-watani"],["قصر الحكم","qasr al-hukm"],["مركز الملك عبدالله المالي","markaz al-malik ʿabdullah al-mali"],["جامعة الملك سعود","jamiʿat al-malik suʿud"],["مطار الملك خالد","matar al-malik khalid"]];
+  function openTicket(){mode="exit";const T2=[["🎫 تذكرة ساعتين","tadhkirat saʿatayn","2-hour ticket",4],["🎟️ تذكرة يوم كامل","tadhkirat yawm kamil","1-day ticket",10],["💳 تذكرة أسبوع","tadhkirat usbuʿ","1-week ticket",40]];
+    ov.innerHTML=`<div class="p3box"><div class="p3t">🎫 آلة التذاكر — ${G("اقرأ واختر","اقرئي واختاري")} تذكرة<small>Read and choose a ticket</small></div><div class="p3btns" style="flex-direction:column">${T2.map((t,i)=>`<button class="p3ok" data-tk="${i}">${t[0]} — ${ARD(t[3])} ريالات<small>${t[1]} · ${t[2]}</small></button>`).join("")}</div></div>`;ov.hidden=false;
+    ov.querySelectorAll("[data-tk]").forEach(b=>b.onclick=()=>{const t=T2[+b.dataset.tk];tone(900,.06);speakAr(t[0].replace(/^\S+ /,""));ov.hidden=true;mode="walk";say(`✅ ${G("اشتريتَ","اشتريتِ")} ${t[0]}. الآن ${G("اركب","اركبي")} المصعد إلى الرصيف 🛗`,"Ticket bought — take the lift to the platform",3500);goalDone("obj","ticket");});}
+  function metroRide(){mode="exit";let want=null,at=0,dir=1,tm=null;const N2=STATIONS.length;
+    const line=()=>`<div class="p3mline">${STATIONS.map((st,i)=>`<div class="p3ms ${i===at?"at":""} ${i===want?"want":""}"><i></i><span>${st[0]}</span></div>`).join("")}</div>`;
+    const pick=()=>{ov.innerHTML=`<div class="p3box p3dest"><div class="p3t">🚇 إلى أين ${G("تريد","تريدين")} أن ${G("تذهب","تذهبي")}؟ ${G("اقرأ","اقرئي")} أسماء المحطّات!<small>Where do you want to go? Read the station names</small></div>
+        <div class="p3cuts">${STATIONS.slice(1).map((st,i)=>`<button data-st="${i+1}"><b>${st[0]}</b><small>${st[1]}</small></button>`).join("")}</div></div>`;ov.hidden=false;
+      ov.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{want=+b.dataset.st;speakAr("إلى "+STATIONS[want][0]);ride();});};
+    const draw=(msg,canExit)=>{ov.innerHTML=`<div class="p3box p3dest"><div class="p3t">🚇 ${G("محطّتك","محطّتك")}: <b style="color:#6a1b9a">${STATIONS[want][0]}</b><small>Your stop: ${STATIONS[want][1]} — get off at the right station!</small></div>${line()}
+      <div class="p3t" style="min-height:44px">${msg}</div><div class="p3btns"><button class="p3ok" id="mtOut" ${canExit?"":"disabled style='opacity:.4'"}>🚪 انزل هنا<small>Get off here</small></button></div></div>`;ov.hidden=false;
+      const b=ov.querySelector("#mtOut");if(b&&canExit)b.onclick=()=>{clearTimeout(tm);if(at===want){stars+=2;spoken++;try{window.confetti&&confetti(60);}catch(e){}speakAr("أحسنت! وصلت إلى محطة "+STATIONS[at][0]);
+        ov.innerHTML=`<div class="p3box"><div class="p3t">🎉 أحسنت! ${G("نزلتَ","نزلتِ")} في المحطّة الصحيحة: ${STATIONS[at][0]}</div><div class="p3btns"><button class="p3ok" id="mtEnd">✅ إنهاء الرحلة<small>Finish</small></button></div></div>`;ov.querySelector("#mtEnd").onclick=()=>finish();}
+        else{speakAr("هذه ليست محطتك! محطتك "+STATIONS[want][0]);draw(`❌ هذه «${STATIONS[at][0]}». ${G("محطّتك","محطّتك")} «${STATIONS[want][0]}»!`,false);tm=setTimeout(step,2500);}};};
+    const step=()=>{if(done)return;let nx=at+dir;if(nx>=N2||nx<0){dir=-dir;nx=at+dir;}draw(`🚇 المحطّة القادمة: <b>${STATIONS[nx][0]}</b><small>Next station: ${STATIONS[nx][1]}</small>`,false);speakAr("المحطة القادمة: "+STATIONS[nx][0]);tone(500,.08);
+      tm=setTimeout(()=>{at=nx;tone(800,.06);setTimeout(()=>tone(650,.08),150);draw(`🔔 وصلنا إلى محطّة <b>${STATIONS[at][0]}</b><small>We've arrived at ${STATIONS[at][1]}</small>`,true);speakAr("وصلنا إلى محطة "+STATIONS[at][0]);
+        tm=setTimeout(()=>{if(at===want){speakAr("فاتتك المحطة!");say("😮 فاتتك محطّتك! سيعود القطار…","You missed your stop! The train will come back…",3000);}step();},5200);},3800);};
+    const ride=()=>{at=0;draw("🚪 الأبواب تُغلق… انتبه!","",false);speakAr("الأبواب تغلق");tm=setTimeout(step,2000);};
+    pick();}
+  function useObj(id){if(id==="ticket"&&place==="metro"){const g=curGoal();if(g&&g[1]==="ticket"){openTicket();return;}}if(id==="catalog"&&place==="barber"){const g=curGoal();if(g&&g[1]==="catalog"){openCatalog();return;}}const g=curGoal();if(g&&g[0]==="obj"&&g[1]===id){objDone[id]=1;const t=OBJ_TXT[id]||["✅",""];
       if(id==="table"&&order.dish){const ob=R.objs.find(x=>x.id==="table");if(ob){const f=sprite(emoTex(order.dish[0]),.6,.6);f.position.set(ob.x+.2,.95,ob.z-.6);R.grp.add(f);const dk=sprite(emoTex((order.drink||DRINKS[0])[0]),.4,.4);dk.position.set(ob.x-.4,.95,ob.z-.6);R.grp.add(dk);}}
-      say(t[0],t[1],4200);goalDone("obj",id);if(id==="pilot")setTimeout(startFlight,900);return;}
+      say(t[0],t[1],4200);goalDone("obj",id);if(id==="pilot")setTimeout(startFlight,900);if(id==="chair"&&place==="barber")setTimeout(haircutDone,1200);return;}
     if(objDone[id]){say("✓ "+(OBJ_TXT[id]||[""])[0],"",2500);return;}const need=g?g[2]:"";say(`أوّلاً: ${need}`,"Do the current task first",3000);}
   function askExit(){if(mode!=="walk")return;mode="exit";const left=goals.length-goalI;
     ov.innerHTML=`<div class="p3box"><div class="p3t">🚪 ${left?`بقيت ${ARD(left)} مهامّ هنا. هل ${G("تريد","تريدين")} الخروج؟`:`أحسنت! أنهيتَ كلّ شيء في ${P0.name}.`}</div>
@@ -443,7 +564,10 @@ function open(o){addCss();
   const nightR=()=>{const h=new Date(Date.now()+3*3600e3).getUTCHours();return h<6||h>=18;};
   function winTex(){const n=nightR(),k="W"+n;return R.TX[k]||(R.TX[k]=ctex(64,96,(x,w,h)=>{x.fillStyle="#cfd8dc";x.fillRect(0,0,w,h);x.beginPath();x.roundRect?x.roundRect(8,8,w-16,h-16,22):x.rect(8,8,w-16,h-16);x.clip();
     if(n){x.fillStyle="#000";x.fillRect(0,0,w,h);x.fillStyle="#fff";[[20,30],[40,50],[30,70],[46,22]].forEach(([a,b])=>x.fillRect(a,b,2,2));}else{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,"#42a5f5");g.addColorStop(1,"#e3f2fd");x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle="#fff";x.beginPath();x.ellipse(32,60,18,8,0,0,7);x.fill();}}));}
-  function planeExtras(F){const D=F.d;for(let z=-7;z<=9.1;z+=1.6)[-1,1].forEach(sd=>{const m=new T.Mesh(new T.PlaneGeometry(.42,.6),new T.MeshBasicMaterial({map:winTex()}));m.position.set(sd*2.89,1.45,z+.55);m.rotation.y=sd>0?-Math.PI/2:Math.PI/2;R.grp.add(m);});
+  function planeExtras(F){const D=F.d;
+    const PAX=["👴","🧕","👩‍💼","👨‍💼","👦","👧","🧔","👳","🧑‍💼","👨‍💻","👩‍💻","🤵"];let si=0;
+    R.seats.slice().forEach(st=>{if(st.z>-8&&st.z<9.5&&((si++*7)%10)<5){const e=PAX[(si*5)%PAX.length],h=human(e);h.position.set(st.x,-.42,st.z-.05);h.rotation.y=0;if(LOOK[e]&&LOOK[e].kid)h.position.y=-.25;R.grp.add(h);R.seats.splice(R.seats.indexOf(st),1);}});
+    for(let z=-7.4;z<=9.6;z+=.8)[-1,1].forEach(sd=>{const m=new T.Mesh(new T.PlaneGeometry(.42,.6),new T.MeshBasicMaterial({map:winTex()}));m.position.set(sd*2.89,1.45,z+.55);m.rotation.y=sd>0?-Math.PI/2:Math.PI/2;R.grp.add(m);});
     const c=document.createElement("canvas");c.width=512;c.height=200;const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;const ws=new T.Mesh(new T.PlaneGeometry(5.8,2.1),new T.MeshBasicMaterial({map:tx}));ws.position.set(0,1.4,-D/2+.1);R.grp.add(ws);WS={c,g:c.getContext("2d"),tx};drawWS(0);}
   function drawWS(now){if(!WS)return;const g=WS.g,w=512,h=200,f=FL||{alt:0,spd:0,bank:0,pitch:0,dist:0},night=nightR();
     g.save();g.fillStyle="#000";g.fillRect(0,0,w,h);const hy=h*.5+f.alt*h*.42-f.pitch*h*.5;g.translate(w/2,hy);g.rotate(-f.bank*.45);
@@ -538,7 +662,7 @@ function open(o){addCss();
       t.tries++;if(best>=.5){t.hit=hit||op.ar.split(" ").map(()=>true);t.heard=bh;pass(true);return;}t.hit=hit;t.msg=bh?`👂 سمعتُ: «${bh}» — قريب! جرّب مرّة أخرى 💪`:"👂 لم أسمعك — تكلّم بصوت أعلى 🙂";tone(300,.1);drawTalk();});}
   function pass(v){const t=talk,st=t.steps[t.i];if(st.pick&&st.pick[t.ch]){const [k,val]=st.pick[t.ch];order[k]=val;if(k==="dest"){TRIP_DEST=val;say(`✈️ رحلتك إلى ${DST().ar} ${DST().e}`,`Your flight to ${DST().en}`,3000);}}
     if(v){spoken++;try{window.onArSpoke&&onArSpoke();}catch(e){}tone(900,.08);tone(1200,.1,.1);t.msg=`${PRAISE[(t.i+spoken)%PRAISE.length]} ${t.heard?"«"+t.heard+"»":""}`;}else t.msg="👍";t.state="good";drawTalk();
-    setTimeout(()=>{if(talk!==t)return;t.i++;if(t.i<t.steps.length){stepEnter();return;}ov.hidden=true;mode="walk";talked[t.id]=1;const id=t.id;talk=null;if(t.isGoal)goalDone("npc",id);},v?1200:500);}
+    setTimeout(()=>{if(talk!==t)return;t.i++;if(t.i<t.steps.length){stepEnter();return;}ov.hidden=true;mode="walk";const first=!talked[t.id];talked[t.id]=1;const id=t.id;talk=null;if(t.isGoal)goalDone("npc",id);else if(first&&/^w\d/.test(id)){stars++;say("👏 تكلّمتَ مع شخص جديد! +١ ⭐","You chatted with someone new!",2500);}},v?1200:500);}
   /* ---------- loop ---------- */
   let last=performance.now(),bob=0;
   function loop(now){if(done)return;if(!el.isConnected){cleanup();return;}const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);
@@ -547,7 +671,7 @@ function open(o){addCss();
     const shk=mode==="fly"&&FL?Math.sin(now/28)*.006*(FL.alt<.05?FL.spd:.3):0;
     R.cam.position.set(P.x,(mode==="sit"?1.12:mode==="fly"?1.25:1.6)+Math.sin(bob)*.03+shk,P.z);R.cam.rotation.y=P.yaw;R.cam.rotation.x=mode==="fly"?.02:-.05;R.cam.rotation.z=mode==="fly"&&FL?FL.bank*.12:0;
     R.npcs.forEach((nn,i)=>{const dx=P.x-nn.x,dz=P.z-nn.z,d=Math.hypot(dx,dz);if(d<7){const want=Math.atan2(-dx,-dz);let df=want-nn.s.rotation.y;while(df>Math.PI)df-=2*Math.PI;while(df<-Math.PI)df+=2*Math.PI;nn.s.rotation.y+=df*Math.min(1,dt*4);}
-      nn.s.position.y=Math.sin(now/700+i)*.01;const A2=nn.s.userData.arms;if(A2){const tk=talk&&talk.id===nn.id;A2[1].rotation.x=tk?Math.sin(now/180)*.5-.3:Math.sin(now/900+i)*.06;A2[0].rotation.x=-Math.sin(now/900+i)*.06;}});
+      nn.s.position.y=(nn.sit?-.42:0)+Math.sin(now/700+i)*.01;const A2=nn.s.userData.arms;if(A2){const tk=talk&&talk.id===nn.id;A2[1].rotation.x=tk?Math.sin(now/180)*.5-.3:Math.sin(now/900+i)*.06;A2[0].rotation.x=-Math.sin(now/900+i)*.06;}});
     if(performance.now()>msgT)msgEl.hidden=true;R.ren.render(R.scene,R.cam);requestAnimationFrame(loop);}
   function finish(nx){if(done)return;cleanup();const next=typeof nx==="string"?nx:null;setTimeout(()=>o.onDone&&o.onDone({place,stars,spoken,next,bought:place==="souq"&&goalI>=goals.length?bag.map(x=>({e:x.e,ar:x.ar,q:x.q})):[],done:goalI>=goals.length}),200);}
   function cleanup(){done=true;removeEventListener("keydown",KD);removeEventListener("keyup",KU);removeEventListener("pointerup",PU);widened.forEach(([pp,a,b])=>{pp.style.maxWidth=a;pp.style.width=b;});try{speechSynthesis.cancel();}catch(e){}try{R&&R.ren.dispose();}catch(e){}}

@@ -98,7 +98,7 @@ function worldMap(o){
   const RES=[{x:420,y:930,w:340,h:220},{x:1380,y:540,w:380,h:370}];
   /* every place in town has its own car park: park there (gear on P) in free driving to go inside */
   const PLW=[["restaurant","🍽️","المطعم","#ffe0b2",420,385],["souq","🛒","السوبرماركت","#d1c4e9",800,385],["masjid","🕌","المسجد","#c8e6c9",420,1285],["doctor","🏥","العيادة","#f8bbd0",800,1285],
-    ["pharmacy","💊","الصيدليّة","#b2dfdb",420,1905,1],["barber","💈","الحلّاق","#ffcdd2",800,1905,1],["airport","✈️","المطار","#b3e5fc",1785,385],["beach","🏖️","الشاطئ","#fff59d",420,2180,2],["park","🌳","الحديقة","#a5d6a7",1300,140,3]];
+    ["pharmacy","💊","الصيدليّة","#b2dfdb",420,1905,1],["barber","💈","الحلّاق","#ffcdd2",800,1905,1],["airport","✈️","المطار","#b3e5fc",1785,385],["beach","🏖️","الشاطئ","#fff59d",420,2180,2],["park","🌳","الحديقة","#a5d6a7",1300,140,3],["metro","🚇","مترو الرياض","#b39ddb",1530,2180,2]];
   m.places=PLW.map(([k,e,ar,col,x,y,up])=>{const W2=k==="airport"?230:260;let lot,bld;
     if(!up){lot={x,y,w:W2,h:110};bld={x,y:y+120,w:W2,h:k==="airport"?250:190};}
     else if(up===1){lot={x,y,w:W2,h:110};bld={x,y:y-200,w:W2,h:190};}
@@ -107,6 +107,10 @@ function worldMap(o){
     RES.push({x:Math.min(lot.x,bld.x)-20,y:Math.min(lot.y,bld.y)-20,w:W2+40,h:lot.h+bld.h+50});
     if(k!=="park"&&k!=="beach")S(bld.x,bld.y,bld.w,bld.h,"plc",{e,col,ar});else S(bld.x+bld.w/2-20,bld.y+bld.h/2-20,40,40,"plc",{e,col,ar,low:1});
     return {k,e,ar,lot,bld};});
+  /* 🏙️ Riyadh landmarks: Kingdom Centre and Al Faisaliah */
+  S(1300,2200,110,70,"bld",{e:"🏙️",col:"#90a4ae",lm:"kingdom",ar:"برج المملكة"});RES.push({x:1280,y:2180,w:150,h:110});
+  S(1860,2205,80,80,"bld",{e:"🌐",col:"#b0bec5",lm:"faisal",ar:"برج الفيصليّة"});RES.push({x:1840,y:2185,w:120,h:120});
+  m.metro={y:RD[2]+RW2+26,x0:60,x1:WW-60};
   /* town: buildings and trees in the other blocks — the grass between them is drivable */
   const I=[[0,230],[370,1130],[1270,2030],[2170,2400]];
   const B=[["🏠","#ffccbc"],["🏬","#b3e5fc"],["🏫","#fff9c4"],["🕌","#c8e6c9"],["🏥","#f8bbd0"],["⛽","#ffe0b2"],["🏪","#d1c4e9"],["🏨","#dcedc8"]];
@@ -274,7 +278,7 @@ function open(o){addCss();
   const pickEl=el.querySelector("#rdPick");let goal=o.goal||null,pickPrev=null,pickMsg="",pickAsked=!!o.goal;
   function freeDests(){const w=world||worldMap(o);return w.places.map(p=>({k:p.k,e:p.e,ar:p.ar,tr:"",z:p.lot})).concat([
     {k:"fuel",e:"⛽",ar:"محطة البنزين",z:w.fuel.zone},{k:"food",e:"🍔",ar:"مطعم البرجر",z:w.food.order},{k:"work",e:"🏢",ar:"العمل",z:w.lot},{k:"home",e:"🏠",ar:o.homeAr||"البيت",z:w.tunnel}]);}
-  const DTR={restaurant:"al-matʿam",souq:"al-subirmarkit",masjid:"al-masjid",doctor:"al-ʿiyada",pharmacy:"al-saydaliyya",barber:"al-hallaq",airport:"al-matar",beach:"al-shati'",park:"al-hadiqa",fuel:"mahattat al-banzin",food:"matʿam al-burgar",work:"al-ʿamal",home:"al-bayt"};
+  const DTR={metro:"mitru al-riyad",restaurant:"al-matʿam",souq:"al-subirmarkit",masjid:"al-masjid",doctor:"al-ʿiyada",pharmacy:"al-saydaliyya",barber:"al-hallaq",airport:"al-matar",beach:"al-shati'",park:"al-hadiqa",fuel:"mahattat al-banzin",food:"matʿam al-burgar",work:"al-ʿamal",home:"al-bayt"};
   function openPick(){if(phase==="talk"||phase==="lift"||done)return;if(phase!=="pick"){pickPrev=phase;phase="pick";}speed=0;Object.keys(keys).forEach(k=>keys[k]=0);drawPick();setTimeout(()=>speakAr("إلى أين تريد أن تذهب؟"),200);}
   function closePick(){pickEl.hidden=true;if(phase==="pick")phase=pickPrev||"drive";}
   function setGoal(d){goal=d.k;pickMsg="";tone(900,.08);tone(1200,.1,.1);
@@ -578,9 +582,9 @@ function open(o){addCss();
       box(4,12,4,mat("#37474f"),-3,4,0,gr);box(4,12,4,mat("#37474f"),3,4,0,gr);box(3,3,3,mat("#ffd54f"),0,30,-6,gr);return gr;}
     function lightMesh(){const gr=new T.Group();box(3,46,3,mat("#455a64"),0,23,0,gr);box(14,38,10,mat("#212121"),0,62,0,gr);box(15,39,1,mat("#ffd600"),0,62,5.2,gr);
       const lamps=["#ff1744","#ffab00","#00e676"].map((c,i)=>{const m=new T.Mesh(new T.SphereGeometry(4.2,12,10),new T.MeshBasicMaterial({color:c}));m.position.set(0,74-i*12,6);gr.add(m);return m;});gr.userData.lamps=lamps;return gr;}
-    let stat=new T.Group(),dyn=new T.Group();scene.add(stat,dyn);let builtFor=null,mine=null,me3=null,man3=null,aiM=[],lightM=[],stopM=[],zoneM={},police3=null,gateP=null,target3=null;
+    let stat=new T.Group(),dyn=new T.Group();scene.add(stat,dyn);let builtFor=null,mine=null,me3=null,man3=null,aiM=[],lightM=[],stopM=[],zoneM={},police3=null,gateP=null,target3=null,metro3=null;
     function clear(gr){while(gr.children.length){const c=gr.children.pop();c.traverse&&c.traverse(o=>{if(o.material&&o.material.map&&!Object.values(TXC).includes(o.material.map))o.material.map.dispose();});}}
-    function build(m){clear(stat);clear(dyn);aiM=[];lightM=[];stopM=[];zoneM={};police3=null;gateP=null;target3=null;
+    function build(m){clear(stat);clear(dyn);aiM=[];lightM=[];stopM=[];zoneM={};police3=null;gateP=null;target3=null;metro3=null;
       me3=carMesh(CARC,1);dyn.add(me3);man3=personMesh();dyn.add(man3);mine=carMesh(CARC,1);dyn.add(mine);
       if(m.kind==="deck"){scene.background=new T.Color("#263238");scene.fog=new T.Fog("#263238",500,1300);
         flat(m.W,m.H,"#616161",m.W/2,m.H/2,0);
@@ -620,6 +624,13 @@ function open(o){addCss();
             const hp=s.e==="🕌"?60:s.e==="✈️"?55:50;box(s.w,hp,s.h,s.col,cx,hp/2,cz);box(s.w+2,3,s.h+2,"#eceff1",cx,hp+1.5,cz);
             if(s.e==="🕌"){const dm=new T.Mesh(new T.SphereGeometry(40,20,14,0,Math.PI*2,0,Math.PI/2),mat("#43a047"));dm.position.set(cx,hp,cz);stat.add(dm);box(14,110,14,"#e8f5e9",s.x+18,55,s.y+18);const tp=new T.Mesh(new T.ConeGeometry(10,24,10),mat("#43a047"));tp.position.set(s.x+18,122,s.y+18);stat.add(tp);}
             const e=emo(s.e,70);e.position.set(cx,hp+(s.e==="🕌"?75:40),cz);stat.add(e);const l=label(s.ar,{bg:"#263238",fs:58});l.position.set(cx,hp+14,cz);l.scale.set(140,35,1);stat.add(l);return;}
+          if(s.lm==="kingdom"){const gl="#78909c",H=300;box(s.w,H*.72,s.h,gl,cx,H*.36,cz);
+            for(let y=20;y<H*.72;y+=24)box(s.w+1,2,s.h+1,"#cfd8dc",cx,y,cz);
+            [-1,1].forEach(sd=>{const pr=box(s.w*.32,H*.32,s.h*.8,gl,cx+sd*s.w*.34,H*.72+H*.16,cz);pr.rotation.z=-sd*.12;});
+            box(s.w*.5,6,s.h*.5,"#eceff1",cx,H*.94,cz);const l=label("برج المملكة 🏙️",{bg:"#37474f",fs:56});l.position.set(cx,H*1.08,cz);l.scale.set(150,38,1);stat.add(l);return;}
+          if(s.lm==="faisal"){const tw=new T.Mesh(new T.ConeGeometry(s.w*.62,270,4),mat("#90a4ae"));tw.rotation.y=Math.PI/4;tw.position.set(cx,135,cz);stat.add(tw);
+            const gb=new T.Mesh(new T.SphereGeometry(16,20,14),new T.MeshStandardMaterial({color:"#ffd54f",metalness:.6,roughness:.25,emissive:"#5d4000"}));gb.position.set(cx,195,cz);stat.add(gb);
+            const sp=new T.Mesh(new T.CylinderGeometry(1,2,50,6),mat("#eceff1"));sp.position.set(cx,295,cz);stat.add(sp);const l=label("برج الفيصليّة 🌐",{bg:"#37474f",fs:56});l.position.set(cx,330,cz);l.scale.set(150,38,1);stat.add(l);return;}
           if(s.k==="tree"){const tr=new T.Mesh(new T.CylinderGeometry(3,4,18,8),mat("#6d4c41"));tr.position.set(cx,9,cz);stat.add(tr);const fo=new T.Mesh(new T.SphereGeometry(16,12,10),mat("#2e7d32"));fo.position.set(cx,30,cz);stat.add(fo);return;}
           if(s.k==="car"){const c=carMesh(s.col);c.position.set(cx,0,cz);stat.add(c);return;}
           const hgt=(H2[s.k]||(()=>30))(s),col=s.k==="bld"?s.col:s.k==="cp"?"#90a4ae":s.k==="dest"?"#fff3e0":s.k==="fshop"?"#ffebee":s.k==="pump"?"#d32f2f":s.k==="food"?"#fff8e1":s.k==="fence"?"#5d4037":"#9e9e9e";
@@ -632,6 +643,10 @@ function open(o){addCss();
           const sg=label(`🅿️ ${p.e} موقف ${p.ar}`,{bg:FREE?"#0d47a1":"#455a64",fs:50});sg.position.set(L.x+L.w/2,34,L.y+L.h/2);sg.scale.set(150,38,1);stat.add(sg);
           if(p.k==="beach"){flat(B2.w,B2.h*.6,"#fff59d",B2.x+B2.w/2,B2.y+B2.h*.3,.5);flat(B2.w,B2.h*.4,new T.MeshLambertMaterial({color:"#4fc3f7",transparent:true,opacity:.9}),B2.x+B2.w/2,B2.y+B2.h*.8,.6);[0,1,2].forEach(i=>{const u=emo("⛱️",36);u.position.set(B2.x+50+i*80,20,B2.y+30);stat.add(u);});}
           if(p.k==="park"){flat(B2.w,B2.h,"#9ccc65",B2.x+B2.w/2,B2.y+B2.h/2,.5);[[40,30],[120,70],[200,30],[230,90]].forEach(([dx,dz])=>{const tr=new T.Mesh(new T.CylinderGeometry(3,4,18,8),mat("#6d4c41"));tr.position.set(B2.x+dx,9,B2.y+dz);stat.add(tr);const fo=new T.Mesh(new T.SphereGeometry(16,12,10),mat("#2e7d32"));fo.position.set(B2.x+dx,30,B2.y+dz);stat.add(fo);});const sl=emo("🛝",34);sl.position.set(B2.x+120,20,B2.y+30);stat.add(sl);}});
+        if(m.metro){const M2=m.metro,y=M2.y,L=M2.x1-M2.x0;box(L,6,22,"#cfd8dc",(M2.x0+M2.x1)/2,62,y);box(L,3,3,"#455a64",(M2.x0+M2.x1)/2,66.5,y-6);box(L,3,3,"#455a64",(M2.x0+M2.x1)/2,66.5,y+6);
+          for(let x=M2.x0;x<=M2.x1;x+=150)box(8,60,8,"#b0bec5",x,30,y);
+          metro3=new T.Group();for(let k=0;k<3;k++){const cr=new T.Group();box(60,20,18,"#fafafa",0,0,0,cr);box(60,5,18.5,"#7b1fa2",0,-5,0,cr);for(let w=-24;w<=24;w+=12)box(8,7,18.6,"#263238",w,4,0,cr);cr.position.set(-k*64,78,0);metro3.add(cr);}
+          metro3.position.set(M2.x0+100,0,y);dyn.add(metro3);const ml=label("🚇 مترو الرياض",{bg:"#6a1b9a",fs:54});ml.position.set(1660,120,y);ml.scale.set(140,35,1);stat.add(ml);}
         const cl=label("🅿️ موقف العمارة",{bg:"#1565c0",fs:54});cl.position.set(m.cp.x+m.cp.w/2,96,m.cp.y+m.cp.h/2);cl.scale.set(140,35,1);stat.add(cl);
         m.ai.forEach(a=>{const c=carMesh(a.col);dyn.add(c);aiM.push(c);});
         police3=new T.Group();const pc=carMesh("#eceff1");pc.userData.isP=1;police3.add(pc);const siren=box(14,4,6,new T.MeshBasicMaterial({color:"#2962ff"}),0,24,2,pc);pc.userData.siren=siren;
@@ -651,6 +666,7 @@ function open(o){addCss();
       const mc=!inCar()?(m.kind==="deck"?m.mine:(dir==="in"||SA?m.lotMine:null)):null;mine.visible=!!mc;if(mc)setCar(mine,mc.x,mc.y,mc.h||0);
       if(zoneM.target)zoneM.target.material.opacity=Math.floor(t/500)%2?.6:.3;
       if(m.kind==="world"){
+        if(metro3&&m.metro){const M2=m.metro,L=M2.x1-M2.x0-200,p=(t/30)%(2*L),x=p<L?p:2*L-p;metro3.position.x=M2.x0+130+x;metro3.rotation.y=p<L?0:Math.PI;}
         m.ai.forEach((a,i)=>{const p=aiPos(a);setCar(aiM[i],p.x,p.y,p.h);aiM[i].userData.brake.forEach(b=>b.material.color.set(a.stop?"#ff1744":"#7f0000"));});
         const fx=Math.sin(me.h),fy=-Math.cos(me.h),ax=Math.abs(fx)>Math.abs(fy)?"h":"v",sg=ax==="h"?(fx>0?-1:1):(fy<0?1:-1);
         m.lights.forEach((L,i)=>{const st=lightState(L,ax),lm=lightM[i];const px=ax==="v"?L.x+(sg>0?-RW2-22:RW2+22):L.x+sg*(RW2+22),py=ax==="v"?L.y+sg*(RW2+22):L.y+(sg<0?-RW2-22:RW2+22);

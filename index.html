@@ -5819,7 +5819,7 @@ function startFreeDrive(startAt){if(typeof startAt!=="string")startAt=null;const
       if(r.place&&r.place!=="home"&&window.PLACE3D&&PLACE3D.list().includes(r.place)){setTimeout(()=>goPlace3D(r.place),350);return;}
       const go=FREE_GO[r.place];if(go)setTimeout(()=>{try{go();}catch(e){console.warn(e);}},350);}});}
 /* walk inside the place in 3D; when you leave you walk back to your car in its car park */
-const P3_NAME={plane:["✈️","الطائرة"],arrivals:["🛬","مطار الوصول"],newapt:["🏢","شقّتك الجديدة"],hotel:["🏨","الفندق"],doctor:["🏥","المستشفى"],work:["🏢","العمل"],airport:["✈️","المطار"],masjid:["🕌","المسجد"],souq:["🛒","السوبرماركت"],restaurant:["🍚","مطعم الرز"],pharmacy:["💊","الصيدليّة"],barber:["💈","الحلّاق"],beach:["🏖️","الشاطئ"],park:["🌳","الحديقة"]};
+const P3_NAME={metro:["🚇","مترو الرياض"],plane:["✈️","الطائرة"],arrivals:["🛬","مطار الوصول"],newapt:["🏢","شقّتك الجديدة"],hotel:["🏨","الفندق"],doctor:["🏥","المستشفى"],work:["🏢","العمل"],airport:["✈️","المطار"],masjid:["🕌","المسجد"],souq:["🛒","السوبرماركت"],restaurant:["🍚","مطعم الرز"],pharmacy:["💊","الصيدليّة"],barber:["💈","الحلّاق"],beach:["🏖️","الشاطئ"],park:["🌳","الحديقة"]};
 function goPlace3D(k,noDrive,extra){const o=$("gameBox");if(GAME)closeGame(false);GAME={kind:"place3d"};const nm=k==="hotel"&&extra?["🏨",extra.name]:(P3_NAME[k]||["📍",k]);
   o.innerHTML=`<div class="gcard commcard">${gHead(nm[0],nm[1],"")}<div id="p3Box"></div></div>`;o.hidden=false;gBind(o);
   PLACE3D.open({el:$("p3Box"),place:k,hotel:extra,g:GV("m","f"),name:PL_INFO[CUR].name,nameTr:PL_INFO[CUR].tr,tone,
