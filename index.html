@@ -5819,7 +5819,7 @@ function startFreeDrive(startAt){if(typeof startAt!=="string")startAt=null;const
       if(r.place&&r.place!=="home"&&window.PLACE3D&&PLACE3D.list().includes(r.place)){setTimeout(()=>goPlace3D(r.place),350);return;}
       const go=FREE_GO[r.place];if(go)setTimeout(()=>{try{go();}catch(e){console.warn(e);}},350);}});}
 /* walk inside the place in 3D; when you leave you walk back to your car in its car park */
-const P3_NAME={metro:["🚇","مترو الرياض"],plane:["✈️","الطائرة"],arrivals:["🛬","مطار الوصول"],newapt:["🏢","شقّتك الجديدة"],hotel:["🏨","الفندق"],doctor:["🏥","المستشفى"],work:["🏢","العمل"],airport:["✈️","المطار"],masjid:["🕌","المسجد"],souq:["🛒","السوبرماركت"],restaurant:["🍚","مطعم الرز"],pharmacy:["💊","الصيدليّة"],barber:["💈","الحلّاق"],beach:["🏖️","الشاطئ"],park:["🌳","الحديقة"]};
+const P3_NAME={mall:["🛍️","مول الرياض"],post:["📮","مكتب البريد"],zoo:["🦁","حديقة الحيوان"],desert:["🏜️","رحلة البرّ"],boulevard:["🎡","بوليفارد الرياض"],metro:["🚇","مترو الرياض"],plane:["✈️","الطائرة"],arrivals:["🛬","مطار الوصول"],newapt:["🏢","شقّتك الجديدة"],hotel:["🏨","الفندق"],doctor:["🏥","المستشفى"],work:["🏢","العمل"],airport:["✈️","المطار"],masjid:["🕌","المسجد"],souq:["🛒","السوبرماركت"],restaurant:["🍚","مطعم الرز"],pharmacy:["💊","الصيدليّة"],barber:["💈","الحلّاق"],beach:["🏖️","الشاطئ"],park:["🌳","الحديقة"]};
 function goPlace3D(k,noDrive,extra){const o=$("gameBox");if(GAME)closeGame(false);GAME={kind:"place3d"};const nm=k==="hotel"&&extra?["🏨",extra.name]:(P3_NAME[k]||["📍",k]);
   o.innerHTML=`<div class="gcard commcard">${gHead(nm[0],nm[1],"")}<div id="p3Box"></div></div>`;o.hidden=false;gBind(o);
   PLACE3D.open({el:$("p3Box"),place:k,hotel:extra,g:GV("m","f"),name:PL_INFO[CUR].name,nameTr:PL_INFO[CUR].tr,tone,
@@ -6142,6 +6142,68 @@ function bookFlat19(){const o=$("gameBox");if(GAME)closeGame(false);GAME={kind:"
   draw();}
 (function(){const st=document.createElement("style");st.textContent=`.bf19{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:330px;margin:8px auto;direction:ltr}.bf19 button{border:2px solid #b0bec5;background:#eceff1;border-radius:50%;aspect-ratio:1;font:inherit;font-weight:900;font-size:1.1rem;cursor:pointer}.bf19 button.on{background:#ffd54f;border-color:#ff6f00}.bf19 button.mine{box-shadow:0 0 0 3px #43a047}
 .htnights{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin:8px 0}.htnights button{border:2px solid #cfd8dc;background:#fff;border-radius:12px;padding:6px 12px;font:inherit;font-weight:800;cursor:pointer}.htnights button.on{background:#fff3e0;border-color:#ff9800}.httot{color:#e65100;font-weight:800}`;document.head.appendChild(st);})();
+
+/* =====================================================================
+   🚕 UBER in Riyadh · 📺 news & weather on TV · new Riyadh places in the adventures menu
+   ===================================================================== */
+const RIYADH_PLACES=[["mall","🛍️","مول الرياض","mol al-riyad"],["boulevard","🎡","بوليفارد الرياض","bulifard al-riyad"],["zoo","🦁","حديقة الحيوان","hadiqat al-hayawan"],["desert","🏜️","رحلة البرّ","rihlat al-barr"],["post","📮","مكتب البريد","maktab al-barid"],["metro","🚇","مترو الرياض","mitru al-riyad"],
+  ["restaurant","🍚","مطعم الرز","matʿam al-ruzz"],["doctor","🏥","المستشفى","al-mustashfa"],["barber","💈","الحلّاق","al-hallaq"],["souq","🛒","السوبرماركت","al-subirmarkit"],["masjid","🕌","المسجد","al-masjid"],["airport","✈️","المطار","al-matar"],["park","🌳","الحديقة","al-hadiqa"],["beach","🏖️","الشاطئ","al-shati'"]];
+const UBER_DRIVERS=[["أبو فهد","كامري بيضاء","أ ب ج ١٢٣٤"],["أبو سعد","سوناتا فضّيّة","ر س ع ٥٦٧٨"],["أبو خالد","أكورد سوداء","د ن م ٤٣٢١"],["أبو عمر","إلنترا زرقاء","ه و ي ٨٨٨٨"]];
+const UBER_CHAT=[[["السلام عليكم! كيف حالك اليوم؟","as-salamu ʿalaykum! kayfa haluk al-yawm?"],["وعليكم السلام! أنا بخير، الحمد لله.","الحمد لله، بخير. وأنت؟"]],
+  [["الزحمة اليوم شديدة، صح؟","al-zahma al-yawm shadida, sah?"],["نعم، الشوارع مزدحمة جداً!","لا بأس، نحن لسنا مستعجلين."]],
+  [["هل تحبّ الرياض؟","hal tuhibbu al-riyad?"],["نعم، أحبّ الرياض كثيراً!","نعم، الرياض مدينة جميلة."]],
+  [["هل تذهب إلى المدرسة؟","hal tadhhabu ila al-madrasa?"],["نعم، أنا في الصفّ الثالث.","نعم، وأحبّ مدرستي."]],
+  [["أيّ فريق تشجّع؟","ayy fariq tushajjiʿ?"],["أشجّع الهلال!","أشجّع النصر!","أشجّع الاتّحاد!"]],
+  [["هل تحبّ الموسيقى في السيّارة؟","hal tuhibbu al-musiqa fi al-sayyara?"],["لا، أحبّ الهدوء، شكراً.","أحبّ صوت القرآن."]]];
+function uberRide(){const o=$("gameBox");if(GAME)closeGame(false);GAME={kind:"uber"};let st=0,dest=null,ci=0;const drv=UBER_DRIVERS[Math.floor(Math.random()*UBER_DRIVERS.length)],chats=shuffle(UBER_CHAT.slice()).slice(0,2);
+  const draw=()=>{let body="";const sayBox=(line,id)=>`<div class="monline">${line}</div><div class="tog center"><button class="vbtn" id="${id}M">🎤 ${P("قُلها","qulha")}</button><button class="small" id="${id}K">✋ ${P("قلتُها","qultuha")}</button><button class="small" id="${id}H">🔊</button></div><div class="vmsg" id="${id}V"></div>`;
+    if(st===0)body=`<div class="csay">${P("📱 تطبيق أوبر: إلى أين تريد أن تذهب؟","tatbiq ubar: ila ayna turidu an tadhhab?")}</div><div class="htgrid">${RIYADH_PLACES.map((p,i)=>`<button class="htc" data-ud="${i}"><span style="font-size:30px">${p[1]}</span><b>${p[2]}</b><small>${p[3]}</small></button>`).join("")}</div>`;
+    else if(st===1)body=`<div class="uberapp"><b>🚗 ${P(`سائقك ${drv[0]} في الطريق إليك!`,"sa'iquk fi al-tariq ilayk!")}</b><div>🚘 ${drv[1]}</div><div>🔢 اللوحة: <b>${drv[2]}</b></div><div>⏱️ ${P("يصل بعد دقيقتين","yasil baʿda daqiqatayn")}</div><div>📍 ${P(`إلى: ${dest[2]}`,`ila: ${dest[3]}`)}</div></div>
+      <div class="hint">${P("اقرأ معلومات السيّارة! ما لون السيّارة؟","iqra' maʿlumat al-sayyara!")}</div><div class="tog center"><button class="big huge" id="uGo">🚗 ${P("وصلت السيّارة — اركب","wasalat al-sayyara — irkab")}</button></div>`;
+    else if(st===2)body=`<div class="taxbub">🚕 ${P(`${drv[0]}: «أهلاً! إلى أين؟»`,"ahlan! ila ayn?")}</div>`+sayBox(`إلى ${dest[2]} من فضلك.`,"u0");
+    else if(st===3){const c=chats[ci];body=`<div class="taxroad"><div class="taxcity">🏙️🌴🏢🕌🏬🌴🏙️🏢🌴🏬🏙️🕌</div><div class="taxcar">🚕</div></div><div class="taxbub">🚕 ${drv[0]}: «${c[0][0]}»<br><small>${S.tr?c[0][1]:""}</small></div>`+`<div class="tog center">${c[1].map((t,i)=>`<button class="big" data-uc="${i}">${t}</button>`).join("")}</div><div class="vmsg" id="ucV"></div>`;}
+    else if(st===4)body=`<div class="taxbub">🚕 ${P(`${drv[0]}: «وصلنا إلى ${dest[2]}! لا تنسَ تقييمي.»`,"wasalna! la tansa taqyimi.")}</div><div class="hint">${P("قيّم السائق:","qayyim al-sa'iq")}</div><div class="tog center">${[1,2,3,4,5].map(n=>`<button class="big" data-ur="${n}">${"⭐".repeat(n)}</button>`).join("")}</div>`;
+    o.innerHTML=`<div class="gcard commcard">${gHead("🚕","أوبر الرياض","ubar al-riyad")}${body}</div>`;o.hidden=false;gBind(o);
+    const on=(id,f)=>{const e=$(id);if(e)e.onclick=f;};
+    o.querySelectorAll("[data-ud]").forEach(b=>b.onclick=()=>{dest=RIYADH_PLACES[+b.dataset.ud];hwSpeak(dest[2]);st=1;draw();});
+    on("uGo",()=>{st=2;draw();hwSpeak("أهلاً! إلى أين؟");});
+    const line0=`إلى ${dest?dest[2]:""} من فضلك.`;const next0=()=>{st=3;ci=0;draw();setTimeout(()=>hwSpeak(chats[0][0][0]),400);};
+    on("u0H",()=>hwSpeak(line0));on("u0K",next0);on("u0M",()=>{const m=$("u0M"),v=$("u0V");m.classList.add("on");vListen([line0,dest[2]],(sc,heard,a,err)=>{if(sc>=.45){vcAdd(1);addStars(1);v.textContent=vPraise();setTimeout(next0,700);}else{m.classList.remove("on");v.textContent=sc<0&&!heard?vErrMsg(err):heard?`👂 «${heard}»`:"👂 بصوت أعلى!";}});});
+    o.querySelectorAll("[data-uc]").forEach(b=>b.onclick=()=>{const t=chats[ci][1][+b.dataset.uc];const v=$("ucV");v.textContent=`🎤 ${P("قُلها بصوتك:","qulha bi-sawtik:")} «${t}»`;
+      const go=()=>{ci++;if(ci>=chats.length){st=4;draw();hwSpeak("وصلنا! لا تنس تقييمي");}else{draw();setTimeout(()=>hwSpeak(chats[ci][0][0]),400);}};
+      if(VA()&&VA().supported){vListen([t],(sc)=>{if(sc>=.4){vcAdd(1);addStars(1);}go();});}else setTimeout(go,900);});
+    o.querySelectorAll("[data-ur]").forEach(b=>b.onclick=()=>{const k=dest[0];yay();addStars(1);try{logAct("drive",{s:2,ok:["أوبر"]});}catch(e){}closeGame(false);setTimeout(()=>goPlace3D(k,true),300);});};
+  draw();}
+const NEWS_POOL=[["🌳","افتتاح حديقة جديدة في شمال الرياض.","Opening of a new park in north Riyadh.","ماذا افتُتح في الرياض؟",["حديقة جديدة","مطعم جديد","مدرسة جديدة"]],
+  ["⚽","فريق المدرسة يفوز بالمباراة النهائيّة.","The school team wins the final match.","من فاز بالمباراة؟",["فريق المدرسة","فريق المعلّمين","لا أحد"]],
+  ["📚","معرض الكتاب يبدأ الأسبوع القادم.","The book fair starts next week.","متى يبدأ معرض الكتاب؟",["الأسبوع القادم","اليوم","السنة القادمة"]],
+  ["🚇","مترو الرياض يفتح محطّة جديدة قرب المتحف.","Riyadh Metro opens a new station near the museum.","أين المحطّة الجديدة؟",["قرب المتحف","قرب البحر","قرب المطار"]],
+  ["🐪","سباق الهجن يجذب آلاف الزوّار.","The camel race attracts thousands of visitors.","أيّ سباق جذب الزوّار؟",["سباق الهجن","سباق السيّارات","سباق الدرّاجات"]],
+  ["🌙","يُرى الهلال الليلة في سماء الرياض.","The crescent moon can be seen tonight in Riyadh's sky.","ماذا يُرى في السماء الليلة؟",["الهلال","الشمس","المطر"]],
+  ["🎡","بوليفارد الرياض يستقبل الزوّار حتّى منتصف الليل.","Riyadh Boulevard welcomes visitors until midnight.","حتّى متى يستقبل البوليفارد الزوّار؟",["حتّى منتصف الليل","حتّى الظهر","حتّى الفجر"]],
+  ["🍎","طبيب يقول: الفواكه مفيدة للأطفال كلّ يوم.","A doctor says: fruit is good for children every day.","ما المفيد للأطفال؟",["الفواكه","الحلويات","المشروبات الغازية"]]];
+const WCODE=c=>c===0?["☀️","مشمس","sunny"]:c<=3?["⛅","غائم جزئيّاً","partly cloudy"]:c<=48?["🌫️","ضباب","fog"]:c<=67?["🌧️","ممطر","rain"]:c<=77?["❄️","ثلج","snow"]:c<=82?["🌦️","زخّات مطر","showers"]:["⛈️","عاصفة رعديّة","storm"];
+function openNewsTV(){const o=$("gameBox");if(GAME)closeGame(false);GAME={kind:"news"};const items=shuffle(NEWS_POOL.slice()).slice(0,4),qi=items[Math.floor(Math.random()*items.length)];let wx=null,stage=0;
+  const draw=()=>{const opts=shuffle(qi[4].map((t,i)=>[t,i]));
+    o.innerHTML=`<div class="gcard commcard">${gHead("📺","الأخبار والطقس","al-akhbar wa al-taqs")}<div class="tvbox"><div class="tvch">📡 قناة الأخبار — ${new Date().toLocaleDateString("ar-SA",{weekday:"long",day:"numeric",month:"long"})}</div>
+      <div class="tvwx">${wx?`<span style="font-size:44px">${wx.e}</span><div><b>${P(`الرياض: ${ar(wx.t)}° — ${wx.ar}`,`al-riyad: ${wx.t} daraja — ${wx.tr}`)}</b><small>${P(`الرياح ${ar(wx.w)} كم/س`,`al-riyah ${wx.w} km/h`)}</small></div>`:`<span>⏳ ${P("نشرة الطقس…","nashrat al-taqs…")}</span>`}</div>
+      <div class="tvlist">${items.map(n=>`<div><span>${n[0]}</span> ${n[1]}${S.tr?`<small>${n[2]}</small>`:""}</div>`).join("")}</div><div class="tvtick"><span>${items.map(n=>n[0]+" "+n[1]).join("   •   ")}</span></div></div>
+      <div class="tog center"><button class="small" id="tvH">🔊 ${P("اسمع الأخبار","isma' al-akhbar")}</button></div>
+      ${stage===0?`<div class="hint">❓ ${qi[3]}</div><div class="tog center">${opts.map(([t,i])=>`<button class="big" data-tq="${i}">${t}</button>`).join("")}</div>`:`<div class="win center">✅ ${P("أحسنت! فهمتَ الخبر","ahsant!")} +٢ ⭐</div>`}</div>`;o.hidden=false;gBind(o);
+    $("tvH").onclick=()=>hwSpeak((wx?`الطقس في الرياض اليوم ${wx.ar}، ودرجة الحرارة ${wx.t}. `:"")+items.map(n=>n[1]).join(" "));
+    o.querySelectorAll("[data-tq]").forEach(b=>b.onclick=()=>{if(+b.dataset.tq===0){stage=1;addStars(2);yay();try{logAct("news",{s:2});}catch(e){}draw();}else{b.disabled=true;b.style.opacity=.4;tone(200,.15);}});};
+  draw();
+  fetch("https://api.open-meteo.com/v1/forecast?latitude=24.71&longitude=46.68&current=temperature_2m,weather_code,wind_speed_10m").then(r=>r.json()).then(d=>{const c=d.current,w=WCODE(c.weather_code);wx={t:Math.round(c.temperature_2m),w:Math.round(c.wind_speed_10m),e:w[0],ar:w[1],tr:w[2]};if(GAME&&GAME.kind==="news")draw();}).catch(()=>{});}
+window.openNewsTV=openNewsTV;
+if(typeof ACT_LBL==="object"){ACT_LBL.news=["📺","الأخبار"];}
+var _openAdvR=openAdv;openAdv=function(){_openAdvR.apply(this,arguments);const g=$("advBox").querySelector(".advgrid");if(!g||g.querySelector('[data-adv="uber"]'))return;
+  const extra=[["uber","🚕","أوبر الرياض","اطلب سيّارة إلى أيّ مكان",()=>uberRide()],["news","📺","الأخبار والطقس","اقرأ أخبار اليوم",()=>openNewsTV()]].concat(RIYADH_PLACES.slice(0,6).map(p=>[p[0],p[1],p[2],"مكان جديد في الرياض!",()=>goPlace3D(p[0],true)]));
+  g.insertAdjacentHTML("afterbegin",extra.map(x=>`<button class="advc" data-adv="${x[0]}"><span class="ae">${x[1]}</span><b>${x[2]}</b><small>${x[3]}</small></button>`).join(""));
+  extra.forEach(x=>{const b=g.querySelector(`[data-adv="${x[0]}"]`);if(b)b.onclick=e=>{e.stopPropagation();$("advBox").hidden=true;x[4]();};});};
+(function(){const st=document.createElement("style");st.textContent=`.uberapp{background:#111;color:#fff;border-radius:16px;padding:12px;display:grid;gap:6px;margin:8px 0;font-size:16px}.uberapp b{color:#69f0ae}
+.tvbox{background:#0d1b2a;border:10px solid #263238;border-radius:16px;padding:10px;color:#fff;margin:6px 0}.tvch{background:#c62828;display:inline-block;padding:2px 10px;border-radius:6px;font-weight:800;font-size:13px}
+.tvwx{display:flex;gap:10px;align-items:center;background:#1b3a5c;border-radius:10px;padding:8px;margin:8px 0}.tvwx small{display:block;opacity:.8}
+.tvlist{display:grid;gap:6px;font-size:17px}.tvlist small{display:block;opacity:.6;font-size:11px}.tvtick{overflow:hidden;background:#ffd600;color:#111;font-weight:800;margin-top:8px;border-radius:6px;white-space:nowrap}.tvtick span{display:inline-block;padding:4px 0;animation:tvt 25s linear infinite}@keyframes tvt{from{transform:translateX(-100%)}to{transform:translateX(100%)}}`;document.head.appendChild(st);})();
 </script>
 <script type="module">
 /* ================= 🧊 3D building: lobby, lifts, cab buttons, floor corridor with doors & bells =================
@@ -6314,7 +6376,7 @@ sign("🛋️ الصالة",5.07,-2,Math.PI/2,"#6d4c41");sign("🛋️ الصا�
 const ADECOR=[];
 [["🛏️",11.4,-2.9,1.3,"سرير","sarir","bed"],["🗄️",6,-3.4,1.1,"خزانة الملابس","khizanat al-malabis","wardrobe"],["🧸",8.2,-3.4,.75,"دبدوب","dabdub","teddy bear"],["💡",12.5,-.8,.6,"مصباح","misbah","lamp"],["👕",7,-3.4,.7,"قميص","qamis","shirt"],
  ["🍳",5.7,3.5,.8,"موقد","mawqid","stove"],["🚰",7.3,3.5,.8,"مغسلة المطبخ","maghsalat al-matbakh","kitchen sink"],["🧊",8.5,.8,1.2,"ثلّاجة","thallaja","fridge"],["🍽️",6.3,1.5,.8,"طاولة الطعام","tawilat al-taʿam","dining table"],["🫖",6.5,3.5,.55,"إبريق شاي","ibriq shay","teapot"],
- ["🛁",12,3.1,1.3,"حوض الاستحمام","hawd al-istihmam","bathtub"],["🚽",10,3.4,.85,"مرحاض","mirhad","toilet"],["🚿",12.5,1,.9,"دُش","dush","shower"],["🪞",9.6,1.1,.75,"مرآة","mir'a","mirror"],["🧼",10.6,1.1,.5,"صابون","sabun","soap"],["🪥",10.2,1.6,.5,"فرشاة أسنان","furshat asnan","toothbrush"]
+ ["📺",0,-3.5,1.4,"التلفاز — اضغط لتشاهد الأخبار","al-tilfaz","TV — tap to watch the news"],["🛁",12,3.1,1.3,"حوض الاستحمام","hawd al-istihmam","bathtub"],["🚽",10,3.4,.85,"مرحاض","mirhad","toilet"],["🚿",12.5,1,.9,"دُش","dush","shower"],["🪞",9.6,1.1,.75,"مرآة","mir'a","mirror"],["🧼",10.6,1.1,.5,"صابون","sabun","soap"],["🪥",10.2,1.6,.5,"فرشاة أسنان","furshat asnan","toothbrush"]
 ].forEach(([e,x,z,sz,a,t,en])=>{const sp=sprite(e,sz,apt);sp.position.set(AX+x,sz*.6+(e==="🍳"||e==="🚰"||e==="🫖"?.95:0),z);sp.userData.adecor={e,ar:a,tr:t,en};ADECOR.push(sp);});
 /* your shopping sits on the kitchen counter */
 let aBag=[],aBagSig="";
@@ -6450,7 +6512,7 @@ const ray=new THREE.Raycaster();
 function clickAt(nx,ny){ray.setFromCamera({x:nx,y:ny},cam);ray.far=4.2;
   if(where==="set"){ray.far=30;const objs=[];stProps.forEach(p=>{objs.push(p);if(p._lbl)objs.push(p._lbl);});const h=ray.intersectObjects(objs,false)[0];if(h)setClick(h.object.userData);return;}
   if(where==="apt"){ray.far=12;const sp=AMARK.filter(m=>m._lbl.visible).map(m=>m._lbl).concat(AMARK.filter(m=>m.visible));const hs=sp.length&&S.aptPick!=null?ray.intersectObjects(sp,false)[0]:null;if(hs){aptClick(hs.object.userData);return;}
-    const h=ray.intersectObjects(aItems.concat(sp,[aDoor,aExitT],ADECOR,aBag),false)[0];if(h&&h.object.userData.adecor){const d=h.object.userData.adecor;flash(`${d.e} ${d.ar}${d.q?" × "+d.q:""}`,d.en?`${d.tr} · ${d.en}`:"from your shopping");sayAr(d.ar);return;}if(h)aptClick(h.object.userData);return;}
+    const h=ray.intersectObjects(aItems.concat(sp,[aDoor,aExitT],ADECOR,aBag),false)[0];if(h&&h.object.userData.adecor&&h.object.userData.adecor.e==="📺"&&window.openNewsTV){window.openNewsTV();return;}if(h&&h.object.userData.adecor){const d=h.object.userData.adecor;flash(`${d.e} ${d.ar}${d.q?" × "+d.q:""}`,d.en?`${d.tr} · ${d.en}`:"from your shopping");sayAr(d.ar);return;}if(h)aptClick(h.object.userData);return;}
   const objs=where==="cab"?BTN.concat([alarmB]):where==="corr"?DOORS.flatMap(d=>[d.bell]).concat(corr.children.filter(o=>o.userData&&o.userData.bell!=null)):CALLS.concat([recep]);
   const h=ray.intersectObjects(objs,true)[0];if(!h){if(where==="corr"||where==="lobby"){ray.far=40;const far=ray.intersectObjects(objs,true)[0];if(far)flash("اقترب أكثر! 🚶","Get closer!");}return;}
   const u=h.object.userData;

@@ -32,6 +32,7 @@ const css=`.p3w{position:relative;max-width:min(1180px,98vw,112vh);margin:6px au
 .p3dest{max-width:640px!important}.p3dtabs{display:flex;gap:6px;justify-content:center;margin:6px 0}.p3dtabs button{border:2px solid #cfd8dc;background:#fff;border-radius:12px;padding:6px 12px;font:inherit;font-weight:800;cursor:pointer}.p3dtabs button.on{background:#e3f2fd;border-color:#1e88e5}
 .p3cuts{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;max-height:52vh;overflow:auto}.p3cuts button{border:2px solid #e1bee7;background:#fff;border-radius:14px;padding:6px;cursor:pointer;font:inherit;display:grid;justify-items:center;gap:2px}.p3cuts button:hover{border-color:#8e24aa;background:#f3e5f5}.p3cimg{width:78px;height:78px;background:#e3f2fd;border-radius:50%;overflow:hidden}.p3cuts b{font-size:15px}.p3cuts small{font-size:10px;color:#607d8b}.p3cuts i{font-style:normal;color:#6a1b9a;font-weight:800;font-size:12px}.p3mirror{width:150px;height:150px;margin:6px auto;border:8px solid #90caf9;border-radius:50%;background:#e3f2fd;overflow:hidden}
 .p3mline{display:flex;justify-content:space-between;align-items:flex-start;position:relative;margin:10px 4px 6px;direction:rtl}.p3mline:before{content:"";position:absolute;top:8px;left:4%;right:4%;height:5px;background:#7b1fa2;border-radius:3px}.p3ms{display:grid;justify-items:center;gap:3px;width:12%;position:relative;z-index:1}.p3ms i{width:16px;height:16px;border-radius:50%;background:#fff;border:4px solid #7b1fa2}.p3ms span{font-size:10px;text-align:center;line-height:1.2;font-weight:700}.p3ms.want i{background:#ffd600}.p3ms.at i{background:#e53935;transform:scale(1.5)}.p3ms.want span{color:#6a1b9a;font-weight:900}
+.p3addr{background:#fff8e1;border:2px dashed #ffb300;border-radius:12px;padding:10px;margin:6px 0;font-size:16px}.p3fld{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:8px;margin:5px 0;font-weight:800}.p3fld small{display:block;font-weight:400;color:#78909c;font-size:10px}.p3fld input{padding:8px;border:2px solid #90caf9;border-radius:10px;font:inherit;font-size:16px}
 .p3dq{width:100%;box-sizing:border-box;padding:8px 12px;border:2px solid #90caf9;border-radius:12px;font:inherit;font-size:15px;margin:4px 0}.p3dnone{grid-column:1/-1;text-align:center;padding:14px;color:#607d8b}.p3dtabs{flex-wrap:wrap}.p3dtabs button{font-size:12px;padding:5px 8px!important}
 .p3dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:6px;max-height:46vh;overflow:auto;padding:2px}.p3dgrid button{border:2px solid #e0e0e0;background:#fff;border-radius:12px;padding:6px 4px;cursor:pointer;font:inherit;display:grid;justify-items:center;gap:1px}.p3dgrid button:hover{border-color:#ffb300;background:#fff8e1}.p3dgrid span{font-size:28px}.p3dgrid b{font-size:15px}.p3dgrid small{font-size:10px;color:#607d8b}
 .p3lift{background:#cfd8dc;border:6px solid #455a64;border-radius:14px;padding:12px 16px;text-align:center;box-shadow:inset 0 0 0 3px #eceff1;max-width:94%}
@@ -166,6 +167,37 @@ function PLACES(){return {
       props:[["dec","mseat2",-1.18,-6.6,0],["dec","mseat2",1.18,-6.6,0],["dec","mseat2",-1.18,-2.2,0],["dec","mseat2",1.18,-2.2,0],["dec","mseat2",-1.18,2.2,Math.PI],["dec","mseat2",1.18,2.2,Math.PI],["dec","mseat2",-1.18,6.6,Math.PI],["dec","mseat2",1.18,6.6,Math.PI],["dec","ypole",0,-4.4,0],["dec","ypole",0,4.4,0],["dec","pole",.55,0,0],["dec","pole",-.55,0,0],["dec","pole",.55,-8,0],["dec","pole",-.55,8,0]],
       npcs:[{id:"w1",e:"🧔",name:"راكب",x:1.42,z:6.6,sit:1},{id:"w2",e:"👦",name:"ولد",x:.94,z:6.6,sit:1},{id:"w3",e:"🧕",name:"راكبة",x:-1.42,z:-6.6,sit:1}]},
     goals:[["npc","mstaff","اسأل موظّف المحطّة كيف تركب المترو 🗺️"],["obj","ticket","اشترِ تذكرة من الآلة 🎫"],["obj","train","اركب المصعد 🛗 إلى الرصيف وادخل القطار 🚇"]]},
+  mall:{name:"🛍️ مول الرياض — محلّ الملابس",floors:[
+    {name:"محلّ الملابس",w:20,d:16,floor:"#efe6d2",wall:"#fafafa",rooms:[{x:7.5,z:-5,w:4,d:4,door:"w",label:"🚪 غرفة القياس"}],
+      props:[["pat","marble",0,0,20,16,5,4],["sign","👕 أزياء الرياض",-2,-7.85,0,2.8,"#ad1457"],["dec","rack",-5,-4,0,"#e53935"],["dec","rack",-5,0,0,"#1e88e5"],["dec","rack",-1.5,-4,0,"#43a047"],["dec","rack",-1.5,0,0,"#212121"],
+        ["obj","rack","👕",-3.2,-2,.8,"رفّ الملابس"],["dec","counter",3,4.6,Math.PI,3.2],["sign","💳 الكاشير",3,7.85,Math.PI,2.6,"#4a148c"],["dec","plant",-8.8,7,0],["dec","plant",8.8,7,0],["emo","🧥",-8.6,-4,1.2],["emo","👗",-8.6,-1,1.2],["emo","👟",-8.6,2,.9],["obj","fitroom","🪞",8.3,-5.5,.8,"المرآة"],["dec","sofa",4,-.5,-Math.PI/2,"#ad1457"]],
+      npcs:[{id:"seller",e:"👨‍💼",name:"البائع",x:-3.2,z:2.6},{id:"cashier",e:"👩‍💼",name:"الكاشير",x:3,z:5.6},{id:"w1",e:"🧕",name:"متسوّقة",x:-6.6,z:3.8},{id:"w2",e:"👦",name:"ولد يتسوّق",x:4,z:.4,sit:1}]}],
+    goals:[["obj","rack","اختر ملابس من الرفّ 👕 (النوع والمقاس واللون)"],["npc","seller","اسأل البائع عن المقاس واللون 🗣️"],["obj","fitroom","جرّبها في غرفة القياس 🚪🪞"],["npc","cashier","ادفع عند الكاشير 💳"]]},
+  post:{name:"📮 مكتب البريد",floors:[
+    {name:"مكتب البريد",w:16,d:12,floor:"#eceff1",wall:"#fff8e1",rooms:[],
+      props:[["dec","counter",0,-3.8,0,5],["sign","📮 البريد السعودي",0,-5.85,0,2.7,"#c62828"],["emo","⚖️",1.6,-3.8,.5,1.3],["emo","📦",-1.8,-3.8,.6,1.35],["box",-6,-4.6,1.4,1.2,1.4,"#8d6e63"],["emo","📦",-6,-4.6,.8,1.8],["emo","📮",6.6,4.6,1.4],
+        ["box",4.5,1,1.6,.7,.8,"#90a4ae"],["obj","form","✍️",4.5,1,.6,"استمارة العنوان"],["sign","✍️ اكتب العنوان هنا",4.5,5.85,Math.PI,2.5,"#1565c0"],["chairs",-3,3.8,4,Math.PI],["dec","plant",7.2,-5.2,0]],
+      npcs:[{id:"clerk",e:"🧑‍💼",name:"موظّف البريد",x:0,z:-4.7},{id:"w1",e:"👴",name:"رجل ينتظر",x:-4.05,z:3.8,sit:1},{id:"w2",e:"👩‍💼",name:"امرأة ترسل رسالة",x:-1.5,z:1}]}],
+    goals:[["obj","form","اكتب العنوان على استمارة الطرد ✍️"],["npc","clerk","أرسل الطرد عند الموظّف 📦"]]},
+  zoo:{name:"🦁 حديقة الحيوان",floors:[
+    {name:"حديقة الحيوان",out:1,w:32,d:26,floor:"#9ccc65",wall:"#6d4c41",rooms:[],
+      props:[["dec","pen",-9,-7,0,"🦁"],["dec","pen",0,-7,0,"🐘"],["dec","pen",9,-7,0,"🦒"],["dec","pen",-9,4,Math.PI,"🐒"],["dec","pen",9,4,Math.PI,"🐪"],
+        ["obj","zlion","📋",-9,-3.6,.8,"لوحة الأسد"],["obj","zele","📋",0,-3.6,.8,"لوحة الفيل"],["obj","zgir","📋",9,-3.6,.8,"لوحة الزرافة"],["obj","zmon","📋",-9,.6,.8,"لوحة القرد"],["obj","zcam","📋",9,.6,.8,"لوحة الجمل"],
+        ["sign","🦁 حديقة حيوان الرياض",0,12.85,Math.PI,3,"#2e7d32"],["tree",-14,10],["tree",14,10],["tree",-14,-1],["tree",14,-1],["chairs",0,6,3,Math.PI],["emo","🍦",4,9,1]],
+      npcs:[{id:"keeper",e:"👨‍🌾",name:"حارس الحديقة",x:0,z:2},{id:"w1",e:"👧",name:"بنت تزور الحديقة",x:-4,z:7},{id:"w2",e:"👨‍💼",name:"أب مع أولاده",x:5,z:7}]}],
+    goals:[["npc","keeper","سلّم على حارس الحديقة 👨‍🌾"],["obj","zlion","اقرأ لوحة الأسد 🦁"],["obj","zele","اقرأ لوحة الفيل 🐘"],["obj","zgir","اقرأ لوحة الزرافة 🦒"]]},
+  desert:{name:"🏜️ رحلة البرّ — مخيّم في الصحراء",floors:[
+    {name:"البرّ",out:1,night:1,w:34,d:28,floor:"#d9b77a",wall:"#c49a5a",rooms:[],
+      props:[["dec","dune",-10,-8,0],["dec","dune",11,-9,0],["dec","dune",-12,8,0],["dec","dune",12,9,0],["dec","tent",-4,-3,0],["obj","tent","⛺",-4,-.8,.8,"الخيمة"],["dec","fire",2,0,0],["obj","fire","🪵",2,1,.7,"الحطب"],
+        ["emo","🐪",8,-3,2.2],["box",-9,3,2.2,4,1.6,"#eceff1"],["emo","🚙",-9,3,2,1.9],["dec","sky",0,0,0],["obj","stars","🔭",5,4,.9,"التلسكوب"],["box",-1,2.6,2.6,.8,.15,"#8e1b1b"],["emo","🫖",-1,2.6,.5,.4]],
+      npcs:[{id:"guide",e:"🧔",name:"المرشد",x:0,z:3.2},{id:"w1",e:"👦",name:"ولد في الرحلة",x:4,z:2.5}]}],
+    goals:[["npc","guide","سلّم على المرشد 🧔"],["obj","tent","انصب الخيمة ⛺"],["obj","fire","أشعل النار 🔥"],["obj","stars","انظر إلى السماء وتعلّم الكلمات ✨"]]},
+  boulevard:{name:"🎡 بوليفارد الرياض",floors:[
+    {name:"البوليفارد",out:1,night:1,w:34,d:26,floor:"#37474f",wall:"#263238",rooms:[],
+      props:[["dec","kiosk",-9,-6,0,"#e65100","🌯 شاورما"],["dec","kiosk",-3,-6,0,"#fbc02d","🌽 ذرة"],["dec","kiosk",3,-6,0,"#6d4c41","☕ كرك"],["dec","kiosk",9,-6,0,"#ec407a","🍦 آيس كريم"],
+        ["dec","wheel",0,-10.5,0],["obj","wheel","🎡",4,-9,1,"العجلة الدوّارة"],["dec","lights",0,0,0],["dec","fountain",0,3,0],["sign","🎡 بوليفارد الرياض",0,12.85,Math.PI,3.2,"#6a1b9a"],["chairs",-8,6,4,Math.PI],["chairs",8,6,4,Math.PI]],
+      npcs:[{id:"k1",e:"🧑‍🍳",name:"بائع الشاورما",x:-9,z:-6.9},{id:"k2",e:"👨‍🌾",name:"بائع الذرة",x:-3,z:-6.9},{id:"k3",e:"🧔",name:"بائع الكرك",x:3,z:-6.9},{id:"k4",e:"👩‍💼",name:"بائعة الآيس كريم",x:9,z:-6.9},{id:"w1",e:"👨‍💼",name:"زائر",x:-6,z:2},{id:"w2",e:"👧",name:"بنت مع أهلها",x:6,z:2}]}],
+    goals:[["npc","k1","اطلب عشاء من كشك الشاورما 🌯"],["npc","k3","اشترِ مشروباً من كشك الكرك ☕"],["obj","wheel","اركب العجلة الدوّارة 🎡"]]},
   park:{name:"🌳 الحديقة",floors:[
     {name:"الحديقة",w:40,d:30,out:1,floor:"#8bc34a",rooms:[],
       props:[["tree",-12,-8],["tree",-6,-11],["tree",10,-9],["tree",14,-3],["tree",-15,3],["tree",13,8],["emo","🛝",-5,-3,3],["emo","🎠",3,-5,3],["box",8,3,2.6,.6,.5,"#8d6e63"],["box",-8,5,2.6,.6,.5,"#8d6e63"],["water",0,6,4,4],["emo","⛲",0,6,2.6],["emo","🌷",-3,9,.6],["emo","🌼",3,9,.6],["emo","🦋",6,-2,.6,2]],
@@ -257,6 +289,24 @@ function TALKS(G,ctx){const N=ctx.name||"إبراهيم",NT=ctx.nameTr||"ibrahim
   police:[{npc:L("ضع حقيبتك هنا وامشِ من البوّابة.","daʿ haqibataka huna wamshi min al-bawwaba.","Put your bag here and walk through the gate."),opts:[L("حسناً.","hasanan.","OK.")]},{npc:L("ممتاز، كلّ شيء تمام. رحلة سعيدة!","mumtaz, kull shay' tamam. rihla saʿida!","Great, all fine. Have a good trip!"),opts:[L("شكراً، مع السلامة.","shukran, maʿa al-salama.","Thanks, goodbye.")]}],
   gate:[{npc:L("بطاقة الصعود من فضلك.","bitaqat al-suʿud min fadlak.","Boarding pass, please."),opts:[L("تفضّل بطاقة الصعود.","tafaddal bitaqat al-suʿud.","Here's my boarding pass.")]},{npc:L("مقعدك رقم اثنا عشر. رحلة سعيدة!","maqʿaduk raqm ithna ʿashar. rihla saʿida!","Your seat is 12. Have a nice flight!"),opts:[L("شكراً! أنا متحمّس جداً.","shukran! ana mutahammis jiddan.","Thanks! I'm very excited.")]}],
   w1:CHATS(G,N,NT)[0],w2:CHATS(G,N,NT)[1],w3:CHATS(G,N,NT)[2],
+  seller:()=>{const c=ctx.clo&&ctx.clo();if(!c)return [{npc:L(`أهلاً! ${G("اختر","اختاري")} ملابس من الرفّ أوّلاً 👕`,"ahlan! ikhtar malabis min al-raff awwalan.","Hi! Pick some clothes from the rack first."),opts:[L("حسناً!","hasanan!","OK!")]}];
+    return [{npc:L("أهلاً وسهلاً! كيف أساعدك؟","ahlan wa sahlan! kayfa usaʿiduk?","Welcome! How can I help?"),opts:[L(`هل عندك ${c.ar} ${c.col} مقاس ${c.size}؟`,`hal ʿindak ${c.tr} ${c.colTr} maqas ${c.sizeTr}?`,`Do you have a ${c.colEn} ${c.en} in ${c.sizeEn}?`)]},
+      {npc:L(`نعم، عندنا! ${G("تفضّل","تفضّلي")}. غرفة القياس هناك.`,"naʿam, ʿindana! tafaddal. ghurfat al-qiyas hunak.","Yes, we do! Here you are. The fitting room is over there."),opts:[L("شكراً جزيلاً!","shukran jazilan!","Thank you very much!")]}];},
+  cashier:()=>{const c=ctx.clo&&ctx.clo();return [{npc:L("أهلاً! هل هذا كلّ شيء؟","ahlan! hal hadha kull shay'?","Hi! Is that everything?"),opts:[L("نعم. كم السعر من فضلك؟","naʿam. kam al-siʿr min fadlak?","Yes. How much is it, please?")]},
+    {npc:L(`السعر ${ARD(c?c.p:50)} ريالاً.`,`al-siʿr ${c?c.p:50} riyalan.`,`It's ${c?c.p:50} riyals.`),opts:[L("تفضّل البطاقة.","tafaddal al-bitaqa.","Here's my card.")]},{npc:L("شكراً! مبروك عليك.","shukran! mabruk ʿalayk.","Thanks! Enjoy it."),opts:[L("الله يبارك فيك. مع السلامة!","allah yubarik fik. maʿa al-salama!","Thank you. Goodbye!")]}];},
+  clerk:()=>{const a=ctx.addr&&ctx.addr();if(!a)return [{npc:L(`أهلاً! ${G("اكتب","اكتبي")} العنوان على الاستمارة أوّلاً ✍️`,"ahlan! uktub al-ʿunwan ʿala al-istimara awwalan.","Hi! Write the address on the form first."),opts:[L("حسناً!","hasanan!","OK!")]}];
+    return [{npc:L("السلام عليكم! كيف أساعدك؟","as-salamu ʿalaykum! kayfa usaʿiduk?","Hello! How can I help?"),opts:[L(`أريد أن أرسل هذا الطرد إلى ${a.city}.`,`uridu an ursila hadha al-tard ila ${a.cityTr}.`,`I want to send this parcel to ${a.cityEn}.`)]},
+      {npc:L(`حسناً. الطرد يزن كيلوين. السعر خمسة وعشرون ريالاً.`,"hasanan. al-tard yazin kilawayn. al-siʿr khamsa wa ʿishrun riyalan.","OK. The parcel weighs 2 kilos. It costs 25 riyals."),opts:[L("تفضّل. متى يصل؟","tafaddal. mata yasil?","Here you are. When will it arrive?")]},
+      {npc:L(`يصل إلى ${a.name} بعد ثلاثة أيّام إن شاء الله.`,"yasil baʿda thalathat ayyam in sha' allah.","It will arrive in three days, God willing."),opts:[L("شكراً جزيلاً!","shukran jazilan!","Thank you very much!")]}];},
+  keeper:[{npc:L("أهلاً بك في حديقة الحيوان! أيّ حيوان تحبّ؟","ahlan bika fi hadiqat al-hayawan! ayy hayawan tuhibb?","Welcome to the zoo! Which animal do you like?"),opts:[L("أحبّ الأسد!","uhibbu al-asad!","I love the lion!"),L("أحبّ الفيل!","uhibbu al-fil!","I love the elephant!"),L("أحبّ الزرافة!","uhibbu al-zarafa!","I love the giraffe!")]},
+    {npc:L(`رائع! ${G("اقرأ","اقرئي")} اللوحات أمام كلّ حيوان لتعرف معلومات عنه.`,"ra'iʿ! iqra' al-lawhat amama kull hayawan.","Great! Read the boards in front of each animal to learn about it."),opts:[L("حاضر، شكراً!","hadir, shukran!","Sure, thanks!")]}],
+  guide:[{npc:L("أهلاً بك في البرّ! الجوّ جميل الليلة، صح؟","ahlan bika fi al-barr! al-jaww jamil al-layla, sah?","Welcome to the desert! The weather's lovely tonight, right?"),opts:[L("نعم، الجوّ بارد وجميل!","naʿam, al-jaww barid wa jamil!","Yes, it's cool and nice!")]},
+    {npc:L(`${G("ساعدني","ساعديني")}: ${G("انصب","انصبي")} الخيمة، ثمّ ${G("أشعل","أشعلي")} النار، ثمّ ${G("انظر","انظري")} إلى النجوم بالتلسكوب.`,"saʿidni: unsub al-khayma, thumma ashʿil al-nar, thumma unzur ila al-nujum.","Help me: pitch the tent, light the fire, then look at the stars."),opts:[L("حاضر! هيّا بنا.","hadir! hayya bina.","OK! Let's go.")]}],
+  k1:[{npc:L("أهلاً! ماذا تطلب؟","ahlan! madha tatlub?","Hi! What would you like?"),opts:[L("شاورما دجاج من فضلك.","shawirma dajaj min fadlak.","A chicken shawarma, please."),L("شاورما لحم من فضلك.","shawirma lahm min fadlak.","A meat shawarma, please.")]},
+    {npc:L("مع بطاطس؟","maʿa batatis?","With fries?"),opts:[L("نعم، مع بطاطس.","naʿam, maʿa batatis.","Yes, with fries."),L("لا، شكراً.","la, shukran.","No, thanks.")]},{npc:L("خمسة عشر ريالاً من فضلك.","khamsata ʿashara riyalan min fadlak.","15 riyals, please."),opts:[L("تفضّل. شكراً!","tafaddal. shukran!","Here you are. Thanks!")]}],
+  k2:[{npc:L("ذرة حارّة! تريد ذرة بالجبن أو بالزبدة؟","dhura harra! turid dhura bil-jubn aw bil-zubda?","Hot corn! With cheese or butter?"),opts:[L("بالجبن من فضلك.","bil-jubn min fadlak.","With cheese, please."),L("بالزبدة من فضلك.","bil-zubda min fadlak.","With butter, please.")]},{npc:L("عشرة ريالات.","ʿasharat riyalat.","10 riyals."),opts:[L("تفضّل!","tafaddal!","Here you are!")]}],
+  k3:[{npc:L("أهلاً! كرك ساخن؟","ahlan! karak sakhin?","Hi! Hot karak tea?"),opts:[L("نعم، كوب كرك من فضلك.","naʿam, kub karak min fadlak.","Yes, a cup of karak, please."),L("أريد عصير برتقال من فضلك.","uridu ʿasir burtuqal min fadlak.","I'd like orange juice, please.")]},{npc:L("صغير أو كبير؟","saghir aw kabir?","Small or large?"),opts:[L("كبير من فضلك.","kabir min fadlak.","Large, please."),L("صغير من فضلك.","saghir min fadlak.","Small, please.")]},{npc:L("ثمانية ريالات.","thamaniyat riyalat.","8 riyals."),opts:[L("تفضّل، شكراً!","tafaddal, shukran!","Here you are, thanks!")]}],
+  k4:[{npc:L("آيس كريم بارد! أيّ نكهة؟","ays krim barid! ayy nakha?","Cold ice cream! Which flavour?"),opts:[L("فراولة من فضلك.","farawla min fadlak.","Strawberry, please."),L("شوكولاتة من فضلك.","shukulata min fadlak.","Chocolate, please."),L("مانجو من فضلك.","manju min fadlak.","Mango, please.")]},{npc:L("سبعة ريالات.","sabʿat riyalat.","7 riyals."),opts:[L("تفضّلي، شكراً!","tafaddali, shukran!","Here you are, thanks!")]}],
   mstaff:[{npc:L("أهلاً وسهلاً! كيف أساعدك؟","ahlan wa sahlan! kayfa usaʿiduk?","Welcome! How can I help?"),opts:[L("كيف أركب المترو من فضلك؟","kayfa arkabu al-mitru min fadlak?","How do I take the metro, please?")]},
     {npc:L(`${G("اشترِ","اشتري")} تذكرة من الآلة، ثمّ ${G("اركب","اركبي")} المصعد إلى الرصيف.`,"ishtari tadhkira min al-ala, thumma irkab al-misʿad ila al-rasif.","Buy a ticket from the machine, then take the lift to the platform."),opts:[L("شكراً جزيلاً!","shukran jazilan!","Thank you very much!")]}],
   stew:[{npc:L("أهلاً وسهلاً على متن الطائرة! بطاقة الصعود من فضلك.","ahlan wa sahlan ʿala matn al-ta'ira! bitaqat al-suʿud min fadlak.","Welcome aboard! Boarding pass, please."),opts:[L("تفضّلي بطاقة الصعود.","tafaddali bitaqat al-suʿud.","Here's my boarding pass.")]},
@@ -307,6 +357,7 @@ function TALKS(G,ctx){const N=ctx.name||"إبراهيم",NT=ctx.nameTr||"ibrahim
       {npc:L("اسمي يوسف. هل تريد أن نلعب على الزحليقة؟","ismi yusuf. hal turidu an nalʿaba ʿala al-zuhliqa?","I'm Yusuf. Shall we play on the slide?"),opts:[L("نعم! هيّا نلعب!","naʿam! hayya nalʿab!","Yes! Let's play!")]}],
   gard:[{npc:L("أهلاً! أنا أسقي الزهور.","ahlan! ana asqi al-zuhur.","Hi! I'm watering the flowers."),opts:[L("ما اسم هذه الزهرة؟","ma ism hadhihi al-zahra?","What's this flower called?")]},{npc:L("هذه وردة، وتلك زهرة صفراء.","hadhihi warda, wa tilka zahra safra'.","This is a rose, and that one is a yellow flower."),opts:[L("جميلة جداً! شكراً.","jamila jiddan! shukran.","Very pretty! Thanks.")]}]};}
 const OBJ_TXT={shoes:["👟 خلعتَ حذاءك ووضعته في الرفّ.","Shoes off, on the rack."],wudu:["🚰 توضّأتَ. الماء بارد ومنعش!","You made wudu."],pray:["🧎 وقفتَ في الصفّ الأوّل وصلّيت. تقبّل الله!","You prayed in the first row."],
+  rack:["👕",""],form:["✍️",""],fitroom:["🪞 جرّبتَها… المقاس مناسب تماماً! 😃","You tried it on — it fits perfectly!"],tent:["⛺ نصبتَ الخيمة! أحسنت","You pitched the tent!"],fire:["🔥 أشعلتَ النار… ما أدفأها!","You lit the fire — so warm!"],wheel:["🎡 ركبتَ العجلة الدوّارة… انظر إلى الرياض من فوق! 🌃","You rode the Ferris wheel — look at Riyadh from above!"],stars:["✨",""],
   train:["🚇 دخلتَ القطار ووجدتَ مقعداً. اربط… لا، امسك العمود! 😄","You got on the train!"],ticket:["🎫",""],catalog:["📖",""],
   board:["🛫 مشيتَ في ممرّ الصعود… ودخلتَ الطائرة! ✈️","You walked down the jet bridge into the plane!"],pilot:["💺 جلستَ في مقعد الطيّار. اربط الحزام! 🧑‍✈️","You're in the pilot's seat. Seatbelt on!"],
   bag:["🧳 أخذتَ حقيبتك من السير. ممتاز!","You took your bag from the belt."],myroom:["🛏️ دخلتَ غرفتك في الفندق. غرفة جميلة!","You're in your hotel room."],aptdoor:["🔑 فتحتَ باب شقّتك الجديدة!","You opened the door of your new flat!"],bagdown:["🧳 وضعتَ حقيبتك في غرفة النوم. أهلاً بك في بيتك!","Bag in the bedroom — welcome home!"],
@@ -323,7 +374,7 @@ function open(o){addCss();
   const widened=[];try{let pp=el.parentElement;for(let i=0;pp&&pp!==document.body&&i<6;i++,pp=pp.parentElement){const mw=getComputedStyle(pp).maxWidth;if(mw&&mw!=="none"&&parseFloat(mw)<1100){widened.push([pp,pp.style.maxWidth,pp.style.width]);pp.style.maxWidth="min(1200px,99vw)";pp.style.width="min(1200px,99vw)";break;}}}catch(e){}
   /* state */
   let done=false,T=null,fi=0,P={x:0,z:0,yaw:0},keys={},goalI=0,stars=0,spoken=0,talk=null,mode="walk",msgT=0,inLiftShown=false,near=null,bag=[],order={},sitDone=false,objDone={},talked={};
-  let CUT=null;const ctx={cut:()=>CUT,goal:()=>goalI,name:o.name,nameTr:o.nameTr,place,hotel:P0.hotel,bag:()=>bag,menu:shuffle(RICE.slice()).slice(0,3),order};
+  let CUT=null,CLO=null,ADDR=null;const ctx={cut:()=>CUT,clo:()=>CLO,addr:()=>ADDR,goal:()=>goalI,name:o.name,nameTr:o.nameTr,place,hotel:P0.hotel,bag:()=>bag,menu:shuffle(RICE.slice()).slice(0,3),order};
   CHATS_NOW=null;let TK=TALKS(G,ctx);const goals=P0.goals;
   /* the supermarket sells only things you need at home — 4 random sections, 6 random items each, different every visit */
   if(place==="souq"&&window.HOME_NEEDS){SHOP=shuffle(HOME_NEEDS.sections.slice()).slice(0,4).map(sc=>[sc[0]+" "+sc[1],shuffle(sc[3].slice()).slice(0,6).map(it=>{PRICE[it[1]]=it[4];return [it[0],it[1]];})]);}
@@ -372,7 +423,7 @@ function open(o){addCss();
     if(ax==="x"){wallSeg(a,c,m-g,c,F);wallSeg(m+g,c,b,c,F);box(gap,.5,.18,F.wallM,m,2.95,c);}else{wallSeg(c,a,c,m-g,F);wallSeg(c,m+g,c,b,F);box(.18,.5,gap,F.wallM,c,2.95,m);}}
   function buildFloor(n,first){const SRC=n==="train"?P0.train:P0.floors[n];if(n!=="train")fi=n;const F=Object.assign({},SRC);R.curF=SRC;R.mwin=null;if(R.grp){R.scene.remove(R.grp);}R.grp=new T.Group();R.scene.add(R.grp);R.solids=[];R.clicks=[];R.npcs=[];R.objs=[];R.seats=[];R.lift=null;
     const W=F.w,D=F.d;F.wallM=mat(F.wall||"#eeeeee");
-    R.scene.background=new T.Color(F.out?"#90caf9":"#263238");R.scene.fog=F.out?new T.Fog("#90caf9",30,90):null;
+    R.scene.background=new T.Color(F.night?"#0b1530":F.out?"#90caf9":"#263238");R.scene.fog=F.night?null:F.out?new T.Fog("#90caf9",30,90):null;
     flat(W+(F.out?60:0),D+(F.out?60:0),F.floor,0,0,0);
     if(!F.out){const ceil=flat(W,D,"#fafafa",0,0,3.2);ceil.rotation.x=Math.PI/2;
       for(let x=-W/2+3;x<W/2;x+=5)for(let z=-D/2+3;z<D/2;z+=5){const lp=new T.Mesh(new T.PlaneGeometry(1.4,.5),new T.MeshBasicMaterial({color:"#ffffff"}));lp.rotation.x=Math.PI/2;lp.position.set(x,3.18,z);R.grp.add(lp);}
@@ -407,7 +458,7 @@ function open(o){addCss();
     else if(k==="table"){box(1.4,.75,1,"#8d6e63",p[1],.375,p[2],true);[[-1,0],[1,0]].forEach(([a])=>{box(.45,.45,.45,"#6d4c41",p[1]+a*1,.22,p[2],true);R.seats.push({x:p[1]+a*1,z:p[2],yaw:a<0?-Math.PI/2:Math.PI/2});});}
     else if(k==="desk"){box(1.6,.75,.8,"#90a4ae",p[1],.375,p[2],true);const s=sprite(emoTex("💻"),.5,.5);s.position.set(p[1],1,p[2]);R.grp.add(s);box(.5,.5,.5,"#37474f",p[1],.25,p[2]+.7,true);}
     else if(k==="bed")bed3d(p[1],p[2],p[3]);
-    else if(k==="dec")dec(p[1],p[2],p[3],p[4],p[5]);
+    else if(k==="dec")dec(p[1],p[2],p[3],p[4],p[5],p[6]);
     else if(k==="pat"){const m=flat(p[4],p[5],new T.MeshLambertMaterial({map:patTex(p[1]).clone?(()=>{const t=patTex(p[1]).clone();t.needsUpdate=true;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(p[6]||1,p[7]||1);return t;})():patTex(p[1])}),p[2],p[3],p[8]||.012);}
     else if(k==="tree"){const tr=new T.Mesh(new T.CylinderGeometry(.2,.28,2.2,8),mat("#6d4c41"));tr.position.set(p[1],1.1,p[2]);R.grp.add(tr);const fo=new T.Mesh(new T.SphereGeometry(1.4,14,10),mat("#2e7d32"));fo.position.set(p[1],2.8,p[2]);R.grp.add(fo);R.solids.push({x1:p[1]-.4,x2:p[1]+.4,z1:p[2]-.4,z2:p[2]+.4});}
     else if(k==="water"){const m=flat(p[3],p[4],new T.MeshLambertMaterial({color:"#29b6f6",transparent:true,opacity:.9}),p[1],p[2],.03);R.solids.push({x1:p[1]-p[3]/2,x2:p[1]+p[3]/2,z1:p[2]-p[4]/2,z2:p[2]+p[4]/2});}
@@ -474,7 +525,7 @@ function open(o){addCss();
     else if(kind==="runner"){x.fillStyle="#5d1a2b";x.fillRect(0,0,w,h);x.fillStyle="#c9a227";x.fillRect(0,18,w,8);x.fillRect(0,h-26,w,8);for(let i=0;i<8;i++){x.beginPath();x.arc(i*32+16,h/2,9,0,7);x.fill();}}
     else if(kind==="mseat"){x.fillStyle="#a7a9ab";x.fillRect(0,0,w,h);x.fillStyle="#e6e6e6";for(let i=0;i<16;i++)for(let j=0;j<16;j++)if((i*7+j*3)%5<3){x.beginPath();x.moveTo(i*16+8,j*16+3);x.lineTo(i*16+13,j*16+12);x.lineTo(i*16+3,j*16+12);x.closePath();x.fill();}}
     else if(kind==="wood"){x.fillStyle="#6d4c41";x.fillRect(0,0,w,h);x.strokeStyle="rgba(0,0,0,.18)";for(let i=0;i<30;i++){x.beginPath();x.moveTo(0,i*9);x.bezierCurveTo(w/3,i*9+6,w*2/3,i*9-6,w,i*9);x.stroke();}}}));}
-  function dec(type,x,z,ry,a){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry||0;R.grp.add(g);
+  function dec(type,x,z,ry,a,lbl){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry||0;R.grp.add(g);
     const B=(w,h,d,c,px,py,pz)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),typeof c==="string"?mat(c):c);m.position.set(px,py,pz);g.add(m);return m;};
     const C=(rt,rb,h,c,px,py,pz,seg)=>{const m=new T.Mesh(new T.CylinderGeometry(rt,rb,h,seg||16),typeof c==="string"?mat(c):c);m.position.set(px,py,pz);g.add(m);return m;};
     const glow=c=>new T.MeshBasicMaterial({color:c});const gold=new T.MeshStandardMaterial({color:"#d4af37",metalness:.7,roughness:.3});
@@ -497,15 +548,35 @@ function open(o){addCss();
     else if(type==="cart"){B(.9,.06,.5,gold,0,.12,0);C(.025,.025,1.4,gold,-.42,.8,0,6);C(.025,.025,1.4,gold,.42,.8,0,6);const tb=new T.Mesh(new T.TorusGeometry(.42,.025,6,16,Math.PI),gold);tb.position.y=1.5;g.add(tb);B(.6,.42,.3,"#1565c0",-.1,.38,0);B(.45,.32,.25,"#c62828",.15,.75,0);B(.35,.25,.2,"#2e7d32",-.05,1.03,0);solid(.9,.5);}
     else if(type==="counter"){const w=a||4;B(w,1.05,.7,new T.MeshLambertMaterial({map:patTex("wood")}),0,.53,0);B(w+.1,.06,.8,"#f5f1ea",0,1.08,0);B(w*.8,.06,.02,gold,0,.8,-.36);solid(w,.7);}
     else if(type==="sconce"){B(.12,.2,.06,gold,0,1.9,0);C(.06,.1,.14,glow("#fff3e0"),0,2.05,.06);}
-    else if(type==="mseat2"){const pat=new T.MeshLambertMaterial({map:patTex("mseat")}),blue=mat("#1e9be0"),wh=mat("#f2f2f2"),chr=new T.MeshStandardMaterial({color:"#dfe3e6",metalness:.8,roughness:.25});
+    else if(type==="mseat2"){const pat=new T.MeshLambertMaterial({map:patTex("mseat")}),blue=mat("#1e9be0"),wh=mat("#f2f2f2"),chr=mat("#e3e7ea");
       [-.25,.25].forEach(dx=>{B(.46,.06,.46,pat,dx,.46,0);B(.5,.04,.5,wh,dx,.42,0);B(.46,.62,.07,pat,dx,.8,.22);B(.46,.16,.09,blue,dx,1.17,.22);B(.5,.05,.12,wh,dx,1.26,.22);});
       B(.04,.06,.4,chr,-.52,.66,0);B(.04,.06,.4,chr,.52,.66,0);B(.04,.24,.04,chr,-.52,.54,-.18);B(.04,.24,.04,chr,.52,.54,-.18);B(.95,.32,.06,"#e9e2d4",0,.24,.12);
       B(.02,1,.62,new T.MeshStandardMaterial({color:"#ffffff",transparent:true,opacity:.35}),(x>0?-1:1)*.5,1,-.1);solid(1,.55);
       [-.25,.25].forEach(dx=>{const c2=Math.cos(ry||0);R.seats.push({x:x+dx*c2,z:z,yaw:(ry||0)});});}
-    else if(type==="pole"){const chr=new T.MeshStandardMaterial({color:"#dfe3e6",metalness:.8,roughness:.2});C(.025,.025,2.4,chr,0,1.2,0,10);}
-    else if(type==="ypole"){const chr=new T.MeshStandardMaterial({color:"#dfe3e6",metalness:.85,roughness:.2});C(.03,.03,1.55,chr,0,.78,0,10);
+    else if(type==="pole"){const chr=mat("#e3e7ea");C(.025,.025,2.4,chr,0,1.2,0,10);}
+    else if(type==="ypole"){const chr=mat("#e3e7ea");C(.03,.03,1.55,chr,0,.78,0,10);
       [0,2.1,4.2].forEach(an=>{const a2=new T.Vector3(0,1.55,0),b2=new T.Vector3(Math.cos(an)*.55,2.36,Math.sin(an)*.55),d=b2.clone().sub(a2);const m2=new T.Mesh(new T.CylinderGeometry(.022,.022,d.length(),8),chr);m2.position.copy(a2.clone().add(b2).multiplyScalar(.5));m2.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());g.add(m2);});
       B(.95,.24,.12,"#141414",0,2.12,0);const dm=new T.MeshBasicMaterial({map:R.mDispTex||(R.mDispTex=mDisp())});const p1=new T.Mesh(new T.PlaneGeometry(.88,.18),dm);p1.position.set(0,2.12,.065);g.add(p1);const p2=p1.clone();p2.position.z=-.065;p2.rotation.y=Math.PI;g.add(p2);}
+    else if(type==="rack"){const chr=mat("#cfd8dc");C(.025,.025,1.6,chr,-.8,.8,0,8);C(.025,.025,1.6,chr,.8,.8,0,8);const bar=new T.Mesh(new T.CylinderGeometry(.02,.02,1.7,8),chr);bar.rotation.z=Math.PI/2;bar.position.y=1.6;g.add(bar);
+      const cols=[a||"#e53935","#fafafa","#ffb300","#5e35b1","#00897b"];for(let i=0;i<7;i++){B(.06,.75,.5,cols[i%cols.length],-.65+i*.21,1.18,0);}solid(1.7,.6);}
+    else if(type==="pen"){const fc=mat("#8d6e63");[[-3.2,0,6.4,.12],[3.2,0,6.4,.12]].forEach(()=>{});B(7,.9,.12,fc,0,.45,2.8);B(.12,.9,5.6,fc,-3.5,.45,0);B(.12,.9,5.6,fc,3.5,.45,0);B(7,.9,.12,fc,0,.45,-2.8);
+      const gr=new T.Mesh(new T.PlaneGeometry(6.8,5.4),mat(a==="🐪"?"#d9b77a":"#7cb342"));gr.rotation.x=-Math.PI/2;gr.position.y=.01;g.add(gr);const sp=sprite(emoTex(a),2.6,2.6);sp.position.set(0,1.5,-.5);g.add(sp);
+      R.solids.push({x1:x-3.6,x2:x+3.6,z1:z-2.9,z2:z+2.9});}
+    else if(type==="dune"){const m2=new T.Mesh(new T.SphereGeometry(5,24,12),mat("#d1a865"));m2.scale.set(1,.28,.7);m2.position.y=-.2;g.add(m2);}
+    else if(type==="tent"){const tn=new T.Mesh(new T.ConeGeometry(1.8,2.2,4),mat("#3e2723"));tn.position.y=1.1;tn.rotation.y=Math.PI/4;tn.visible=false;g.add(tn);R.tentM=tn;const pl2=sprite(emoTex("🧺"),.6,.6);pl2.position.set(0,.3,0);g.add(pl2);R.tentPile=pl2;solid(2.4,2.4);}
+    else if(type==="fire"){for(let i=0;i<4;i++){const lg=new T.Mesh(new T.CylinderGeometry(.06,.06,.8,8),mat("#5d4037"));lg.rotation.z=Math.PI/2;lg.rotation.y=i*Math.PI/4;lg.position.y=.08;g.add(lg);}
+      const fl=new T.Mesh(new T.ConeGeometry(.3,.8,10),new T.MeshBasicMaterial({color:"#ff9800"}));fl.position.y=.5;fl.visible=false;g.add(fl);const fl2=new T.Mesh(new T.ConeGeometry(.16,.5,10),new T.MeshBasicMaterial({color:"#ffeb3b"}));fl2.position.y=.45;fl2.visible=false;g.add(fl2);R.fireM=[fl,fl2];
+      const pl=new T.PointLight("#ff9800",0,12);pl.position.y=1;g.add(pl);R.fireL=pl;solid(1,1);}
+    else if(type==="sky"){for(let i=0;i<120;i++){const st=new T.Mesh(new T.SphereGeometry(.06+((i*7)%5)*.02,6,4),new T.MeshBasicMaterial({color:"#ffffff"}));const an=i*2.4,r=12+((i*13)%10);st.position.set(Math.cos(an)*r,9+((i*17)%9),Math.sin(an)*r);g.add(st);}
+      const mn=new T.Mesh(new T.SphereGeometry(.9,20,14),new T.MeshBasicMaterial({color:"#fffde7"}));mn.position.set(-10,14,-12);g.add(mn);}
+    else if(type==="kiosk"){B(3.4,2.2,1.6,a||"#e65100",0,1.1,-.6);B(3.6,.15,2.2,"#fafafa",0,2.3,-.3);B(3.2,1,.3,"#5d4037",0,.5,.35);const lb=sprite(textTex(lbl||"",a||"#e65100"),2.2,.45);lb.position.set(0,2.75,.1);g.add(lb);
+      for(let i=0;i<6;i++){const b2=new T.Mesh(new T.SphereGeometry(.06,8,6),new T.MeshBasicMaterial({color:["#ffeb3b","#ff5252","#40c4ff"][i%3]}));b2.position.set(-1.5+i*.6,2.4,.8);g.add(b2);}solid(3.6,2);}
+    else if(type==="wheel"){const wh=new T.Group();wh.position.y=7;g.add(wh);const rim=new T.Mesh(new T.TorusGeometry(5.5,.12,8,40),new T.MeshBasicMaterial({color:"#e040fb"}));wh.add(rim);
+      for(let i=0;i<12;i++){const an=i/12*Math.PI*2;const sp2=new T.Mesh(new T.CylinderGeometry(.05,.05,5.5,6),mat("#eceff1"));sp2.position.set(Math.cos(an)*2.75,Math.sin(an)*2.75,0);sp2.rotation.z=an-Math.PI/2;wh.add(sp2);
+        const cb=new T.Mesh(new T.BoxGeometry(.7,.6,.7),new T.MeshBasicMaterial({color:["#ffeb3b","#40c4ff","#ff5252","#69f0ae"][i%4]}));cb.position.set(Math.cos(an)*5.5,Math.sin(an)*5.5-.4,0);wh.add(cb);}
+      B(.25,7,.25,"#90a4ae",-1.2,3.5,0).rotation.z=-.17;B(.25,7,.25,"#90a4ae",1.2,3.5,0).rotation.z=.17;R.wheelM=wh;}
+    else if(type==="lights"){for(let i=0;i<40;i++){const b2=new T.Mesh(new T.SphereGeometry(.09,8,6),new T.MeshBasicMaterial({color:["#ffeb3b","#ff4081","#40c4ff","#69f0ae"][i%4]}));const t2=i/39;b2.position.set(-15+t2*30,3.2+Math.sin(t2*Math.PI*4)*.3,-2);g.add(b2);const b3=b2.clone();b3.position.z=7;g.add(b3);}}
+    else if(type==="fountain"){C(1.6,1.8,.5,"#b0bec5",0,.25,0,24);const wt=new T.Mesh(new T.CylinderGeometry(1.45,1.45,.05,24),new T.MeshBasicMaterial({color:"#4fc3f7"}));wt.position.y=.5;g.add(wt);C(.15,.2,1.4,"#cfd8dc",0,.9,0);const jt=new T.Mesh(new T.ConeGeometry(.35,1.2,12),new T.MeshBasicMaterial({color:"#b3e5fc",transparent:true,opacity:.7}));jt.position.y=2;g.add(jt);solid(3.4,3.4);}
     else if(type==="bellc"){B(.5,1.1,.5,"#f5f1ea",0,.55,0);const bl=new T.Mesh(new T.SphereGeometry(.08,12,8,0,Math.PI*2,0,Math.PI/2),gold);bl.position.y=1.1;g.add(bl);}
     return g;}
   const isNightW=()=>{const h=new Date(Date.now()+3*3600e3).getUTCHours();return h<6||h>=18;};
@@ -526,7 +597,7 @@ function open(o){addCss();
   function trainExtras(F){const W=F.w,D=F.d,hw=W/2-.1;
     const cl=new T.Mesh(new T.PlaneGeometry(W,D),new T.MeshLambertMaterial({color:"#f7f5ef",side:T.DoubleSide}));cl.rotation.x=Math.PI/2;cl.position.set(0,2.42,0);R.grp.add(cl);
     [-1,1].forEach(sd=>{const ls=new T.Mesh(new T.PlaneGeometry(.22,D-.4),new T.MeshBasicMaterial({color:"#ffffff",side:T.DoubleSide}));ls.rotation.x=Math.PI/2;ls.position.set(sd*.95,2.41,0);R.grp.add(ls);
-      const rail=new T.Mesh(new T.CylinderGeometry(.02,.02,D-.6,8),new T.MeshStandardMaterial({color:"#dfe3e6",metalness:.8,roughness:.2}));rail.rotation.x=Math.PI/2;rail.position.set(sd*.7,2.1,0);R.grp.add(rail);});
+      const rail=new T.Mesh(new T.CylinderGeometry(.02,.02,D-.6,8),mat("#e3e7ea"));rail.rotation.x=Math.PI/2;rail.position.set(sd*.7,2.1,0);R.grp.add(rail);});
     const pp=new T.Mesh(new T.PlaneGeometry(.9,D-1),new T.MeshLambertMaterial({color:"#e7e3da",side:T.DoubleSide}));pp.rotation.x=Math.PI/2;pp.position.set(0,2.415,0);R.grp.add(pp);
     R.mwin=mWinTex(null);R.mwinSt=null;R.mWinMats=[];
     [-1,1].forEach(sd=>{[-6.6,-2.2,2.2,6.6].forEach(z=>{const m=new T.MeshBasicMaterial({map:R.mwin});R.mWinMats.push(m);const w2=new T.Mesh(new T.PlaneGeometry(1.5,.95),m);w2.position.set(sd*(hw-.012),1.45,z);w2.rotation.y=sd>0?-Math.PI/2:Math.PI/2;R.grp.add(w2);
@@ -595,7 +666,60 @@ function open(o){addCss();
       buildFloor("train");P.x=0;P.z=1.2;P.yaw=0;mode="walk";drawHud();setWin(STATIONS[0][0]);upd();
       say(`🚇 ${G("أنتَ","أنتِ")} داخل القطار! ${G("اجلس","اجلسي")} إن ${G("شئتَ","شئتِ")} 🪑`,"You're on the train! Take a seat if you like",3500);
       bar("🚪 الأبواب تُغلق… انتبه!",false);speakAr("الأبواب تغلق");tm=setTimeout(step,2500);});}
-  function useObj(id){if(id==="ticket"&&place==="metro"){const g=curGoal();if(g&&g[1]==="ticket"){openTicket();return;}}if(id==="catalog"&&place==="barber"){const g=curGoal();if(g&&g[1]==="catalog"){openCatalog();return;}}const g=curGoal();if(g&&g[0]==="obj"&&g[1]===id){objDone[id]=1;const t=OBJ_TXT[id]||["✅",""];
+  const CLOTHES=[["👕","قميص","qamis","shirt",0,60],["👖","بنطلون","bantalun","trousers",0,90],["🥋","ثوب","thawb","thobe",0,120],["🧥","جاكيت","jakit","jacket",0,150],["🧢","قبّعة","qubbaʿa","cap",1,40],["🕶️","نظّارة شمسيّة","nazzara shamsiyya","sunglasses",1,70],["👟","حذاء رياضي","hidha' riyadi","trainers",0,180]];
+  const COLS=[["#e53935","أحمر","حمراء","ahmar","hamra'","red"],["#1e88e5","أزرق","زرقاء","azraq","zarqa'","blue"],["#43a047","أخضر","خضراء","akhdar","khadra'","green"],["#212121","أسود","سوداء","aswad","sawda'","black"],["#fafafa","أبيض","بيضاء","abyad","bayda'","white"],["#fdd835","أصفر","صفراء","asfar","safra'","yellow"]];
+  const SIZES=[["صغير","saghir","small","S"],["وسط","wasat","medium","M"],["كبير","kabir","large","L"]];
+  function openClothes(){mode="exit";let it=null,sz=null,cl=null;
+    const draw=()=>{const ready=it&&sz&&cl;const fem=it&&it[4];
+      ov.innerHTML=`<div class="p3box p3dest"><div class="p3t">👕 ${G("اختر","اختاري")}: النوع، ثمّ المقاس، ثمّ اللون<small>Choose the item, then the size, then the colour</small></div>
+        <div class="p3cuts">${CLOTHES.map((c,i)=>`<button data-it="${i}" style="${it===c?"border-color:#ad1457;background:#fce4ec":""}"><span style="font-size:30px">${c[0]}</span><b>${c[1]}</b><small>${c[2]} · ${c[3]}</small><i>${ARD(c[5])} ريالاً</i></button>`).join("")}</div>
+        <div class="p3dtabs"><b style="align-self:center">📏 المقاس:</b>${SIZES.map((z2,i)=>`<button data-sz="${i}" class="${sz===z2?"on":""}">${z2[0]} (${z2[3]})</button>`).join("")}</div>
+        <div class="p3dtabs"><b style="align-self:center">🎨 اللون:</b>${COLS.map((c,i)=>`<button data-cl="${i}" class="${cl===c?"on":""}" style="border-color:${c[0]}"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${c[0]};border:1px solid #999;vertical-align:middle"></span> ${fem?c[2]:c[1]}</button>`).join("")}</div>
+        ${ready?`<div class="p3t">✅ ${it[1]} ${fem?cl[2]:cl[1]} — مقاس ${sz[0]}<small>${it[2]} ${fem?cl[4]:cl[3]} — maqas ${sz[1]}</small></div><div class="p3btns"><button class="p3ok" id="cloOk">👍 هذا ما أريده!<small>That's the one!</small></button></div>`:""}</div>`;ov.hidden=false;
+      ov.querySelectorAll("[data-it]").forEach(b=>b.onclick=()=>{it=CLOTHES[+b.dataset.it];speakAr(it[1]);draw();});
+      ov.querySelectorAll("[data-sz]").forEach(b=>b.onclick=()=>{sz=SIZES[+b.dataset.sz];speakAr(sz[0]);draw();});
+      ov.querySelectorAll("[data-cl]").forEach(b=>b.onclick=()=>{cl=COLS[+b.dataset.cl];speakAr(it&&it[4]?cl[2]:cl[1]);draw();});
+      const ok=ov.querySelector("#cloOk");if(ok)ok.onclick=()=>{const fem2=it[4];CLO={e:it[0],ar:it[1],tr:it[2],en:it[3],p:it[5],col:fem2?cl[2]:cl[1],colTr:fem2?cl[4]:cl[3],colEn:cl[5],size:sz[0],sizeTr:sz[1],sizeEn:sz[2]};TK=TALKS(G,ctx);ov.hidden=true;mode="walk";
+        say(`👕 ${CLO.ar} ${CLO.col} مقاس ${CLO.size}. الآن ${G("اسأل","اسألي")} البائع!`,"Now ask the seller!",3500);goalDone("obj","rack");};};draw();}
+  const ADDR_EX=[{name:"جدّتي",city:"جدّة",cityTr:"jidda",cityEn:"Jeddah",hay:"حيّ الروضة",house:"١٢"},{name:"عمّي خالد",city:"الدمّام",cityTr:"al-dammam",cityEn:"Dammam",hay:"حيّ الشاطئ",house:"٧"},{name:"صديقي سعد",city:"مكّة",cityTr:"makka",cityEn:"Makkah",hay:"حيّ العزيزيّة",house:"٢٥"},{name:"خالتي نورة",city:"أبها",cityTr:"abha",cityEn:"Abha",hay:"حيّ المنهل",house:"٣"}];
+  function openForm(){mode="exit";const ex=ADDR_EX[Math.floor(Math.random()*ADDR_EX.length)];const F2=[["name","👤 اسم المستلم","ism al-mustalim"],["city","🏙️ المدينة","al-madina"],["hay","🏘️ الحيّ","al-hayy"],["house","🏠 رقم المنزل","raqm al-manzil"]];
+    ov.innerHTML=`<div class="p3box p3dest"><div class="p3t">✍️ استمارة الطرد — ${G("انسخ","انسخي")} العنوان بالعربيّة<small>Copy the address in Arabic</small></div>
+      <div class="p3addr">📦 ${G("أرسل","أرسلي")} الطرد إلى: <b>${ex.name}</b> — <b>${ex.city}</b> — <b>${ex.hay}</b> — منزل رقم <b>${ex.house}</b></div>
+      ${F2.map(f=>`<label class="p3fld">${f[1]}<small>${f[2]}</small><input data-f="${f[0]}" dir="rtl" autocomplete="off"></label>`).join("")}<div class="p3t" id="fmMsg"></div><div class="p3btns"><button class="p3ok" id="fmOk">📮 أرسل<small>Done</small></button></div></div>`;ov.hidden=false;
+    ov.querySelectorAll("input").forEach(i=>i.onkeydown=e=>e.stopPropagation());ov.querySelector("input").focus();
+    const nm=t=>normA(String(t).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/^(ال)?حي\s*/,"")).replace(/\s+/g,"");
+    ov.querySelector("#fmOk").onclick=()=>{const v={};ov.querySelectorAll("[data-f]").forEach(i=>v[i.dataset.f]=i.value.trim());let bad=[];
+      if(nm(v.name)!==nm(ex.name))bad.push("الاسم");if(nm(v.city)!==nm(ex.city))bad.push("المدينة");if(nm(v.hay)!==nm(ex.hay))bad.push("الحيّ");if(nm(v.house)!==nm(ex.house))bad.push("الرقم");
+      if(bad.length){ov.querySelector("#fmMsg").innerHTML=`✏️ ${G("راجع","راجعي")}: ${bad.join("، ")}<small>Check the spelling and try again</small>`;tone(200,.15);return;}
+      ADDR=ex;stars+=2;TK=TALKS(G,ctx);ov.hidden=true;mode="walk";speakAr("ممتاز! كتبت العنوان");say("✅ كتابة ممتازة! الآن أعطِ الطرد للموظّف 📦","Great writing! Now give the parcel to the clerk",3500);goalDone("obj","form");};}
+  const ZOO={zlion:["🦁","الأسد","al-asad",["الأسد ملك الغابة.","يعيش الأسد في أفريقيا.","يأكل الأسد اللحم، وينام كثيراً في النهار."],["ماذا يأكل الأسد؟",["اللحم","العشب","الموز"],0]],
+    zele:["🐘","الفيل","al-fil",["الفيل أكبر حيوان على اليابسة.","للفيل خرطوم طويل وأذنان كبيرتان.","يشرب الفيل الماء بخرطومه."],["بماذا يشرب الفيل الماء؟",["بخرطومه","بيديه","بذيله"],0]],
+    zgir:["🦒","الزرافة","al-zarafa",["الزرافة أطول حيوان في العالم.","للزرافة رقبة طويلة جداً.","تأكل الزرافة أوراق الأشجار العالية."],["ماذا تأكل الزرافة؟",["أوراق الأشجار","السمك","اللحم"],0]],
+    zmon:["🐒","القرد","al-qird",["القرد حيوان ذكيّ ونشيط.","يتسلّق القرد الأشجار بسرعة.","يحبّ القرد أكل الموز."],["ماذا يحبّ القرد أن يأكل؟",["الموز","الجبن","الخبز"],0]],
+    zcam:["🐪","الجمل","al-jamal",["الجمل سفينة الصحراء.","يستطيع الجمل أن يعيش أيّاماً بلا ماء.","للجمل سنام على ظهره."],["أين يعيش الجمل؟",["في الصحراء","في البحر","في الثلج"],0]]};
+  function openZoo(id){mode="exit";const z2=ZOO[id];const q=z2[4],ord=shuffle(q[1].map((t,i)=>[t,i]));
+    ov.innerHTML=`<div class="p3box p3dest"><div class="p3t"><span style="font-size:44px">${z2[0]}</span> ${z2[1]}<small>${z2[2]} — ${G("اقرأ","اقرئي")} اللوحة بصوت عالٍ</small></div>
+      <div class="p3addr" style="text-align:right;line-height:1.9">${z2[3].map(t=>`<div>• ${t}</div>`).join("")}</div><button class="p3ok" id="zH" style="margin:4px auto;display:block">🔊 اسمع</button>
+      <div class="p3t">❓ ${q[0]}</div><div class="p3btns">${ord.map(([t,i])=>`<button class="p3ok" data-za="${i}">${t}</button>`).join("")}</div></div>`;ov.hidden=false;
+    ov.querySelector("#zH").onclick=()=>speakAr(z2[3].join(" "));
+    ov.querySelectorAll("[data-za]").forEach(b=>b.onclick=()=>{if(+b.dataset.za===q[2]){tone(900,.08);ov.hidden=true;mode="walk";stars++;say(`✅ صحيح! ${G("تعلّمتَ","تعلّمتِ")} عن ${z2[1]} ${z2[0]}`,"Correct!",2500);const g=curGoal();if(g&&g[0]==="obj"&&g[1]===id)goalDone("obj",id);}
+      else{tone(200,.15);b.style.opacity=.4;b.disabled=true;speakAr("حاول مرة أخرى");}});}
+  const DWORDS=[["⭐","نجمة","najma","star"],["🌙","قمر","qamar","moon"],["🏜️","كثيب رملي","kathib ramli","sand dune"],["⛺","خيمة","khayma","tent"],["🔥","نار","nar","fire"],["🐪","جمل","jamal","camel"],["🌌","سماء","samaʾ","sky"],["🪵","حطب","hatab","firewood"]];
+  function openDesertWords(){mode="exit";let qi=0;const qs=shuffle(DWORDS.slice()).slice(0,3);
+    const learn=()=>{ov.innerHTML=`<div class="p3box p3dest"><div class="p3t">✨ كلمات البرّ — ${G("اضغط","اضغطي")} على كلّ صورة واسمع<small>Tap each picture and listen</small></div>
+      <div class="p3cuts">${DWORDS.map((w,i)=>`<button data-dw="${i}"><span style="font-size:34px">${w[0]}</span><b>${w[1]}</b><small>${w[2]} · ${w[3]}</small></button>`).join("")}</div><div class="p3btns"><button class="p3ok" id="dwGo">🎯 اختبرني!<small>Quiz me</small></button></div></div>`;ov.hidden=false;
+      ov.querySelectorAll("[data-dw]").forEach(b=>b.onclick=()=>speakAr(DWORDS[+b.dataset.dw][1]));ov.querySelector("#dwGo").onclick=quiz;};
+    const quiz=()=>{const w=qs[qi],opts=shuffle([w].concat(shuffle(DWORDS.filter(x=>x!==w)).slice(0,2)));
+      ov.innerHTML=`<div class="p3box"><div class="p3t">❓ ما اسم هذه الصورة؟ (${ARD(qi+1)}/٣)</div><div style="font-size:70px;text-align:center">${w[0]}</div><div class="p3btns">${opts.map(o=>`<button class="p3ok" data-dq="${DWORDS.indexOf(o)}">${o[1]}</button>`).join("")}</div></div>`;
+      ov.querySelectorAll("[data-dq]").forEach(b=>b.onclick=()=>{if(DWORDS[+b.dataset.dq]===w){tone(900,.08);speakAr(w[1]);qi++;if(qi>=3){ov.hidden=true;mode="walk";stars+=2;say("🌟 ممتاز! تعلّمتَ كلمات البرّ","Great — you learnt the desert words!",3000);goalDone("obj","stars");}else setTimeout(quiz,500);}else{tone(200,.15);b.disabled=true;b.style.opacity=.4;}});};
+    learn();}
+  function useObj(id){if(id==="rack"&&place==="mall"){const g=curGoal();if(g&&g[1]==="rack"){openClothes();return;}}
+    if(id==="form"&&place==="post"){const g=curGoal();if(g&&g[1]==="form"){openForm();return;}}
+    if(ZOO[id]&&place==="zoo"){openZoo(id);return;}
+    if(id==="stars"&&place==="desert"){const g=curGoal();if(g&&g[1]==="stars"){openDesertWords();return;}}
+    if(id==="tent"&&place==="desert"){const g=curGoal();if(g&&g[1]==="tent"&&R.tentM){R.tentM.visible=true;if(R.tentPile)R.tentPile.visible=false;}}
+    if(id==="fire"&&place==="desert"){const g=curGoal();if(g&&g[1]==="fire"&&R.fireM){R.fireM.forEach(m=>m.visible=true);}}
+    if(id==="fitroom"&&place==="mall"){const g=curGoal();if(g&&g[1]==="fitroom"&&CLO)bag.push({e:CLO.e,ar:CLO.ar+" "+CLO.col,q:1});}if(id==="ticket"&&place==="metro"){const g=curGoal();if(g&&g[1]==="ticket"){openTicket();return;}}if(id==="catalog"&&place==="barber"){const g=curGoal();if(g&&g[1]==="catalog"){openCatalog();return;}}const g=curGoal();if(g&&g[0]==="obj"&&g[1]===id){objDone[id]=1;const t=OBJ_TXT[id]||["✅",""];
       if(id==="table"&&order.dish){const ob=R.objs.find(x=>x.id==="table");if(ob){const f=sprite(emoTex(order.dish[0]),.6,.6);f.position.set(ob.x+.2,.95,ob.z-.6);R.grp.add(f);const dk=sprite(emoTex((order.drink||DRINKS[0])[0]),.4,.4);dk.position.set(ob.x-.4,.95,ob.z-.6);R.grp.add(dk);}}
       say(t[0],t[1],4200);goalDone("obj",id);if(id==="pilot")setTimeout(startFlight,900);if(id==="chair"&&place==="barber")setTimeout(haircutDone,1200);return;}
     if(objDone[id]){say("✓ "+(OBJ_TXT[id]||[""])[0],"",2500);return;}const need=g?g[2]:"";say(`أوّلاً: ${need}`,"Do the current task first",3000);}
@@ -711,7 +835,7 @@ function open(o){addCss();
   let last=performance.now(),bob=0;
   function loop(now){if(done)return;if(!el.isConnected){cleanup();return;}const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);
     const cw=cv.clientWidth|0,ch=cv.clientHeight|0,pr=R.ren.getPixelRatio();if(cw&&ch&&(cv.width!==Math.round(cw*pr)||cv.height!==Math.round(ch*pr))){R.ren.setSize(cw,ch,false);R.cam.aspect=cw/ch;R.cam.updateProjectionMatrix();}
-    if(mode==="walk"&&(keys.f||keys.b))bob+=dt*9;if(mode==="fly")flyUpdate(dt,now);if(R.mwin&&MT.moving){R.mwin.offset.x+=dt*.35;}if(R.curF&&R.curF.train&&MT.moving){R.cam.position.x+=Math.sin(now/90)*.002;}if(WS&&(mode==="fly"||!(Math.floor(now/250)%4)))drawWS(now);
+    if(mode==="walk"&&(keys.f||keys.b))bob+=dt*9;if(mode==="fly")flyUpdate(dt,now);if(R.wheelM)R.wheelM.rotation.z+=dt*.15;if(R.fireM&&R.fireM[0].visible){const k2=1+Math.sin(now/90)*.15;R.fireM[0].scale.set(k2,1+Math.sin(now/70)*.2,k2);if(R.fireL)R.fireL.intensity=2.5+Math.sin(now/60)*.6;}if(R.mwin&&MT.moving){R.mwin.offset.x+=dt*.35;}if(R.curF&&R.curF.train&&MT.moving){R.cam.position.x+=Math.sin(now/90)*.002;}if(WS&&(mode==="fly"||!(Math.floor(now/250)%4)))drawWS(now);
     const shk=mode==="fly"&&FL?Math.sin(now/28)*.006*(FL.alt<.05?FL.spd:.3):0;
     R.cam.position.set(P.x,(mode==="sit"?1.12:mode==="fly"?1.25:1.6)+Math.sin(bob)*.03+shk,P.z);R.cam.rotation.y=P.yaw;R.cam.rotation.x=mode==="fly"?.02:-.05;R.cam.rotation.z=mode==="fly"&&FL?FL.bank*.12:0;
     R.npcs.forEach((nn,i)=>{const dx=P.x-nn.x,dz=P.z-nn.z,d=Math.hypot(dx,dz);if(d<7){const want=Math.atan2(-dx,-dz);let df=want-nn.s.rotation.y;while(df>Math.PI)df-=2*Math.PI;while(df<-Math.PI)df+=2*Math.PI;nn.s.rotation.y+=df*Math.min(1,dt*4);}
