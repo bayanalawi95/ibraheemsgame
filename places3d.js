@@ -162,6 +162,9 @@ function PLACES(){return {
       props:[["box",3,-7,13,1.6,2.6,"#fafafa"],["box",3,-6.15,13,.06,.35,"#7b1fa2",1],["box",3,-6.1,1.6,.1,2.1,"#455a64"],["obj","train","🚇",3,-5.5,.9,"باب القطار"],
         ["box",3,-4.9,14,.25,.03,"#ffd600"],["sign","🚇 القطار إلى المطار",3,-7.85,0,3.3,"#6a1b9a"],["chairs",1,4.5,5,Math.PI]],
       npcs:[{id:"w3",e:"👦",name:"ولد مع أبيه",x:-2,z:3}]}],
+    train:{name:"🚇 داخل قطار مترو الرياض",train:1,w:3.4,d:18,floor:"#efe4cf",wall:"#f4f1ea",noExit:1,rooms:[],
+      props:[["dec","mseat2",-1.18,-6.6,0],["dec","mseat2",1.18,-6.6,0],["dec","mseat2",-1.18,-2.2,0],["dec","mseat2",1.18,-2.2,0],["dec","mseat2",-1.18,2.2,Math.PI],["dec","mseat2",1.18,2.2,Math.PI],["dec","mseat2",-1.18,6.6,Math.PI],["dec","mseat2",1.18,6.6,Math.PI],["dec","ypole",0,-4.4,0],["dec","ypole",0,4.4,0],["dec","pole",.55,0,0],["dec","pole",-.55,0,0],["dec","pole",.55,-8,0],["dec","pole",-.55,8,0]],
+      npcs:[{id:"w1",e:"🧔",name:"راكب",x:1.42,z:6.6,sit:1},{id:"w2",e:"👦",name:"ولد",x:.94,z:6.6,sit:1},{id:"w3",e:"🧕",name:"راكبة",x:-1.42,z:-6.6,sit:1}]},
     goals:[["npc","mstaff","اسأل موظّف المحطّة كيف تركب المترو 🗺️"],["obj","ticket","اشترِ تذكرة من الآلة 🎫"],["obj","train","اركب المصعد 🛗 إلى الرصيف وادخل القطار 🚇"]]},
   park:{name:"🌳 الحديقة",floors:[
     {name:"الحديقة",w:40,d:30,out:1,floor:"#8bc34a",rooms:[],
@@ -331,7 +334,7 @@ function open(o){addCss();
       else if(P0.final){say("🎉 مبروك! وصلتَ إلى شقّتك الجديدة!","Congratulations — you're home!",7000);try{window.confetti&&confetti(100);}catch(e){}setTimeout(()=>speakAr("مبروك! وصلت إلى شقّتك الجديدة"),600);}
       else{say("✅ أحسنت! أنهيتَ كلّ شيء هنا. اخرج من الباب 🚪 إلى سيّارتك","All done! Leave through the door to your car",5000);try{window.confetti&&confetti(40);}catch(e){}}}else say(`🎯 ${goals[goalI][2]}`,"Next task",4000);}}
   function drawHud(){const g=curGoal();hud.innerHTML=g?`🎯 ${g[2]}${g[0]==="buy"?` (${ARD(bag.reduce((a,x)=>a+x.q,0))}/${ARD(g[1])})`:""}<small>${P0.name} · ${ARD(goalI)}/${ARD(goals.length)} ⭐</small>`:`✅ أحسنت! اخرج من الباب 🚪<small>${P0.name} — all done</small>`;
-    const F=P0.floors[fi];flEl.innerHTML=P0.floors.length>1?`🛗 الطابق ${FLN[fi]}<small>${F.name}</small>`:`${F.name}`;
+    const F=R.curF||P0.floors[fi];flEl.innerHTML=F.train?`${F.name}`:P0.floors.length>1?`🛗 الطابق ${FLN[fi]}<small>${F.name}</small>`:`${F.name}`;
     if(place==="souq"){bagEl.hidden=false;bagEl.textContent=`🧺 ${bag.map(x=>x.e+(x.q>1?"×"+x.q:"")).join(" ")||"فارغة"}`;}}
   /* controls */
   const KD=e=>{const t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"))return;const c=e.code;let u=true;
@@ -367,7 +370,7 @@ function open(o){addCss();
   /* a wall side with an optional door gap in the middle */
   function side(ax,c,a,b,gap,F){if(!gap){ax==="x"?wallSeg(a,c,b,c,F):wallSeg(c,a,c,b,F);return;}const m=(a+b)/2,g=gap/2;
     if(ax==="x"){wallSeg(a,c,m-g,c,F);wallSeg(m+g,c,b,c,F);box(gap,.5,.18,F.wallM,m,2.95,c);}else{wallSeg(c,a,c,m-g,F);wallSeg(c,m+g,c,b,F);box(.18,.5,gap,F.wallM,c,2.95,m);}}
-  function buildFloor(n,first){fi=n;const F=Object.assign({},P0.floors[n]);if(R.grp){R.scene.remove(R.grp);}R.grp=new T.Group();R.scene.add(R.grp);R.solids=[];R.clicks=[];R.npcs=[];R.objs=[];R.seats=[];R.lift=null;
+  function buildFloor(n,first){const SRC=n==="train"?P0.train:P0.floors[n];if(n!=="train")fi=n;const F=Object.assign({},SRC);R.curF=SRC;R.mwin=null;if(R.grp){R.scene.remove(R.grp);}R.grp=new T.Group();R.scene.add(R.grp);R.solids=[];R.clicks=[];R.npcs=[];R.objs=[];R.seats=[];R.lift=null;
     const W=F.w,D=F.d;F.wallM=mat(F.wall||"#eeeeee");
     R.scene.background=new T.Color(F.out?"#90caf9":"#263238");R.scene.fog=F.out?new T.Fog("#90caf9",30,90):null;
     flat(W+(F.out?60:0),D+(F.out?60:0),F.floor,0,0,0);
@@ -388,6 +391,7 @@ function open(o){addCss();
       else if(r.label){const ry=r.door==="s"?0:r.door==="n"?Math.PI:r.door==="e"?Math.PI/2:-Math.PI/2,ox=r.door==="e"?x2+.12:r.door==="w"?x1-.12:r.x,oz=r.door==="s"?z2+.12:r.door==="n"?z1-.12:r.z;sign(r.label,ox,oz,ry,3.0,"#00695c");}});
     (F.props||[]).forEach(p=>prop(p,F));
     if(F.plane)planeExtras(F);
+    if(F.train)trainExtras(F);
     (F.npcs||[]).forEach(nn=>{const s=human(nn.e);s.position.set(nn.x,nn.sit?-.42:0,nn.z);if(nn.sit)R.seats=R.seats.filter(st=>Math.hypot(st.x-nn.x,st.z-nn.z)>.3);s.rotation.y=Math.atan2(-(P.x-nn.x),-(P.z-nn.z));R.grp.add(s);
       const hb=new T.Mesh(new T.BoxGeometry(.7,1.9,.7),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hb.position.set(nn.x,.95,nn.z);hb.userData={npc:nn.id};R.grp.add(hb);R.clicks.push(hb);
       const lb=sprite(textTex(nn.name,"#263238cc"),1.9,.3);lb.position.set(nn.x,2.05,nn.z);R.grp.add(lb);R.npcs.push(Object.assign({s,lb},nn));R.solids.push({x1:nn.x-.35,x2:nn.x+.35,z1:nn.z-.35,z2:nn.z+.35});});
@@ -468,6 +472,7 @@ function open(o){addCss();
     if(kind==="marble"){x.fillStyle="#f5f1ea";x.fillRect(0,0,w,h);x.strokeStyle="#d8cfc0";x.lineWidth=2;for(let i=0;i<=4;i++){x.beginPath();x.moveTo(i*64,0);x.lineTo(i*64,h);x.moveTo(0,i*64);x.lineTo(w,i*64);x.stroke();}x.strokeStyle="rgba(150,140,125,.35)";x.lineWidth=1.5;for(let i=0;i<14;i++){x.beginPath();let a=Math.random()*w,b=Math.random()*h;x.moveTo(a,b);for(let j=0;j<4;j++){a+=Math.random()*60-30;b+=Math.random()*60-30;x.lineTo(a,b);}x.stroke();}}
     else if(kind==="rug"){x.fillStyle="#8e1b1b";x.fillRect(0,0,w,h);x.strokeStyle="#d4af37";x.lineWidth=10;x.strokeRect(14,14,w-28,h-28);x.lineWidth=3;x.strokeRect(34,34,w-68,h-68);x.fillStyle="#d4af37";x.beginPath();x.moveTo(w/2,60);x.lineTo(w-60,h/2);x.lineTo(w/2,h-60);x.lineTo(60,h/2);x.closePath();x.globalAlpha=.5;x.fill();}
     else if(kind==="runner"){x.fillStyle="#5d1a2b";x.fillRect(0,0,w,h);x.fillStyle="#c9a227";x.fillRect(0,18,w,8);x.fillRect(0,h-26,w,8);for(let i=0;i<8;i++){x.beginPath();x.arc(i*32+16,h/2,9,0,7);x.fill();}}
+    else if(kind==="mseat"){x.fillStyle="#a7a9ab";x.fillRect(0,0,w,h);x.fillStyle="#e6e6e6";for(let i=0;i<16;i++)for(let j=0;j<16;j++)if((i*7+j*3)%5<3){x.beginPath();x.moveTo(i*16+8,j*16+3);x.lineTo(i*16+13,j*16+12);x.lineTo(i*16+3,j*16+12);x.closePath();x.fill();}}
     else if(kind==="wood"){x.fillStyle="#6d4c41";x.fillRect(0,0,w,h);x.strokeStyle="rgba(0,0,0,.18)";for(let i=0;i<30;i++){x.beginPath();x.moveTo(0,i*9);x.bezierCurveTo(w/3,i*9+6,w*2/3,i*9-6,w,i*9);x.stroke();}}}));}
   function dec(type,x,z,ry,a){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry||0;R.grp.add(g);
     const B=(w,h,d,c,px,py,pz)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),typeof c==="string"?mat(c):c);m.position.set(px,py,pz);g.add(m);return m;};
@@ -492,9 +497,44 @@ function open(o){addCss();
     else if(type==="cart"){B(.9,.06,.5,gold,0,.12,0);C(.025,.025,1.4,gold,-.42,.8,0,6);C(.025,.025,1.4,gold,.42,.8,0,6);const tb=new T.Mesh(new T.TorusGeometry(.42,.025,6,16,Math.PI),gold);tb.position.y=1.5;g.add(tb);B(.6,.42,.3,"#1565c0",-.1,.38,0);B(.45,.32,.25,"#c62828",.15,.75,0);B(.35,.25,.2,"#2e7d32",-.05,1.03,0);solid(.9,.5);}
     else if(type==="counter"){const w=a||4;B(w,1.05,.7,new T.MeshLambertMaterial({map:patTex("wood")}),0,.53,0);B(w+.1,.06,.8,"#f5f1ea",0,1.08,0);B(w*.8,.06,.02,gold,0,.8,-.36);solid(w,.7);}
     else if(type==="sconce"){B(.12,.2,.06,gold,0,1.9,0);C(.06,.1,.14,glow("#fff3e0"),0,2.05,.06);}
+    else if(type==="mseat2"){const pat=new T.MeshLambertMaterial({map:patTex("mseat")}),blue=mat("#1e9be0"),wh=mat("#f2f2f2"),chr=new T.MeshStandardMaterial({color:"#dfe3e6",metalness:.8,roughness:.25});
+      [-.25,.25].forEach(dx=>{B(.46,.06,.46,pat,dx,.46,0);B(.5,.04,.5,wh,dx,.42,0);B(.46,.62,.07,pat,dx,.8,.22);B(.46,.16,.09,blue,dx,1.17,.22);B(.5,.05,.12,wh,dx,1.26,.22);});
+      B(.04,.06,.4,chr,-.52,.66,0);B(.04,.06,.4,chr,.52,.66,0);B(.04,.24,.04,chr,-.52,.54,-.18);B(.04,.24,.04,chr,.52,.54,-.18);B(.95,.32,.06,"#e9e2d4",0,.24,.12);
+      B(.02,1,.62,new T.MeshStandardMaterial({color:"#ffffff",transparent:true,opacity:.35}),(x>0?-1:1)*.5,1,-.1);solid(1,.55);
+      [-.25,.25].forEach(dx=>{const c2=Math.cos(ry||0);R.seats.push({x:x+dx*c2,z:z,yaw:(ry||0)});});}
+    else if(type==="pole"){const chr=new T.MeshStandardMaterial({color:"#dfe3e6",metalness:.8,roughness:.2});C(.025,.025,2.4,chr,0,1.2,0,10);}
+    else if(type==="ypole"){const chr=new T.MeshStandardMaterial({color:"#dfe3e6",metalness:.85,roughness:.2});C(.03,.03,1.55,chr,0,.78,0,10);
+      [0,2.1,4.2].forEach(an=>{const a2=new T.Vector3(0,1.55,0),b2=new T.Vector3(Math.cos(an)*.55,2.36,Math.sin(an)*.55),d=b2.clone().sub(a2);const m2=new T.Mesh(new T.CylinderGeometry(.022,.022,d.length(),8),chr);m2.position.copy(a2.clone().add(b2).multiplyScalar(.5));m2.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());g.add(m2);});
+      B(.95,.24,.12,"#141414",0,2.12,0);const dm=new T.MeshBasicMaterial({map:R.mDispTex||(R.mDispTex=mDisp())});const p1=new T.Mesh(new T.PlaneGeometry(.88,.18),dm);p1.position.set(0,2.12,.065);g.add(p1);const p2=p1.clone();p2.position.z=-.065;p2.rotation.y=Math.PI;g.add(p2);}
     else if(type==="bellc"){B(.5,1.1,.5,"#f5f1ea",0,.55,0);const bl=new T.Mesh(new T.SphereGeometry(.08,12,8,0,Math.PI*2,0,Math.PI/2),gold);bl.position.y=1.1;g.add(bl);}
     return g;}
   const isNightW=()=>{const h=new Date(Date.now()+3*3600e3).getUTCHours();return h<6||h>=18;};
+  /* 🚇 metro car: displays, windows and doors */
+  let MT={dest:"",next:"",at:0,want:0,moving:false};
+  function mDisp(){const c=document.createElement("canvas");c.width=512;c.height=104;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.userData={c};drawMDisp(t);return t;}
+  function drawMDisp(t){t=t||R.mDispTex;if(!t)return;const x=t.userData.c.getContext("2d");x.fillStyle="#0b0b0b";x.fillRect(0,0,512,104);x.fillStyle="#f5f5f5";x.font='700 46px "Noto Sans Arabic",Tahoma';x.textAlign="center";x.textBaseline="middle";
+    x.direction="rtl";x.fillText(MT.next?MT.next:(MT.dest?"الوجهة: "+MT.dest:"مترو الرياض"),256,54);t.needsUpdate=true;}
+  function mMap(){const c=document.createElement("canvas");c.width=1024;c.height=160;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.userData={c};drawMMap(t);return t;}
+  function drawMMap(t){t=t||R.mMapTex;if(!t)return;const x=t.userData.c.getContext("2d"),N=STATIONS.length;x.fillStyle="#101820";x.fillRect(0,0,1024,160);x.strokeStyle="#29b6f6";x.lineWidth=8;x.beginPath();x.moveTo(60,60);x.lineTo(964,60);x.stroke();
+    STATIONS.forEach((st,i)=>{const px=964-i*(904/(N-1));x.fillStyle=i===MT.at?"#ff5252":i===MT.want?"#ffd600":"#ffffff";x.beginPath();x.arc(px,60,i===MT.at?16:11,0,7);x.fill();x.fillStyle=i===MT.want?"#ffd600":"#cfd8dc";x.font='600 20px "Noto Sans Arabic",Tahoma';x.textAlign="center";x.fillText(st[0].length>12?st[0].slice(0,12)+"…":st[0],px,110);});t.needsUpdate=true;}
+  function mWinTex(station){const c=document.createElement("canvas");c.width=1024;c.height=256;const x=c.getContext("2d");
+    if(station){x.fillStyle="#d7d2c8";x.fillRect(0,0,1024,256);x.fillStyle="#bfb8aa";for(let i=0;i<1024;i+=128)x.fillRect(i,0,6,256);x.fillStyle="#7b1fa2";x.fillRect(220,40,584,90);x.fillStyle="#fff";x.font='800 54px "Noto Sans Arabic",Tahoma';x.textAlign="center";x.textBaseline="middle";x.fillText(station,512,86);x.fillStyle="#9e9e9e";x.fillRect(0,200,1024,56);}
+    else{const n=isNightW();const g2=x.createLinearGradient(0,0,0,256);g2.addColorStop(0,n?"#06101f":"#7cc4ef");g2.addColorStop(1,n?"#1a2a44":"#e8f4fb");x.fillStyle=g2;x.fillRect(0,0,1024,256);
+      for(let i=0;i<26;i++){const bw=24+((i*37)%50),bh=40+((i*53)%150),bx=i*40;x.fillStyle=n?"#22324d":"#b0a68f";x.fillRect(bx,256-bh-30,bw,bh);if(n){x.fillStyle="#ffd54f";for(let k=0;k<6;k++)x.fillRect(bx+4+(k%2)*10,256-bh-24+k*12,4,5);}}
+      x.fillStyle=n?"#3a4a66":"#8d99a6";x.beginPath();x.moveTo(640,226);x.lineTo(660,40);x.lineTo(680,226);x.fill();x.fillStyle=n?"#22324d":"#a39b86";x.fillRect(0,226,1024,30);}
+    const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;return t;}
+  function trainExtras(F){const W=F.w,D=F.d,hw=W/2-.1;
+    const cl=new T.Mesh(new T.PlaneGeometry(W,D),new T.MeshLambertMaterial({color:"#f7f5ef",side:T.DoubleSide}));cl.rotation.x=Math.PI/2;cl.position.set(0,2.42,0);R.grp.add(cl);
+    [-1,1].forEach(sd=>{const ls=new T.Mesh(new T.PlaneGeometry(.22,D-.4),new T.MeshBasicMaterial({color:"#ffffff",side:T.DoubleSide}));ls.rotation.x=Math.PI/2;ls.position.set(sd*.95,2.41,0);R.grp.add(ls);
+      const rail=new T.Mesh(new T.CylinderGeometry(.02,.02,D-.6,8),new T.MeshStandardMaterial({color:"#dfe3e6",metalness:.8,roughness:.2}));rail.rotation.x=Math.PI/2;rail.position.set(sd*.7,2.1,0);R.grp.add(rail);});
+    const pp=new T.Mesh(new T.PlaneGeometry(.9,D-1),new T.MeshLambertMaterial({color:"#e7e3da",side:T.DoubleSide}));pp.rotation.x=Math.PI/2;pp.position.set(0,2.415,0);R.grp.add(pp);
+    R.mwin=mWinTex(null);R.mwinSt=null;R.mWinMats=[];
+    [-1,1].forEach(sd=>{[-6.6,-2.2,2.2,6.6].forEach(z=>{const m=new T.MeshBasicMaterial({map:R.mwin});R.mWinMats.push(m);const w2=new T.Mesh(new T.PlaneGeometry(1.5,.95),m);w2.position.set(sd*(hw-.012),1.45,z);w2.rotation.y=sd>0?-Math.PI/2:Math.PI/2;R.grp.add(w2);
+        box(.02,.06,1.6,"#1c1c1c",sd*(hw-.02),1.95,z);box(.02,.06,1.6,"#1c1c1c",sd*(hw-.02),.95,z);});
+      [-4.4,4.4].forEach(z=>{box(.06,2.1,1.5,"#efebe2",sd*(hw-.02),1.05,z);[-.36,.36].forEach(dz=>{box(.02,1,.42,"#2b3036",sd*(hw-.06),1.45,z+dz);box(.04,1.1,.035,"#5d4037",sd*(hw-.08),1.05,z+dz*.12);});box(.02,.02,1.4,"#ffd600",sd*(hw-.1),.012,z);
+        box(.05,.24,.16,"#d32f2f",sd*(hw-.03),1.5,z+1);box(.05,.18,.16,"#d32f2f",sd*(hw-.03),1.2,z+1);
+        const mm=new T.Mesh(new T.PlaneGeometry(1.2,.19),new T.MeshBasicMaterial({map:R.mMapTex||(R.mMapTex=mMap())}));mm.position.set(sd*(hw-.065),2.23,z);mm.rotation.y=sd>0?-Math.PI/2:Math.PI/2;R.grp.add(mm);box(.06,.24,1.28,"#151515",sd*(hw-.03),2.23,z);});});
+    [-1,1].forEach(e=>{box(W,2.4,.1,"#eef0f1",0,1.2,e*(D/2-.06));const ww=new T.Mesh(new T.PlaneGeometry(.8,1.3),new T.MeshBasicMaterial({color:"#cfd8dc"}));ww.position.set(0,1.3,e*(D/2-.12));ww.rotation.y=e>0?Math.PI:0;R.grp.add(ww);});}
   function bed3d(x,z,ry){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry||0;const B=(w,h,d,c,px,py,pz)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(c));m.position.set(px,py,pz);g.add(m);};
     B(.95,.45,2,"#b0bec5",0,.25,0);B(.9,.15,1.9,"#ffffff",0,.55,0);B(.6,.12,.35,"#e3f2fd",0,.66,-.75);B(.88,.06,1.1,"#90caf9",0,.63,.35);B(.95,.7,.06,"#90a4ae",0,.6,-1);R.grp.add(g);R.solids.push({x1:x-.6,x2:x+.6,z1:z-1.05,z2:z+1.05});}
 
@@ -536,21 +576,25 @@ function open(o){addCss();
   function openTicket(){mode="exit";const T2=[["🎫 تذكرة ساعتين","tadhkirat saʿatayn","2-hour ticket",4],["🎟️ تذكرة يوم كامل","tadhkirat yawm kamil","1-day ticket",10],["💳 تذكرة أسبوع","tadhkirat usbuʿ","1-week ticket",40]];
     ov.innerHTML=`<div class="p3box"><div class="p3t">🎫 آلة التذاكر — ${G("اقرأ واختر","اقرئي واختاري")} تذكرة<small>Read and choose a ticket</small></div><div class="p3btns" style="flex-direction:column">${T2.map((t,i)=>`<button class="p3ok" data-tk="${i}">${t[0]} — ${ARD(t[3])} ريالات<small>${t[1]} · ${t[2]}</small></button>`).join("")}</div></div>`;ov.hidden=false;
     ov.querySelectorAll("[data-tk]").forEach(b=>b.onclick=()=>{const t=T2[+b.dataset.tk];tone(900,.06);speakAr(t[0].replace(/^\S+ /,""));ov.hidden=true;mode="walk";say(`✅ ${G("اشتريتَ","اشتريتِ")} ${t[0]}. الآن ${G("اركب","اركبي")} المصعد إلى الرصيف 🛗`,"Ticket bought — take the lift to the platform",3500);goalDone("obj","ticket");});}
-  function metroRide(){mode="exit";let want=null,at=0,dir=1,tm=null;const N2=STATIONS.length;
-    const line=()=>`<div class="p3mline">${STATIONS.map((st,i)=>`<div class="p3ms ${i===at?"at":""} ${i===want?"want":""}"><i></i><span>${st[0]}</span></div>`).join("")}</div>`;
-    const pick=()=>{ov.innerHTML=`<div class="p3box p3dest"><div class="p3t">🚇 إلى أين ${G("تريد","تريدين")} أن ${G("تذهب","تذهبي")}؟ ${G("اقرأ","اقرئي")} أسماء المحطّات!<small>Where do you want to go? Read the station names</small></div>
-        <div class="p3cuts">${STATIONS.slice(1).map((st,i)=>`<button data-st="${i+1}"><b>${st[0]}</b><small>${st[1]}</small></button>`).join("")}</div></div>`;ov.hidden=false;
-      ov.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{want=+b.dataset.st;speakAr("إلى "+STATIONS[want][0]);ride();});};
-    const draw=(msg,canExit)=>{ov.innerHTML=`<div class="p3box p3dest"><div class="p3t">🚇 ${G("محطّتك","محطّتك")}: <b style="color:#6a1b9a">${STATIONS[want][0]}</b><small>Your stop: ${STATIONS[want][1]} — get off at the right station!</small></div>${line()}
-      <div class="p3t" style="min-height:44px">${msg}</div><div class="p3btns"><button class="p3ok" id="mtOut" ${canExit?"":"disabled style='opacity:.4'"}>🚪 انزل هنا<small>Get off here</small></button></div></div>`;ov.hidden=false;
-      const b=ov.querySelector("#mtOut");if(b&&canExit)b.onclick=()=>{clearTimeout(tm);if(at===want){stars+=2;spoken++;try{window.confetti&&confetti(60);}catch(e){}speakAr("أحسنت! وصلت إلى محطة "+STATIONS[at][0]);
-        ov.innerHTML=`<div class="p3box"><div class="p3t">🎉 أحسنت! ${G("نزلتَ","نزلتِ")} في المحطّة الصحيحة: ${STATIONS[at][0]}</div><div class="p3btns"><button class="p3ok" id="mtEnd">✅ إنهاء الرحلة<small>Finish</small></button></div></div>`;ov.querySelector("#mtEnd").onclick=()=>finish();}
-        else{speakAr("هذه ليست محطتك! محطتك "+STATIONS[want][0]);draw(`❌ هذه «${STATIONS[at][0]}». ${G("محطّتك","محطّتك")} «${STATIONS[want][0]}»!`,false);tm=setTimeout(step,2500);}};};
-    const step=()=>{if(done)return;let nx=at+dir;if(nx>=N2||nx<0){dir=-dir;nx=at+dir;}draw(`🚇 المحطّة القادمة: <b>${STATIONS[nx][0]}</b><small>Next station: ${STATIONS[nx][1]}</small>`,false);speakAr("المحطة القادمة: "+STATIONS[nx][0]);tone(500,.08);
-      tm=setTimeout(()=>{at=nx;tone(800,.06);setTimeout(()=>tone(650,.08),150);draw(`🔔 وصلنا إلى محطّة <b>${STATIONS[at][0]}</b><small>We've arrived at ${STATIONS[at][1]}</small>`,true);speakAr("وصلنا إلى محطة "+STATIONS[at][0]);
-        tm=setTimeout(()=>{if(at===want){speakAr("فاتتك المحطة!");say("😮 فاتتك محطّتك! سيعود القطار…","You missed your stop! The train will come back…",3000);}step();},7000);},3800);};
-    const ride=()=>{at=0;draw("🚪 الأبواب تُغلق… انتبه!","",false);speakAr("الأبواب تغلق");tm=setTimeout(step,2000);};
-    pick();}
+  function metroRide(){mode="exit";let tm=null;const N2=STATIONS.length;let dir=1;
+    const setWin=st=>{if(!R.mWinMats)return;const t=st?mWinTex(st):R.mwin;R.mWinMats.forEach(m=>{m.map=t;m.needsUpdate=true;});};
+    const bar=(msg,canExit)=>{let b=el.querySelector("#mtBar");if(!b){b=document.createElement("div");b.id="mtBar";b.className="p3lbar p3fly";el.querySelector(".p3w").appendChild(b);}
+      b.innerHTML=`<span>${msg}</span><button id="mtOut" ${canExit?"":"disabled style='opacity:.4'"}>🚪 انزل هنا</button>`;const o2=b.querySelector("#mtOut");if(o2&&canExit)o2.onclick=getOff;};
+    const upd=()=>{drawMDisp();drawMMap();};
+    const getOff=()=>{clearTimeout(tm);const at=MT.at;if(at===MT.want){stars+=2;spoken++;MT.moving=false;try{window.confetti&&confetti(60);}catch(e){}speakAr("أحسنت! وصلت إلى محطة "+STATIONS[at][0]);const b=el.querySelector("#mtBar");if(b)b.remove();
+        ov.innerHTML=`<div class="p3box"><div class="p3t">🎉 أحسنت! ${G("نزلتَ","نزلتِ")} في المحطّة الصحيحة: ${STATIONS[at][0]}</div><div class="p3btns"><button class="p3ok" id="mtEnd">✅ إنهاء الرحلة<small>Finish</small></button></div></div>`;ov.hidden=false;ov.querySelector("#mtEnd").onclick=()=>finish();}
+      else{speakAr("هذه ليست محطتك! محطتك "+STATIONS[MT.want][0]);bar(`❌ هذه «${STATIONS[at][0]}». ${G("محطّتك","محطّتك")} «${STATIONS[MT.want][0]}»!`,false);tm=setTimeout(step,2500);}};
+    const step=()=>{if(done)return;let nx=MT.at+dir;if(nx>=N2||nx<0){dir=-dir;nx=MT.at+dir;}MT.moving=true;setWin(null);MT.next="المحطّة القادمة: "+STATIONS[nx][0];upd();
+      bar(`🚇 المحطّة القادمة: <b>${STATIONS[nx][0]}</b><small>Next station: ${STATIONS[nx][1]} · ${G("محطّتك","محطّتك")}: ${STATIONS[MT.want][0]}</small>`,false);speakAr("المحطة القادمة: "+STATIONS[nx][0]);tone(500,.08);
+      tm=setTimeout(()=>{MT.at=nx;MT.moving=false;setWin(STATIONS[nx][0]);MT.next="";upd();tone(800,.06);setTimeout(()=>tone(650,.08),150);
+        bar(`🔔 وصلنا إلى محطّة <b>${STATIONS[MT.at][0]}</b><small>We've arrived at ${STATIONS[MT.at][1]}</small>`,true);speakAr("وصلنا إلى محطة "+STATIONS[MT.at][0]);
+        tm=setTimeout(()=>{if(MT.at===MT.want){speakAr("فاتتك المحطة!");say("😮 فاتتك محطّتك! سيعود القطار…","You missed your stop! The train will come back…",3000);}step();},7000);},4500);};
+    ov.innerHTML=`<div class="p3box p3dest"><div class="p3t">🚇 إلى أين ${G("تريد","تريدين")} أن ${G("تذهب","تذهبي")}؟ ${G("اقرأ","اقرئي")} أسماء المحطّات!<small>Where do you want to go? Read the station names</small></div>
+      <div class="p3cuts">${STATIONS.slice(1).map((st,i)=>`<button data-st="${i+1}"><b>${st[0]}</b><small>${st[1]}</small></button>`).join("")}</div></div>`;ov.hidden=false;
+    ov.querySelectorAll("[data-st]").forEach(bt=>bt.onclick=()=>{MT={dest:"",next:"",at:0,want:+bt.dataset.st,moving:false};MT.dest=STATIONS[MT.want][0];speakAr("إلى "+MT.dest);ov.hidden=true;
+      buildFloor("train");P.x=0;P.z=1.2;P.yaw=0;mode="walk";drawHud();setWin(STATIONS[0][0]);upd();
+      say(`🚇 ${G("أنتَ","أنتِ")} داخل القطار! ${G("اجلس","اجلسي")} إن ${G("شئتَ","شئتِ")} 🪑`,"You're on the train! Take a seat if you like",3500);
+      bar("🚪 الأبواب تُغلق… انتبه!",false);speakAr("الأبواب تغلق");tm=setTimeout(step,2500);});}
   function useObj(id){if(id==="ticket"&&place==="metro"){const g=curGoal();if(g&&g[1]==="ticket"){openTicket();return;}}if(id==="catalog"&&place==="barber"){const g=curGoal();if(g&&g[1]==="catalog"){openCatalog();return;}}const g=curGoal();if(g&&g[0]==="obj"&&g[1]===id){objDone[id]=1;const t=OBJ_TXT[id]||["✅",""];
       if(id==="table"&&order.dish){const ob=R.objs.find(x=>x.id==="table");if(ob){const f=sprite(emoTex(order.dish[0]),.6,.6);f.position.set(ob.x+.2,.95,ob.z-.6);R.grp.add(f);const dk=sprite(emoTex((order.drink||DRINKS[0])[0]),.4,.4);dk.position.set(ob.x-.4,.95,ob.z-.6);R.grp.add(dk);}}
       say(t[0],t[1],4200);goalDone("obj",id);if(id==="pilot")setTimeout(startFlight,900);if(id==="chair"&&place==="barber")setTimeout(haircutDone,1200);return;}
@@ -667,7 +711,7 @@ function open(o){addCss();
   let last=performance.now(),bob=0;
   function loop(now){if(done)return;if(!el.isConnected){cleanup();return;}const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);
     const cw=cv.clientWidth|0,ch=cv.clientHeight|0,pr=R.ren.getPixelRatio();if(cw&&ch&&(cv.width!==Math.round(cw*pr)||cv.height!==Math.round(ch*pr))){R.ren.setSize(cw,ch,false);R.cam.aspect=cw/ch;R.cam.updateProjectionMatrix();}
-    if(mode==="walk"&&(keys.f||keys.b))bob+=dt*9;if(mode==="fly")flyUpdate(dt,now);if(WS&&(mode==="fly"||!(Math.floor(now/250)%4)))drawWS(now);
+    if(mode==="walk"&&(keys.f||keys.b))bob+=dt*9;if(mode==="fly")flyUpdate(dt,now);if(R.mwin&&MT.moving){R.mwin.offset.x+=dt*.35;}if(R.curF&&R.curF.train&&MT.moving){R.cam.position.x+=Math.sin(now/90)*.002;}if(WS&&(mode==="fly"||!(Math.floor(now/250)%4)))drawWS(now);
     const shk=mode==="fly"&&FL?Math.sin(now/28)*.006*(FL.alt<.05?FL.spd:.3):0;
     R.cam.position.set(P.x,(mode==="sit"?1.12:mode==="fly"?1.25:1.6)+Math.sin(bob)*.03+shk,P.z);R.cam.rotation.y=P.yaw;R.cam.rotation.x=mode==="fly"?.02:-.05;R.cam.rotation.z=mode==="fly"&&FL?FL.bank*.12:0;
     R.npcs.forEach((nn,i)=>{const dx=P.x-nn.x,dz=P.z-nn.z,d=Math.hypot(dx,dz);if(d<7){const want=Math.atan2(-dx,-dz);let df=want-nn.s.rotation.y;while(df>Math.PI)df-=2*Math.PI;while(df<-Math.PI)df+=2*Math.PI;nn.s.rotation.y+=df*Math.min(1,dt*4);}
