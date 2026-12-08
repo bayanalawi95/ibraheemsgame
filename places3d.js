@@ -548,7 +548,7 @@ function open(o){addCss();
         else{speakAr("هذه ليست محطتك! محطتك "+STATIONS[want][0]);draw(`❌ هذه «${STATIONS[at][0]}». ${G("محطّتك","محطّتك")} «${STATIONS[want][0]}»!`,false);tm=setTimeout(step,2500);}};};
     const step=()=>{if(done)return;let nx=at+dir;if(nx>=N2||nx<0){dir=-dir;nx=at+dir;}draw(`🚇 المحطّة القادمة: <b>${STATIONS[nx][0]}</b><small>Next station: ${STATIONS[nx][1]}</small>`,false);speakAr("المحطة القادمة: "+STATIONS[nx][0]);tone(500,.08);
       tm=setTimeout(()=>{at=nx;tone(800,.06);setTimeout(()=>tone(650,.08),150);draw(`🔔 وصلنا إلى محطّة <b>${STATIONS[at][0]}</b><small>We've arrived at ${STATIONS[at][1]}</small>`,true);speakAr("وصلنا إلى محطة "+STATIONS[at][0]);
-        tm=setTimeout(()=>{if(at===want){speakAr("فاتتك المحطة!");say("😮 فاتتك محطّتك! سيعود القطار…","You missed your stop! The train will come back…",3000);}step();},5200);},3800);};
+        tm=setTimeout(()=>{if(at===want){speakAr("فاتتك المحطة!");say("😮 فاتتك محطّتك! سيعود القطار…","You missed your stop! The train will come back…",3000);}step();},7000);},3800);};
     const ride=()=>{at=0;draw("🚪 الأبواب تُغلق… انتبه!","",false);speakAr("الأبواب تغلق");tm=setTimeout(step,2000);};
     pick();}
   function useObj(id){if(id==="ticket"&&place==="metro"){const g=curGoal();if(g&&g[1]==="ticket"){openTicket();return;}}if(id==="catalog"&&place==="barber"){const g=curGoal();if(g&&g[1]==="catalog"){openCatalog();return;}}const g=curGoal();if(g&&g[0]==="obj"&&g[1]===id){objDone[id]=1;const t=OBJ_TXT[id]||["✅",""];
