@@ -5764,7 +5764,8 @@ function callDraw(){const C=CALL;if(!C)return;const o=$("gameBox"),q=C.i>=0?C.qs
       else{C.msg=heard?`👂 سمعتُ: «${heard}» — قُل جملة أطول قليلاً 💪`:"👂 لم أسمعك — تكلّم بصوت أعلى 🙂";C.mcls="bad";tone(300,.1);callDraw();}});});}
 function callNext(){const C=CALL;if(!C)return;C.i++;if(C.i>=C.qs.length){C.state="done";callDraw();hwSpeak("مع السلامة! كان كلامك جميلاً");return;}C.state="ask";callDraw();setTimeout(()=>hwSpeak(C.qs[C.i][0][0]),300);}
 /* a friend sometimes calls while you're in your apartment */
-setInterval(()=>{try{if(S.phase==="myhome"&&!CALL&&!MON&&$("gameBox").hidden&&$("advBox").hidden&&VA()&&VA().supported&&Date.now()-(window.__vcLastCall||0)>6*60*1000&&Math.random()<.35){window.__vcLastCall=Date.now();startCall();}}catch(e){}},45000);
+/* surprise calls turned off (teacher asked) — calls start only from the 📞 button */
+if(false)setInterval(()=>{try{if(S.phase==="myhome"&&!CALL&&!MON&&$("gameBox").hidden&&$("advBox").hidden&&VA()&&VA().supported&&Date.now()-(window.__vcLastCall||0)>6*60*1000&&Math.random()<.35){window.__vcLastCall=Date.now();startCall();}}catch(e){}},45000);
 
 /* ---------- 7. speed challenge: beat the talking monster — say 5 sentences before time runs out ---------- */
 const MON_LINES=[["أنا أحبّ العربية.","ana uhibbu al-ʿarabiyya."],["صباح الخير!","sabah al-khayr!"],["اسمي إبراهيم.","ismi ibrahim."],["أنا في المطبخ.","ana fi al-matbakh."],["أريد ماء من فضلك.","uridu ma' min fadlak."],["السيّارة زرقاء.","al-sayyara zarqa'."],["أين المصعد؟","ayna al-misʿad?"],["الطابق الخامس من فضلك.","al-tabiq al-khamis min fadlak."],["شكراً جزيلاً!","shukran jazilan!"],["أنا جائع جداً.","ana ja'iʿ jiddan."],["هذا بيتي.","hadha bayti."],["أين القطّة؟","ayna al-qitta?"],["الجوّ جميل اليوم.","al-jaww jamil al-yawm."],["أنا أشرب الحليب.","ana ashrabu al-halib."],["افتح الباب من فضلك.","iftah al-bab min fadlak."],["مع السلامة!","maʿa al-salama!"]];
