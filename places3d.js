@@ -29,6 +29,8 @@ const css=`.p3w{position:relative;max-width:min(1180px,98vw,112vh);margin:6px au
 .p3heard{font-size:13px;font-weight:800;min-height:16px}.p3heard.good{color:#2e7d32}.p3heard.bad{color:#c62828}
 .p3lbar{position:absolute;left:50%;top:62px;transform:translateX(-50%);background:#263238e6;color:#fff;border-radius:14px;padding:8px 12px;display:flex;gap:10px;align-items:center;font-weight:800;max-width:94%;z-index:3}.p3lbar small{display:block;font-weight:500;font-size:11px;opacity:.85}.p3lbar button{background:#e53935;color:#fff;border:none;border-radius:10px;padding:8px 10px;font-weight:800;cursor:pointer}
 .p3fly{top:auto!important;bottom:8px;font-size:13px;padding:5px 10px}.p3fly button{padding:5px 8px;font-size:12px}
+.p3dest{max-width:640px!important}.p3dtabs{display:flex;gap:6px;justify-content:center;margin:6px 0}.p3dtabs button{border:2px solid #cfd8dc;background:#fff;border-radius:12px;padding:6px 12px;font:inherit;font-weight:800;cursor:pointer}.p3dtabs button.on{background:#e3f2fd;border-color:#1e88e5}
+.p3dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:6px;max-height:46vh;overflow:auto;padding:2px}.p3dgrid button{border:2px solid #e0e0e0;background:#fff;border-radius:12px;padding:6px 4px;cursor:pointer;font:inherit;display:grid;justify-items:center;gap:1px}.p3dgrid button:hover{border-color:#ffb300;background:#fff8e1}.p3dgrid span{font-size:28px}.p3dgrid b{font-size:15px}.p3dgrid small{font-size:10px;color:#607d8b}
 .p3lift{background:#cfd8dc;border:6px solid #455a64;border-radius:14px;padding:12px 16px;text-align:center;box-shadow:inset 0 0 0 3px #eceff1;max-width:94%}
 .p3disp{display:inline-block;background:#111;color:#ff5252;font:900 30px monospace;border-radius:8px;padding:2px 18px;min-width:70px;margin-bottom:6px}
 .p3keys{display:flex;flex-direction:column-reverse;gap:8px;align-items:center}.p3keys button{border:3px solid #78909c;border-radius:14px;min-width:230px;padding:8px 12px;font-weight:900;font-size:16px;background:#eceff1;cursor:pointer}.p3keys button small{display:block;font-size:11px;color:#607d8b}.p3keys button.cur{background:#fff59d;border-color:#f9a825}
@@ -40,12 +42,29 @@ let cssDone=false;function addCss(){if(cssDone)return;cssDone=true;const s=docum
 
 /* ======================= where you can fly (chosen at the check-in desk) ======================= */
 const DESTS={
-  dubai:{ar:"دبي",tr:"dubay",en:"Dubai",e:"🏙️",cty:"الإمارات",cur:"درهم",curTr:"dirham",curEn:"dirhams",amt:"ثمانية وتسعين درهماً",amtTr:"thamaniya wa tisʿin dirhaman",n:98,fare:"خمسون درهماً",tree:"🌴"},
-  cairo:{ar:"القاهرة",tr:"al-qahira",en:"Cairo",e:"🏜️",cty:"مصر",cur:"جنيه مصري",curTr:"junayh misri",curEn:"Egyptian pounds",amt:"ألفاً وثلاثمئة جنيه",amtTr:"alfan wa thalathumi'at junayh",n:1300,fare:"مئتا جنيه",tree:"🐪"},
-  amman:{ar:"عمّان",tr:"ʿamman",en:"Amman",e:"🏛️",cty:"الأردن",cur:"دينار أردني",curTr:"dinar urduni",curEn:"Jordanian dinars",amt:"تسعة عشر ديناراً",amtTr:"tisʿata ʿashara dinaran",n:19,fare:"خمسة دنانير",tree:"🫒"},
-  doha:{ar:"الدوحة",tr:"al-dawha",en:"Doha",e:"🌊",cty:"قطر",cur:"ريال قطري",curTr:"riyal qatari",curEn:"Qatari riyals",amt:"سبعة وتسعين ريالاً قطرياً",amtTr:"sabʿa wa tisʿin riyalan qatariyyan",n:97,fare:"أربعون ريالاً",tree:"🌴"},
-  kuwait:{ar:"الكويت",tr:"al-kuwayt",en:"Kuwait",e:"🗼",cty:"الكويت",cur:"دينار كويتي",curTr:"dinar kuwayti",curEn:"Kuwaiti dinars",amt:"ثمانية دنانير كويتية",amtTr:"thamaniyat dananir kuwaytiyya",n:8,fare:"ثلاثة دنانير",tree:"🌴"},
-  muscat:{ar:"مسقط",tr:"masqat",en:"Muscat",e:"⛰️",cty:"عُمان",cur:"ريال عماني",curTr:"riyal ʿumani",curEn:"Omani rials",amt:"عشرة ريالات عمانية",amtTr:"ʿasharat riyalat ʿumaniyya",n:10,fare:"خمسة ريالات",tree:"🌴"}};
+  dubai:{ar:"دبي",tr:"dubay",en:"Dubai",cty:"الإمارات",ctyTr:"al-imarat",ctyEn:"the UAE",e:"🏙️",tree:"🌴",cur:"درهم",curTr:"dirham",curEn:"dirhams",n:98,amt:"٩٨ درهم",amtTr:"98 dirham",fare:"٤٠ درهم",reg:"عربيّة"},
+  cairo:{ar:"القاهرة",tr:"al-qahira",en:"Cairo",cty:"مصر",ctyTr:"misr",ctyEn:"Egypt",e:"🏜️",tree:"🐪",cur:"جنيه مصري",curTr:"junayh misri",curEn:"Egyptian pounds",n:1300,amt:"١٣٠٠ جنيه مصري",amtTr:"1300 junayh misri",fare:"٥٢٠ جنيه مصري",reg:"عربيّة"},
+  amman:{ar:"عمّان",tr:"ʿamman",en:"Amman",cty:"الأردن",ctyTr:"al-urdunn",ctyEn:"Jordan",e:"🏛️",tree:"🫒",cur:"دينار أردني",curTr:"dinar urduni",curEn:"Jordanian dinars",n:19,amt:"١٩ دينار أردني",amtTr:"19 dinar urduni",fare:"٨ دينار أردني",reg:"عربيّة"},
+  doha:{ar:"الدوحة",tr:"al-dawha",en:"Doha",cty:"قطر",ctyTr:"qatar",ctyEn:"Qatar",e:"🌊",tree:"🌴",cur:"ريال قطري",curTr:"riyal qatari",curEn:"Qatari riyals",n:97,amt:"٩٧ ريال قطري",amtTr:"97 riyal qatari",fare:"٤٠ ريال قطري",reg:"عربيّة"},
+  kuwait:{ar:"الكويت",tr:"al-kuwayt",en:"Kuwait City",cty:"الكويت",ctyTr:"al-kuwayt",ctyEn:"Kuwait",e:"🗼",tree:"🌴",cur:"دينار كويتي",curTr:"dinar kuwayti",curEn:"Kuwaiti dinars",n:8,amt:"٨ دينار كويتي",amtTr:"8 dinar kuwayti",fare:"٣ دينار كويتي",reg:"عربيّة"},
+  muscat:{ar:"مسقط",tr:"masqat",en:"Muscat",cty:"عُمان",ctyTr:"ʿuman",ctyEn:"Oman",e:"⛰️",tree:"🌴",cur:"ريال عماني",curTr:"riyal ʿumani",curEn:"Omani rials",n:10,amt:"١٠ ريال عماني",amtTr:"10 riyal ʿumani",fare:"٤ ريال عماني",reg:"عربيّة"},
+  manama:{ar:"المنامة",tr:"al-manama",en:"Manama",cty:"البحرين",ctyTr:"al-bahrayn",ctyEn:"Bahrain",e:"🏝️",tree:"🌴",cur:"دينار بحريني",curTr:"dinar bahrayni",curEn:"Bahraini dinars",n:10,amt:"١٠ دينار بحريني",amtTr:"10 dinar bahrayni",fare:"٤ دينار بحريني",reg:"عربيّة"},
+  marrakesh:{ar:"مرّاكش",tr:"marrakish",en:"Marrakesh",cty:"المغرب",ctyTr:"al-maghrib",ctyEn:"Morocco",e:"🕌",tree:"🌴",cur:"درهم مغربي",curTr:"dirham maghribi",curEn:"Moroccan dirhams",n:250,amt:"٢٥٠ درهم مغربي",amtTr:"250 dirham maghribi",fare:"١٠٠ درهم مغربي",reg:"عربيّة"},
+  tunis:{ar:"تونس",tr:"tunis",en:"Tunis",cty:"تونس",ctyTr:"tunis",ctyEn:"Tunisia",e:"🏖️",tree:"🫒",cur:"دينار تونسي",curTr:"dinar tunisi",curEn:"Tunisian dinars",n:80,amt:"٨٠ دينار تونسي",amtTr:"80 dinar tunisi",fare:"٣٠ دينار تونسي",reg:"عربيّة"},
+  istanbul:{ar:"إسطنبول",tr:"istanbul",en:"Istanbul",cty:"تركيا",ctyTr:"turkiya",ctyEn:"Turkey",e:"🕌",tree:"🌷",cur:"ليرة تركيّة",curTr:"lira turkiyya",curEn:"Turkish lira",n:1100,amt:"١١٠٠ ليرة تركيّة",amtTr:"1100 lira turkiyya",fare:"٤٤٠ ليرة تركيّة",reg:"العالم"},
+  london:{ar:"لندن",tr:"landan",en:"London",cty:"بريطانيا",ctyTr:"baritanya",ctyEn:"Britain",e:"💂",tree:"🌳",cur:"جنيه إسترليني",curTr:"junayh istirlini",curEn:"pounds",n:20,amt:"٢٠ جنيه إسترليني",amtTr:"20 junayh istirlini",fare:"١٠ جنيه إسترليني",reg:"العالم"},
+  paris:{ar:"باريس",tr:"baris",en:"Paris",cty:"فرنسا",ctyTr:"faransa",ctyEn:"France",e:"🗼",tree:"🌳",cur:"يورو",curTr:"yuru",curEn:"euros",n:23,amt:"٢٣ يورو",amtTr:"23 yuru",fare:"١٠ يورو",reg:"العالم"},
+  rome:{ar:"روما",tr:"ruma",en:"Rome",cty:"إيطاليا",ctyTr:"italya",ctyEn:"Italy",e:"🏛️",tree:"🌲",cur:"يورو",curTr:"yuru",curEn:"euros",n:23,amt:"٢٣ يورو",amtTr:"23 yuru",fare:"١٠ يورو",reg:"العالم"},
+  madrid:{ar:"مدريد",tr:"madrid",en:"Madrid",cty:"إسبانيا",ctyTr:"isbanya",ctyEn:"Spain",e:"⚽",tree:"🌳",cur:"يورو",curTr:"yuru",curEn:"euros",n:23,amt:"٢٣ يورو",amtTr:"23 yuru",fare:"١٠ يورو",reg:"العالم"},
+  berlin:{ar:"برلين",tr:"barlin",en:"Berlin",cty:"ألمانيا",ctyTr:"almanya",ctyEn:"Germany",e:"🏰",tree:"🌲",cur:"يورو",curTr:"yuru",curEn:"euros",n:23,amt:"٢٣ يورو",amtTr:"23 yuru",fare:"١٠ يورو",reg:"العالم"},
+  geneva:{ar:"جنيف",tr:"jinif",en:"Geneva",cty:"سويسرا",ctyTr:"swisra",ctyEn:"Switzerland",e:"🏔️",tree:"🌲",cur:"فرنك سويسري",curTr:"frank swisri",curEn:"Swiss francs",n:21,amt:"٢١ فرنك سويسري",amtTr:"21 frank swisri",fare:"١٠ فرنك سويسري",reg:"العالم"},
+  newyork:{ar:"نيويورك",tr:"nyuyurk",en:"New York",cty:"أمريكا",ctyTr:"amrika",ctyEn:"America",e:"🗽",tree:"🌳",cur:"دولار",curTr:"dular",curEn:"dollars",n:27,amt:"٢٧ دولار",amtTr:"27 dular",fare:"١٠ دولار",reg:"العالم"},
+  toronto:{ar:"تورونتو",tr:"turuntu",en:"Toronto",cty:"كندا",ctyTr:"kanada",ctyEn:"Canada",e:"🍁",tree:"🍁",cur:"دولار كندي",curTr:"dular kanadi",curEn:"Canadian dollars",n:37,amt:"٣٧ دولار كندي",amtTr:"37 dular kanadi",fare:"١٥ دولار كندي",reg:"العالم"},
+  tokyo:{ar:"طوكيو",tr:"tukyu",en:"Tokyo",cty:"اليابان",ctyTr:"al-yaban",ctyEn:"Japan",e:"🗾",tree:"🌸",cur:"ين",curTr:"yin",curEn:"yen",n:4000,amt:"٤٠٠٠ ين",amtTr:"4000 yin",fare:"١٦٠٠ ين",reg:"العالم"},
+  beijing:{ar:"بكين",tr:"bikin",en:"Beijing",cty:"الصين",ctyTr:"al-sin",ctyEn:"China",e:"🐼",tree:"🌳",cur:"يوان",curTr:"yuwan",curEn:"yuan",n:190,amt:"١٩٠ يوان",amtTr:"190 yuwan",fare:"٧٥ يوان",reg:"العالم"},
+  kl:{ar:"كوالالمبور",tr:"kualalumbur",en:"Kuala Lumpur",cty:"ماليزيا",ctyTr:"maliziya",ctyEn:"Malaysia",e:"🏙️",tree:"🌴",cur:"رينغيت",curTr:"ringit",curEn:"ringgit",n:115,amt:"١١٥ رينغيت",amtTr:"115 ringit",fare:"٤٥ رينغيت",reg:"العالم"},
+  delhi:{ar:"نيودلهي",tr:"nyu dilhi",en:"New Delhi",cty:"الهند",ctyTr:"al-hind",ctyEn:"India",e:"🐘",tree:"🌴",cur:"روبية هنديّة",curTr:"rubiyya hindiyya",curEn:"Indian rupees",n:2300,amt:"٢٣٠٠ روبية هنديّة",amtTr:"2300 rubiyya hindiyya",fare:"٩٢٠ روبية هنديّة",reg:"العالم"},
+  sydney:{ar:"سيدني",tr:"sidni",en:"Sydney",cty:"أستراليا",ctyTr:"ustralya",ctyEn:"Australia",e:"🦘",tree:"🌴",cur:"دولار أسترالي",curTr:"dular ustrali",curEn:"Australian dollars",n:41,amt:"٤١ دولار أسترالي",amtTr:"41 dular ustrali",fare:"١٥ دولار أسترالي",reg:"العالم"}};
 let TRIP_DEST="dubai";const DST=()=>DESTS[TRIP_DEST]||DESTS.dubai;
 
 /* ======================= the places (data) =======================
@@ -191,7 +210,7 @@ function TALKS(G,ctx){const N=ctx.name||"إبراهيم",NT=ctx.nameTr||"ibrahim
   boss:[{npc:L(`أهلاً ${N}! ${G("تفضّل","تفضّلي")} ${G("اجلس","اجلسي")}.`,`ahlan ${NT}! tafaddal ijlis.`,"Hello! Please sit down."),opts:[L("شكراً يا أستاذ.","shukran ya ustadh.","Thank you, sir.")]},
     {npc:L(`هل ${G("أنهيتَ","أنهيتِ")} التقرير؟`,"hal anhayta al-taqrir?","Did you finish the report?"),opts:[L("نعم، أنهيتُ التقرير.","naʿam, anhaytu al-taqrir.","Yes, I finished the report."),L("ليس بعد، سأنهيه اليوم.","laysa baʿd, sa'unhihi al-yawm.","Not yet, I'll finish it today.")]},
     {npc:L("ممتاز! شغلك جميل. شكراً لك.","mumtaz! shughluk jamil. shukran lak.","Excellent! Good work. Thank you."),opts:[L("العفو! مع السلامة.","al-ʿafw! maʿa al-salama.","You're welcome! Goodbye.")]}],
-  agent:[{npc:L("أهلاً! إلى أين تسافر اليوم؟","ahlan! ila ayna tusafiru al-yawm?","Hello! Where are you flying today?"),opts:Object.values(DESTS).map(d=>L(`أسافر إلى ${d.ar}. ${d.e}`,`usafiru ila ${d.tr}.`,`I'm flying to ${d.en}.`,[`اسافر الى ${d.ar}`,`الى ${d.ar}`,d.ar])),pick:Object.keys(DESTS).map(k=>["dest",k])},
+  agent:[{npc:L("أهلاً! إلى أين تسافر اليوم؟","ahlan! ila ayna tusafiru al-yawm?","Hello! Where are you flying today?"),opts:[L(`أسافر إلى ${DST().cty}.`,`usafiru ila ${DST().ctyTr}.`,`I'm flying to ${DST().ctyEn}.`,[`الى ${DST().cty}`,DST().cty,DST().ar])]},
     {npc:L(`جواز سفرك من فضلك.`,"jawaz safarik min fadlak.","Your passport, please."),opts:[L("تفضّلي الجواز.","tafaddali al-jawaz.","Here's my passport.")]},
     {npc:L("كم حقيبة معك؟","kam haqiba maʿak?","How many bags do you have?"),opts:[L("حقيبة واحدة.","haqiba wahida.","One bag."),L("حقيبتان.","haqibatan.","Two bags.")]},
     {npc:L("هذه بطاقة الصعود. البوّابة ثلاثة في الطابق الأوّل.","hadhihi bitaqat al-suʿud. al-bawwaba thalatha fi al-tabiq al-awwal.","Here's your boarding pass. Gate 3, first floor."),opts:[L("شكراً جزيلاً!","shukran jazilan!","Thank you very much!")]}],
@@ -256,7 +275,7 @@ function open(o){addCss();
   /* state */
   let done=false,T=null,fi=0,P={x:0,z:0,yaw:0},keys={},goalI=0,stars=0,spoken=0,talk=null,mode="walk",msgT=0,inLiftShown=false,near=null,bag=[],order={},sitDone=false,objDone={},talked={};
   const ctx={name:o.name,nameTr:o.nameTr,place,hotel:P0.hotel,bag:()=>bag,menu:shuffle(RICE.slice()).slice(0,3),order};
-  const TK=TALKS(G,ctx);const goals=P0.goals;
+  let TK=TALKS(G,ctx);const goals=P0.goals;
   /* the supermarket sells only things you need at home — 4 random sections, 6 random items each, different every visit */
   if(place==="souq"&&window.HOME_NEEDS){SHOP=shuffle(HOME_NEEDS.sections.slice()).slice(0,4).map(sc=>[sc[0]+" "+sc[1],shuffle(sc[3].slice()).slice(0,6).map(it=>{PRICE[it[1]]=it[4];return [it[0],it[1]];})]);}
   function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -499,7 +518,16 @@ function open(o){addCss();
   const speakAr=t=>{try{A().speakAr(t);}catch(e){}};
   const normA=t=>String(t||"").replace(/[ً-ْٰـ]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي");
   const PRAISE=["ممتاز! 🎉","صوتك رائع! 💪","أحسنت! ⭐","واضح جداً! 👏","يا بطل! 🦸"];
-  function startTalk(id){let steps=TK[id];if(typeof steps==="function")steps=steps();if(!steps)return;const nn=R.npcs.find(x=>x.id===id)||{e:"🙂",name:""};const g=curGoal(),isGoal=g&&g[0]==="npc"&&g[1]===id;
+  let destPicked=false;
+  function showDestPicker(then){mode="talk";keys={};prEl.hidden=true;let reg="عربيّة";
+    const draw=()=>{const L2=Object.entries(DESTS).filter(([k,d])=>d.reg===reg);
+      ov.innerHTML=`<div class="p3box p3dest"><div class="p3t">🌍 ${G("اختر","اختاري")} الدولة التي ${G("تريد","تريدين")} أن ${G("تسافر","تسافري")} إليها!<small>Choose the country you want to fly to</small></div>
+        <div class="p3dtabs">${["عربيّة","العالم"].map(r=>`<button data-rg="${r}" class="${r===reg?"on":""}">${r==="عربيّة"?"🌙 الدول العربيّة":"🌍 دول العالم"}</button>`).join("")}</div>
+        <div class="p3dgrid">${L2.map(([k,d])=>`<button data-dk="${k}"><span>${d.e}</span><b>${d.cty}</b><small>${d.ar} · ${d.ctyEn}</small></button>`).join("")}</div></div>`;ov.hidden=false;
+      ov.querySelectorAll("[data-rg]").forEach(b=>b.onclick=()=>{reg=b.dataset.rg;tone(700,.04);draw();});
+      ov.querySelectorAll("[data-dk]").forEach(b=>b.onclick=()=>{TRIP_DEST=b.dataset.dk;destPicked=true;const d=DST();tone(900,.08);tone(1200,.1,.1);speakAr(d.cty);
+        TK=TALKS(G,ctx);say(`✈️ ${G("اخترتَ","اخترتِ")} ${d.cty} ${d.e} — الرحلة إلى ${d.ar}`,`You chose ${d.ctyEn} — flight to ${d.en}`,3500);setTimeout(then,500);});};draw();}
+  function startTalk(id){if(id==="agent"&&place==="airport"&&!destPicked){showDestPicker(()=>startTalk(id));return;}let steps=TK[id];if(typeof steps==="function")steps=steps();if(!steps)return;const nn=R.npcs.find(x=>x.id===id)||{e:"🙂",name:""};const g=curGoal(),isGoal=g&&g[0]==="npc"&&g[1]===id;
     if(!isGoal&&g&&g[0]==="npc"&&talked[id]){steps=[{npc:L(`${G("اذهب","اذهبي")} الآن: ${g[2]}`,"","Go and do the current task"),opts:[L("حسناً، شكراً.","hasanan, shukran.","OK, thanks.")]}];}
     talk={id,e:nn.e,who:nn.name,steps,i:0,ch:0,tries:0,state:"idle",msg:"",isGoal};mode="talk";keys={};prEl.hidden=true;stepEnter();}
   function stepEnter(){const t=talk;t.ch=0;t.tries=0;t.state="idle";t.msg="";t.hit=null;drawTalk();setTimeout(()=>speakAr(t.steps[t.i].npc.ar),200);}

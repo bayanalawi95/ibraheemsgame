@@ -6086,12 +6086,12 @@ function openLockCtl(){const o=$("gameBox");const studs=Object.keys(PL_INFO).fil
    ✈️ THE BIG TRIP: airport → fly the plane → Dubai arrivals (bag, money, taxi)
    → choose a hotel → taxi ride → hotel room → book a flat → drive → your new flat
    ===================================================================== */
-const TD=()=>(window.PLACE3D&&PLACE3D.dest)?PLACE3D.dest():{ar:"دبي",tr:"dubay",cur:"درهم",curEn:"dirhams",fare:"خمسون درهماً"};
+const TD=()=>(window.PLACE3D&&PLACE3D.dest)?PLACE3D.dest():{ar:"دبي",tr:"dubay",cur:"درهم",curEn:"dirhams",fare:"٤٠ درهم",n:98};
 function tripNext(n){if(n==="hotels")return showHotels();if(n==="bookflat")return bookFlat19();if(n==="drivehome"){window.__trip={goal:"home"};pop("🚗","استلمتَ سيّارتك! قُد إلى عمارة المصاعد الثلاثة 🏢");return setTimeout(()=>startFreeDrive("airport"),900);}
   if(window.PLACE3D&&(PLACE3D.list().includes(n)))return goPlace3D(n,true);}
 const HOTEL_NAMES=["فندق النخلة","فندق اللؤلؤة الزرقاء","فندق البرج الذهبي","فندق الواحة","فندق البحر","فندق النجمة","فندق القمر","فندق الصقر"];
 function showHotels(){const o=$("gameBox");if(GAME)closeGame(false);GAME={kind:"hotels"};
-  const H=shuffle(HOTEL_NAMES.slice()).slice(0,4).map((n,i)=>({name:n,floors:4+Math.floor(Math.random()*7),stars:3+Math.floor(Math.random()*3),price:(20+Math.floor(Math.random()*40))*10,col:["#5c6bc0","#26a69a","#ef6c00","#8d6e63"][i]}));
+  const H=shuffle(HOTEL_NAMES.slice()).slice(0,4).map((n,i)=>({name:n,floors:4+Math.floor(Math.random()*7),stars:3+Math.floor(Math.random()*3),price:(()=>{const sar=(20+Math.floor(Math.random()*40))*10,v=sar*((TD().n||100)/100),st=v>=1000?100:v>=100?10:1;return Math.max(st,Math.round(v/st)*st);})(),col:["#5c6bc0","#26a69a","#ef6c00","#8d6e63"][i]}));
   const bld=h=>`<div class="htb" style="--c:${h.col}"><div class="htroof">🏨</div>${Array.from({length:h.floors},(_,i)=>`<div class="htfl"><i></i><i></i><i></i><span>${h.floors-1-i?ar(h.floors-1-i):"G"}</span></div>`).join("")}<div class="htdoor"></div></div>`;
   let NI=window.__hotelNights||1;const NL={1:["ليلة واحدة","layla wahida"],2:["ليلتان","laylatan"],10:["عشرة أيّام","ʿasharat ayyam"]};
   const draw=()=>{
