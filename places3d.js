@@ -526,7 +526,7 @@ function open(o){addCss();if(o.place==="airport"){TRIP_DEST=rndDest([TRIP_DEST])
     if(L.steth){const st=new T.Mesh(new T.TorusGeometry(.13,.015,6,20,Math.PI),mat("#263238"));st.position.set(0,1.32,-.14);st.rotation.z=Math.PI;g.add(st);S(.035,"#90a4ae",0,1.12,-.15);}
     if(L.kid)g.scale.setScalar(.72);return g;}
   /* lift cab that looks like the building's apartment lifts: steel walls, mirror, handrail, floor display and a round-button panel */
-  function btnTex(f,on){const k="B"+f+on;return R.TX[k]||(R.TX[k]=ctex(96,96,(x,w,h)=>{x.fillStyle=on?"#ffd54f":"#eceff1";if(on){x.shadowColor="#ffeb3b";x.shadowBlur=18;}x.beginPath();x.arc(w/2,h/2,40,0,7);x.fill();x.shadowBlur=0;x.lineWidth=5;x.strokeStyle=on?"#ff6f00":"#90a4ae";x.stroke();x.fillStyle="#263238";x.font=`900 ${f===0?30:40}px "Noto Sans Arabic",Tahoma`;x.textAlign="center";x.textBaseline="middle";x.fillText(f===0?"أرضي":ARD(f),w/2,h/2+3);}));}
+  function btnTex(f,on){const k="B"+f+on;return R.TX[k]||(R.TX[k]=ctex(96,96,(x,w,h)=>{x.fillStyle=on?"#ffd54f":"#eceff1";if(on){x.shadowColor="#ffeb3b";x.shadowBlur=18;}x.beginPath();x.arc(w/2,h/2,40,0,7);x.fill();x.shadowBlur=0;x.lineWidth=5;x.strokeStyle=on?"#ff6f00":"#90a4ae";x.stroke();x.fillStyle="#263238";x.font=`900 40px "Noto Sans Arabic",Tahoma`;x.textAlign="center";x.textBaseline="middle";x.fillText(f<0?"B":f===0?"G":ARD(f),w/2,h/2+3);}));}
   function dispTex(t){return ctex(256,96,(x,w,h)=>{x.fillStyle="#111";x.fillRect(0,0,w,h);x.fillStyle="#ffab00";x.font=`900 64px "Noto Sans Arabic",Tahoma`;x.textAlign="center";x.textBaseline="middle";x.fillText(t,w/2,h/2+4);});}
   function liftCab(r,F){const dx=r.door==="e"?1:r.door==="w"?-1:0,dz=r.door==="s"?1:r.door==="n"?-1:0,lx=-dz,lz=dx,hw=r.w/2-.14;
     const at=(a,b)=>[r.x+dx*a+lx*b,r.z+dz*a+lz*b];const steel=new T.MeshLambertMaterial({color:"#cfd8dc",side:T.DoubleSide});const pl=(w,h,m,x,y,z,ry)=>{const o=new T.Mesh(new T.PlaneGeometry(w,h),m);o.position.set(x,y,z);o.rotation.y=ry;R.grp.add(o);return o;};
@@ -544,10 +544,10 @@ function open(o){addCss();if(o.place==="airport"){TRIP_DEST=rndDest([TRIP_DEST])
     /* sliding doors parked open on each side */
     [1,-1].forEach(sd=>{const p=at(hw+.05,sd*1.45);box(dz?.9:.06,2.2,dz?.06:.9,new T.MeshLambertMaterial({color:"#cfd8dc"}),p[0],1.1,p[1]);});
     /* button panel on the right-hand wall, next to the doors */
-    const n=P0.floors.length,rows=Math.ceil(n/2),ph=Math.max(.75,rows*.17+.42),pc=at(hw-.62,hw-.02),py=.95+ph/2;
+    const FLS=(P0.bsmt?[-1]:[]).concat(P0.floors.map((_,i)=>i)),n=FLS.length,rows=Math.ceil(n/2),ph=Math.max(.75,rows*.17+.42),pc=at(hw-.62,hw-.02),py=.95+ph/2;
     box(dz?.04:.62,ph,dz?.62:.04,new T.MeshLambertMaterial({color:"#37474f"}),pc[0],py,pc[1]);
     const ryP=Math.atan2(-lx,-lz);   // panel faces +l (into the cab); columns run along the door axis
-    for(let f=0;f<n;f++){const col=f%2,row=Math.floor(f/2);const a=hw-.62+(col?-.13:.13),q=at(a,hw-.045);const b=pl(.2,.2,new T.MeshBasicMaterial({map:btnTex(f,f===fi),transparent:true}),q[0],1.11+row*.17,q[1],ryP);b.userData={fl:f};R.clicks.push(b);}
+    for(let k=0;k<n;k++){const f=FLS[k],col=k%2,row=Math.floor(k/2);const a=hw-.62+(col?-.13:.13),q=at(a,hw-.045);const b=pl(.2,.2,new T.MeshBasicMaterial({map:btnTex(f,f===fi),transparent:true}),q[0],1.11+row*.17,q[1],ryP);b.userData={fl:f};R.clicks.push(b);}
     const bq=at(hw-.62,hw-.045);const bell=pl(.2,.2,new T.MeshBasicMaterial({map:ctex(96,96,(x,w,h)=>{x.fillStyle="#e53935";x.beginPath();x.arc(w/2,h/2,40,0,7);x.fill();x.font='52px "Segoe UI Emoji","Noto Color Emoji"';x.textAlign="center";x.textBaseline="middle";x.fillText("🔔",w/2,h/2+4);}),transparent:true}),bq[0],py+ph/2-.14,bq[1],ryP);bell.userData={bell:1};R.clicks.push(bell);}
   /* hotel-style furniture built from 3D shapes */
   function patTex(kind){const k="P"+kind;return R.TX[k]||(R.TX[k]=ctex(256,256,(x,w,h)=>{
