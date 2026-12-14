@@ -150,7 +150,7 @@ function listenAr(cb){if(!SRC){cb(null,"nosr");return null;}let r,fin=false;try{
   r.onresult=e=>{if(fin)return;fin=true;const a=[];for(const res of e.results)for(let i=0;i<res.length;i++)a.push(res[i].transcript);cb(a,null);};
   r.onerror=e=>{if(fin)return;fin=true;cb(null,e.error||"err");};r.onend=()=>{if(!fin){fin=true;cb([],"no-speech");}};
   try{r.start();}catch(e){fin=true;cb(null,"start");}return r;}
-function speakAr(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[🍔🍟🧃💧🥛🍗🍕⛽👮🚗🪟😋✅]/gu,""));const v=speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang));u.lang=v?v.lang:"ar-SA";if(v)u.voice=v;u.rate=.85;speechSynthesis.speak(u);}catch(e){}}
+function speakAr(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[🍔🍟🧃💧🥛🍗🍕🍚🍖🍛🥗🐟⛽👮🚗🪟😋✅]/gu,""));const v=speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang));u.lang=v?v.lang:"ar-SA";if(v)u.voice=v;u.rate=.85;speechSynthesis.speak(u);}catch(e){}}
 window.ARSPEAK={listenAr,scoreSay,speakAr,supported:!!SRC};
 
 /* ======================= the game ======================= */
@@ -217,10 +217,10 @@ function open(o){addCss();
       {npc:L3("حاضر! بنزين ٩١ أم ٩٥؟","hadir! banzin wahid wa tisʿin am khamsa wa tisʿin?","Sure! 91 or 95?"),opts:[L3("٩١ من فضلك.","wahid wa tisʿin min fadlak.","91, please.",["91 من فضلك","واحد وتسعين من فضلك"]),L3("٩٥ من فضلك.","khamsa wa tisʿin min fadlak.","95, please.",["95 من فضلك","خمسه وتسعين من فضلك"])]},
       {npc:L3(`${GN("تفضّل","تفضّلي")}، الخزّان مليان! المبلغ خمسون ريالاً. كيف ${GN("ستدفع","ستدفعين")}؟`,`tafaddal, al-khazzan malyan! al-mablagh khamsun riyalan. kayfa ${GN("satadfaʿ","satadfaʿin")}?`,"Here you go, the tank is full! 50 riyals. How will you pay?"),opts:[L3("بالبطاقة، تفضّل.","bil-bitaqa, tafaddal.","By card, here you are."),L3("نقداً، تفضّل.","naqdan, tafaddal.","Cash, here you are.")],enter:()=>{fuel=1;tone(500,.2);tone(700,.2,.25);}},
       {npc:L3("شكراً لك! في أمان الله.","shukran lak! fi aman allah.","Thank you! Goodbye."),opts:[L3("شكراً، مع السلامة.","shukran, maʿa al-salama.","Thanks, goodbye.")]}]};
-    if(kind==="order")return {title:"🍔 درايف ثرو — Drive-thru",e:"🧑‍🍳",who:"موظّف المطعم",steps:[
-      {npc:L3(`أهلاً بك في مطعم البرجر! ماذا ${GN("تريد","تريدين")} أن ${GN("تطلب","تطلبي")}؟`,`ahlan bika fi matʿam al-burgar! madha ${GN("turid","turidin")} an ${GN("tatlub","tatlubi")}?`,"Welcome to the burger restaurant! What would you like?"),
-        opts:[L3("أريد برجر، من فضلك.","uridu burgar, min fadlak.","I want a burger, please."),L3("أريد وجبة دجاج، من فضلك.","uridu wajbat dajaj, min fadlak.","I want a chicken meal, please."),L3("أريد بيتزا صغيرة، من فضلك.","uridu bitza saghira, min fadlak.","I want a small pizza, please.")],pick:["🍔","🍗","🍕"]},
-      {npc:L3(`هل ${GN("تريد","تريدين")} بطاطس مقليّة؟`,`hal ${GN("turid","turidin")} batatis maqliyya?`,"Would you like fries?"),opts:[L3("نعم، من فضلك.","naʿam, min fadlak.","Yes, please."),L3("لا، شكراً.","la, shukran.","No, thanks.")],pick:["🍟",""]},
+    if(kind==="order")return {title:"🍚 مطعم كبسة الخير — Drive-thru",e:"🧑‍🍳",who:"موظّف المطعم",steps:[
+      {npc:L3(`أهلاً بك في مطعم كبسة الخير! ماذا ${GN("تريد","تريدين")} أن ${GN("تطلب","تطلبي")}؟`,`ahlan bika fi matʿam kabsat al-khayr! madha ${GN("turid","turidin")} an ${GN("tatlub","tatlubi")}?`,"Welcome to Kabsat Al-Khair restaurant! What would you like?"),
+        opts:[L3("أريد كبسة لحم، من فضلك.","uridu kabsat lahm, min fadlak.","I want meat kabsa, please."),L3("أريد كبسة دجاج، من فضلك.","uridu kabsat dajaj, min fadlak.","I want chicken kabsa, please."),L3("أريد رزّاً مع سمك، من فضلك.","uridu ruzzan maʿa samak, min fadlak.","I want rice with fish, please.")],pick:["🍖","🍗","🐟"]},
+      {npc:L3(`هل ${GN("تريد","تريدين")} سلطة ولبناً مع الرزّ؟`,`hal ${GN("turid","turidin")} salata wa labanan maʿa al-ruzz?`,"Would you like salad and laban with the rice?"),opts:[L3("نعم، من فضلك.","naʿam, min fadlak.","Yes, please."),L3("لا، شكراً.","la, shukran.","No, thanks.")],pick:["🥗",""]},
       {npc:L3(`وماذا ${GN("تشرب","تشربين")}؟`,`wa madha ${GN("tashrab","tashrabin")}?`,"And what would you like to drink?"),opts:[L3("عصير برتقال، من فضلك.","ʿasir burtuqal, min fadlak.","Orange juice, please."),L3("ماء، من فضلك.","ma', min fadlak.","Water, please."),L3("حليب بالشوكولاتة، من فضلك.","halib bil-shukulata, min fadlak.","Chocolate milk, please.")],pick:["🧃","💧","🥛"]},
       {npc:L3(`حاضر! المجموع خمسة وعشرون ريالاً. ${GN("تقدّم","تقدّمي")} إلى النافذة من فضلك.`,`hadir! al-majmuʿ khamsa wa ʿishrun riyalan. ${GN("taqaddam","taqaddami")} ila al-nafidha.`,"Sure! 25 riyals. Please drive to the window."),opts:[L3("شكراً!","shukran!","Thanks!")]}]};
     if(kind==="window")return {title:"🪟 نافذة الاستلام — Pick-up window",e:"🧑‍🍳",who:"موظّف المطعم",steps:[
@@ -279,8 +279,8 @@ function open(o){addCss();
   /* ======================= 📍 free drive: choose where to go (tap or say it) and follow the arrow ======================= */
   const pickEl=el.querySelector("#rdPick");let goal=o.goal||null,pickPrev=null,pickMsg="",pickAsked=!!o.goal;
   function freeDests(){const w=world||worldMap(o);return w.places.map(p=>({k:p.k,e:p.e,ar:p.ar,tr:"",z:p.lot})).concat([
-    {k:"fuel",e:"⛽",ar:"محطة البنزين",z:w.fuel.zone},{k:"food",e:"🍔",ar:"مطعم البرجر",z:w.food.order},{k:"work",e:"🏢",ar:"العمل",z:w.lot},{k:"home",e:"🏠",ar:o.homeAr||"البيت",z:w.tunnel}]);}
-  const DTR={hotel:"funduq al-riyad",metro:"mitru al-riyad",restaurant:"al-matʿam",souq:"al-subirmarkit",masjid:"al-masjid",doctor:"al-ʿiyada",pharmacy:"al-saydaliyya",barber:"al-hallaq",airport:"al-matar",beach:"al-shati'",park:"al-hadiqa",fuel:"mahattat al-banzin",food:"matʿam al-burgar",work:"al-ʿamal",home:"al-bayt"};
+    {k:"fuel",e:"⛽",ar:"محطة البنزين",z:w.fuel.zone},{k:"food",e:"🍚",ar:"مطعم كبسة الخير",z:w.food.order},{k:"work",e:"🏢",ar:"العمل",z:w.lot},{k:"home",e:"🏠",ar:o.homeAr||"البيت",z:w.tunnel}]);}
+  const DTR={hotel:"funduq al-riyad",metro:"mitru al-riyad",restaurant:"al-matʿam",souq:"al-subirmarkit",masjid:"al-masjid",doctor:"al-ʿiyada",pharmacy:"al-saydaliyya",barber:"al-hallaq",airport:"al-matar",beach:"al-shati'",park:"al-hadiqa",fuel:"mahattat al-banzin",food:"matʿam kabsat al-khayr",work:"al-ʿamal",home:"al-bayt"};
   function openPick(){if(phase==="talk"||phase==="lift"||done)return;if(phase!=="pick"){pickPrev=phase;phase="pick";}speed=0;Object.keys(keys).forEach(k=>keys[k]=0);drawPick();setTimeout(()=>speakAr("إلى أين تريد أن تذهب؟"),200);}
   function closePick(){pickEl.hidden=true;if(phase==="pick")phase=pickPrev||"drive";}
   function setGoal(d){goal=d.k;pickMsg="";tone(900,.08);tone(1200,.1,.1);
@@ -399,7 +399,7 @@ function open(o){addCss();
     if(map.kind==="deck"&&map.ramp&&inR(car,map.ramp)){
       if(dir==="out"){if(deckF===1){loadWorld("out");speed=0;if(FREE&&!pickAsked){pickAsked=true;setTimeout(openPick,600);}say("🚧 هذا حاجز الموقف — قف قليلاً ليُفتح","The car-park barrier — stop so it opens",3500);}else loadDeck(deckF-1,"drive");}
       else loadDeck(deckF+1,"drive");}
-    if(dir==="in"&&map.kind==="world"&&car.x<190&&inR(car,map.tunnel)){if(pending().length){car.x=200;speed=0;say(`✋ أوّلاً: ${pending()[0].k==="fuel"?"⛽ عبّئ البنزين":"🍔 خذ طلبك من المطعم"} — اتبع السهم`,"First finish your stop — follow the arrow",3500);}else loadDeck(1,"drive");}
+    if(dir==="in"&&map.kind==="world"&&car.x<190&&inR(car,map.tunnel)){if(pending().length){car.x=200;speed=0;say(`✋ أوّلاً: ${pending()[0].k==="fuel"?"⛽ عبّئ البنزين":"🍚 خذ طلبك من مطعم كبسة الخير"} — اتبع السهم`,"First finish your stop — follow the arrow",3500);}else loadDeck(1,"drive");}
     /* --- parking: in the right place, stopped, and the gear on P --- */
     if(FREE&&map.kind==="world"&&!parked&&distW>250){const pl=map.places.find(p=>inR(car,p.lot))||(inR(car,map.lot)?{k:"work",e:map.dest.e,ar:"العمل"}:null);
       if(pl&&(pl.k==="metro"||pl.k==="airport")){loadBase(pl);return;}   /* stop this frame here: the map is now the basement (no tunnel) */
@@ -498,7 +498,7 @@ function open(o){addCss();
       else if(s.k==="plc"){if(!s.low){g.fillStyle=s.col;g.fillRect(s.x,s.y,s.w,s.h);g.strokeStyle="#0004";g.lineWidth=4;g.strokeRect(s.x,s.y,s.w,s.h);}emoji(s.e,s.x+s.w/2,s.y+s.h/2-(s.low?0:12),s.low?50:64);if(!s.low)label(s.ar,s.x+s.w/2,s.y+s.h-26,18,"#263238");}
       else if(s.k==="fshop"){g.fillStyle="#ffebee";g.fillRect(s.x,s.y,s.w,s.h);g.strokeStyle="#c62828";g.lineWidth=3;g.strokeRect(s.x,s.y,s.w,s.h);emoji("🏪",s.x+s.w/2,s.y+s.h/2,30);}
       else if(s.k==="pump"){g.fillStyle="#d32f2f";g.fillRect(s.x,s.y,s.w,s.h);emoji("⛽",s.x+s.w/2,s.y-10,22);}
-      else if(s.k==="food"){g.fillStyle="#fff8e1";g.fillRect(s.x,s.y,s.w,s.h);g.strokeStyle="#ff8f00";g.lineWidth=5;g.strokeRect(s.x,s.y,s.w,s.h);emoji("🍔",s.x+s.w/2,s.y+s.h/2-12,70);label("مطعم البرجر",s.x+s.w/2,s.y+s.h-24,18,"#e65100");}
+      else if(s.k==="food"){g.fillStyle="#fff8e1";g.fillRect(s.x,s.y,s.w,s.h);g.strokeStyle="#ff8f00";g.lineWidth=5;g.strokeRect(s.x,s.y,s.w,s.h);emoji("🍚",s.x+s.w/2,s.y+s.h/2-12,70);label("مطعم كبسة الخير",s.x+s.w/2,s.y+s.h-24,18,"#e65100");}
       else if(s.k==="car")carShape(s.x+s.w/2,s.y+s.h/2,0,s.col);});
     label("🅿️ موقف العمارة",m.cp.x+m.cp.w/2,m.cp.y+50,16,"#fff","#1565c0");
     if((dir==="in"||SA)&&phase!=="drive"){carShape(m.lotMine.x,m.lotMine.y,m.lotMine.h||0,CARC);label("⬇ سيّارتك",m.lotMine.x,m.lotMine.y+44,14,"#3e2723","#ffd54f");}
@@ -542,7 +542,7 @@ function open(o){addCss();
       if(police.active&&!police.done)return "🚨👮 الشرطة! قِف بجانب الشرطي (S) لتتكلّم معه<small>Police! Stop next to the officer to talk</small>";
       const pd=pending()[0];if(pd){const z=pd.k==="fuel"?map.fuel.zone:(pd.stage?map.food.win:map.food.order),near=inR(car,z,90);
         if(pd.k==="fuel")return near?"⛽ قِف داخل المربّع الأصفر بجانب المضخّة<small>Stop inside the yellow box</small>":"⛽ البنزين قليل! قُد إلى محطة البنزين — اتبع السهم الأصفر<small>Low fuel! Drive to the petrol station</small>";
-        if(!pd.stage)return near?"🎤 قِف عند لوحة الطلب واطلب أكلك بصوتك<small>Stop at the order board and order with your voice</small>":"😋 أنت جائع! قُد إلى مطعم البرجر 🍔 (درايف ثرو) — اتبع السهم<small>You're hungry! Drive to the burger drive-thru</small>";
+        if(!pd.stage)return near?"🎤 قِف عند لوحة الطلب واطلب أكلك بصوتك<small>Stop at the order board and order with your voice</small>":"😋 أنت جائع! قُد إلى مطعم كبسة الخير 🍚 (درايف ثرو) — اتبع السهم<small>You're hungry! Drive to the Kabsat Al-Khair rice drive-thru</small>";
         return "🪟 قُد إلى النافذة وقِف لتأخذ طلبك<small>Drive to the window and stop</small>";}
       const gt=map.gate;if(gt.open<1&&Math.hypot(car.x-gt.x,car.y-(gt.y+45))<150)return "🚧 الحاجز — قِف قليلاً ليُفتح<small>Barrier — stop so it opens</small>";
       if(FREE){const pl=map.places.find(p=>inR(car,p.lot,30));if(pl)return gear==="P"?"":`🅿️ موقف ${pl.ar} ${pl.e} — قِف داخله وضع الناقل على P لتدخل<small>Stop in the ${pl.k} car park and put it in P to go in</small>`;
@@ -645,7 +645,7 @@ function open(o){addCss();
           box(s.w,hgt,s.h,col,cx,hgt/2,cz);if(s.k!=="fence"&&s.k!=="pump")box(s.w+2,3,s.h+2,"#00000033"===col?"#455a64":"#cfd8dc",cx,hgt+1.5,cz);
           if(s.k==="bld"&&s.e){const e=emo(s.e,50);e.position.set(cx,hgt+30,cz);stat.add(e);}
           if(s.k==="dest"){const e=emo(m.dest.e,90);e.position.set(cx,hgt+55,cz);stat.add(e);if(m.dest.ar){const l=label(m.dest.ar,{bg:"#bf360c",fs:60});l.position.set(cx,hgt+20,cz);l.scale.set(150,38,1);stat.add(l);}}
-          if(s.k==="food"){const e=emo("🍔",70);e.position.set(cx,hgt+40,cz);stat.add(e);const l=label("مطعم البرجر",{bg:"#e65100",fs:56});l.position.set(cx,hgt+16,cz);l.scale.set(130,33,1);stat.add(l);}
+          if(s.k==="food"){const e=emo("🍚",70);e.position.set(cx,hgt+40,cz);stat.add(e);const l=label("مطعم كبسة الخير",{bg:"#2e7d32",fs:56});l.position.set(cx,hgt+16,cz);l.scale.set(170,33,1);stat.add(l);}
           if(s.k==="pump"){const e=emo("⛽",24);e.position.set(cx,hgt+14,cz);stat.add(e);}});
         m.places.forEach(p=>{const L=p.lot,B2=p.bld;flat(L.w,L.h,"#78909c",L.x+L.w/2,L.y+L.h/2,.5);for(let x=L.x+10;x<L.x+L.w;x+=50)flat(3,L.h*.5,"#ffffff",x,L.y+L.h*.3,.6);
           const sg=label(p.k==="metro"||p.k==="airport"?`⬇️ ${p.e} مدخل قبو ${p.ar}`:`🅿️ ${p.e} موقف ${p.ar}`,{bg:FREE?"#0d47a1":"#455a64",fs:50});sg.position.set(L.x+L.w/2,34,L.y+L.h/2);sg.scale.set(150,38,1);stat.add(sg);
