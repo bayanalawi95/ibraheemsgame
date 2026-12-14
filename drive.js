@@ -130,14 +130,18 @@ function worldMap(o){
   m.solids=m.solids.filter(s=>!(s.k==="tree"&&s.x+s.w>GD.x-10&&s.x<GD.x+GD.w+10&&s.y+s.h>GD.y-10&&s.y<GD.y+GD.h+10));
   S(GD.x,GD.y,GD.w/2-30,6,"hedge");S(GD.x+GD.w/2+30,GD.y,GD.w/2-30,6,"hedge");S(GD.x,GD.y+GD.h-6,GD.w/2-30,6,"hedge");S(GD.x+GD.w/2+30,GD.y+GD.h-6,GD.w/2-30,6,"hedge");
   S(GD.x,GD.y,6,GD.h,"hedge");S(GD.x+GD.w-6,GD.y,6,GD.h,"hedge");S(GD.x+GD.w/2-22,GD.y+GD.h/2-22,44,44,"hedge",{fount:1});
-  m.lights=[];RD.forEach((x,i)=>RD.forEach((y,j)=>m.lights.push({x,y,t:(i*5+j*3)%18})));
+  m.lights=[];RD.forEach((x,i)=>RD.forEach((y,j)=>m.lights.push({x,y,t:(i*9+j*5)%LCYC})));
   m.spawnOut={x:150,y:170,h:Math.PI/2};
   /* other cars drive on the LEFT (Malaysia) */
   const AI=[["h",0,1],["h",1,-1],["h",2,1],["v",0,-1],["v",1,1],["v",2,-1],["h",1,1],["v",1,-1]];
   m.ai=AI.map((a,k)=>({ax:a[0],road:RD[a[1]],d:a[2],p:200+k*280,sp:110+(k%3)*25,col:["#e53935","#1e88e5","#fdd835","#43a047","#8e24aa","#00897b","#f4511e","#5e35b1"][k]}));
   return m;}
 /* light state for the road the car is travelling on: axis "h" (east–west) or "v" (north–south) */
-function lightState(L,ax){const c=L.t%18;const v=c<6?"g":c<8?"a":c<9?"r":"r",h=c<9?"r":c<15?"g":c<17?"a":"r";return ax==="v"?v:h;}
+/* 32-second cycle for each road: green 13 s (the last 5 s the green light BLINKS 5 times) → amber 2 s → red */
+const LCYC=32;
+function lightState(L,ax){const c=L.t%LCYC;const v=c<13?"g":c<15?"a":"r",h=c<16?"r":c<29?"g":c<31?"a":"r";return ax==="v"?v:h;}
+/* the lamp you actually see: during the last 5 s of green it flashes (on ½ s, off ½ s) five times */
+function lightLamp(L,ax){const st=lightState(L,ax);if(st!=="g")return st;const c=L.t%LCYC,g0=ax==="v"?0:16,e=c-g0;if(e>=8&&e<13&&(e-8)%1>=.5)return "";return "g";}
 
 /* ======================= 🎤 speaking: Arabic speech recognition (Chrome / Edge / Safari) ======================= */
 const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -368,7 +372,7 @@ function open(o){addCss();
       if(!near&&!inside)st.waited=false;});}
   /* ---------- update ---------- */
   function update(dt){
-    if(world)world.lights.forEach(L=>{L.t=(L.t+dt)%18;});
+    if(world)world.lights.forEach(L=>{L.t=(L.t+dt)%LCYC;});
     if(world)aiUpdate(dt);
     if(hitCool>0)hitCool-=dt;if(bump>0)bump-=dt;
     if(phase==="lift"||phase==="board"||phase==="talk"||phase==="pick"){return;}
@@ -463,7 +467,7 @@ function open(o){addCss();
     g.strokeStyle="#fff";g.lineWidth=3;g.setLineDash([26,22]);RD.forEach(r=>{g.beginPath();g.moveTo(0,r);g.lineTo(m.W,r);g.stroke();g.beginPath();g.moveTo(r,0);g.lineTo(r,m.H);g.stroke();});g.setLineDash([]);
     m.lights.forEach(L=>{g.fillStyle="#546e7a";g.fillRect(L.x-RW2,L.y-RW2,RW2*2,RW2*2);
       /* only the light for YOUR direction, on your side (Malaysia drives on the left), stop line across your lane only */
-      const me=inCar()?car:man,fx=Math.sin(me.h),fy=-Math.cos(me.h),ax=Math.abs(fx)>Math.abs(fy)?"h":"v",s=ax==="h"?(fx>0?-1:1):(fy<0?1:-1),st=lightState(L,ax);
+      const me=inCar()?car:man,fx=Math.sin(me.h),fy=-Math.cos(me.h),ax=Math.abs(fx)>Math.abs(fy)?"h":"v",s=ax==="h"?(fx>0?-1:1):(fy<0?1:-1),st=lightLamp(L,ax);
       g.fillStyle="#fff";
       if(ax==="v")g.fillRect(s>0?L.x-RW2:L.x,L.y+s*(RW2+4)-(s<0?6:0),RW2,6);else g.fillRect(L.x+s*(RW2+4)-(s<0?6:0),s<0?L.y-RW2:L.y,6,RW2);
       const px=ax==="v"?L.x+(s>0?-RW2-22:RW2+22):L.x+s*(RW2+22),py=ax==="v"?L.y+s*(RW2+22):L.y+(s<0?-RW2-22:RW2+22);
@@ -723,7 +727,7 @@ function open(o){addCss();
         if(metro3&&m.metro){const M2=m.metro,L=M2.x1-M2.x0-200,p=(t/30)%(2*L),x=p<L?p:2*L-p;metro3.position.x=M2.x0+130+x;metro3.rotation.y=p<L?0:Math.PI;}
         m.ai.forEach((a,i)=>{const p=aiPos(a);setCar(aiM[i],p.x,p.y,p.h);aiM[i].userData.brake.forEach(b=>b.material.color.set(a.stop?"#ff1744":"#7f0000"));});
         const fx=Math.sin(me.h),fy=-Math.cos(me.h),ax=Math.abs(fx)>Math.abs(fy)?"h":"v",sg=ax==="h"?(fx>0?-1:1):(fy<0?1:-1);
-        m.lights.forEach((L,i)=>{const st=lightState(L,ax),lm=lightM[i];const px=ax==="v"?L.x+(sg>0?-RW2-22:RW2+22):L.x+sg*(RW2+22),py=ax==="v"?L.y+sg*(RW2+22):L.y+(sg<0?-RW2-22:RW2+22);
+        m.lights.forEach((L,i)=>{const st=lightLamp(L,ax),lm=lightM[i];const px=ax==="v"?L.x+(sg>0?-RW2-22:RW2+22):L.x+sg*(RW2+22),py=ax==="v"?L.y+sg*(RW2+22):L.y+(sg<0?-RW2-22:RW2+22);
           lm.position.set(px,0,py);lm.rotation.y=-me.h;lm.userData.lamps.forEach((lp,k)=>{const on=st===["r","a","g"][k];lp.material.color.set(on?["#ff1744","#ffab00","#00e676"][k]:["#4a1010","#4a3300","#0b3d1f"][k]);lp.scale.setScalar(on?1.25:1);});
           const sl=stopM[i];if(ax==="v"){sl.scale.set(RW2,6,1);sl.position.set(sg>0?L.x-RW2/2:L.x+RW2/2,.8,L.y+sg*(RW2+4));}else{sl.scale.set(6,RW2,1);sl.position.set(L.x+sg*(RW2+4),.8,sg<0?L.y-RW2/2:L.y+RW2/2);}});
         const pend=pending();zoneM.fuel.visible=pend.some(x=>x.k==="fuel");const fd=pend.find(x=>x.k==="food");zoneM.order.visible=!!(fd&&!fd.stage);zoneM.win.visible=!!(fd&&fd.stage);
