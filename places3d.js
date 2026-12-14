@@ -395,6 +395,7 @@ function open(o){addCss();if(o.place==="airport"){TRIP_DEST=rndDest([TRIP_DEST])
   const cv=el.querySelector("canvas"),$=id=>el.querySelector("#"+id),hud=$("p3Hud"),flEl=$("p3Fl"),msgEl=$("p3Msg"),prEl=$("p3Pr"),ov=$("p3Ov"),bagEl=$("p3Bag");
   const widened=[];try{let pp=el.parentElement;for(let i=0;pp&&pp!==document.body&&i<6;i++,pp=pp.parentElement){const mw=getComputedStyle(pp).maxWidth;if(mw&&mw!=="none"&&parseFloat(mw)<1100){widened.push([pp,pp.style.maxWidth,pp.style.width]);pp.style.maxWidth="min(1200px,99vw)";pp.style.width="min(1200px,99vw)";break;}}}catch(e){}
   /* state */
+  let atB=!!((o.fromB||window.__fromB)&&P0.bsmt);try{delete window.__fromB;}catch(e){}
   let done=false,T=null,fi=0,P={x:0,z:0,yaw:0},keys={},goalI=0,stars=0,spoken=0,talk=null,mode="walk",msgT=0,inLiftShown=false,near=null,bag=[],order={},sitDone=false,objDone={},talked={};
   let CUT=null,CLO=null,ADDR=null;const ctx={cut:()=>CUT,clo:()=>CLO,addr:()=>ADDR,goal:()=>goalI,name:o.name,nameTr:o.nameTr,place,hotel:P0.hotel,bag:()=>bag,menu:shuffle(RICE.slice()).slice(0,3),order};
   CHATS_NOW=null;let TK=TALKS(G,ctx);const goals=P0.goals;
@@ -473,7 +474,9 @@ function open(o){addCss();if(o.place==="airport"){TRIP_DEST=rndDest([TRIP_DEST])
     (F.npcs||[]).forEach(nn=>{const s=human(nn.e);s.position.set(nn.x,nn.sit?-.42:0,nn.z);if(nn.sit)R.seats=R.seats.filter(st=>Math.hypot(st.x-nn.x,st.z-nn.z)>.3);s.rotation.y=Math.atan2(-(P.x-nn.x),-(P.z-nn.z));R.grp.add(s);
       const hb=new T.Mesh(new T.BoxGeometry(.7,1.9,.7),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hb.position.set(nn.x,.95,nn.z);hb.userData={npc:nn.id};R.grp.add(hb);R.clicks.push(hb);
       const lb=sprite(textTex(nn.name,"#263238cc"),1.9,.3);lb.position.set(nn.x,2.05,nn.z);R.grp.add(lb);R.npcs.push(Object.assign({s,lb},nn));R.solids.push({x1:nn.x-.35,x2:nn.x+.35,z1:nn.z-.35,z2:nn.z+.35});});
-    if(first){const D2=P0.floors[0].d;P={x:0,z:D2/2-(P0.floors[0].out?2.2:2.8),yaw:0};}
+    if(first){const D2=P0.floors[0].d;P={x:0,z:D2/2-(P0.floors[0].out?2.2:2.8),yaw:0};
+      if(atB&&R.lift){const r=(P0.floors[0].rooms||[]).find(x=>x.lift);P={x:R.lift.cx,z:R.lift.cz,yaw:r&&r.door==="w"?Math.PI/2:r&&r.door==="s"?Math.PI:r&&r.door==="n"?0:-Math.PI/2};
+        setTimeout(()=>{if(done)return;say("🛗 أنت في نفس المصعد في القبو (B). اضغط زرّ G لتصعد إلى الصالة","You're in the lift at B. Press G to go up",6000);speakAr("اضغط زرّ جي لتصعد");},900);}}
     drawHud();}
   function prop(p,F){const k=p[0];
     if(k==="box"){box(p[3],p[5],p[4],p[6],p[1],(p[7]||0)+p[5]/2,p[2],!p[7]);}
@@ -547,7 +550,7 @@ function open(o){addCss();if(o.place==="airport"){TRIP_DEST=rndDest([TRIP_DEST])
     const FLS=(P0.bsmt?[-1]:[]).concat(P0.floors.map((_,i)=>i)),n=FLS.length,rows=Math.ceil(n/2),ph=Math.max(.75,rows*.17+.42),pc=at(hw-.62,hw-.02),py=.95+ph/2;
     box(dz?.04:.62,ph,dz?.62:.04,new T.MeshLambertMaterial({color:"#37474f"}),pc[0],py,pc[1]);
     const ryP=Math.atan2(-lx,-lz);   // panel faces +l (into the cab); columns run along the door axis
-    for(let k=0;k<n;k++){const f=FLS[k],col=k%2,row=Math.floor(k/2);const a=hw-.62+(col?-.13:.13),q=at(a,hw-.045);const b=pl(.2,.2,new T.MeshBasicMaterial({map:btnTex(f,f===fi),transparent:true}),q[0],1.11+row*.17,q[1],ryP);b.userData={fl:f};R.clicks.push(b);}
+    for(let k=0;k<n;k++){const f=FLS[k],col=k%2,row=Math.floor(k/2);const a=hw-.62+(col?-.13:.13),q=at(a,hw-.045);const b=pl(.2,.2,new T.MeshBasicMaterial({map:btnTex(f,atB?f===-1:f===fi),transparent:true}),q[0],1.11+row*.17,q[1],ryP);b.userData={fl:f};R.clicks.push(b);}
     const bq=at(hw-.62,hw-.045);const bell=pl(.2,.2,new T.MeshBasicMaterial({map:ctex(96,96,(x,w,h)=>{x.fillStyle="#e53935";x.beginPath();x.arc(w/2,h/2,40,0,7);x.fill();x.font='52px "Segoe UI Emoji","Noto Color Emoji"';x.textAlign="center";x.textBaseline="middle";x.fillText("🔔",w/2,h/2+4);}),transparent:true}),bq[0],py+ph/2-.14,bq[1],ryP);bell.userData={bell:1};R.clicks.push(bell);}
   /* hotel-style furniture built from 3D shapes */
   function patTex(kind){const k="P"+kind;return R.TX[k]||(R.TX[k]=ctex(256,256,(x,w,h)=>{
@@ -827,7 +830,10 @@ function open(o){addCss();if(o.place==="airport"){TRIP_DEST=rndDest([TRIP_DEST])
       const nh=normA(h);P0.floors.forEach((F,i)=>{if(f!=null)return;const w=normA(FLN[i]).replace(/^ال/,"");if(nh.includes(w)||nh.includes(String(i)))f=i;});if(/ارض/.test(nh))f=0;
       if(f!=null&&f<P0.floors.length){spoken++;stars++;try{window.onArSpoke&&onArSpoke();}catch(e){}ride(f);}else{const hh=ov.querySelector("#lfH");m.classList.remove("on");m.textContent="🎤 حاول مرّة أخرى";if(hh){hh.className="p3heard bad";hh.textContent=h?`👂 «${h}» — قُل مثلاً «الطابق الأوّل»`:"👂 لم أسمعك";}}});};}
   function stepOut(){const L2=R.lift;if(!L2)return;/* move one step out of the doors */const r=(P0.floors[fi].rooms||[]).find(x=>x.lift);if(!r)return;const dx=r.door==="e"?1.8:r.door==="w"?-1.8:0,dz=r.door==="s"?1.8:r.door==="n"?-1.8:0;P.x=r.x+dx;P.z=r.z+dz;P.yaw=r.door==="e"?-Math.PI/2:r.door==="w"?Math.PI/2:r.door==="s"?Math.PI:0;inLiftShown=false;}
-  function ride(to){if(to===-1){mode="ride";ov.hidden=true;const rd=document.createElement("div");rd.className="p3ride";el.querySelector(".p3w").appendChild(rd);let f=fi;tone(600,.08);
+  function ride(to){if(to===-1&&atB){say("🛗 أنت في القبو الآن (B). اضغط G لتصعد","You're already at B — press G",2500);mode="walk";ov.hidden=true;return;}
+    if(atB&&to>=0){atB=false;mode="ride";ov.hidden=true;const rd=document.createElement("div");rd.className="p3ride";el.querySelector(".p3w").appendChild(rd);let f=-1;tone(600,.08);
+      const tk=()=>{rd.innerHTML=`<div class="p3disp" style="font-size:44px">${f<0?"B":f?f:"G"} ⬆</div><div>🛗 ${f<0?"القبو — موقف السيّارات":"الطابق "+FLN[f]}</div>`;if(f===to){tone(1200,.1);tone(1500,.12,.12);buildFloor(to);setTimeout(()=>{rd.remove();mode="walk";stepOut();say(`🛗 الطابق ${FLN[to]} — ${P0.floors[to].name}`,`Floor ${to}`,3000);},700);return;}f++;setTimeout(tk,800);};tk();return;}
+    if(to===-1){mode="ride";ov.hidden=true;const rd=document.createElement("div");rd.className="p3ride";el.querySelector(".p3w").appendChild(rd);let f=fi;tone(600,.08);
       const tk=()=>{rd.innerHTML=`<div class="p3disp" style="font-size:44px">${f<0?"B":f?f:"G"} ⬇</div><div>🛗 ${f<0?"القبو — موقف السيّارات":"الطابق "+FLN[f]}</div>`;if(f<0){tone(1200,.1);tone(1500,.12,.12);setTimeout(()=>{rd.remove();mode="walk";askExit();},800);return;}f--;setTimeout(tk,800);};tk();return;}
     if(to===fi){ov.hidden=true;mode="walk";stepOut();return;}mode="ride";ov.hidden=true;const rd=document.createElement("div");rd.className="p3ride";el.querySelector(".p3w").appendChild(rd);
     let f=fi;const dir=to>fi?1:-1;tone(600,.08);const tick=()=>{rd.innerHTML=`<div class="p3disp" style="font-size:44px">${f?f:"G"} ${dir>0?"⬆":"⬇"}</div><div>🛗 الطابق ${FLN[f]}</div>`;if(f===to){tone(1200,.1);tone(1500,.12,.12);buildFloor(to);setTimeout(()=>{rd.remove();mode="walk";stepOut();say(`🛗 الطابق ${FLN[to]} — ${P0.floors[to].name}`,`Floor ${to}`,3000);},700);return;}f+=dir;setTimeout(tick,800);};tick();}

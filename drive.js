@@ -323,13 +323,8 @@ function open(o){addCss();
     tone(110,.4,0,"sawtooth",.06);tone(170,.4,.3,"sawtooth",.05);
     say("🔑 السيّارة تعمل! الناقل على P. سيّارتك أمام الجدار — ضع الناقل على R وارجع للخلف ↩️","The car is on! It's in P. Put it in R and back out of the bay",6000);}
   /* ---------- the basement lift (airport / metro): B → G ---------- */
-  function baseLift(){const pl=map.base;phase="lift";Object.keys(keys).forEach(k=>keys[k]=0);tone(700,.06);tone(900,.08,.08);liftEl.hidden=false;
-    const ui=(at,busy,msg)=>{liftEl.innerHTML=`<div class="rlbox"><div class="rldisp" id="rlD">${at}</div><div class="rlmsg">${msg}</div>
-      <div class="rlkeys"><button data-bl="G" ${busy?"disabled":""}>G<small>${pl.e} ${pl.ar}</small></button><button data-bl="B" disabled class="lit">B<small>القبو · المواقف</small></button></div></div>`;
-      liftEl.querySelectorAll("[data-bl]").forEach(b=>b.onclick=()=>{if(b.dataset.bl!=="G")return;tone(900,.05);ui("B",true,"🛗 المصعد يصعد…<small>Going up…</small>");
-        setTimeout(()=>{if(done)return;const d=liftEl.querySelector("#rlD");if(d)d.textContent="⬆";tone(500,.03);
-          setTimeout(()=>{if(done)return;tone(1200,.08);tone(1500,.1,.12);ui("G",true,`✅ الطابق الأرضي — ${pl.ar} ${pl.e}<small>Ground floor — welcome!</small>`);donePlace=pl.k;setTimeout(finish,1300);},700);},600);});};
-    ui("B",false,`🛗 أنت في القبو (B). اضغط <b>G</b> لتصعد إلى ${pl.ar} ${pl.e}<small>You're in the basement. Press G to go up.</small>`);setTimeout(()=>speakAr(`اضغط زرّ الطابق الأرضي لتصعد إلى ${pl.ar}`),300);}
+  function baseLift(){const pl=map.base;phase="lift";Object.keys(keys).forEach(k=>keys[k]=0);tone(700,.06);tone(900,.08,.08);
+    say(`🛗 ادخل المصعد… أنت في القبو B`,`Into the lift — you're at B`,2000);window.__fromB=1;donePlace=pl.k;setTimeout(finish,900);}
   /* ---------- the car-park lift: you must go to the floor where your car is ---------- */
   let liftAt=0,liftBusy=false,liftTries=0;
   function liftUI(m,cls){const fl=liftAt===0?"G":"P"+liftAt;
