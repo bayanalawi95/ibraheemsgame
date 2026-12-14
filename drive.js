@@ -322,6 +322,14 @@ function open(o){addCss();
   function startDriving(){if(SA&&!pickAsked){pickAsked=true;setTimeout(openPick,1500);}phase="drive";boardEl.hidden=true;const mc=myCarPos();car={x:mc.x,y:mc.y,h:mc.h};speed=0;gear="P";setGearUI();
     tone(110,.4,0,"sawtooth",.06);tone(170,.4,.3,"sawtooth",.05);
     say("🔑 السيّارة تعمل! الناقل على P. سيّارتك أمام الجدار — ضع الناقل على R وارجع للخلف ↩️","The car is on! It's in P. Put it in R and back out of the bay",6000);}
+  /* ---------- the basement lift (airport / metro): B → G ---------- */
+  function baseLift(){const pl=map.base;phase="lift";Object.keys(keys).forEach(k=>keys[k]=0);tone(700,.06);tone(900,.08,.08);liftEl.hidden=false;
+    const ui=(at,busy,msg)=>{liftEl.innerHTML=`<div class="rlbox"><div class="rldisp" id="rlD">${at}</div><div class="rlmsg">${msg}</div>
+      <div class="rlkeys"><button data-bl="G" ${busy?"disabled":""}>G<small>${pl.e} ${pl.ar}</small></button><button data-bl="B" disabled class="lit">B<small>القبو · المواقف</small></button></div></div>`;
+      liftEl.querySelectorAll("[data-bl]").forEach(b=>b.onclick=()=>{if(b.dataset.bl!=="G")return;tone(900,.05);ui("B",true,"🛗 المصعد يصعد…<small>Going up…</small>");
+        setTimeout(()=>{if(done)return;const d=liftEl.querySelector("#rlD");if(d)d.textContent="⬆";tone(500,.03);
+          setTimeout(()=>{if(done)return;tone(1200,.08);tone(1500,.1,.12);ui("G",true,`✅ الطابق الأرضي — ${pl.ar} ${pl.e}<small>Ground floor — welcome!</small>`);donePlace=pl.k;setTimeout(finish,1300);},700);},600);});};
+    ui("B",false,`🛗 أنت في القبو (B). اضغط <b>G</b> لتصعد إلى ${pl.ar} ${pl.e}<small>You're in the basement. Press G to go up.</small>`);setTimeout(()=>speakAr(`اضغط زرّ الطابق الأرضي لتصعد إلى ${pl.ar}`),300);}
   /* ---------- the car-park lift: you must go to the floor where your car is ---------- */
   let liftAt=0,liftBusy=false,liftTries=0;
   function liftUI(m,cls){const fl=liftAt===0?"G":"P"+liftAt;
@@ -377,6 +385,9 @@ function open(o){addCss();
     if(hitCool>0)hitCool-=dt;if(bump>0)bump-=dt;
     if(phase==="lift"||phase==="board"||phase==="talk"||phase==="pick"){return;}
     const steer=(keys.r?1:0)-(keys.l?1:0);
+    if(phase==="tolift"){man.h+=steer*2.6*dt;const v=keys.g?95:keys.b?-50:0;const nx=man.x+Math.sin(man.h)*v*dt,ny=man.y-Math.cos(man.h)*v*dt;
+      if(!hitAt(nx,man.y,9))man.x=nx;if(!hitAt(man.x,ny,9))man.y=ny;
+      const L=map.lift;if(L&&Math.hypot(man.x-(L.x+L.w/2),man.y-(L.y+L.h/2))<55)baseLift();return;}
     if(phase==="walk"){man.h+=steer*2.6*dt;const v=keys.g?95:keys.b?-50:0;const nx=man.x+Math.sin(man.h)*v*dt,ny=man.y-Math.cos(man.h)*v*dt;
       if(!hitAt(nx,man.y,9))man.x=nx;if(!hitAt(man.x,ny,9))man.y=ny;
       const mc=myCarPos();const near=mc&&Math.hypot(man.x-mc.x,man.y-mc.y)<85;
@@ -415,7 +426,9 @@ function open(o){addCss();
       else if(pl&&gear==="P"){parked=true;stars++;tone(900,.1);tone(1200,.12,.12);say(`🅿️ ركنتَ في موقف ${pl.ar}! هيّا ندخل ${pl.e}`,`Parked at the ${pl.k} — let's go in!`,3000);donePlace=pl.k;setTimeout(finish,1500);}
       if(car.x>300)leftCP=true;
       if(leftCP&&car.x<190&&inR(car,map.tunnel)){parked=true;donePlace="home";say("🏠 رجعتَ إلى موقف العمارة!","Back at the building",2500);setTimeout(finish,1200);}}
-    if(FREE&&map.kind==="deck"&&map.base&&!parked&&map.target&&inR(car,map.target)&&gear==="P"){const pl=map.base;parked=true;stars++;tone(900,.1);tone(1200,.12,.12);say(`🅿️ ركنتَ في القبو! هيّا نصعد إلى ${pl.ar} ${pl.e}`,`Parked in the basement — let's go up!`,3000);donePlace=pl.k;setTimeout(finish,1500);}
+    if(FREE&&map.kind==="deck"&&map.base&&!parked&&map.target&&inR(car,map.target)&&gear==="P"){parked=true;stars++;tone(900,.1);tone(1200,.12,.12);speed=0;
+      say(`🅿️ ركنتَ في القبو! انزل من السيّارة وامشِ إلى المصعد 🛗 (على اليسار)`,`Parked! Get out and walk to the lift (on the left)`,4500);
+      map.mine={x:car.x,y:car.y,h:car.h};man={x:car.x,y:car.y-62,h:-Math.PI/2};phase="tolift";}
     const zone=FREE?null:dir==="out"?(map.kind==="world"&&!pending().length?map.lot:null):(map.kind==="deck"&&deckF===PF?map.target:null);
     if(zone&&inR(car,zone)&&!parked){if(gear==="P"){parked=true;stars++;tone(900,.1);tone(1200,.12,.12);
         say(dir==="out"?"🅿️ ركنتَ السيّارة ووضعتَ الناقل على P! 👏":`🅿️ ركنتَ سيّارتك في P${PF} ووضعتَ الناقل على P! 👏`,dir==="out"?"Parked, gear in P!":`Parked on P${PF}, gear in P!`,3000);setTimeout(finish,1500);}}
@@ -513,6 +526,7 @@ function open(o){addCss();
     if((dir==="in"||SA)&&phase!=="drive"){carShape(m.lotMine.x,m.lotMine.y,m.lotMine.h||0,CARC);label("⬇ سيّارتك",m.lotMine.x,m.lotMine.y+44,14,"#3e2723","#ffd54f");}
     m.ai.forEach(a=>{const p=aiPos(a);carShape(p.x,p.y,p.h,a.col,{brake:a.stop});});}
   function target(){if(FREE&&map.kind==="world"&&!(police.active&&!police.done)&&!pending().length){if(!goal)return null;const d=freeDests().find(x=>x.k===goal);if(!d)return null;if(goal==="home")return {x:map.tunnel.x+30,y:map.tunnel.y+45};return {x:d.z.x+d.z.w/2,y:d.z.y+d.z.h/2};}if(map.kind==="world"){if(police.active&&!police.done)return {x:police.x,y:police.y};const p=pending()[0];if(p){const z=p.k==="fuel"?map.fuel.zone:(p.stage?map.food.win:map.food.order);return {x:z.x+z.w/2,y:z.y+z.h/2};}}
+    if(map.base&&phase==="tolift"&&map.lift)return {x:map.lift.x+20,y:map.lift.y+30};
     if(map.base&&map.target)return {x:map.target.x+26,y:map.target.y+41};
     if(dir==="out")return map.kind==="deck"?(map.ramp?{x:map.ramp.x+50,y:map.ramp.y+100}:null):{x:map.lot.x+map.lot.w/2,y:map.lot.y+map.lot.h/2};
     return map.kind==="deck"?(map.ramp?{x:map.ramp.x+50,y:map.ramp.y+100}:map.target?{x:map.target.x+26,y:map.target.y+41}:null):{x:map.tunnel.x+30,y:map.tunnel.y+45};}
@@ -542,6 +556,7 @@ function open(o){addCss();
     const m=performance.now()<msgT?msg:autoMsg();if(msgEl.innerHTML!==m)msgEl.innerHTML=m;msgEl.style.display=m?"block":"none";}
   function autoMsg(){
     if(phase==="lift")return "";
+    if(phase==="tolift")return "🛗 امشِ إلى المصعد على اليسار (⬆️ للمشي، ⬅️➡️ للدوران)<small>Walk to the lift on the left</small>";
     if(phase==="walk"){const mc=myCarPos();if(mc&&Math.hypot(man.x-mc.x,man.y-mc.y)<85)return "🚗 وصلتَ إلى سيّارتك! اضغط «اركب السيّارة» أو Enter<small>You reached your car — press Get in / Enter</small>";
       return "🚶 امشِ إلى سيّارتك (⬆️ للمشي، ⬅️➡️ للدوران)<small>Walk to your blue car</small>";}
     if(phase==="board")return "🚗 جلستَ في السيّارة — اتبع الخطوات<small>You're in the car — follow the steps</small>";
@@ -615,7 +630,8 @@ function open(o){addCss();
         const wallM=new T.MeshLambertMaterial({color:"#37474f",transparent:true,opacity:.45});
         m.solids.forEach(s=>{if(s.k==="wall")box(s.w,40,s.h,wallM,s.x+s.w/2,20,s.y+s.h/2);else if(s.k==="pillar"){box(s.w,40,s.h,"#bdbdbd",s.x+s.w/2,20,s.y+s.h/2);box(s.w+1,6,s.h+1,"#ffd54f",s.x+s.w/2,3,s.y+s.h/2);}
           else if(s.k==="car"){const c=carMesh(s.col);c.position.set(s.x+s.w/2,0,s.y+s.h/2);stat.add(c);}});
-        box(2,30,44,"#b0bec5",21,15,210);const le=emo("🛗",18);le.position.set(23,36,210);stat.add(le);}
+        box(2,30,44,"#b0bec5",21,15,210);const le=emo("🛗",18);le.position.set(23,36,210);stat.add(le);
+        if(m.base){box(3,34,40,"#90a4ae",22,17,210);box(3.4,30,2,"#37474f",22.5,15,210);const ll=label(`🛗 المصعد ← ${m.base.ar}`,{bg:"#2e7d32",fs:54});ll.position.set(40,50,210);ll.scale.set(130,33,1);stat.add(ll);}}
       else{scene.background=new T.Color("#9ddcff");scene.fog=new T.Fog("#9ddcff",700,2300);
         const gt=ctex(256,256,(x,w,h)=>{x.fillStyle="#7cb342";x.fillRect(0,0,w,h);for(let i=0;i<900;i++){x.fillStyle=Math.random()<.5?"#73a83c":"#86bd4c";x.fillRect(Math.random()*w,Math.random()*h,3,3);}});gt.wrapS=gt.wrapT=T.RepeatWrapping;gt.repeat.set(30,30);
         flat(m.W+1600,m.H+1600,new T.MeshLambertMaterial({map:gt}),m.W/2,m.H/2,-.3);   /* grass BELOW the roads (0 meant .5 = on top of them) */
