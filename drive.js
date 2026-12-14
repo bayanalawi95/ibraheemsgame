@@ -402,7 +402,7 @@ function open(o){addCss();
     if(dir==="in"&&map.kind==="world"&&car.x<190&&inR(car,map.tunnel)){if(pending().length){car.x=200;speed=0;say(`✋ أوّلاً: ${pending()[0].k==="fuel"?"⛽ عبّئ البنزين":"🍔 خذ طلبك من المطعم"} — اتبع السهم`,"First finish your stop — follow the arrow",3500);}else loadDeck(1,"drive");}
     /* --- parking: in the right place, stopped, and the gear on P --- */
     if(FREE&&map.kind==="world"&&!parked&&distW>250){const pl=map.places.find(p=>inR(car,p.lot))||(inR(car,map.lot)?{k:"work",e:map.dest.e,ar:"العمل"}:null);
-      if(pl&&(pl.k==="metro"||pl.k==="airport")){loadBase(pl);}
+      if(pl&&(pl.k==="metro"||pl.k==="airport")){loadBase(pl);return;}   /* stop this frame here: the map is now the basement (no tunnel) */
       else if(pl&&gear==="P"){parked=true;stars++;tone(900,.1);tone(1200,.12,.12);say(`🅿️ ركنتَ في موقف ${pl.ar}! هيّا ندخل ${pl.e}`,`Parked at the ${pl.k} — let's go in!`,3000);donePlace=pl.k;setTimeout(finish,1500);}
       if(car.x>300)leftCP=true;
       if(leftCP&&car.x<190&&inR(car,map.tunnel)){parked=true;donePlace="home";say("🏠 رجعتَ إلى موقف العمارة!","Back at the building",2500);setTimeout(finish,1200);}}
