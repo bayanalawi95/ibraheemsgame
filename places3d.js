@@ -541,7 +541,7 @@ function open(o){addCss();if(o.place==="airport"){TRIP_DEST=rndDest([TRIP_DEST])
     const hr=at(-hw+.08,0);const rail=box(dz?1.9:.05,.05,dz?.05:1.9,new T.MeshLambertMaterial({color:"#ffd54f"}),hr[0],.95,hr[1]);
     const cl=new T.Mesh(new T.PlaneGeometry(r.w-.3,r.d-.3),new T.MeshBasicMaterial({color:"#fafafa",side:T.DoubleSide}));cl.rotation.x=Math.PI/2;cl.position.set(r.x,2.55,r.z);R.grp.add(cl);
     const lp=new T.Mesh(new T.PlaneGeometry(1.2,.4),new T.MeshBasicMaterial({color:"#fffde7",side:T.DoubleSide}));lp.rotation.x=Math.PI/2;lp.position.set(r.x,2.54,r.z);R.grp.add(lp);
-    const lab=fi?ARD(fi):"أرضي";const din=at(hw-.02,0);pl(.8,.3,new T.MeshBasicMaterial({map:dispTex(lab)}),din[0],2.3,din[1],ryF+Math.PI);   // display inside, above the doors
+    const lab=atB?"B":fi?ARD(fi):"G";const din=at(hw-.02,0);pl(.8,.3,new T.MeshBasicMaterial({map:dispTex(lab)}),din[0],2.3,din[1],ryF+Math.PI);   // display inside, above the doors
     const dout=at(hw+.2,0);pl(.9,.34,new T.MeshBasicMaterial({map:dispTex(lab)}),dout[0],2.75,dout[1],ryF);                                   // display outside
     const lt=at(hw+.15,0);box(dz?2.4:.15,.25,dz?.15:2.4,new T.MeshLambertMaterial({color:"#90a4ae"}),lt[0],2.36,lt[1]);
     /* sliding doors parked open on each side */
