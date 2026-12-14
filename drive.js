@@ -614,7 +614,7 @@ function open(o){addCss();
         box(2,30,44,"#b0bec5",21,15,210);const le=emo("🛗",18);le.position.set(23,36,210);stat.add(le);}
       else{scene.background=new T.Color("#9ddcff");scene.fog=new T.Fog("#9ddcff",700,2300);
         const gt=ctex(256,256,(x,w,h)=>{x.fillStyle="#7cb342";x.fillRect(0,0,w,h);for(let i=0;i<900;i++){x.fillStyle=Math.random()<.5?"#73a83c":"#86bd4c";x.fillRect(Math.random()*w,Math.random()*h,3,3);}});gt.wrapS=gt.wrapT=T.RepeatWrapping;gt.repeat.set(30,30);
-        flat(m.W+1600,m.H+1600,new T.MeshLambertMaterial({map:gt}),m.W/2,m.H/2,0);
+        flat(m.W+1600,m.H+1600,new T.MeshLambertMaterial({map:gt}),m.W/2,m.H/2,-.3);   /* grass BELOW the roads (0 meant .5 = on top of them) */
         const rt=ctex(256,64,(x,w,h)=>{x.fillStyle="#4f5b62";x.fillRect(0,0,w,h);for(let i=0;i<500;i++){x.fillStyle=Math.random()<.5?"#56636a":"#48535a";x.fillRect(Math.random()*w,Math.random()*h,2,2);}
           x.fillStyle="#fafafa";x.fillRect(0,29,w,2.5);x.fillRect(0,33,w,2.5);x.fillStyle="#ffffff";x.fillRect(0,3,w,2);x.fillRect(0,h-5,w,2);});rt.wrapS=T.RepeatWrapping;rt.repeat.set(m.W/240,1);
         const rm=new T.MeshLambertMaterial({map:rt});
