@@ -90,14 +90,33 @@ function PLACES(){return {
       props:[["box",4,-5,2.4,1.1,.8,"#5d4037"],["box",-3,-4.5,3.2,1.6,.75,"#8d6e63"],["emo","📊",-3,-6.9,1.2,1.8],["emo","🏆",6.5,-6.6,.8,1.4],["sign","الطابق الثاني",3,6.9,Math.PI,2.5,"#1565c0"]],
       npcs:[{id:"boss",e:"👨‍💼",name:"المدير",x:4,z:-6}]}],
     goals:[["npc","guard","سلّم على حارس الأمن 💂"],["npc","sara","اركب المصعد 🛗 إلى الطابق الأوّل وكلّم زميلتك سارة"],["npc","boss","اصعد إلى الطابق الثاني — مكتب المدير 👔"]]},
-  airport:{name:"✈️ المطار",floors:[
-    {name:"صالة المغادرة",w:30,d:22,floor:"#eceff1",wall:"#e3f2fd",rooms:[LIFT(-12.8,-8.8)],
-      props:[["box",-5,-6,3,1,1.1,"#90a4ae"],["box",0,-6,3,1,1.1,"#90a4ae"],["box",5,-6,3,1,1.1,"#90a4ae"],["sign","🧳 تسجيل الحقائب",0,-8.4,0,2.8,"#1565c0"],["sign","🛫 المغادرة: الرياض ١٠:٣٠ · جدّة ١١:١٥ · دبي ١٢:٠٠",0,-10.9,0,2.6,"#263238"],
-        ["box",9,2,.3,.6,2.4,"#78909c"],["box",11,2,.3,.6,2.4,"#78909c"],["box",10,2,2.3,.6,.25,"#78909c",2.3],["sign","🛃 التفتيش",10,1.65,0,2.9,"#c62828"],["emo","🧳",-9,4,1],["emo","🧳",-8,4.2,.8],["emo","☕",12,8,1.1],["emo","🪴",-13,9,1.3]],
-      npcs:[{id:"agent",e:"👩‍✈️",name:"موظّفة الطيران",x:0,z:-7},{id:"police",e:"👮",name:"ضابط التفتيش",x:12.2,z:2.3}]},
-    {name:"البوّابات",w:30,d:22,floor:"#cfd8dc",wall:"#e3f2fd",win:1,rooms:[LIFT(-12.8,-8.8)],
-      props:[["chairs",-4,2,6,0],["chairs",-4,4,6,Math.PI],["chairs",6,2,6,0],["chairs",6,4,6,Math.PI],["box",0,-7,3,1,1.1,"#90a4ae"],["sign","🚪 البوّابة ٣",0,-9.4,0,2.8,"#1565c0"],["emo","✈️",4,-14,7,3],["emo","✈️",-9,-16,5,4],["obj","board","🛫",4.5,-9.9,1.3,"ممرّ الصعود إلى الطائرة"],["sign","🛫 الصعود إلى الطائرة",4.5,-10.8,0,2.9,"#2e7d32"]],
-      npcs:[{id:"gate",e:"🧑‍✈️",name:"موظّف البوّابة",x:0,z:-8},{id:"trav",e:"🧕",name:"مسافرة",x:6,z:2.8}]}],
+  airport:{name:"✈️ مطار الملك خالد الدولي",bsmt:1,floors:[
+    {name:"صالة المغادرة",w:34,d:24,floor:"#e6e8eb",wall:"#f4f6f8",win:1,noExit:1,rooms:[LIFT(-14.8,-9.8)],
+      props:[["dec","fids",0,-11.8,0],["sign","🛫 المغادرة · DEPARTURES",0,-11.85,0,3.45,"#0d47a1"],
+        ["dec","counter",-7,-6,0,3.4],["dec","counter",0,-6,0,3.4],["dec","counter",7,-6,0,3.4],
+        
+        ["sign","✈️ السعوديّة · SAUDIA",-7,-7.6,0,2.5,"#00695c"],["sign","✈️ طيران ناس · flynas",0,-7.6,0,2.5,"#283593"],["sign","✈️ طيران أديل · flyadeal",7,-7.6,0,2.5,"#00838f"],
+        ["sign","🧳 تسجيل الحقائب · Check-in",0,-8.6,0,3.05,"#1565c0"],
+        ["box",-2.2,-3.3,.08,.9,.08,"#9e9e9e"],["box",2.2,-3.3,.08,.9,.08,"#9e9e9e"],["box",0,-3.3,4.4,.05,.04,"#c62828",.9],
+        ["box",11,2,.3,.6,2.4,"#78909c"],["box",13,2,.3,.6,2.4,"#78909c"],["box",12,2,2.3,.6,.25,"#78909c",2.3],["box",9,2.1,2,.7,.9,"#37474f"],["box",9,2.1,2.2,.05,.06,"#212121",.9],["sign","🛃 التفتيش الأمني",12,1.65,0,2.9,"#c62828"],
+        ["dec","pillar",-6,3,0],["dec","pillar",6,3,0],["dec","pillar",-6,9,0],["dec","pillar",6,9,0],
+        ["dec","counter",14,9.5,Math.PI/2,2.6],["sign","☕ مقهى المطار",15.8,9.5,-Math.PI/2,2.6,"#6d4c41"],["emo","☕",14,9.5,0.55,1.425],["emo","🥐",14,10.3,0.45,1.375],
+        ["dec","plant",-16,10,0],["dec","plant",-16,4,0],["dec","plant",16,-4,0],
+        ["chairs",-11,5,5,0],["chairs",-11,7,5,Math.PI],
+        ["emo","🧳",-9.5,4.6,0.7,0.35],["emo","🧳",-12.6,7.6,0.7,0.35],["emo","🧍‍♂️",-3,6,1.7,0.85],["emo","🧳",-2.5,6.2,0.7,0.35],["emo","🚶‍♀️",3,7,1.7,0.85],["emo","🧳",3.6,7,0.7,0.35],
+        ["emo","👨‍👩‍👧",-4,-1.8,1.6,0.8],["emo","🧳",-3.2,-1.6,0.7,0.35],["emo","🧔",4.5,-1.8,1.6,0.8],["emo","🛄",5.2,-1.6,0.7,0.35],
+        ["sign","📢 نرجو مراقبة الشاشات · Please watch the screens",-9,11.85,Math.PI,2.6,"#37474f"],["sign","🛗 المصعد: B موقف السيّارات · ١ البوّابات",-14.8,-8.1,0,2.4,"#2e7d32"]],
+      npcs:[{id:"agent",e:"👩‍✈️",name:"موظّفة الطيران",x:0,z:-7.1},{id:"police",e:"👮",name:"ضابط التفتيش",x:12.2,z:3.2},
+        {id:"w1",e:"🧔",name:"مسافر ينتظر",x:-12,z:5.6,sit:1},{id:"w2",e:"🧕",name:"مسافرة مع حقيبتها",x:-9,z:-1.5},{id:"w3",e:"👴",name:"رجل كبير مسافر",x:9,z:8}]},
+    {name:"البوّابات",w:34,d:24,floor:"#d5d9de",wall:"#eef3f8",win:1,rooms:[LIFT(-14.8,-9.8)],
+      props:[["chairs",-5,1,7,0],["chairs",-5,3,7,Math.PI],["chairs",-5,6,7,0],["chairs",-5,8,7,Math.PI],["chairs",7,4,5,0],["chairs",7,6,5,Math.PI],
+        ["dec","counter",0,-7,0,3],["sign","🚪 البوّابة ٣ · Gate 3",0,-9.6,0,2.8,"#1565c0"],["dec","fids",-8.5,-11.8,0,1],
+        ["emo","✈️",4,-15,7,3.2],["emo","✈️",-10,-17,5,4.2],["emo","🛫",13,-18,4,9],
+        ["obj","board","🛫",5,-9.9,1.3,"ممرّ الصعود إلى الطائرة"],["sign","🛫 الصعود إلى الطائرة · Boarding",5,-10.8,0,2.9,"#2e7d32"],
+        ["dec","counter",13,8.5,Math.PI/2,3],["sign","🛍️ السوق الحرّة · Duty Free",15.8,8.5,-Math.PI/2,2.7,"#6a1b9a"],["emo","🧴",13,8,0.5,1.4],["emo","🍫",13,9,0.5,1.4],["emo","🧸",13,9.6,0.5,1.4],
+        ["dec","plant",-16,10,0],["dec","plant",16,-3,0],["dec","pillar",-11,0,0],["dec","pillar",11,0,0],
+        ["emo","🧳",-2.2,1.6,0.7,0.35],["emo","👨‍👧",2.5,9,1.6,0.8],["emo","🚶",-12,9,1.7,0.85],["emo","🧳",-11.4,9,0.7,0.35],["emo","👩‍💻",-6,1.1,1.2,0.6]],
+      npcs:[{id:"gate",e:"🧑‍✈️",name:"موظّف البوّابة",x:0,z:-7.9},{id:"trav",e:"🧕",name:"مسافرة",x:7,z:4.6,sit:1},{id:"w4",e:"👦",name:"ولد ينتظر الطائرة",x:-3,z:6.6,sit:1}]}],
     goals:[["npc","agent","سجّل حقيبتك عند موظّفة الطيران 🧳"],["npc","police","مُرّ من التفتيش 🛃 وكلّم الضابط"],["npc","gate","اركب المصعد 🛗 إلى البوّابات وكلّم موظّف البوّابة"],["obj","board","اذهب إلى ممرّ الصعود 🛫 وادخل الطائرة"]],next:"plane"},
   masjid:{name:"🕌 المسجد",floors:[
     {name:"المسجد",w:22,d:20,floor:"#e0e0e0",wall:"#fffde7",rooms:[{x:7.5,z:6,w:6,d:5,door:"w",label:"🚰 مكان الوضوء"}],
@@ -154,7 +173,7 @@ function PLACES(){return {
       props:[["obj","aptdoor","🔑",2.5,3.4,.7,"باب شقّتك"],["bed",6,-5.3,0],["box",3.2,-6,1.2,.6,1.8,"#8d6e63"],["sign","🛏️ غرفة النوم",6,-6.35,0,2.5,"#3949ab"],["sign","🍳 المطبخ",-1,-6.35,0,2.5,"#ef6c00"],
         ["box",-1,-5.9,3,.8,1,"#eceff1"],["emo","🍳",-1.6,-5.9,.5,1.25],["emo","🚰",-.6,-5.9,.5,1.25],["emo","🧊",1,-6,1.2],["box",-1,-1.5,2.4,.9,.5,"#6d4c41"],["emo","🛋️",-1,-.9,1.3],["emo","📺",-1,1.8,1,1.2],["emo","🛁",7,1.5,1.2],["emo","🚽",5.8,1.8,.8],["obj","bagdown","🧳",4.3,-5.3,.8,"ضع الحقيبة هنا"]]}],
     goals:[["npc","door","سلّم على حارس العمارة 💂"],["obj","aptdoor","اركب المصعد 🛗 إلى الطابق الثاني وافتح باب شقّتك 🔑"],["obj","bagdown","ادخل شقّتك وضع حقيبتك في غرفة النوم 🧳"]]},
-  metro:{name:"🚇 مترو الرياض — محطّة العليا",after:"metro",floors:[
+  metro:{name:"🚇 مترو الرياض — محطّة العليا",after:"metro",bsmt:1,floors:[
     {name:"صالة المحطّة",w:20,d:16,floor:"#eceff1",wall:"#ede7f6",rooms:[LIFT(-8.3,-5.8)],
       props:[["sign","🚇 مترو الرياض",0,-7.85,0,2.9,"#6a1b9a"],["box",3.5,-6.9,1.2,.8,1.6,"#7b1fa2"],["obj","ticket","🎫",3.5,-6.2,.7,"آلة التذاكر"],["sign","🎫 التذاكر",3.5,-7.85,0,2.4,"#4a148c"],
         ["box",-1,-1,.3,1.6,1,"#9e9e9e"],["box",1,-1,.3,1.6,1,"#9e9e9e"],["box",-3,-1,.3,1.6,1,"#9e9e9e"],["sign","🗺️ خريطة المترو",7.5,-7.85,0,2.6,"#1565c0"],["chairs",3,4.5,4,Math.PI],["emo","🪴",-8.5,6,1.2],["sign","🛗 إلى الرصيف",-8.3,-3.2,0,2.6,"#2e7d32"]],
@@ -549,6 +568,11 @@ function open(o){addCss();
     else if(type==="tlamp"){C(.07,.09,.25,"#bcaaa4",0,.13,0);C(.1,.16,.2,glow("#fff3e0"),0,.35,0);}
     else if(type==="nstand"){B(.5,.5,.42,"#5d4037",0,.25,0);B(.42,.02,.02,gold,0,.36,-.22);g.position.y=0;const l=new T.Group();g.add(l);C(.06,.08,.22,"#bcaaa4",0,.61,0);C(.1,.15,.2,glow("#fff3e0"),0,.82,0);solid(.5,.42);}
     else if(type==="dbed"){B(1.7,.35,2.1,"#4e342e",0,.2,0);B(1.62,.22,2,"#ffffff",0,.48,0);B(1.66,.06,1.2,"#8e1b1b",0,.6,.35);B(1.66,.04,.25,"#d4af37",0,.62,-.15);B(.62,.16,.32,"#fafafa",-.4,.66,-.8);B(.62,.16,.32,"#fafafa",.4,.66,-.8);B(1.9,1.2,.12,"#6d4c41",0,.8,-1.08);B(1.6,.9,.04,"#a1887f",0,.95,-1.01);solid(1.8,2.2);}
+    else if(type==="fids"){const sm=a?.55:1;B(4.6*sm,2.3*sm,.12,"#111",0,2.15*sm+.6,0);const rows=[[ "١٠:٣٠","SV 1453",DST().ar,"٣","يصعد الآن","#76ff03"],["١٠:٤٥","XY 207","جدّة","٥","في الموعد","#ffffff"],["١١:١٥","F3 112","الدمّام","٧","متأخّرة","#ff5252"],["١١:٤٠","SV 721","القاهرة","٢","في الموعد","#ffffff"],["١٢:٠٥","XY 563","إسطنبول","٩","في الموعد","#ffffff"],["١٢:٣٠","SV 1021","لندن","١١","مغلقة","#ffab00"]];
+      const tx=ctex(1024,512,(x,w,h)=>{x.fillStyle="#0b1a33";x.fillRect(0,0,w,h);x.fillStyle="#ffd600";x.fillRect(0,0,w,70);x.fillStyle="#0b1a33";x.font='900 40px "Noto Sans Arabic",Tahoma,sans-serif';x.textAlign="center";x.textBaseline="middle";x.fillText("✈️ المغادرة — DEPARTURES",w/2,36);
+        x.font='700 26px "Noto Sans Arabic",Tahoma,sans-serif';x.fillStyle="#90caf9";["الوقت","الرحلة","الوجهة","البوّابة","الحالة"].forEach((t,i)=>x.fillText(t,w-90-i*200,95));
+        rows.forEach((r,j)=>{const y=150+j*60;x.fillStyle=j%2?"#11264a":"#0e213f";x.fillRect(0,y-28,w,58);x.font='800 30px "Noto Sans Arabic",Tahoma,sans-serif';x.fillStyle="#ffd600";x.fillText(r[0],w-90,y);x.fillStyle="#fff";x.fillText(r[1],w-290,y);x.fillText(r[2],w-490,y);x.fillStyle="#ffd600";x.fillText(r[3],w-690,y);x.fillStyle=r[5];x.fillText(r[4],w-890,y);});});
+      const sc=new T.Mesh(new T.PlaneGeometry(4.4*sm,2.15*sm),new T.MeshBasicMaterial({map:tx}));sc.position.set(0,2.15*sm+.6,.065);g.add(sc);if(!a){B(.12,.6,.12,"#455a64",-1.6,.3,0);B(.12,.6,.12,"#455a64",1.6,.3,0);}}
     else if(type==="tvw"){B(1.2,.7,.05,"#111",0,1.55,0);B(1.1,.62,.01,glow("#1e3a5f"),0,1.55,.03);}
     else if(type==="window"){B(1.6,1.3,.03,glow(isNightW()?"#0d1b33":"#9fd3f7"),0,1.55,0);B(1.7,.06,.06,"#eceff1",0,2.22,.02);B(1.7,.06,.06,"#eceff1",0,.88,.02);B(.05,1.3,.05,"#eceff1",0,1.55,.03);B(.45,1.8,.06,"#c8b48a",-.95,1.45,.06);B(.45,1.8,.06,"#c8b48a",.95,1.45,.06);B(2.3,.1,.08,gold,0,2.38,.06);}
     else if(type==="desk"){B(1.1,.05,.55,patTex("wood")?new T.MeshLambertMaterial({map:patTex("wood")}):"#6d4c41",0,.75,0);[[-.5,-.22],[.5,-.22],[-.5,.22],[.5,.22]].forEach(([a2,b])=>B(.05,.75,.05,"#4e342e",a2,.37,b));B(.45,.45,.45,"#8d6e63",0,.23,.5);B(.45,.5,.06,"#8d6e63",0,.7,.72);solid(1.1,.8);}
@@ -791,7 +815,7 @@ function open(o){addCss();
       if(f!=null&&f<P0.floors.length){spoken++;stars++;try{window.onArSpoke&&onArSpoke();}catch(e){}liftBar(false);ride(f);}else{m.textContent=h?`👂 «${h}» — مرّة أخرى`:"🎤 حاول مرّة أخرى";}});};}
   function openLift(){if(P0.floors.length<2)return;mode="lift";keys={};
     ov.innerHTML=`<div class="p3lift"><div class="p3disp">${fi?fi:"G"}</div><div style="font-weight:900;margin-bottom:6px">🛗 إلى أيّ طابق ${G("تريد","تريدين")} أن ${G("تذهب","تذهبي")}؟<small>Which floor?</small></div>
-      <div class="p3keys">${P0.floors.map((F,i)=>`<button data-fl="${i}" class="${i===fi?"cur":""}">${i?ARD(i):"G"} — الطابق ${FLN[i]}<small>${F.name}</small></button>`).join("")}</div>
+      <div class="p3keys">${P0.bsmt?`<button data-fl="-1">B — القبو<small>🚗 موقف السيّارات · Car park</small></button>`:""}${P0.floors.map((F,i)=>`<button data-fl="${i}" class="${i===fi?"cur":""}">${i?ARD(i):"G"} — الطابق ${FLN[i]}<small>${F.name}</small></button>`).join("")}</div>
       ${SR()?`<div class="p3btns"><button class="p3mic" id="lfMic">🎤 قُل: «الطابق الثاني من فضلك»</button></div>`:""}<div class="p3heard" id="lfH"></div>
       <div class="p3btns"><button class="p3hear" id="lfOut">🚶 اخرج من المصعد</button></div></div>`;ov.hidden=false;
     ov.querySelectorAll("[data-fl]").forEach(b=>b.onclick=()=>ride(+b.dataset.fl));ov.querySelector("#lfOut").onclick=()=>{ov.hidden=true;mode="walk";stepOut();};
@@ -799,7 +823,9 @@ function open(o){addCss();
       const nh=normA(h);P0.floors.forEach((F,i)=>{if(f!=null)return;const w=normA(FLN[i]).replace(/^ال/,"");if(nh.includes(w)||nh.includes(String(i)))f=i;});if(/ارض/.test(nh))f=0;
       if(f!=null&&f<P0.floors.length){spoken++;stars++;try{window.onArSpoke&&onArSpoke();}catch(e){}ride(f);}else{const hh=ov.querySelector("#lfH");m.classList.remove("on");m.textContent="🎤 حاول مرّة أخرى";if(hh){hh.className="p3heard bad";hh.textContent=h?`👂 «${h}» — قُل مثلاً «الطابق الأوّل»`:"👂 لم أسمعك";}}});};}
   function stepOut(){const L2=R.lift;if(!L2)return;/* move one step out of the doors */const r=(P0.floors[fi].rooms||[]).find(x=>x.lift);if(!r)return;const dx=r.door==="e"?1.8:r.door==="w"?-1.8:0,dz=r.door==="s"?1.8:r.door==="n"?-1.8:0;P.x=r.x+dx;P.z=r.z+dz;P.yaw=r.door==="e"?-Math.PI/2:r.door==="w"?Math.PI/2:r.door==="s"?Math.PI:0;inLiftShown=false;}
-  function ride(to){if(to===fi){ov.hidden=true;mode="walk";stepOut();return;}mode="ride";ov.hidden=true;const rd=document.createElement("div");rd.className="p3ride";el.querySelector(".p3w").appendChild(rd);
+  function ride(to){if(to===-1){mode="ride";ov.hidden=true;const rd=document.createElement("div");rd.className="p3ride";el.querySelector(".p3w").appendChild(rd);let f=fi;tone(600,.08);
+      const tk=()=>{rd.innerHTML=`<div class="p3disp" style="font-size:44px">${f<0?"B":f?f:"G"} ⬇</div><div>🛗 ${f<0?"القبو — موقف السيّارات":"الطابق "+FLN[f]}</div>`;if(f<0){tone(1200,.1);tone(1500,.12,.12);setTimeout(()=>{rd.remove();mode="walk";askExit();},800);return;}f--;setTimeout(tk,800);};tk();return;}
+    if(to===fi){ov.hidden=true;mode="walk";stepOut();return;}mode="ride";ov.hidden=true;const rd=document.createElement("div");rd.className="p3ride";el.querySelector(".p3w").appendChild(rd);
     let f=fi;const dir=to>fi?1:-1;tone(600,.08);const tick=()=>{rd.innerHTML=`<div class="p3disp" style="font-size:44px">${f?f:"G"} ${dir>0?"⬆":"⬇"}</div><div>🛗 الطابق ${FLN[f]}</div>`;if(f===to){tone(1200,.1);tone(1500,.12,.12);buildFloor(to);setTimeout(()=>{rd.remove();mode="walk";stepOut();say(`🛗 الطابق ${FLN[to]} — ${P0.floors[to].name}`,`Floor ${to}`,3000);},700);return;}f+=dir;setTimeout(tick,800);};tick();}
   /* ---------- talking ---------- */
   const A=()=>window.ARSPEAK||{supported:false,listenAr:cb=>cb(null,"nosr"),scoreSay:()=>({sc:0,hit:[]}),speakAr:()=>{}};const SR=()=>A().supported;
@@ -851,7 +877,13 @@ function open(o){addCss();
       nn.s.position.y=(nn.sit?-.42:0)+Math.sin(now/700+i)*.01;const A2=nn.s.userData.arms;if(A2){const tk=talk&&talk.id===nn.id;A2[1].rotation.x=tk?Math.sin(now/180)*.5-.3:Math.sin(now/900+i)*.06;A2[0].rotation.x=-Math.sin(now/900+i)*.06;}});
     if(performance.now()>msgT)msgEl.hidden=true;R.ren.render(R.scene,R.cam);requestAnimationFrame(loop);}
   function finish(nx){if(done)return;cleanup();const next=typeof nx==="string"?nx:null;setTimeout(()=>o.onDone&&o.onDone({place,stars,spoken,next,bought:place==="souq"&&goalI>=goals.length?bag.map(x=>({e:x.e,ar:x.ar,q:x.q})):[],done:goalI>=goals.length}),200);}
-  function cleanup(){done=true;removeEventListener("keydown",KD);removeEventListener("keyup",KU);removeEventListener("pointerup",PU);widened.forEach(([pp,a,b])=>{pp.style.maxWidth=a;pp.style.width=b;});try{speechSynthesis.cancel();}catch(e){}try{R&&R.ren.dispose();}catch(e){}}
+  /* 📢 airport announcements (chime + voice) */
+  let annT=null;if(place==="airport"){let ai=0;const ANN=()=>[[`نداءٌ للمسافرين على الرحلة إلى ${DST().ar}: يُرجى التوجّه إلى البوّابة رقم ثلاثة.`,`Passengers flying to ${DST().en||DST().ar}, please go to gate 3.`],
+      ["نرجو من المسافرين عدم ترك حقائبهم دون مراقبة.","Please do not leave your bags unattended."],["بدأ الصعود إلى الطائرة المتّجهة إلى جدّة من البوّابة رقم خمسة.","Boarding for Jeddah has started at gate 5."],
+      ["الرحلة المتّجهة إلى الدمّام متأخّرة. نعتذر عن التأخير.","The flight to Dammam is delayed. We apologise."]];
+    const ann=()=>{if(done)return;if(mode!=="walk")return;const L=ANN()[ai++%4];tone(880,.25);setTimeout(()=>tone(660,.35),300);setTimeout(()=>{if(done)return;say(`📢 ${L[0]}`,L[1],6500);speakAr(L[0]);},700);};
+    setTimeout(ann,6000);annT=setInterval(ann,32000);}
+  function cleanup(){done=true;if(annT)clearInterval(annT);removeEventListener("keydown",KD);removeEventListener("keyup",KU);removeEventListener("pointerup",PU);widened.forEach(([pp,a,b])=>{pp.style.maxWidth=a;pp.style.width=b;});try{speechSynthesis.cancel();}catch(e){}try{R&&R.ren.dispose();}catch(e){}}
   setTimeout(()=>{say(`${P0.name} — أهلاً بك!`,"Walk with W/S, turn with A/D or drag. Press E to talk.",4500);},400);
   return {stop:cleanup,state:()=>({place,fi,x:+P.x.toFixed(2),z:+P.z.toFixed(2),yaw:+P.yaw.toFixed(2),mode,goal:goalI,goals:goals.length,stars,spoken,bag:bag.length,near:near&&(near.id||near.t)}),
     _tp:(x,z,yaw,f)=>{if(f!=null&&f!==fi)buildFloor(f);P.x=x;P.z=z;if(yaw!=null)P.yaw=yaw;},_talk:id=>startTalk(id),_ok:()=>{if(talk&&talk.state!=="good")pass(false);},_use:()=>use(),_ride:f=>ride(f),_buy:i=>{const s=R.clicks.filter(c=>c.userData.prod)[i||0];if(s)buy(s.userData.prod,s);}};}
