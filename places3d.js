@@ -383,7 +383,10 @@ const OBJ_TXT={shoes:["👟 خلعتَ حذاءك ووضعته في الرفّ."
   table:["🪑 جلستَ على الطاولة… وجاء الأكل! بالعافية 😋","You sat down — the food arrived!"],chair:["💺 جلستَ… والحلّاق قصّ شعرك! شكلك رائع ✂️😎","Haircut done — looking great!"]};
 
 /* ======================= engine ======================= */
-function open(o){addCss();
+/* a different destination every time you come to the airport (not always Dubai) */
+const rndDest=(not)=>{const ks=Object.keys(DESTS).filter(k=>k!=="sa"&&k!=="il"&&!(not||[]).includes(k));return ks[Math.floor(Math.random()*ks.length)]||"ae";};
+let FIDS_ROWS=null;
+function open(o){addCss();if(o.place==="airport"){TRIP_DEST=rndDest([TRIP_DEST]);const ks=[];for(let i=0;i<5;i++)ks.push(rndDest([TRIP_DEST,...ks]));FIDS_ROWS=ks.map(k=>DESTS[k].ar);}
   const el=o.el,tone=o.tone||(()=>{}),G=(m,f)=>o.g==="f"?f:m,place=o.place,P0=place==="hotel"?HOTEL(o.hotel||{}):PLACES()[place];if(!P0){o.onDone&&o.onDone({place,stars:0,spoken:0,bought:[],done:false});return {stop(){}};}
   el.innerHTML=`<div class="p3w"><canvas></canvas><div class="p3cross"></div><div class="p3fl" id="p3Fl"></div><div class="p3hud" id="p3Hud"></div><div class="p3msg" id="p3Msg" hidden></div><div class="p3bag" id="p3Bag" hidden></div>
     <button class="p3prompt" id="p3Pr" hidden></button><div class="p3ov" id="p3Ov" hidden></div></div>
@@ -569,6 +572,7 @@ function open(o){addCss();
     else if(type==="nstand"){B(.5,.5,.42,"#5d4037",0,.25,0);B(.42,.02,.02,gold,0,.36,-.22);g.position.y=0;const l=new T.Group();g.add(l);C(.06,.08,.22,"#bcaaa4",0,.61,0);C(.1,.15,.2,glow("#fff3e0"),0,.82,0);solid(.5,.42);}
     else if(type==="dbed"){B(1.7,.35,2.1,"#4e342e",0,.2,0);B(1.62,.22,2,"#ffffff",0,.48,0);B(1.66,.06,1.2,"#8e1b1b",0,.6,.35);B(1.66,.04,.25,"#d4af37",0,.62,-.15);B(.62,.16,.32,"#fafafa",-.4,.66,-.8);B(.62,.16,.32,"#fafafa",.4,.66,-.8);B(1.9,1.2,.12,"#6d4c41",0,.8,-1.08);B(1.6,.9,.04,"#a1887f",0,.95,-1.01);solid(1.8,2.2);}
     else if(type==="fids"){const sm=a?.55:1,cy=a?2.2:1.85;B(4.6*sm,2.15*sm,.12,"#111",0,cy,0);const rows=[[ "١٠:٣٠","SV 1453",DST().ar,"٣","يصعد الآن","#76ff03"],["١٠:٤٥","XY 207","جدّة","٥","في الموعد","#ffffff"],["١١:١٥","F3 112","الدمّام","٧","متأخّرة","#ff5252"],["١١:٤٠","SV 721","القاهرة","٢","في الموعد","#ffffff"],["١٢:٠٥","XY 563","إسطنبول","٩","في الموعد","#ffffff"],["١٢:٣٠","SV 1021","لندن","١١","مغلقة","#ffab00"]];
+      if(FIDS_ROWS)FIDS_ROWS.forEach((c,i)=>{if(rows[i+1])rows[i+1][2]=c;});
       const tx=ctex(1024,512,(x,w,h)=>{x.fillStyle="#0b1a33";x.fillRect(0,0,w,h);x.fillStyle="#ffd600";x.fillRect(0,0,w,70);x.fillStyle="#0b1a33";x.font='900 40px "Noto Sans Arabic",Tahoma,sans-serif';x.textAlign="center";x.textBaseline="middle";x.fillText("✈️ المغادرة — DEPARTURES",w/2,36);
         x.font='700 26px "Noto Sans Arabic",Tahoma,sans-serif';x.fillStyle="#90caf9";["الوقت","الرحلة","الوجهة","البوّابة","الحالة"].forEach((t,i)=>x.fillText(t,w-90-i*200,95));
         rows.forEach((r,j)=>{const y=150+j*60;x.fillStyle=j%2?"#11264a":"#0e213f";x.fillRect(0,y-28,w,58);x.font='800 30px "Noto Sans Arabic",Tahoma,sans-serif';x.fillStyle="#ffd600";x.fillText(r[0],w-90,y);x.fillStyle="#fff";x.fillText(r[1],w-290,y);x.fillText(r[2],w-490,y);x.fillStyle="#ffd600";x.fillText(r[3],w-690,y);x.fillStyle=r[5];x.fillText(r[4],w-890,y);});});
@@ -879,8 +883,8 @@ function open(o){addCss();
   function finish(nx){if(done)return;cleanup();const next=typeof nx==="string"?nx:null;setTimeout(()=>o.onDone&&o.onDone({place,stars,spoken,next,bought:place==="souq"&&goalI>=goals.length?bag.map(x=>({e:x.e,ar:x.ar,q:x.q})):[],done:goalI>=goals.length}),200);}
   /* 📢 airport announcements (chime + voice) */
   let annT=null;if(place==="airport"){let ai=0;const ANN=()=>[[`نداءٌ للمسافرين على الرحلة إلى ${DST().ar}: يُرجى التوجّه إلى البوّابة رقم ثلاثة.`,`Passengers flying to ${DST().en||DST().ar}, please go to gate 3.`],
-      ["نرجو من المسافرين عدم ترك حقائبهم دون مراقبة.","Please do not leave your bags unattended."],["بدأ الصعود إلى الطائرة المتّجهة إلى جدّة من البوّابة رقم خمسة.","Boarding for Jeddah has started at gate 5."],
-      ["الرحلة المتّجهة إلى الدمّام متأخّرة. نعتذر عن التأخير.","The flight to Dammam is delayed. We apologise."]];
+      ["نرجو من المسافرين عدم ترك حقائبهم دون مراقبة.","Please do not leave your bags unattended."],[`بدأ الصعود إلى الطائرة المتّجهة إلى ${(FIDS_ROWS||["جدّة"])[0]} من البوّابة رقم خمسة.`,"Boarding has started at gate 5."],
+      [`الرحلة المتّجهة إلى ${(FIDS_ROWS||[0,"الدمّام"])[1]} متأخّرة. نعتذر عن التأخير.`,"A flight is delayed. We apologise."]];
     const ann=()=>{if(done)return;if(mode!=="walk")return;const L=ANN()[ai++%4];tone(880,.25);setTimeout(()=>tone(660,.35),300);setTimeout(()=>{if(done)return;say(`📢 ${L[0]}`,L[1],6500);speakAr(L[0]);},700);};
     setTimeout(ann,6000);annT=setInterval(ann,32000);}
   function cleanup(){done=true;if(annT)clearInterval(annT);removeEventListener("keydown",KD);removeEventListener("keyup",KU);removeEventListener("pointerup",PU);widened.forEach(([pp,a,b])=>{pp.style.maxWidth=a;pp.style.width=b;});try{speechSynthesis.cancel();}catch(e){}try{R&&R.ren.dispose();}catch(e){}}
