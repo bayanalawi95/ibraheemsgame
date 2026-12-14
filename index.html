@@ -2734,7 +2734,7 @@ function pressFloor(f){
 }
 let RIDE=0;
 function continueRide(){
-  const l=S.lifts[S.lift];l.open=false;updateLifts();const spd=Math.max(170,560-30*Math.abs(target-l.f));
+  const l=S.lifts[S.lift];l.open=false;updateLifts();const spd=450;   /* medium speed: the same for every trip (was speeding up to 170ms on long trips) */
   const my=++RIDE;S.moving=true;if(S.phase==="ride")render();
   const step=()=>{
     if(my!==RIDE)return;                       // this ride was cancelled
@@ -5814,12 +5814,16 @@ const FREE_GO={masjid:()=>startPlace("masjid"),doctor:()=>scDoctor(),pharmacy:()
 function startFreeDrive(startAt){if(typeof startAt!=="string")startAt=null;const o=$("gameBox");if(GAME)closeGame(false);GAME={kind:"free"};
   o.innerHTML=`<div class="gcard commcard">${gHead("🚗","قيادة حرّة","qiyada hurra")}<div class="csay">${P("قُد إلى أيّ مكان في المدينة! اركن في موقف المكان وضع الناقل على P لتدخله.","qud ila ayy makan!")}</div><div id="rdBox"></div></div>`;o.hidden=false;gBind(o);
   const TRIP=window.__trip||null;if(TRIP){const c=o.querySelector(".csay");if(c)c.innerHTML=P(`🚗 استلمتَ سيّارتك! قُد إلى عمارة المصاعد الثلاثة 🏢 (شقّتك في الطابق ${ar(HOME.f||1)}) — اتّبع السهم الأصفر، ثمّ اركن في موقف العمارة.`,"istalamta sayyarataka! qud ila ʿimarat al-masaʿid al-thalatha");}
-  ROADDRIVE.open({el:$("rdBox"),dir:"free",startAt,goal:TRIP?"home":undefined,homeAr:TRIP?"عمارة المصاعد الثلاثة":undefined,dest:"🏢",destAr:"العمل",destTr:"al-ʿamal",destEn:"work",g:GV("m","f"),name:PL_INFO[CUR].name,nameTr:PL_INFO[CUR].tr,tone,
+  const runFD=()=>ROADDRIVE.open({el:$("rdBox"),dir:"free",startAt,goal:TRIP?"home":undefined,homeAr:TRIP?"عمارة المصاعد الثلاثة":undefined,dest:"🏢",destAr:"العمل",destTr:"al-ʿamal",destEn:"work",g:GV("m","f"),name:PL_INFO[CUR].name,nameTr:PL_INFO[CUR].tr,tone,
     onDone:r=>{const st=Math.max(1,Math.min(3,Math.round((r.stars||0)/2)||1));addStars(st);try{logAct("drive",{s:st,ok:[r.place||""]});}catch(e){}closeGame(false);
       if(window.__trip){const tr=window.__trip;window.__trip=null;if(r.place==="home"){setTimeout(()=>{pop("🏢",`وصلتَ إلى العمارة! اركب المصعد إلى الطابق ${ar(HOME.f||1)} 🛗`);startHomeTrip();},350);return;}}
       if(r.place==="hotel"){setTimeout(()=>goPlace3D("hotel",true,{name:"فندق الرياض",floors:8}),350);return;}
       if(r.place&&r.place!=="home"&&window.PLACE3D&&PLACE3D.list().includes(r.place)){setTimeout(()=>goPlace3D(r.place),350);return;}
-      const go=FREE_GO[r.place];if(go)setTimeout(()=>{try{go();}catch(e){console.warn(e);}},350);}});}
+      const go=FREE_GO[r.place];if(go)setTimeout(()=>{try{go();}catch(e){console.warn(e);}},350);}});
+  /* free drive from the car park: choose (or change) your car-park floor first */
+  if(!startAt&&!TRIP&&ROADDRIVE.pickerHtml){const bx=$("rdBox");bx.innerHTML=`${ROADDRIVE.pickerHtml()}<div class="tog center"><button class="big huge" id="fdGo">🛗 ${P("اركب المصعد إلى الموقف","irkab al-misʿad ila al-mawqif")}</button></div>`;
+    ROADDRIVE.bindPicker(bx);$("fdGo").onclick=()=>{tone(600,.08);tone(800,.08,.1);bx.innerHTML="";runFD();};}
+  else runFD();}
 /* walk inside the place in 3D; when you leave you walk back to your car in its car park */
 const P3_NAME={mall:["🛍️","مول الرياض"],post:["📮","مكتب البريد"],zoo:["🦁","حديقة الحيوان"],desert:["🏜️","رحلة البرّ"],boulevard:["🎡","بوليفارد الرياض"],metro:["🚇","مترو الرياض"],plane:["✈️","الطائرة"],arrivals:["🛬","مطار الوصول"],newapt:["🏢","شقّتك الجديدة"],hotel:["🏨","الفندق"],doctor:["🏥","المستشفى"],work:["🏢","العمل"],airport:["✈️","المطار"],masjid:["🕌","المسجد"],souq:["🛒","السوبرماركت"],restaurant:["🍚","مطعم الرز"],pharmacy:["💊","الصيدليّة"],barber:["💈","الحلّاق"],beach:["🏖️","الشاطئ"],park:["🌳","الحديقة"]};
 function goPlace3D(k,noDrive,extra){const o=$("gameBox");if(GAME)closeGame(false);GAME={kind:"place3d"};const nm=k==="hotel"&&extra?["🏨",extra.name]:(P3_NAME[k]||["📍",k]);
@@ -6206,6 +6210,10 @@ var _openAdvR=openAdv;openAdv=function(){_openAdvR.apply(this,arguments);const g
 .tvbox{background:#0d1b2a;border:10px solid #263238;border-radius:16px;padding:10px;color:#fff;margin:6px 0}.tvch{background:#c62828;display:inline-block;padding:2px 10px;border-radius:6px;font-weight:800;font-size:13px}
 .tvwx{display:flex;gap:10px;align-items:center;background:#1b3a5c;border-radius:10px;padding:8px;margin:8px 0}.tvwx small{display:block;opacity:.8}
 .tvlist{display:grid;gap:6px;font-size:17px}.tvlist small{display:block;opacity:.6;font-size:11px}.tvtick{overflow:hidden;background:#ffd600;color:#111;font-weight:800;margin-top:8px;border-radius:6px;white-space:nowrap}.tvtick span{display:inline-block;padding:4px 0;animation:tvt 25s linear infinite}@keyframes tvt{from{transform:translateX(-100%)}to{transform:translateX(100%)}}`;document.head.appendChild(st);})();
+
+/* 🛒 the supermarket IS the shelf store (store.html) — every way in leads there */
+(function(){var go=function(){try{if(typeof GAME!=="undefined"&&GAME)closeGame(false);}catch(e){}location.href="store.html";};
+  startSouq=go;var _gp=goPlace3D;goPlace3D=function(k){if(k==="souq"){go();return;}return _gp.apply(this,arguments);};})();
 </script>
 <script type="module">
 /* ================= 🧊 3D building: lobby, lifts, cab buttons, floor corridor with doors & bells =================
