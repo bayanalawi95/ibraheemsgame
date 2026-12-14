@@ -92,7 +92,7 @@ function PLACES(){return {
     goals:[["npc","guard","سلّم على حارس الأمن 💂"],["npc","sara","اركب المصعد 🛗 إلى الطابق الأوّل وكلّم زميلتك سارة"],["npc","boss","اصعد إلى الطابق الثاني — مكتب المدير 👔"]]},
   airport:{name:"✈️ مطار الملك خالد الدولي",bsmt:1,floors:[
     {name:"صالة المغادرة",w:34,d:24,floor:"#e6e8eb",wall:"#f4f6f8",win:1,noExit:1,rooms:[LIFT(-14.8,-9.8)],
-      props:[["dec","fids",0,-11.8,0],["sign","🛫 المغادرة · DEPARTURES",0,-11.85,0,3.45,"#0d47a1"],
+      props:[["dec","fids",0,-11.8,0],
         ["dec","counter",-7,-6,0,3.4],["dec","counter",0,-6,0,3.4],["dec","counter",7,-6,0,3.4],
         
         ["sign","✈️ السعوديّة · SAUDIA",-7,-5.62,0,.62,"#00695c"],["sign","✈️ طيران ناس · flynas",0,-5.62,0,.62,"#283593"],["sign","✈️ طيران أديل · flyadeal",7,-5.62,0,.62,"#00838f"],
@@ -568,11 +568,11 @@ function open(o){addCss();
     else if(type==="tlamp"){C(.07,.09,.25,"#bcaaa4",0,.13,0);C(.1,.16,.2,glow("#fff3e0"),0,.35,0);}
     else if(type==="nstand"){B(.5,.5,.42,"#5d4037",0,.25,0);B(.42,.02,.02,gold,0,.36,-.22);g.position.y=0;const l=new T.Group();g.add(l);C(.06,.08,.22,"#bcaaa4",0,.61,0);C(.1,.15,.2,glow("#fff3e0"),0,.82,0);solid(.5,.42);}
     else if(type==="dbed"){B(1.7,.35,2.1,"#4e342e",0,.2,0);B(1.62,.22,2,"#ffffff",0,.48,0);B(1.66,.06,1.2,"#8e1b1b",0,.6,.35);B(1.66,.04,.25,"#d4af37",0,.62,-.15);B(.62,.16,.32,"#fafafa",-.4,.66,-.8);B(.62,.16,.32,"#fafafa",.4,.66,-.8);B(1.9,1.2,.12,"#6d4c41",0,.8,-1.08);B(1.6,.9,.04,"#a1887f",0,.95,-1.01);solid(1.8,2.2);}
-    else if(type==="fids"){const sm=a?.55:1;B(4.6*sm,2.3*sm,.12,"#111",0,2.15*sm+.6,0);const rows=[[ "١٠:٣٠","SV 1453",DST().ar,"٣","يصعد الآن","#76ff03"],["١٠:٤٥","XY 207","جدّة","٥","في الموعد","#ffffff"],["١١:١٥","F3 112","الدمّام","٧","متأخّرة","#ff5252"],["١١:٤٠","SV 721","القاهرة","٢","في الموعد","#ffffff"],["١٢:٠٥","XY 563","إسطنبول","٩","في الموعد","#ffffff"],["١٢:٣٠","SV 1021","لندن","١١","مغلقة","#ffab00"]];
+    else if(type==="fids"){const sm=a?.55:1,cy=a?2.2:1.85;B(4.6*sm,2.15*sm,.12,"#111",0,cy,0);const rows=[[ "١٠:٣٠","SV 1453",DST().ar,"٣","يصعد الآن","#76ff03"],["١٠:٤٥","XY 207","جدّة","٥","في الموعد","#ffffff"],["١١:١٥","F3 112","الدمّام","٧","متأخّرة","#ff5252"],["١١:٤٠","SV 721","القاهرة","٢","في الموعد","#ffffff"],["١٢:٠٥","XY 563","إسطنبول","٩","في الموعد","#ffffff"],["١٢:٣٠","SV 1021","لندن","١١","مغلقة","#ffab00"]];
       const tx=ctex(1024,512,(x,w,h)=>{x.fillStyle="#0b1a33";x.fillRect(0,0,w,h);x.fillStyle="#ffd600";x.fillRect(0,0,w,70);x.fillStyle="#0b1a33";x.font='900 40px "Noto Sans Arabic",Tahoma,sans-serif';x.textAlign="center";x.textBaseline="middle";x.fillText("✈️ المغادرة — DEPARTURES",w/2,36);
         x.font='700 26px "Noto Sans Arabic",Tahoma,sans-serif';x.fillStyle="#90caf9";["الوقت","الرحلة","الوجهة","البوّابة","الحالة"].forEach((t,i)=>x.fillText(t,w-90-i*200,95));
         rows.forEach((r,j)=>{const y=150+j*60;x.fillStyle=j%2?"#11264a":"#0e213f";x.fillRect(0,y-28,w,58);x.font='800 30px "Noto Sans Arabic",Tahoma,sans-serif';x.fillStyle="#ffd600";x.fillText(r[0],w-90,y);x.fillStyle="#fff";x.fillText(r[1],w-290,y);x.fillText(r[2],w-490,y);x.fillStyle="#ffd600";x.fillText(r[3],w-690,y);x.fillStyle=r[5];x.fillText(r[4],w-890,y);});});
-      const sc=new T.Mesh(new T.PlaneGeometry(4.4*sm,2.15*sm),new T.MeshBasicMaterial({map:tx}));sc.position.set(0,2.15*sm+.6,.065);g.add(sc);if(!a){B(.12,.6,.12,"#455a64",-1.6,.3,0);B(.12,.6,.12,"#455a64",1.6,.3,0);}}
+      const sc=new T.Mesh(new T.PlaneGeometry(4.4*sm,2.0*sm),new T.MeshBasicMaterial({map:tx}));sc.position.set(0,cy,.065);g.add(sc);if(!a){B(.12,.8,.12,"#455a64",-1.6,.4,0);B(.12,.8,.12,"#455a64",1.6,.4,0);}}
     else if(type==="tvw"){B(1.2,.7,.05,"#111",0,1.55,0);B(1.1,.62,.01,glow("#1e3a5f"),0,1.55,.03);}
     else if(type==="window"){B(1.6,1.3,.03,glow(isNightW()?"#0d1b33":"#9fd3f7"),0,1.55,0);B(1.7,.06,.06,"#eceff1",0,2.22,.02);B(1.7,.06,.06,"#eceff1",0,.88,.02);B(.05,1.3,.05,"#eceff1",0,1.55,.03);B(.45,1.8,.06,"#c8b48a",-.95,1.45,.06);B(.45,1.8,.06,"#c8b48a",.95,1.45,.06);B(2.3,.1,.08,gold,0,2.38,.06);}
     else if(type==="desk"){B(1.1,.05,.55,patTex("wood")?new T.MeshLambertMaterial({map:patTex("wood")}):"#6d4c41",0,.75,0);[[-.5,-.22],[.5,-.22],[-.5,.22],[.5,.22]].forEach(([a2,b])=>B(.05,.75,.05,"#4e342e",a2,.37,b));B(.45,.45,.45,"#8d6e63",0,.23,.5);B(.45,.5,.06,"#8d6e63",0,.7,.72);solid(1.1,.8);}
