@@ -5475,6 +5475,8 @@ HW_SAY.delivery=HW_SAY.visit;
 const HW_Q=[["ماذا فعلتَ اليوم؟","madha faʿalta al-yawm?","What did you do today?"],["ما أكلتك المفضّلة؟ ولماذا؟","ma aklatuka al-mufaddala? wa limadha?","What's your favourite food? Why?"],["صِف غرفتك: ماذا يوجد فيها؟","sif ghurfatak: madha yujad fiha?","Describe your room."],["إلى أين تحبّ أن تسافر؟ ولماذا؟","ila ayna tuhibbu an tusafir?","Where would you like to travel?"],["احكِ لي عن لعبتك المفضّلة.","ihki li ʿan luʿbatika al-mufaddala.","Tell me about your favourite game."],["ماذا ستفعل في العطلة؟","madha satafʿal fi al-ʿutla?","What will you do in the holiday?"],["مَن صديقك المفضّل؟ صِفه.","man sadiquka al-mufaddal? sifhu.","Who's your best friend? Describe him."]];
 const HW_WORDS=[["🛏️","سرير","bed"],["🍳","موقد","stove"],["🧊","ثلّاجة","fridge"],["🛁","حوض الاستحمام","bathtub"],["🚽","مرحاض","toilet"],["🪞","مرآة","mirror"],["🧼","صابون","soap"],["🚪","باب","door"],["🪟","نافذة","window"],["🛗","مصعد","lift"],["🚗","سيّارة","car"],["⛽","محطة البنزين","petrol station"],["👮","شرطي","police officer"],["🚦","إشارة المرور","traffic light"],["🍎","تفّاح","apples"],["🥛","حليب","milk"],["🍞","خبز","bread"],["🍌","موز","bananas"],["🧃","عصير","juice"],["🍔","برجر","burger"],["🕌","مسجد","mosque"],["🏥","مستشفى","hospital"],["📱","جوّال","phone"],["🧸","دبدوب","teddy bear"]];
 const hwPick=(a,n)=>shuffle(a.slice()).slice(0,n);
+/* 🔍 the sign hunt: signs/places in free drive the student must find and read aloud */
+const HW_HUNT=[["restaurant","🍽️","المطعم"],["souq","🛒","السوبرماركت"],["masjid","🕌","المسجد"],["doctor","🏥","العيادة"],["pharmacy","💊","الصيدليّة"],["barber","💈","الحلّاق"],["airport","✈️","المطار"],["beach","🏖️","الشاطئ"],["park","🌳","الحديقة"],["metro","🚇","مترو الرياض"],["hotel","🏨","فندق الرياض"],["fuel","⛽","محطة البنزين"],["food","🍚","مطعم كبسة الخير"],["garden","🌳","حديقة الحيّ"]].map(([k,e,ar])=>({k,e,ar}));
 /* the game's suggestion, from what the student played in the last week */
 function hwSuggest(st){
   const log=(PL[st].log||[]).filter(x=>Date.now()-x.t<7*864e5),kinds=[...new Set(log.map(x=>x.k).reverse())];
@@ -5542,8 +5544,8 @@ var HWV={open:false,view:"list",id:null,ti:null,st:null,draft:null,sel:{},recKey
 function openHW(){HWV.open=true;HWV.view=isTeacher()?"tlist":"list";HWV.id=null;HWV.ti=null;HWV.msg="";if(!HWV.st)HWV.st=hwStudents()[0];hwDraw();}
 function closeHW(){hwRecCancel();HWV.open=false;$("advBox").hidden=true;}
 const hwStatus=h=>h.grade?["g","✅ مُصحَّح"]:h.sub?["s","📤 سُلِّم"]:["o","✏️ لم يُسلَّم"];
-const hwTaskLbl=t=>t.t==="say"?["🎤","جمل أقولها بصوتي",`${ar(t.items.length)} جمل`]:t.t==="role"?[HW_ROLES[t.key]?HW_ROLES[t.key].e:"🎭","مهمّة تمثيل في اللعبة",HW_ROLES[t.key]?HW_ROLES[t.key].ar:""]:t.t==="voice"?["🎙️","رسالة صوتية لبيان",t.q.ar]:["🧩","اختبار كلمات",`${ar(t.words.length)} كلمات`];
-function hwDone(h,ti){const t=h.tasks[ti],a=h.ans[ti];if(!a)return false;if(t.t==="say")return t.items.every((_,i)=>a[i]&&a[i].url);if(t.t==="quiz")return a.n===t.words.length;return !!(a.url||a.done);}
+const hwTaskLbl=t=>t.t==="hunt"?["🔍","صيد اللوحات في القيادة الحرّة",`${ar(t.items.length)} لوحات`]:t.t==="say"?["🎤","جمل أقولها بصوتي",`${ar(t.items.length)} جمل`]:t.t==="role"?[HW_ROLES[t.key]?HW_ROLES[t.key].e:"🎭","مهمّة تمثيل في اللعبة",HW_ROLES[t.key]?HW_ROLES[t.key].ar:""]:t.t==="voice"?["🎙️","رسالة صوتية لبيان",t.q.ar]:["🧩","اختبار كلمات",`${ar(t.words.length)} كلمات`];
+function hwDone(h,ti){const t=h.tasks[ti],a=h.ans[ti];if(!a)return false;if(t.t==="say")return t.items.every((_,i)=>a[i]&&a[i].url);if(t.t==="quiz")return a.n===t.words.length;if(t.t==="hunt")return (a.found||[]).length>=t.items.length;return !!(a.url||a.done);}
 function hwDraw(){if(!HWV.open)return;const o=$("advBox");let h="";
   try{h=isTeacher()?hwTeacherHtml():hwStudentHtml();}catch(e){h=`<div class="alert">${esc(e.message)}</div>`;}
   o.innerHTML=`<div class="homecard advcard hwcard"><div class="homehead"><h2>📚 ${isTeacher()?P("الواجبات","al-wajibat"):P("واجبي","wajibi")}</h2><button id="hwX">✕</button></div>${h}</div>`;
@@ -5569,6 +5571,9 @@ function hwStudentHtml(){const L=(PL[CUR].hw||[]);
       <div class="hwbtns"><button data-spk="${esc(it.ar)}">🔊 ${P("اسمع","isma'")}</button></div>${recBtns("s"+i,a[i]&&a[i].url)}</div>`).join("")+msg;
   if(t.t==="voice")return back+`<h3>🎙️ ${P("رسالة صوتية لبيان","risala sawtiyya")}</h3><div class="hwrow"><div class="ar">${esc(t.q.ar)}</div>${S.tr&&t.q.tr?`<div class="tr">${esc(t.q.tr)}</div>`:""}${t.q.en?`<div class="en" style="display:block">${esc(t.q.en)}</div>`:""}<div class="hwbtns"><button data-spk="${esc(t.q.ar)}">🔊</button></div></div>
     <div class="hint center">${P("أجب بجمل كاملة بالعربية (حتى دقيقة). لا تخف من الأخطاء! 💪","ajib bi-jumal kamila")}</div>${recBtns("v",a.url)}${msg}`;
+  if(t.t==="hunt"){const f=a.found||[];return back+`<h3>🔍 ${P("صيد اللوحات","sayd al-lawhat")}</h3><div class="hint center">${P("قُد في المدينة وابحث عن هذه اللوحات. عندما تجد لوحة، اقرأها بصوت عالٍ! 🗣️","qud fi al-madina wa-bhath ʿan hadhihi al-lawhat")}<br><small>Drive around, find these signs and read each one out loud.</small></div>
+    ${t.items.map(h=>`<div class="hwrow" style="display:flex;align-items:center;gap:10px"><span style="font-size:1.8rem">${f.includes(h.k)?"✅":h.e}</span><span class="ar" style="flex:1">${esc(h.ar)}</span><button data-spk="${esc(h.ar)}" style="border:0;border-radius:10px;padding:6px 10px;cursor:pointer">🔊</button></div>`).join("")}
+    ${f.length>=t.items.length?`<div class="win center">🎉 ${P("وجدتَ كلّ اللوحات وقرأتها!","wajadta kull al-lawhat!")}</div>`:`<div class="tog center"><button class="big huge" id="hwHunt">🚗 ${P(f.length?"أكمل الصيد":"ابدأ الصيد","ibda' al-sayd")}</button></div>`}${msg}`;}
   if(t.t==="role"){const R=HW_ROLES[t.key]||{e:"🎭",ar:t.key};return back+`<h3>🎭 ${P("مهمّة في اللعبة","muhimma fi al-luʿba")}</h3><div class="win center"><div style="font-size:3rem">${R.e}</div><div class="ar big">${R.ar}</div></div>
     ${a.done?`<div class="win center">✅ ${P("أنجزتَ المهمّة!","anjazta al-muhimma!")}</div>`:`<div class="hint center">${P("اضغط «ابدأ»، العب المهمّة كاملة، وستُسجَّل في واجبك تلقائياً.","")}</div><div class="tog center"><button class="big huge" id="hwRole">▶️ ${P("ابدأ المهمّة","ibda' al-muhimma")}</button></div>`}${msg}`;}
   if(t.t==="quiz"){a.n=a.n||0;a.ok=a.ok||0;a.wrong=a.wrong||[];if(a.n>=t.words.length)return back+`<div class="win center"><div style="font-size:2.4rem">🧩</div>${P(`أجبتَ ${ar(a.ok)} من ${ar(t.words.length)} صحيحاً!`,"")}</div>`;
@@ -5591,6 +5596,7 @@ function hwStudentBind(o){const L=PL[CUR].hw||[],x=L.find(y=>y.id===HWV.id);cons
     if(HWR)return;HWV.recSec=0;HWV.msg="";
     try{await hwRecStart(key==="v"?60:15,s=>{HWV.recSec=s;const bb=o.querySelector(`[data-rec="${key}"]`);if(bb)bb.innerHTML=`⏹ ${P("أوقف واحفظ","awqif")} ${ar(s)}`;},()=>{const bb=o.querySelector(`[data-rec="${key}"]`);if(bb)bb.click();});HWV.recKey=key;tone(880,.06);}
     catch(e){HWV.msg="🎤 "+P("اسمح للعبة باستخدام الميكروفون (من شريط العنوان) ثمّ حاول مرّة أخرى.","");}hwDraw();});
+  on("hwHunt",()=>{window.__hunt={id:x.id,ti:HWV.ti,items:t.items,found:(a.found||[]).slice()};closeHW();pop("🔍","ابحث عن اللوحات في المدينة واقرأها بصوت عالٍ!");startFreeDrive();});
   on("hwRole",()=>{PL[CUR].hwActive={id:x.id,ti:HWV.ti,key:t.key};saveHome();closeHW();const R=HW_ROLES[t.key];pop("🎭",`مهمّة الواجب: ${R?R.ar:""}`);try{R&&R.go();}catch(e){}});
   o.querySelectorAll("[data-qa]").forEach(b=>b.onclick=()=>{const q=HWV.qopts,w=t.words[a.n],ch=q.opts[+b.dataset.qa];q.picked=+b.dataset.qa;
     if(ch.ar===w.ar){a.ok++;tone(900,.08);tone(1200,.1,.1);}else{a.wrong.push(w.ar);tone(250,.15);}hwSpeak(w.ar);hwDraw();});
@@ -5612,12 +5618,14 @@ function hwTeacherHtml(){const st=HWV.st,T=(PL[CUR].hwT||[]).filter(h=>h.to===st
       <label class="sec"><input type="checkbox" id="hwUseRole" ${d.useRole?"checked":""} style="width:auto"> 🎭 ${P("مهمّة تمثيل في اللعبة","")}</label><select id="hwRoleSel">${Object.entries(HW_ROLES).map(([k,r])=>`<option value="${k}" ${k===d.role?"selected":""}>${r.e} ${r.ar}</option>`).join("")}</select>
       <label class="sec"><input type="checkbox" id="hwUseVoice" ${d.useVoice?"checked":""} style="width:auto"> 🎙️ ${P("سؤال يجيب عنه برسالة صوتية","")}</label><input id="hwQ" value="${esc(d.q)}">
       <label class="sec"><input type="checkbox" id="hwUseQuiz" ${d.useQuiz?"checked":""} style="width:auto"> 🧩 ${P("اختبار كلمات","")}</label><textarea id="hwWords" placeholder="🍎 تفّاح | apples — كلمة في كلّ سطر">${esc(d.words)}</textarea>
+      <label class="sec"><input type="checkbox" id="hwUseHunt" ${d.useHunt?"checked":""} style="width:auto"> 🔍 ${P("صيد اللوحات في القيادة الحرّة","")}</label><div class="hwtabs">${HW_HUNT.map(h=>`<label style="border:2px solid #cfd8dc;border-radius:10px;padding:4px 8px;background:#fff;cursor:pointer;font-weight:800"><input type="checkbox" data-hk="${h.k}" ${(d.hunt||[]).includes(h.k)?"checked":""} style="width:auto"> ${h.e} ${h.ar}</label>`).join("")}</div>
       <div class="tog center"><button id="hwRegen">🎲 ${P("اقتراح آخر","iqtirah akhar")}</button><button id="hwCancel">${P("إلغاء","ilgha'")}</button><button class="big huge" id="hwSend">📤 ${P(`أرسلي لـ${PL_INFO[st].name}`,"arsili")}</button></div>${HWV.msg?`<div class="alert">${HWV.msg}</div>`:""}</div>`;}
   const x=T.find(y=>y.id===HWV.id);if(!x)return tabs;
   const ansHtml=x.tasks.map((t,i)=>{const a=(x.ans||{})[i],l=hwTaskLbl(t);let b="";
     if(!x.sub)b=`<small>${P("لم يُسلَّم بعد","")}</small>`;
     else if(t.t==="say")b=t.items.map((it,j)=>`<div class="hwrow"><div class="ar">${esc(it.ar)}</div>${a&&a[j]&&okAud(a[j].url)?`<audio controls src="${esc(a[j].url)}" style="height:34px;width:100%"></audio>`:"—"}</div>`).join("");
     else if(t.t==="voice")b=`<div class="hwrow"><div class="ar">${esc(t.q.ar)}</div>${a&&okAud(a.url)?`<audio controls src="${esc(a.url)}" style="height:34px;width:100%"></audio>`:"—"}</div>`;
+    else if(t.t==="hunt")b=`<div class="win">${t.items.map(h=>`${(a&&a.found||[]).includes(h.k)?"✅":"❌"} ${h.e} ${esc(h.ar)}`).join(" · ")}</div>`;
     else if(t.t==="role")b=a&&a.done?`<div class="win">✅ ${P("أنجز المهمّة","")}${a.ok&&a.ok.length?`<div><small>${a.ok.map(esc).join(" · ")}</small></div>`:""}</div>`:"—";
     else b=a?`<div class="win">${P(`${ar(a.ok||0)} من ${ar(t.words.length)} صحيح`,"")}${a.wrong&&a.wrong.length?`<div><small>❌ ${a.wrong.map(esc).join("، ")}</small></div>`:""}</div>`:"—";
     return `<div class="hwrow" style="background:#fff;border:2px solid #eceff1"><b>${l[0]} ${l[1]}</b> <small>${esc(l[2])}</small>${b}</div>`;}).join("");
@@ -5627,19 +5635,20 @@ function hwTeacherHtml(){const st=HWV.st,T=(PL[CUR].hwT||[]).filter(h=>h.to===st
       <input id="hwGNote" value="${esc(g.note)}" placeholder="ملاحظة: ما أحسنَ فيه وما يحتاج تدريباً">
       <div class="tog center"><button class="big huge" id="hwGSend">✅ ${P(x.grade?"أرسلي التصحيح من جديد":"أرسلي التصحيح","arsili al-tashih")}</button></div></div>`:""}`;}
 function hwNewDraft(st){const s=hwSuggest(st),d=new Date();
-  return {title:`واجب الدرس — ${d.toLocaleDateString("ar",{weekday:"long",day:"numeric",month:"long"})}`,note:"",useSay:true,useRole:true,useVoice:true,useQuiz:true,
+  return {title:`واجب الدرس — ${d.toLocaleDateString("ar",{weekday:"long",day:"numeric",month:"long"})}`,note:"",useSay:true,useRole:true,useVoice:true,useQuiz:true,useHunt:true,hunt:hwPick(HW_HUNT,5).map(h=>h.k),
     say:s.say.map(x=>x.join(" | ")).join("\n"),role:s.role,q:s.q[0],words:s.words.map(x=>`${x[0]} ${x[1]}${x[2]?" | "+x[2]:""}`).join("\n")};}
 function hwTeacherBind(o){const on=(id,f)=>{const e=o.querySelector("#"+id);if(e)e.onclick=f;};const val=id=>{const e=o.querySelector("#"+id);return e?(e.type==="checkbox"?e.checked:e.value):"";};
   o.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{HWV.st=b.dataset.st;HWV.view="tlist";HWV.id=null;hwDraw();});
   on("hwNew",()=>{HWV.draft=hwNewDraft(HWV.st);HWV.view="new";HWV.msg="";hwDraw();});
-  const keep=()=>{const d=HWV.draft;if(!d)return;Object.assign(d,{title:val("hwTitle"),note:val("hwNote"),useSay:val("hwUseSay"),say:val("hwSay"),useRole:val("hwUseRole"),role:val("hwRoleSel"),useVoice:val("hwUseVoice"),q:val("hwQ"),useQuiz:val("hwUseQuiz"),words:val("hwWords")});};
-  on("hwRegen",()=>{keep();const n=hwNewDraft(HWV.st),d=HWV.draft;Object.assign(d,{say:n.say,role:n.role,q:n.q,words:n.words});hwDraw();});
+  const keep=()=>{const d=HWV.draft;if(!d)return;Object.assign(d,{title:val("hwTitle"),note:val("hwNote"),useSay:val("hwUseSay"),say:val("hwSay"),useRole:val("hwUseRole"),role:val("hwRoleSel"),useVoice:val("hwUseVoice"),q:val("hwQ"),useQuiz:val("hwUseQuiz"),words:val("hwWords"),useHunt:val("hwUseHunt"),hunt:[...o.querySelectorAll("[data-hk]")].filter(c=>c.checked).map(c=>c.dataset.hk)});};
+  on("hwRegen",()=>{keep();const n=hwNewDraft(HWV.st),d=HWV.draft;Object.assign(d,{say:n.say,role:n.role,q:n.q,words:n.words,hunt:n.hunt});hwDraw();});
   on("hwCancel",()=>{HWV.view="tlist";hwDraw();});
   on("hwSend",()=>{keep();const d=HWV.draft,tasks=[];
     if(d.useSay){const items=d.say.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split("|").map(x=>x.trim());return {ar:p[0],tr:p[1]||"",en:p[2]||""};}).filter(x=>x.ar).slice(0,8);if(items.length)tasks.push({t:"say",items});}
     if(d.useRole&&HW_ROLES[d.role])tasks.push({t:"role",key:d.role});
     if(d.useVoice&&d.q.trim()){const q=HW_Q.find(x=>x[0]===d.q.trim());tasks.push({t:"voice",q:{ar:d.q.trim(),tr:q?q[1]:"",en:q?q[2]:""}});}
     if(d.useQuiz){const words=d.words.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const [a,en]=l.split("|").map(x=>x.trim());const m=a.match(/^(\S+)\s+(.+)$/);const em=m&&/\p{Extended_Pictographic}/u.test(m[1])?m[1]:"";return {e:em,ar:em?m[2]:a,en:en||""};}).filter(x=>x.ar).slice(0,10);if(words.length>=3)tasks.push({t:"quiz",words});else if(words.length){HWV.msg="اختبار الكلمات يحتاج ٣ كلمات على الأقل.";hwDraw();return;}}
+    if(d.useHunt){const items=HW_HUNT.filter(h=>(d.hunt||[]).includes(h.k)).slice(0,8);if(items.length)tasks.push({t:"hunt",items});else{HWV.msg="اختاري لوحة واحدة على الأقل لصيد اللوحات.";hwDraw();return;}}
     if(!tasks.length){HWV.msg="اختاري مهمّة واحدة على الأقل.";hwDraw();return;}
     const hw={id:"hw"+newId(),ts:Date.now(),from:CUR,to:HWV.st,title:d.title.trim()||"واجب",note:d.note.trim(),tasks};hwSend(hw);yay();pop("📤",`أُرسل الواجب إلى ${PL_INFO[HWV.st].name}!`);HWV.view="tlist";hwDraw();});
   o.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{HWV.id=b.dataset.th;HWV.view="tview";HWV.grade=null;hwDraw();});
@@ -5814,7 +5823,10 @@ const FREE_GO={masjid:()=>startPlace("masjid"),doctor:()=>scDoctor(),pharmacy:()
 function startFreeDrive(startAt){if(typeof startAt!=="string")startAt=null;const o=$("gameBox");if(GAME)closeGame(false);GAME={kind:"free"};
   o.innerHTML=`<div class="gcard commcard">${gHead("🚗","قيادة حرّة","qiyada hurra")}<div class="csay">${P("قُد إلى أيّ مكان في المدينة! اركن في موقف المكان وضع الناقل على P لتدخله.","qud ila ayy makan!")}</div><div id="rdBox"></div></div>`;o.hidden=false;gBind(o);
   const TRIP=window.__trip||null;if(TRIP){const c=o.querySelector(".csay");if(c)c.innerHTML=P(`🚗 استلمتَ سيّارتك! قُد إلى عمارة المصاعد الثلاثة 🏢 (شقّتك في الطابق ${ar(HOME.f||1)}) — اتّبع السهم الأصفر، ثمّ اركن في موقف العمارة.`,"istalamta sayyarataka! qud ila ʿimarat al-masaʿid al-thalatha");}
-  const runFD=()=>ROADDRIVE.open({el:$("rdBox"),dir:"free",startAt,goal:TRIP?"home":undefined,homeAr:TRIP?"عمارة المصاعد الثلاثة":undefined,dest:"🏢",destAr:"العمل",destTr:"al-ʿamal",destEn:"work",g:GV("m","f"),name:PL_INFO[CUR].name,nameTr:PL_INFO[CUR].tr,tone,
+  const HU=window.__hunt||null;window.__hunt=null;
+  const huntSave=(found)=>{try{const h=(PL[CUR].hw||[]).find(y=>y.id===HU.id);if(h&&!h.sub){h.ans[HU.ti]=Object.assign(h.ans[HU.ti]||{},{found});saveHome();hwBadge();}}catch(e){}};
+  const runFD=()=>ROADDRIVE.open({el:$("rdBox"),dir:"free",startAt,hunt:HU?HU.items:null,huntFound:HU?HU.found:null,
+    onHunt:(k,found)=>{if(HU)huntSave(found);addStars(1);},onHuntDone:()=>{if(HU){yay();confetti(40);setTimeout(()=>pop("📚","✅ أكملتَ صيد اللوحات! افتح «📚 واجبي» وسلّم الواجب"),1500);}},goal:TRIP?"home":undefined,homeAr:TRIP?"عمارة المصاعد الثلاثة":undefined,dest:"🏢",destAr:"العمل",destTr:"al-ʿamal",destEn:"work",g:GV("m","f"),name:PL_INFO[CUR].name,nameTr:PL_INFO[CUR].tr,tone,
     onDone:r=>{const st=Math.max(1,Math.min(3,Math.round((r.stars||0)/2)||1));addStars(st);try{logAct("drive",{s:st,ok:[r.place||""]});}catch(e){}closeGame(false);
       if(window.__trip){const tr=window.__trip;window.__trip=null;if(r.place==="home"){setTimeout(()=>{pop("🏢",`وصلتَ إلى العمارة! اركب المصعد إلى الطابق ${ar(HOME.f||1)} 🛗`);startHomeTrip();},350);return;}}
       if(r.place==="hotel"){setTimeout(()=>goPlace3D("hotel",true,{name:"فندق الرياض",floors:8}),350);return;}

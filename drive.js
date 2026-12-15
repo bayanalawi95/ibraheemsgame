@@ -167,7 +167,7 @@ function open(o){addCss();
   const el=o.el,tone=o.tone||(()=>{}),FREE=o.dir==="free",dir=FREE?"out":(o.dir||"out");
   let PF=getFloor();
   /* the car-park floor stays the same until YOU change it (on the "your car" card) */
-  el.innerHTML=`<div class="rdw"><canvas class="rdgl"></canvas><canvas class="rdhud" width="1100" height="620"></canvas><div class="rdmsg" id="rdMsg"></div><button class="rdboard" id="rdBoard" hidden></button><div class="rdlift" id="rdLift" hidden></div><div class="rdtalk" id="rdTalk" hidden></div><div class="rdtalk" id="rdPick" hidden></div></div>
+  el.innerHTML=`<div class="rdw"><canvas class="rdgl"></canvas><canvas class="rdhud" width="1100" height="620"></canvas><div class="rdmsg" id="rdMsg"></div><button class="rdboard" id="rdBoard" hidden></button><div class="rdlift" id="rdLift" hidden></div><div class="rdtalk" id="rdTalk" hidden></div><div class="rdtalk" id="rdPick" hidden></div><div class="rdtalk" id="rdHunt" hidden></div><div id="rdHuntL" hidden style="position:absolute;top:8px;left:8px;background:rgba(255,255,255,.93);border-radius:12px;padding:6px 10px;font-weight:800;font-size:13px;line-height:1.55;max-width:46%;direction:rtl;box-shadow:0 2px 8px #0003;z-index:3"></div></div>
     <div class="rdgear">${FREE?`<button id="rdGoB" class="rdgo">📍 إلى أين؟<small>Where to?</small></button>`:""}<b>⚙️ ناقل الحركة<br><small>Gear</small></b><button data-gear="P">P<small>وقوف · Park ⌨️P</small></button><button data-gear="R">R<small>رجوع · Reverse ⌨️R</small></button><button data-gear="D">D<small>قيادة · Drive ⌨️D</small></button></div>
     <div class="rdcol">🎨 لون سيّارتك:${CAR_COLS.map(c=>colLocked(c)?`<button disabled title="🔒 ${c[1]} — ${c[2]} أختام في جوازك" style="background:${c[0]};opacity:.35;cursor:not-allowed">🔒</button>`:`<button data-col="${c[0]}" title="${c[1]}" style="background:${c[0]}"></button>`).join("")}</div>
     <div class="rdctl"><button class="ind" data-k="il">⬅️💡<small>إشارة يسار Q</small></button><button data-k="l">↩️<small>يسار ⬅️</small></button><button class="brk" data-k="b">🛑<small>فرامل S ⬇️</small></button><button class="gas" data-k="g">⬆️<small>سِر W ⬆️</small></button><button data-k="r">↪️<small>يمين ➡️</small></button><button class="ind" data-k="ir">💡➡️<small>إشارة يمين E</small></button></div>
@@ -416,6 +416,7 @@ function open(o){addCss();
       else loadDeck(deckF+1,"drive");}
     if(dir==="in"&&map.kind==="world"&&car.x<190&&inR(car,map.tunnel)){if(pending().length){car.x=200;speed=0;say(`✋ أوّلاً: ${pending()[0].k==="fuel"?"⛽ عبّئ البنزين":"🍚 خذ طلبك من مطعم كبسة الخير"} — اتبع السهم`,"First finish your stop — follow the arrow",3500);}else loadDeck(1,"drive");}
     /* --- parking: in the right place, stopped, and the gear on P --- */
+    huntCheck();if(phase!=="drive")return;
     if(FREE&&map.kind==="world"&&!parked&&distW>250){const pl=map.places.find(p=>inR(car,p.lot))||(inR(car,map.lot)?{k:"work",e:map.dest.e,ar:"العمل"}:null);
       if(pl&&(pl.k==="metro"||pl.k==="airport")){loadBase(pl);return;}   /* stop this frame here: the map is now the basement (no tunnel) */
       else if(pl&&gear==="P"){parked=true;stars++;tone(900,.1);tone(1200,.12,.12);say(`🅿️ ركنتَ في موقف ${pl.ar}! هيّا ندخل ${pl.e}`,`Parked at the ${pl.k} — let's go in!`,3000);donePlace=pl.k;setTimeout(finish,1500);}
@@ -525,7 +526,26 @@ function open(o){addCss();
     if(map.base&&map.target)return {x:map.target.x+26,y:map.target.y+41};
     if(dir==="out")return map.kind==="deck"?(map.ramp?{x:map.ramp.x+50,y:map.ramp.y+100}:null):{x:map.lot.x+map.lot.w/2,y:map.lot.y+map.lot.h/2};
     return map.kind==="deck"?(map.ramp?{x:map.ramp.x+50,y:map.ramp.y+100}:map.target?{x:map.target.x+26,y:map.target.y+41}:null):{x:map.tunnel.x+30,y:map.tunnel.y+45};}
-  function inCar(){return phase==="drive"||phase==="talk"||(phase==="pick"&&pickPrev==="drive");}
+  function inCar(){return phase==="drive"||phase==="talk"||phase==="hunt"||(phase==="pick"&&pickPrev==="drive");}
+  /* ---------- 🔍 homework: the sign hunt — find the signs on the list and read each one aloud ---------- */
+  const HUNT=(o.hunt||[]).slice(0,8),huntFound=new Set(o.huntFound||[]),huntEl=el.querySelector("#rdHunt"),huntL=el.querySelector("#rdHuntL");
+  function huntZone(k){const w=world||worldMap(o);if(k==="garden")return w.garden;const d=freeDests().find(x=>x.k===k);if(!d)return null;const p=w.places.find(x=>x.k===k);return p?{x:Math.min(p.lot.x,p.bld.x),y:Math.min(p.lot.y,p.bld.y),w:Math.max(p.lot.x+p.lot.w,p.bld.x+p.bld.w)-Math.min(p.lot.x,p.bld.x),h:Math.max(p.lot.y+p.lot.h,p.bld.y+p.bld.h)-Math.min(p.lot.y,p.bld.y)}:d.z;}
+  function huntList(){if(!HUNT.length){huntL.hidden=true;return;}huntL.hidden=false;huntL.innerHTML=`🔍 صيد اللوحات ${ARD(huntFound.size)}/${ARD(HUNT.length)}<br>`+HUNT.map(h=>`${huntFound.has(h.k)?"✅":"⬜"} ${h.e||""} ${h.ar}`).join("<br>");}
+  function huntCheck(){if(!HUNT.length||phase!=="drive"||map.kind!=="world")return;for(const h of HUNT){if(huntFound.has(h.k))continue;const z=huntZone(h.k);if(!z)continue;const M=75;
+      if(car.x>z.x-M&&car.x<z.x+z.w+M&&car.y>z.y-M&&car.y<z.y+z.h+M){openHunt(h);return;}}}
+  function openHunt(h){phase="hunt";speed=0;tone(900,.08);tone(1200,.1,.1);let tries=0;
+    const draw=(m,cls)=>{huntEl.innerHTML=`<div style="font-size:15px;font-weight:900">🔍 وجدتَ لوحة من قائمتك!</div><div style="font-size:30px;font-weight:900;margin:6px 0;background:#1565c0;color:#fff;border-radius:12px;padding:6px 14px;display:inline-block">${h.e||""} ${h.ar}</div>
+      <div style="font-size:14px">🗣️ اقرأ اللوحة بصوت عالٍ<small style="display:block;opacity:.7">Read the sign out loud</small></div>${m?`<div class="${cls||""}" style="margin:6px 0;font-weight:800">${m}</div>`:""}
+      <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button data-hu="spk">🔊 اسمع</button><button data-hu="mic" style="background:#e53935;color:#fff">🎤 اقرأها</button>${tries>=1||!SRC?`<button data-hu="ok" style="background:#43a047;color:#fff">✅ قرأتها</button>`:""}</div>`;
+      huntEl.querySelectorAll("button").forEach(b=>{b.style.cssText+=";border:0;border-radius:12px;padding:8px 14px;font:inherit;font-weight:900;cursor:pointer";b.onclick=()=>act(b.dataset.hu);});};
+    const win=()=>{huntFound.add(h.k);stars++;huntEl.hidden=true;phase="drive";huntList();try{o.onHunt&&o.onHunt(h.k,[...huntFound]);}catch(e){}
+      if(huntFound.size>=HUNT.length){tone(800,.1);tone(1000,.1,.12);tone(1300,.15,.24);say("🎉 أحسنت! وجدتَ كلّ اللوحات وقرأتها!","You found and read all the signs!",6000);try{o.onHuntDone&&o.onHuntDone();}catch(e){}}
+      else say(`✅ أحسنت! بقي ${ARD(HUNT.length-huntFound.size)} — ابحث عن اللوحات الأخرى`,"Great! Find the other signs",4000);};
+    const act=a=>{if(a==="spk"){speakAr(h.ar);return;}if(a==="ok"){win();return;}
+      if(a==="mic"){draw("🎙️ أسمعك… اقرأ الآن","");listenAr((alts,err)=>{if(phase!=="hunt")return;tries++;if(err||!alts){draw(err==="nosr"?"اضغط «✅ قرأتها» بعد أن تقرأها بصوت عالٍ":"لم أسمعك جيّداً، حاول مرّة أخرى 🙂","");return;}
+        let best=0;alts.forEach(x=>{const r=scoreSay(x,h.ar);if(r.sc>best)best=r.sc;});if(best>=.5){tone(900,.08);tone(1200,.1,.1);draw("🌟 ممتاز! قراءة صحيحة","");setTimeout(win,900);}else draw("قريب! اسمع 🔊 وحاول مرّة أخرى 💪","");});}};
+    huntEl.hidden=false;draw("","");setTimeout(()=>speakAr("وجدت لوحة! اقرأها بصوت عال"),200);}
+  setTimeout(huntList,50);
   function render(){
     const me=inCar()?car:man;camH=me.h;
     if(R3&&R3.ok){try{R3.draw(me);g.clearRect(0,0,W,H);}catch(e){console.warn("3D off",e);R3.ok=false;el.querySelector(".rdw").classList.remove("r3");}}
