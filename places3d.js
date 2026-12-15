@@ -530,7 +530,7 @@ function open(o){addCss();if(o.place==="airport"){TRIP_DEST=rndDest([TRIP_DEST])
     if(L.hijab){S(.215,L.hijab,0,1.63,.015,1,1.05,1);B(.42,.3,.3,L.hijab,0,1.36,.01);const face=new T.Mesh(new T.CircleGeometry(.15,20),sk);face.position.set(0,1.6,-.205);g.add(face);S(.024,"#3e2723",-.06,1.64,-.215,1,1.3,1);S(.024,"#3e2723",.06,1.64,-.215,1,1.3,1);B(.07,.016,.01,"#a1574a",0,1.54,-.22);}
     else if(L.turban){S(.21,L.turban,0,1.72,0,1,.6,1);}
     else if(L.ghutra){S(.215,"#ffffff",0,1.66,.01,1,1.02,1);B(.44,.35,.3,"#ffffff",0,1.45,.04);const ig=new T.Mesh(new T.TorusGeometry(.17,.025,8,20),mat("#212121"));ig.rotation.x=Math.PI/2;ig.position.set(0,1.78,0);g.add(ig);const face=new T.Mesh(new T.CircleGeometry(.15,20),sk);face.position.set(0,1.6,-.205);g.add(face);S(.028,"#212121",-.06,1.64,-.215);S(.028,"#212121",.06,1.64,-.215);}
-    else{S(.2,L.hair||"#3e2723",0,1.68,.03,1,.62,1);if(L.long)B(.36,.38,.12,L.hair,0,1.5,.14);}
+    else{S(.218,L.hair||"#3e2723",0,1.7,.025,1.02,.72,1.03);B(.3,.07,.06,L.hair||"#3e2723",0,1.77,-.17);if(L.long)B(.36,.38,.12,L.hair,0,1.5,.14);}
     if(L.beard)B(.24,.12,.08,L.beard,0,1.5,-.15);
     if(L.cap){const c=new T.Mesh(new T.CylinderGeometry(.21,.21,.1,16),mat(L.cap));c.position.set(0,1.82,0);g.add(c);B(.24,.03,.14,L.cap,0,1.78,-.18);}
     if(L.chef){const c=new T.Mesh(new T.CylinderGeometry(.17,.15,.3,16),mat("#ffffff"));c.position.set(0,1.92,0);g.add(c);}

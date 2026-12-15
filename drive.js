@@ -698,7 +698,7 @@ function open(o){addCss();
             Sp(.2,sk,0,1.63,0,1.07);Sp(.024,"#3e2723",-.07,1.66,-.18,1.3);Sp(.024,"#3e2723",.07,1.66,-.18,1.3);Sp(.03,sk,0,1.6,-.2);
             if(ty===0){const gc=i%2?"#c62828":"#fafafa";Sp(.215,gc,0,1.66,.01,1.02);const fl=new T.Mesh(new T.BoxGeometry(.44*K,.35*K,.3*K),mat(gc));fl.position.set(0,1.45*K,.06*K);g2.add(fl);const ig=new T.Mesh(new T.TorusGeometry(.17*K,.025*K,6,18),mat("#212121"));ig.rotation.x=Math.PI/2;ig.position.y=1.78*K;g2.add(ig);}
             else if(ty===1){Sp(.218,"#212121",0,1.64,.02,1.05);const fl=new T.Mesh(new T.BoxGeometry(.42*K,.3*K,.3*K),mat("#212121"));fl.position.set(0,1.38*K,.02*K);g2.add(fl);const fc=new T.Mesh(new T.CircleGeometry(.15*K,18),sk);fc.position.set(0,1.6*K,-.208*K);fc.rotation.y=Math.PI;g2.add(fc);}
-            else{Sp(.205,["#3e2723","#212121","#fbc02d","#5d4037"][i%4],0,1.7,.03,.62);}
+            else{Sp(.218,["#3e2723","#212121","#fbc02d","#5d4037"][i%4],0,1.7,.025,.72);}
             if(ty===3)g2.scale.setScalar(.7);
             g2.userData.legs=legs;return g2;};
           peds=[];for(let i=0;i<34;i++){const r=RD[i%3],ax=i%2?"h":"v",sd=(Math.floor(i/2)%2)?1:-1,g2=walker(i);dyn.add(g2);
