@@ -5841,7 +5841,7 @@ const P3_NAME={mall:["🛍️","مول الرياض"],post:["📮","مكتب ا�
 function goPlace3D(k,noDrive,extra){const o=$("gameBox");if(GAME)closeGame(false);GAME={kind:"place3d"};const nm=k==="hotel"&&extra?["🏨",extra.name]:(P3_NAME[k]||["📍",k]);
   o.innerHTML=`<div class="gcard commcard">${gHead(nm[0],nm[1],"")}<div id="p3Box"></div></div>`;o.hidden=false;gBind(o);
   PLACE3D.open({el:$("p3Box"),place:k,hotel:extra,g:GV("m","f"),name:PL_INFO[CUR].name,nameTr:PL_INFO[CUR].tr,tone,
-    onDone:r=>{if(r.stars)addStars(r.stars);try{logAct(k==="doctor"?"doctor":k==="souq"?"souq":k==="restaurant"?"restaurant":k==="pharmacy"?"pharmacy":k==="barber"?"barber":"drive",{s:r.stars,ok:[nm[1]]});}catch(e){}
+    onDone:r=>{if(r.stars)addStars(r.stars);try{logAct(k==="masjid"?"mosque":k==="doctor"?"doctor":k==="souq"?"souq":k==="restaurant"?"restaurant":k==="pharmacy"?"pharmacy":k==="barber"?"barber":"drive",{s:r.stars,ok:[nm[1]]});}catch(e){}
       if(r.bought&&r.bought.length){r.bought.forEach(x=>addToBag(x.e,x.ar,x.q));saveHome();setTimeout(()=>pop("🧺","رتّبنا مشترياتك في غرف شقّتك: المطبخ والحمّام والغرف!"),900);}
       if(r.next){closeGame(false);setTimeout(()=>tripNext(r.next),350);return;}
       if(r.done)pop("⭐",`أحسنت في ${nm[1]}! +${ar(r.stars)} ⭐`);closeGame(false);if(!noDrive)setTimeout(()=>startFreeDrive(k),300);}});}
@@ -6226,6 +6226,14 @@ var _openAdvR=openAdv;openAdv=function(){_openAdvR.apply(this,arguments);const g
 /* 🛒 the supermarket IS the shelf store (store.html) — every way in leads there */
 (function(){var go=function(){try{if(typeof GAME!=="undefined"&&GAME)closeGame(false);}catch(e){}location.href="store.html";};
   startSouq=go;var _gp=goPlace3D;goPlace3D=function(k){if(k==="souq"){go();return;}return _gp.apply(this,arguments);};})();
+
+/* 🧊 everything that has a 3D version opens in 3D (no more 2D scenes for these) */
+(function(){const P3=k=>()=>goPlace3D(k);
+  scDoctor=P3("doctor");scPharmacy=P3("pharmacy");scBarber=P3("barber");scRestaurant=P3("restaurant");
+  startMosque=P3("masjid");startBeach=P3("beach");startPark=P3("park");
+  const _sp=startPlace;startPlace=function(k){const map={masjid:"masjid",airport:"airport",beach:"beach",park:"park"};if(map[k]){goPlace3D(map[k]);return;}return _sp.apply(this,arguments);};
+  Object.assign(FREE_GO,{masjid:P3("masjid"),doctor:P3("doctor"),pharmacy:P3("pharmacy"),barber:P3("barber"),restaurant:P3("restaurant"),airport:P3("airport"),beach:P3("beach"),park:P3("park")});
+  try{Object.values(HW_ROLES).forEach(R=>{const g=R.go;R.go=()=>{try{g();}catch(e){}};});HW_ROLES.mosque.go=P3("masjid");HW_ROLES.doctor.go=P3("doctor");HW_ROLES.pharmacy.go=P3("pharmacy");HW_ROLES.barber.go=P3("barber");HW_ROLES.restaurant.go=P3("restaurant");}catch(e){}})();
 </script>
 <script type="module">
 /* ================= 🧊 3D building: lobby, lifts, cab buttons, floor corridor with doors & bells =================
