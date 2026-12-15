@@ -137,14 +137,13 @@ function worldMap(o){
   m.ai=AI.map((a,k)=>({ax:a[0],road:RD[a[1]],d:a[2],p:200+k*280,sp:110+(k%3)*25,col:["#e53935","#1e88e5","#fdd835","#43a047","#8e24aa","#00897b","#f4511e","#5e35b1"][k]}));
   return m;}
 /* light state for the road the car is travelling on: axis "h" (east–west) or "v" (north–south) */
-/* 🚦 arrow signals, 4 phases (11 s each, 44 s cycle):
-   1) ↕ road straight ⬆️  2) ↕ road right turn ➡️  3) ↔ road straight ⬆️  4) ↔ road right turn ➡️
-   while one movement is green EVERYTHING else is red. Green 8 s — its last 5 s it blinks 5 times — then amber 2 s, then 1 s all-red. */
-const LCYC=44;
-function sigState(L,ax,kind){const c=L.t%LCYC,st=((ax==="v"?0:2)+(kind==="r"?1:0))*11,e=c-st;return e>=0&&e<8?"g":e>=8&&e<10?"a":"r";}
-/* for driving rules: your road may go if its straight OR its right-turn arrow is green */
+/* 🚦 arrow signals (38 s cycle). Each road in turn:
+   0–8 s straight ⬆️ green · 8–16 s straight ⬆️ AND right ➡️ green · last 5 s of green they blink 5 times · 16–18 s amber · then red
+   RULE: the right arrow is NEVER green while straight is red, and while one road moves the other road is all red (1 s all-red between). */
+const LCYC=38;
+function sigState(L,ax,kind){const c=L.t%LCYC,e=c-(ax==="v"?0:19);if(e<0||e>=18)return "r";if(e>=16)return "a";if(kind==="r")return e>=8?"g":"r";return "g";}
 function lightState(L,ax){const a=sigState(L,ax,"s"),b=sigState(L,ax,"r");return a==="g"||b==="g"?"g":a==="a"||b==="a"?"a":"r";}
-function lampOf(L,ax,kind){const st=sigState(L,ax,kind);if(st!=="g")return st;const c=L.t%LCYC,e=c-((ax==="v"?0:2)+(kind==="r"?1:0))*11;if(e>=3&&e<8&&(e-3)%1>=.5)return "";return "g";}
+function lampOf(L,ax,kind){const st=sigState(L,ax,kind);if(st!=="g")return st;const e=L.t%LCYC-(ax==="v"?0:19);if(e>=11&&e<16&&(e-11)%1>=.5)return "";return "g";}
 function lightLamp(L,ax){return lampOf(L,ax,"s");}
 
 /* ======================= 🎤 speaking: Arabic speech recognition (Chrome / Edge / Safari) ======================= */
