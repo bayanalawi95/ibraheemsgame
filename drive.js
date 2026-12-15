@@ -676,7 +676,10 @@ function open(o){addCss();
           x.fillStyle="#fafafa";x.fillRect(0,29,w,2.5);x.fillRect(0,33,w,2.5);x.fillStyle="#ffffff";x.fillRect(0,3,w,2);x.fillRect(0,h-5,w,2);});rt.wrapS=T.RepeatWrapping;rt.repeat.set(m.W/240,1);
         const rm=new T.MeshLambertMaterial({map:rt});
         RD.forEach(r=>{flat(m.W,RW2*2,rm,m.W/2,r,.4);const v=flat(m.W,RW2*2,rm,r,m.H/2,.45);v.rotation.z=Math.PI/2;});
-        m.lights.forEach(L=>{flat(RW2*2,RW2*2,"#4f5b62",L.x,L.y,.6);const lm=lightMesh();dyn.add(lm);lightM.push(lm);const sl=flat(RW2,6,new T.MeshBasicMaterial({color:"#ffffff"}),L.x,L.y,.8,dyn);stopM.push(sl);});
+        m.lights.forEach(L=>{flat(RW2*2,RW2*2,"#4f5b62",L.x,L.y,.6);
+          /* 4 FIXED signal heads, one for each road coming into the crossing, each facing its own drivers (they don't turn with you) */
+          const heads=[["h",-1],["h",1],["v",-1],["v",1]].map(([ax,sg])=>{const lm=lightMesh();const px=ax==="v"?L.x+(sg>0?-RW2-22:RW2+22):L.x+sg*(RW2+22),py=ax==="v"?L.y+sg*(RW2+22):L.y+(sg<0?-RW2-22:RW2+22);
+            lm.position.set(px,0,py);lm.rotation.y=ax==="h"?Math.atan2(sg,0):Math.atan2(0,sg);dyn.add(lm);return {lm,ax};});lightM.push(heads);const sl=flat(RW2,6,new T.MeshBasicMaterial({color:"#ffffff"}),L.x,L.y,.8,dyn);stopM.push(sl);});
         /* 🚶 a real street: pavements and kerbs, zebra crossings, street lamps, palm trees and people walking */
         {const SW=16,swM=mat("#d7ccc8"),kbM=mat("#9e9e9e"),zb=mat("#fafafa");
           RD.forEach(r=>[-1,1].forEach(sd=>{const o=r+sd*(RW2+SW/2);flat(m.W,SW,swM,m.W/2,o,.3);flat(SW,m.H,swM,o,m.H/2,.31);
@@ -810,8 +813,7 @@ function open(o){addCss();
         if(metro3&&m.metro){const M2=m.metro,L=M2.x1-M2.x0-200,p=(t/30)%(2*L),x=p<L?p:2*L-p;metro3.position.x=M2.x0+130+x;metro3.rotation.y=p<L?0:Math.PI;}
         m.ai.forEach((a,i)=>{const p=aiPos(a);setCar(aiM[i],p.x,p.y,p.h);aiM[i].userData.brake.forEach(b=>b.material.color.set(a.stop?"#ff1744":"#7f0000"));});
         const fx=Math.sin(me.h),fy=-Math.cos(me.h),ax=Math.abs(fx)>Math.abs(fy)?"h":"v",sg=ax==="h"?(fx>0?-1:1):(fy<0?1:-1);
-        m.lights.forEach((L,i)=>{const st=lightLamp(L,ax),lm=lightM[i];const px=ax==="v"?L.x+(sg>0?-RW2-22:RW2+22):L.x+sg*(RW2+22),py=ax==="v"?L.y+sg*(RW2+22):L.y+(sg<0?-RW2-22:RW2+22);
-          lm.position.set(px,0,py);lm.rotation.y=Math.atan2(me.x-px,me.y-py);const sr=lampOf(L,ax,"r");lm.userData.lamps.forEach((lp,k)=>{const want=k<3?st:sr,ki=k%3,on=want===["r","a","g"][ki];lp.material.color.set(on?["#ff1744","#ffab00","#00e676"][ki]:["#3a1414","#3a2c08","#0f2e1c"][ki]);lp.scale.setScalar(on?1.12:1);});
+        m.lights.forEach((L,i)=>{lightM[i].forEach(H=>{const st=lightLamp(L,H.ax),sr=lampOf(L,H.ax,"r");H.lm.userData.lamps.forEach((lp,k)=>{const want=k<3?st:sr,ki=k%3,on=want===["r","a","g"][ki];lp.material.color.set(on?["#ff1744","#ffab00","#00e676"][ki]:["#3a1414","#3a2c08","#0f2e1c"][ki]);lp.scale.setScalar(on?1.12:1);});});
           const sl=stopM[i];if(ax==="v"){sl.scale.set(RW2,6,1);sl.position.set(sg>0?L.x-RW2/2:L.x+RW2/2,.8,L.y+sg*(RW2+4));}else{sl.scale.set(6,RW2,1);sl.position.set(L.x+sg*(RW2+4),.8,sg<0?L.y-RW2/2:L.y+RW2/2);}});
         const pend=pending();zoneM.fuel.visible=pend.some(x=>x.k==="fuel");const fd=pend.find(x=>x.k==="food");zoneM.order.visible=!!(fd&&!fd.stage);zoneM.win.visible=!!(fd&&fd.stage);
         [zoneM.fuel,zoneM.order,zoneM.win].forEach(z=>z.material.opacity=.3+.25*Math.sin(t/250));
