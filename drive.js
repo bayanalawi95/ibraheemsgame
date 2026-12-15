@@ -391,6 +391,12 @@ function open(o){addCss();
     if(phase==="tolift"){man.h+=steer*2.6*dt;const v=keys.g?95:keys.b?-50:0;const nx=man.x+Math.sin(man.h)*v*dt,ny=man.y-Math.cos(man.h)*v*dt;
       if(!hitAt(nx,man.y,9))man.x=nx;if(!hitAt(man.x,ny,9))man.y=ny;
       const L=map.lift;if(L&&Math.hypot(man.x-(L.x+L.w/2),man.y-(L.y+L.h/2))<55)baseLift();return;}
+    if(phase==="walk"&&walkOut&&map.kind==="world"){const zb=(L)=>[{x:L.x-RW2,y:L.y-RW2-22,w:RW2*2,h:20},{x:L.x-RW2,y:L.y+RW2+2,w:RW2*2,h:20},{x:L.x-RW2-22,y:L.y-RW2,w:20,h:RW2*2},{x:L.x+RW2+2,y:L.y-RW2,w:20,h:RW2*2}];
+      let inZ=null;map.lights.forEach((L,li)=>zb(L).forEach((z,zi)=>{if(man.x>z.x&&man.x<z.x+z.w&&man.y>z.y&&man.y<z.y+z.h)inZ={L,key:li+"_"+zi};}));
+      if(inZ&&inZ.key!==walkZone){const ps=pedState(inZ.L);if(ps==="g"){stars++;tone(1000,.06);tone(1300,.08,.08);say("👏 أحسنت! عبرتَ والإشارة خضراء للمشاة 🚶‍♂️🟢","Well done — you crossed on the green man!",3200);}
+        else{reds++;tone(200,.3,0,"square");say("❌ عبرتَ والإشارة حمراء للمشاة! هذا خطر 🚨 انتظر الرجل الأخضر","You crossed on the red man — wait for the green man!",3600);}}
+      walkZone=inZ?inZ.key:null;
+      if(!inZ){let near2=false;map.lights.forEach(L=>{if(Math.abs(man.x-L.x)<RW2+40&&Math.abs(man.y-L.y)<RW2+40&&pedState(L)!=="g")near2=true;});if(near2&&!walkWaitSaid){walkWaitSaid=true;say("🧍 الإشارة حمراء للمشاة — انتظر حتّى يصير الرجل أخضر 🟢","Red man — wait for the green man",3000);}if(!near2)walkWaitSaid=false;}}
     if(phase==="walk"){man.h+=steer*2.6*dt;const v=keys.g?95:keys.b?-50:0;const nx=man.x+Math.sin(man.h)*v*dt,ny=man.y-Math.cos(man.h)*v*dt;
       if(!hitAt(nx,man.y,9))man.x=nx;if(!hitAt(man.x,ny,9))man.y=ny;
       const mc=myCarPos();const near=mc&&Math.hypot(man.x-mc.x,man.y-mc.y)<85;
@@ -555,7 +561,7 @@ function open(o){addCss();
     huntEl.hidden=false;draw("","");setTimeout(()=>speakAr("وجدت لوحة! اقرأها بصوت عال"),200);}
   setTimeout(huntList,50);
   /* 🚶 free drive: get out of the car, walk around and pet the street cats 🐱 */
-  let walkOut=false,catList=[],petNear=null;const outEl=el.querySelector("#rdOut"),petEl=el.querySelector("#rdPet"),petted=new Set();
+  let walkOut=false,catList=[],petNear=null,walkZone=null,walkWaitSaid=false;const outEl=el.querySelector("#rdOut"),petEl=el.querySelector("#rdPet"),petted=new Set();
   function getOut(){if(!FREE||map.kind!=="world"||phase!=="drive")return;if(Math.abs(speed)>3){say("✋ أوقف السيّارة أوّلاً","Stop the car first",2000);return;}
     speed=0;gear="P";setGearUI();map.lotMine={x:car.x,y:car.y,h:car.h};walkOut=true;const sx=Math.cos(car.h),sy=Math.sin(car.h);man={x:car.x+sx*34,y:car.y+sy*34,h:car.h};phase="walk";tone(500,.08);tone(300,.1,.1);
     say("🚶 نزلتَ من السيّارة! امشِ (⬆️ ⬅️ ➡️) وابحث عن القطط 🐱 — ارجع إلى سيّارتك لتركبها","You got out — walk around and find the cats!",5000);}
@@ -692,7 +698,8 @@ function open(o){addCss();
             lm.position.set(px,0,py);lm.rotation.y=ax==="h"?Math.atan2(sg,0):Math.atan2(0,sg);dyn.add(lm);return {lm,ax};});lightM.push(heads);
           /* 🚶 pedestrian signals: one at each corner, facing across each zebra crossing */
           const pd=[];[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([cx,cy])=>{const x=L.x+cx*(RW2+20),y=L.y+cy*(RW2+20);[[Math.atan2(0,-cy)],[Math.atan2(-cx,0)]].forEach(([ry])=>{const g2=new T.Group();box(2,30,2,mat("#455a64"),0,15,0,g2);box(9,13,4,mat("#212121"),0,34,0,g2);
-            const sc=new T.Mesh(new T.PlaneGeometry(7.5,11),new T.MeshBasicMaterial({map:pedTex("r")}));sc.position.set(0,34,2.05);g2.add(sc);g2.position.set(x,0,y);g2.rotation.y=ry;dyn.add(g2);pd.push(sc);});});pedM.push(pd);
+            [2.1,-2.1].forEach(zz=>{const sc=new T.Mesh(new T.PlaneGeometry(7.5,11),new T.MeshBasicMaterial({map:pedTex("r"),side:T.DoubleSide}));sc.position.set(0,34,zz);if(zz<0)sc.rotation.y=Math.PI;g2.add(sc);pd.push(sc);});
+            const glowB=new T.Mesh(new T.SphereGeometry(1.6,8,6),new T.MeshBasicMaterial({color:"#ff1744"}));glowB.position.set(0,42.5,0);g2.add(glowB);pd.push(glowB);g2.position.set(x,0,y);g2.rotation.y=ry;dyn.add(g2);});});pedM.push(pd);
           /* ➡️ right-turn lane before each signal: the inner lane of your side, with arrows painted on the road */
           [["h",-1],["h",1],["v",-1],["v",1]].forEach(([ax,sg])=>{const st0=RW2+6,len=170;for(let k=0;k<len;k+=22){const a=st0+k;if(ax==="h"){flat(12,2.4,"#fafafa",L.x+sg*(a+6),L.y+(sg<0?-RW2/2:RW2/2),.62);}else{flat(2.4,12,"#fafafa",L.x+(sg>0?-RW2/2:RW2/2),L.y+sg*(a+6),.62);}}
             [45,125].forEach(d=>{const a=st0+d;const turn=arrowFlat("turn"),str=arrowFlat("up");const inner=ax==="h"?[L.x+sg*a,L.y+(sg<0?-RW2/4:RW2/4)]:[L.x+(sg>0?-RW2/4:RW2/4),L.y+sg*a],outer=ax==="h"?[L.x+sg*a,L.y+(sg<0?-RW2*3/4:RW2*3/4)]:[L.x+(sg>0?-RW2*3/4:RW2*3/4),L.y+sg*a];
@@ -835,7 +842,7 @@ function open(o){addCss();
         if(metro3&&m.metro){const M2=m.metro,L=M2.x1-M2.x0-200,p=(t/30)%(2*L),x=p<L?p:2*L-p;metro3.position.x=M2.x0+130+x;metro3.rotation.y=p<L?0:Math.PI;}
         m.ai.forEach((a,i)=>{const p=aiPos(a);setCar(aiM[i],p.x,p.y,p.h);aiM[i].userData.brake.forEach(b=>b.material.color.set(a.stop?"#ff1744":"#7f0000"));});
         const fx=Math.sin(me.h),fy=-Math.cos(me.h),ax=Math.abs(fx)>Math.abs(fy)?"h":"v",sg=ax==="h"?(fx>0?-1:1):(fy<0?1:-1);
-        m.lights.forEach((L,i)=>{const pl=pedLamp(L);(pedM[i]||[]).forEach(sc=>{const k=pl===""?"off":pl;if(sc.userData.k!==k){sc.userData.k=k;sc.material.map=pedTex(k);sc.material.needsUpdate=true;}});});
+        m.lights.forEach((L,i)=>{const pl=pedLamp(L);(pedM[i]||[]).forEach(sc=>{const k=pl===""?"off":pl;if(sc.userData.k!==k){sc.userData.k=k;if(sc.geometry.type==="SphereGeometry"){sc.material.color.set(k==="g"?"#00e676":k==="r"?"#ff1744":"#333333");}else{sc.material.map=pedTex(k);sc.material.needsUpdate=true;}}});});
         m.lights.forEach((L,i)=>{lightM[i].forEach(H=>{const st=lightLamp(L,H.ax),sr=lampOf(L,H.ax,"r");H.lm.userData.lamps.forEach((lp,k)=>{const want=k<3?st:sr,ki=k%3,on=want===["r","a","g"][ki];lp.material.color.set(on?["#ff1744","#ffab00","#00e676"][ki]:["#3a1414","#3a2c08","#0f2e1c"][ki]);lp.scale.setScalar(on?1.12:1);});});
           const sl=stopM[i];if(ax==="v"){sl.scale.set(RW2,6,1);sl.position.set(sg>0?L.x-RW2/2:L.x+RW2/2,.8,L.y+sg*(RW2+4));}else{sl.scale.set(6,RW2,1);sl.position.set(L.x+sg*(RW2+4),.8,sg<0?L.y-RW2/2:L.y+RW2/2);}});
         const pend=pending();zoneM.fuel.visible=pend.some(x=>x.k==="fuel");const fd=pend.find(x=>x.k==="food");zoneM.order.visible=!!(fd&&!fd.stage);zoneM.win.visible=!!(fd&&fd.stage);
