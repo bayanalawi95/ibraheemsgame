@@ -219,11 +219,24 @@ function PLACES(){return {
         ["dec","wheel",0,-10.5,0],["obj","wheel","🎡",4,-9,1,"العجلة الدوّارة"],["dec","lights",0,0,0],["dec","fountain",0,3,0],["sign","🎡 بوليفارد الرياض",0,12.85,Math.PI,3.2,"#6a1b9a"],["chairs",-8,6,4,Math.PI],["chairs",8,6,4,Math.PI]],
       npcs:[{id:"k1",e:"🧑‍🍳",name:"بائع الشاورما",x:-9,z:-6.9},{id:"k2",e:"👨‍🌾",name:"بائع الذرة",x:-3,z:-6.9},{id:"k3",e:"🧔",name:"بائع الكرك",x:3,z:-6.9},{id:"k4",e:"👩‍💼",name:"بائعة الآيس كريم",x:9,z:-6.9},{id:"w1",e:"👨‍💼",name:"زائر",x:-6,z:2},{id:"w2",e:"👧",name:"بنت مع أهلها",x:6,z:2}]}],
     goals:[["npc","k1","اطلب عشاء من كشك الشاورما 🌯"],["npc","k3","اشترِ مشروباً من كشك الكرك ☕"],["obj","wheel","اركب العجلة الدوّارة 🎡"]]},
-  park:{name:"🌳 الحديقة",floors:[
-    {name:"الحديقة",w:40,d:30,out:1,floor:"#8bc34a",rooms:[],
-      props:[["tree",-12,-8],["tree",-6,-11],["tree",10,-9],["tree",14,-3],["tree",-15,3],["tree",13,8],["emo","🛝",-5,-3,3],["emo","🎠",3,-5,3],["box",8,3,2.6,.6,.5,"#8d6e63"],["box",-8,5,2.6,.6,.5,"#8d6e63"],["water",0,6,4,4],["emo","⛲",0,6,2.6],["emo","🌷",-3,9,.6],["emo","🌼",3,9,.6],["emo","🦋",6,-2,.6,2]],
-      npcs:[{id:"kid",e:"👦",name:"ولد في الحديقة",x:-3,z:-1.5},{id:"gard",e:"👨‍🌾",name:"البستاني",x:9,z:5}]}],
-    goals:[["npc","kid","العب مع الولد 👦 — كلّمه"],["npc","gard","اسأل البستاني عن الزهور 🌷"]]}};}
+  park:{name:"🌳 حديقة المرح",floors:[
+    {name:"حديقة المرح",w:44,d:34,out:1,floor:"#8bc34a",rooms:[],
+      props:[["pat","runner",0,0,3,32,1,8,.02],["pat","runner",0,0,42,3,8,1,.021],
+        ["tree",-18,-13],["tree",-12,-14],["tree",12,-14],["tree",18,-12],["tree",-19,4],["tree",19,6],["tree",-17,13],["tree",17,14],["tree",-6,14],
+        ["dec","swing",-11,-7,0],["obj","swing","🎢",-11,-5.4,.9,"الأرجوحة"],
+        ["dec","slide",-3,-9,0],["obj","slide","🛝",-3,-6.2,.9,"الزحليقة"],
+        ["dec","goal",14,-8,0],["obj","ball","⚽",14,-2.5,.55,"الكرة"],
+        ["water",9,8,7,5],["emo","🦆",8,7.2,.7,.3],["emo","🦆",10.4,8.6,.7,.3],["emo","🦆",7.4,9.4,.6,.3],["obj","ducks","🍞",9,4.6,.6,"أطعم البطّ"],
+        ["dec","icecart",-10,7,Math.PI/2],
+        ["dec","fountain",0,0,0],
+        ["box",-14,1,2.6,.6,.5,"#8d6e63"],["box",5,-12,2.6,.6,.5,"#8d6e63"],
+        ["emo","🎈",-6,3,.9,2.6],["emo","🎈",-4.8,3.3,.9,2.9],["emo","🎈",-5.4,2.6,.9,2.4],["obj","balloons","🎈",-5.4,4.2,.7,"البالونات"],
+        ["emo","🌷",-3,12,.6],["emo","🌼",3,12,.6],["emo","🌸",-2,13,.6],["emo","🌻",4,13,.7],["emo","🦋",6,-3,.6,2],["emo","🦋",-8,10,.5,2.3],["emo","🐦",12,-13,.6,4.2],
+        ["emo","🧺",15,10,.8],["emo","🪁",-16,-2,1.4,5.5],["sign","🌳 حديقة المرح · Fun Park",0,-16.8,0,3.2,"#2e7d32"]],
+      npcs:[{id:"kid",e:"👦",name:"يوسف",x:-1.5,z:-6.2},{id:"ice",e:"🧑‍🍳",name:"بائع الآيس كريم",x:-11.4,z:7},{id:"gard",e:"👨‍🌾",name:"البستاني",x:3,z:11},
+        {id:"w1",e:"👧",name:"بنت تلعب",x:-12,z:-4},{id:"w2",e:"👵",name:"جدّة على المقعد",x:-14,z:1.6,sit:1},{id:"w3",e:"👨",name:"أب مع ابنه",x:12,z:-3}]}],
+    goals:[["obj","swing","اركب الأرجوحة 🎢"],["npc","kid","كلّم يوسف 👦 والعبا على الزحليقة"],["obj","slide","انزل من الزحليقة 🛝 — ويييي!"],["obj","ball","اركل الكرة ⚽ في المرمى"],
+      ["npc","ice","اشترِ آيس كريم 🍦 من البائع"],["obj","ducks","أطعم البطّ 🦆 في البحيرة"],["obj","balloons","اختر البالون باللون الصحيح 🎈"],["npc","gard","اسأل البستاني عن الزهور 🌷"]]}};}
 
 /* a hotel with any number of floors; your room is on a random floor */
 function HOTEL(h){const N=Math.max(3,Math.min(11,h.floors||5)),rf=h.rf||(1+Math.floor(Math.random()*(N-1))),num=rf*100+2,nm=h.name||"الفندق";
@@ -376,8 +389,11 @@ function TALKS(G,ctx){const N=ctx.name||"إبراهيم",NT=ctx.nameTr||"ibrahim
   kid:ctx.place==="beach"?[{npc:L("مرحباً! أنا أبني قلعة من الرمل!","marhaban! ana abni qalʿa min al-raml!","Hi! I'm building a sandcastle!"),opts:[L("ما شاء الله! قلعة جميلة.","ma sha' allah! qalʿa jamila.","Wow! A beautiful castle.")]}]
     :[{npc:L(`مرحباً! ما اسمك؟`,"marhaban! ma ismuk?","Hi! What's your name?"),opts:[L(`اسمي ${N}. وأنت؟`,`ismi ${NT}. wa anta?`,`My name is ${NT}. And you?`)]},
       {npc:L("اسمي يوسف. هل تريد أن نلعب على الزحليقة؟","ismi yusuf. hal turidu an nalʿaba ʿala al-zuhliqa?","I'm Yusuf. Shall we play on the slide?"),opts:[L("نعم! هيّا نلعب!","naʿam! hayya nalʿab!","Yes! Let's play!")]}],
+  ice:[{npc:L("أهلاً! آيس كريم بارد! أيّ نكهة تريد؟","ahlan! ays krim barid! ayy nakha turid?","Hi! Cold ice cream! Which flavour?"),opts:[L("أريد فراولة، من فضلك. 🍓","uridu farawla, min fadlak.","Strawberry, please."),L("أريد شوكولاتة، من فضلك. 🍫","uridu shukulata, min fadlak.","Chocolate, please."),L("أريد فانيلا، من فضلك. 🍦","uridu fanila, min fadlak.","Vanilla, please.")]},
+    {npc:L("اختيار رائع! تفضّل، بخمسة ريالات. 🍦","ikhtiyar ra'iʿ! tafaddal, bi-khamsat riyalat.","Great choice! Here you go — five riyals."),opts:[L("تفضّل، شكراً جزيلاً!","tafaddal, shukran jazilan!","Here you are, thanks a lot!")]}],
   gard:[{npc:L("أهلاً! أنا أسقي الزهور.","ahlan! ana asqi al-zuhur.","Hi! I'm watering the flowers."),opts:[L("ما اسم هذه الزهرة؟","ma ism hadhihi al-zahra?","What's this flower called?")]},{npc:L("هذه وردة، وتلك زهرة صفراء.","hadhihi warda, wa tilka zahra safra'.","This is a rose, and that one is a yellow flower."),opts:[L("جميلة جداً! شكراً.","jamila jiddan! shukran.","Very pretty! Thanks.")]}]};}
-const OBJ_TXT={shoes:["👟 خلعتَ حذاءك ووضعته في الرفّ.","Shoes off, on the rack."],wudu:["🚰 توضّأتَ. الماء بارد ومنعش!","You made wudu."],pray:["🧎 وقفتَ في الصفّ الأوّل وصلّيت. تقبّل الله!","You prayed in the first row."],
+const OBJ_TXT={swing:["🎢 ويييي! أتأرجح إلى الأعلى وإلى الأسفل!","Wheee! Up and down on the swing!"],slide:["🛝 ويييي! نزلتُ من الزحليقة بسرعة!","Wheee! Down the slide!"],ball:["⚽ هدف! ركلتُ الكرة في المرمى! 🥅","GOAL!"],
+  ducks:["🦆 أطعمتُ البطّ الخبز. البطّ يقول: كواك كواك!","You fed the ducks — quack quack!"],balloons:["🎈 أحسنت! عرفتَ الألوان كلّها!","You know all the colours!"],shoes:["👟 خلعتَ حذاءك ووضعته في الرفّ.","Shoes off, on the rack."],wudu:["🚰 توضّأتَ. الماء بارد ومنعش!","You made wudu."],pray:["🧎 وقفتَ في الصفّ الأوّل وصلّيت. تقبّل الله!","You prayed in the first row."],
   rack:["👕",""],form:["✍️",""],fitroom:["🪞 جرّبتَها… المقاس مناسب تماماً! 😃","You tried it on — it fits perfectly!"],tent:["⛺ نصبتَ الخيمة! أحسنت","You pitched the tent!"],fire:["🔥 أشعلتَ النار… ما أدفأها!","You lit the fire — so warm!"],wheel:["🎡 ركبتَ العجلة الدوّارة… انظر إلى الرياض من فوق! 🌃","You rode the Ferris wheel — look at Riyadh from above!"],stars:["✨",""],
   train:["🚇 دخلتَ القطار ووجدتَ مقعداً. اربط… لا، امسك العمود! 😄","You got on the train!"],ticket:["🎫",""],catalog:["📖",""],
   board:["🛫 مشيتَ في ممرّ الصعود… ودخلتَ الطائرة! ✈️","You walked down the jet bridge into the plane!"],pilot:["💺 جلستَ في مقعد الطيّار. اربط الحزام! 🧑‍✈️","You're in the pilot's seat. Seatbelt on!"],
@@ -484,7 +500,7 @@ function open(o){addCss();if(o.place==="airport"){TRIP_DEST=rndDest([TRIP_DEST])
     if(k==="box"){box(p[3],p[5],p[4],p[6],p[1],(p[7]||0)+p[5]/2,p[2],!p[7]);}
     else if(k==="emo"&&/^(👨‍👩‍👧|👨‍👧|👨‍👩‍👦)$/u.test(p[1])){/* a family: real 3D people */[["🧔",-.35,0],["🧕",.3,0],["👦",0,.35]].forEach(([e,dx,dz],i)=>{const h=human(e);h.position.set(p[2]+dx,0,p[3]+dz);h.rotation.y=Math.PI+(i-1)*.4;R.grp.add(h);});}
     else if(k==="emo"&&/^(🧍|🚶|🧔|🧕|👴|👵|👦|👧|🧒|👨|👩|🧑|👮|💂|🙋|🧏)/u.test(p[1])&&p[4]>=.9){const h=human(p[1].replace(/\u200d.*$/u,"")||p[1]);h.position.set(p[2],0,p[3]);h.rotation.y=Math.PI+((p[2]*7+p[3]*3)%3-1)*.6;R.grp.add(h);}
-    else if(k==="emo"){const s=sprite(emoTex(p[1]),p[4],p[4]);s.position.set(p[2],p[5]!=null?p[5]:p[4]/2,p[3]);R.grp.add(s);}
+    else if(k==="emo"){const s=sprite(emoTex(p[1]),p[4],p[4]);if(p[1]==="🦆")s.userData.duck=1;s.position.set(p[2],p[5]!=null?p[5]:p[4]/2,p[3]);R.grp.add(s);}
     else if(k==="sign")sign(p[1],p[2],p[3],p[4],p[5],p[6]);
     else if(k==="carpet")flat(p[3],p[4],p[5],p[1],p[2],.01);
     else if(k==="rows"){for(let z=p[2]-p[4]/2+1.2;z<p[2]+p[4]/2;z+=1.4)flat(p[3],.06,"#a5d6a7",p[1],z,.02);}
@@ -591,6 +607,13 @@ function open(o){addCss();if(o.place==="airport"){TRIP_DEST=rndDest([TRIP_DEST])
         x.font='700 26px "Noto Sans Arabic",Tahoma,sans-serif';x.fillStyle="#90caf9";["الوقت","الرحلة","الوجهة","البوّابة","الحالة"].forEach((t,i)=>x.fillText(t,w-90-i*200,95));
         rows.forEach((r,j)=>{const y=150+j*60;x.fillStyle=j%2?"#11264a":"#0e213f";x.fillRect(0,y-28,w,58);x.font='800 30px "Noto Sans Arabic",Tahoma,sans-serif';x.fillStyle="#ffd600";x.fillText(r[0],w-90,y);x.fillStyle="#fff";x.fillText(r[1],w-290,y);x.fillText(r[2],w-490,y);x.fillStyle="#ffd600";x.fillText(r[3],w-690,y);x.fillStyle=r[5];x.fillText(r[4],w-890,y);});});
       const sc=new T.Mesh(new T.PlaneGeometry(4.4*sm,2.0*sm),new T.MeshBasicMaterial({map:tx}));sc.position.set(0,cy,.065);g.add(sc);if(!a){B(.12,.8,.12,"#455a64",-1.6,.4,0);B(.12,.8,.12,"#455a64",1.6,.4,0);}}
+    else if(type==="swing"){[-1.6,1.6].forEach(sx=>{const l1=C(.07,.07,3,"#e53935",sx,1.45,-.7);l1.rotation.x=.25;const l2=C(.07,.07,3,"#e53935",sx,1.45,.7);l2.rotation.x=-.25;});C(.08,.08,3.4,"#c62828",0,2.85,0).rotation.z=Math.PI/2;
+      [-.7,.7].forEach(sx=>{const sw=new T.Group();sw.position.set(sx,2.8,0);g.add(sw);const r1=new T.Mesh(new T.CylinderGeometry(.015,.015,2,6),mat("#9e9e9e"));r1.position.set(-.22,-1,0);sw.add(r1);const r2=r1.clone();r2.position.x=.22;sw.add(r2);const st=new T.Mesh(new T.BoxGeometry(.55,.06,.3),mat(sx<0?"#fdd835":"#29b6f6"));st.position.y=-2;sw.add(st);(R.swings=R.swings||[]).push(sw);});}
+    else if(type==="slide"){B(1.2,.08,1.2,"#1e88e5",0,2,-1.6);[-.55,.55].forEach(sx=>[-2.15,-1.05].forEach(sz=>C(.06,.06,2,"#90a4ae",sx,1,sz)));for(let k=0;k<5;k++)B(.9,.05,.18,"#ffb300",0,.35+k*.37,-2.3+k*.0);
+      const sl=B(.9,.06,3.4,"#ef5350",0,1.05,.0);sl.rotation.x=-.62;B(.06,.25,3.4,"#c62828",-.45,1.15,0).rotation.x=-.62;B(.06,.25,3.4,"#c62828",.45,1.15,0).rotation.x=-.62;}
+    else if(type==="goal"){[-2,2].forEach(sx=>C(.07,.07,2,"#fafafa",sx,1,0));C(.07,.07,4.1,"#fafafa",0,2,0).rotation.z=Math.PI/2;const nt=new T.Mesh(new T.PlaneGeometry(4,2),new T.MeshBasicMaterial({color:"#eeeeee",transparent:true,opacity:.35,side:T.DoubleSide}));nt.position.set(0,1,-.8);g.add(nt);}
+    else if(type==="icecart"){B(1.6,.9,.9,"#ffffff",0,.75,0);B(1.7,.1,1,"#f48fb1",0,1.22,0);C(.04,.04,1.3,"#9e9e9e",0,1.9,0);const um=new T.Mesh(new T.ConeGeometry(1.1,.5,12,1,true),new T.MeshLambertMaterial({color:"#ec407a",side:T.DoubleSide}));um.position.y=2.6;g.add(um);
+      [-.5,0,.5].forEach((dx,k)=>{const sc=new T.Mesh(new T.SphereGeometry(.13,10,8),mat(["#f48fb1","#6d4c41","#fff8e1"][k]));sc.position.set(dx,1.36,0);g.add(sc);});[-.5,.5].forEach(dx=>{const w=new T.Mesh(new T.CylinderGeometry(.22,.22,.08,14),mat("#424242"));w.rotation.x=Math.PI/2;w.position.set(dx,.25,.47);g.add(w);});}
     else if(type==="tvw"){B(1.2,.7,.05,"#111",0,1.55,0);B(1.1,.62,.01,glow("#1e3a5f"),0,1.55,.03);}
     else if(type==="window"){B(1.6,1.3,.03,glow(isNightW()?"#0d1b33":"#9fd3f7"),0,1.55,0);B(1.7,.06,.06,"#eceff1",0,2.22,.02);B(1.7,.06,.06,"#eceff1",0,.88,.02);B(.05,1.3,.05,"#eceff1",0,1.55,.03);B(.45,1.8,.06,"#c8b48a",-.95,1.45,.06);B(.45,1.8,.06,"#c8b48a",.95,1.45,.06);B(2.3,.1,.08,gold,0,2.38,.06);}
     else if(type==="desk"){B(1.1,.05,.55,patTex("wood")?new T.MeshLambertMaterial({map:patTex("wood")}):"#6d4c41",0,.75,0);[[-.5,-.22],[.5,-.22],[-.5,.22],[.5,.22]].forEach(([a2,b])=>B(.05,.75,.05,"#4e342e",a2,.37,b));B(.45,.45,.45,"#8d6e63",0,.23,.5);B(.45,.5,.06,"#8d6e63",0,.7,.72);solid(1.1,.8);}
@@ -764,7 +787,20 @@ function open(o){addCss();if(o.place==="airport"){TRIP_DEST=rndDest([TRIP_DEST])
       ov.innerHTML=`<div class="p3box"><div class="p3t">❓ ما اسم هذه الصورة؟ (${ARD(qi+1)}/٣)</div><div style="font-size:70px;text-align:center">${w[0]}</div><div class="p3btns">${opts.map(o=>`<button class="p3ok" data-dq="${DWORDS.indexOf(o)}">${o[1]}</button>`).join("")}</div></div>`;
       ov.querySelectorAll("[data-dq]").forEach(b=>b.onclick=()=>{if(DWORDS[+b.dataset.dq]===w){tone(900,.08);speakAr(w[1]);qi++;if(qi>=3){ov.hidden=true;mode="walk";stars+=2;say("🌟 ممتاز! تعلّمتَ كلمات البرّ","Great — you learnt the desert words!",3000);goalDone("obj","stars");}else setTimeout(quiz,500);}else{tone(200,.15);b.disabled=true;b.style.opacity=.4;}});};
     learn();}
-  function useObj(id){if(id==="rack"&&place==="mall"){const g=curGoal();if(g&&g[1]==="rack"){openClothes();return;}}
+  /* 🌳 fun park effects */
+  let PFX=null;function parkFx(id){PFX={id,t0:performance.now()};tone(700,.08);tone(1000,.1,.1);if(id==="ball"){const ob=R.objs.find(x=>x.id==="ball");if(ob)PFX.ball=ob.s;}if(id==="slide"){PFX.x0=P.x;PFX.z0=P.z;}}
+  function openBalloons(){const C3=[["أحمر","ahmar","#e53935"],["أزرق","azraq","#1e88e5"],["أخضر","akhdar","#43a047"],["أصفر","asfar","#fdd835"],["بنفسجي","banafsaji","#8e24aa"],["برتقالي","burtuqali","#fb8c00"]];
+    const asks=shuffle(C3.slice()).slice(0,3);let r=0;mode="exit";ov.hidden=false;
+    const draw=(m)=>{const a=asks[r],opts=shuffle([a,...shuffle(C3.filter(x=>x!==a)).slice(0,3)]);
+      ov.innerHTML=`<div class="p3box"><div class="p3t">🎈 ${ARD(r+1)}/٣ — خذ البالون <b>${a[0]}</b><small>khudh al-balun al-${a[1]} · Take the ${a[1]} balloon</small></div>${m?`<div class="hint">${m}</div>`:""}
+        <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:12px 0">${opts.map((o,i)=>`<button data-bc="${i}" style="border:0;background:none;cursor:pointer;font-size:0"><svg width="64" height="96" viewBox="0 0 64 96"><ellipse cx="32" cy="34" rx="26" ry="32" fill="${o[2]}"/><ellipse cx="22" cy="22" rx="6" ry="9" fill="#fff" opacity=".45"/><path d="M32 66 L28 72 L36 72 Z" fill="${o[2]}"/><path d="M32 72 Q26 82 34 96" stroke="#555" fill="none" stroke-width="2"/></svg></button>`).join("")}</div>
+        <div class="p3btns"><button data-bc="spk">🔊 اسمع</button></div></div>`;
+      ov.querySelectorAll("[data-bc]").forEach(b=>b.onclick=()=>{if(b.dataset.bc==="spk"){speakAr("خذ البالون ال"+a[0]);return;}const o=opts[+b.dataset.bc];
+        if(o===a){tone(900,.08);tone(1200,.1,.1);r++;if(r>=asks.length){ov.hidden=true;mode="walk";const g=curGoal();if(g&&g[1]==="balloons"){objDone.balloons=1;say(OBJ_TXT.balloons[0],OBJ_TXT.balloons[1],4000);goalDone("obj","balloons");}try{window.confetti&&confetti(40);}catch(e){}return;}draw("✅ صحيح! التالي…");speakAr("صحيح! خذ البالون ال"+asks[r][0]);}
+        else{tone(250,.15);draw(`🤔 هذا ${o[0]}! نريد ${a[0]}`);}});};
+    draw("");setTimeout(()=>speakAr("خذ البالون ال"+asks[0][0]),300);}
+  function useObj(id){if(id==="balloons"&&place==="park"){const g=curGoal();if(g&&g[1]==="balloons"){openBalloons();return;}}
+    if(id==="rack"&&place==="mall"){const g=curGoal();if(g&&g[1]==="rack"){openClothes();return;}}
     if(id==="form"&&place==="post"){const g=curGoal();if(g&&g[1]==="form"){openForm();return;}}
     if(ZOO[id]&&place==="zoo"){openZoo(id);return;}
     if(id==="stars"&&place==="desert"){const g=curGoal();if(g&&g[1]==="stars"){openDesertWords();return;}}
@@ -772,6 +808,7 @@ function open(o){addCss();if(o.place==="airport"){TRIP_DEST=rndDest([TRIP_DEST])
     if(id==="fire"&&place==="desert"){const g=curGoal();if(g&&g[1]==="fire"&&R.fireM){R.fireM.forEach(m=>m.visible=true);}}
     if(id==="fitroom"&&place==="mall"){const g=curGoal();if(g&&g[1]==="fitroom"&&CLO)bag.push({e:CLO.e,ar:CLO.ar+" "+CLO.col,q:1});}if(id==="ticket"&&place==="metro"){const g=curGoal();if(g&&g[1]==="ticket"){openTicket();return;}}if(id==="catalog"&&place==="barber"){const g=curGoal();if(g&&g[1]==="catalog"){openCatalog();return;}}const g=curGoal();if(g&&g[0]==="obj"&&g[1]===id){objDone[id]=1;const t=OBJ_TXT[id]||["✅",""];
       if(id==="table"&&order.dish){const ob=R.objs.find(x=>x.id==="table");if(ob){const f=sprite(emoTex(order.dish[0]),.6,.6);f.position.set(ob.x+.2,.95,ob.z-.6);R.grp.add(f);const dk=sprite(emoTex((order.drink||DRINKS[0])[0]),.4,.4);dk.position.set(ob.x-.4,.95,ob.z-.6);R.grp.add(dk);}}
+      if(place==="park")parkFx(id);
       say(t[0],t[1],4200);goalDone("obj",id);if(id==="pilot")setTimeout(startFlight,900);if(id==="chair"&&place==="barber")setTimeout(haircutDone,1200);return;}
     if(objDone[id]){say("✓ "+(OBJ_TXT[id]||[""])[0],"",2500);return;}const need=g?g[2]:"";say(`أوّلاً: ${need}`,"Do the current task first",3000);}
   function askExit(){if(mode!=="walk")return;mode="exit";const left=goals.length-goalI;
@@ -893,7 +930,13 @@ function open(o){addCss();if(o.place==="airport"){TRIP_DEST=rndDest([TRIP_DEST])
     const cw=cv.clientWidth|0,ch=cv.clientHeight|0,pr=R.ren.getPixelRatio();if(cw&&ch&&(cv.width!==Math.round(cw*pr)||cv.height!==Math.round(ch*pr))){R.ren.setSize(cw,ch,false);R.cam.aspect=cw/ch;R.cam.updateProjectionMatrix();}
     if(mode==="walk"&&(keys.f||keys.b))bob+=dt*9;if(mode==="fly")flyUpdate(dt,now);if(R.wheelM)R.wheelM.rotation.z+=dt*.15;if(R.fireM&&R.fireM[0].visible){const k2=1+Math.sin(now/90)*.15;R.fireM[0].scale.set(k2,1+Math.sin(now/70)*.2,k2);if(R.fireL)R.fireL.intensity=2.5+Math.sin(now/60)*.6;}if(R.mwin&&MT.moving){R.mwin.offset.x+=dt*.35;}if(R.curF&&R.curF.train&&MT.moving){R.cam.position.x+=Math.sin(now/90)*.002;}if(WS&&(mode==="fly"||!(Math.floor(now/250)%4)))drawWS(now);
     const shk=mode==="fly"&&FL?Math.sin(now/28)*.006*(FL.alt<.05?FL.spd:.3):0;
-    R.cam.position.set(P.x,(mode==="sit"?1.12:mode==="fly"?1.25:1.6)+Math.sin(bob)*.03+shk,P.z);R.cam.rotation.y=P.yaw;R.cam.rotation.x=mode==="fly"?.02:-.05;R.cam.rotation.z=mode==="fly"&&FL?FL.bank*.12:0;
+    let fxY=0,fxZ=0;if(PFX){const e=(now-PFX.t0)/1000;
+      if(PFX.id==="swing"&&e<4){fxY=Math.sin(e*3.2)*.45-.3;fxZ=Math.cos(e*3.2)*.6;if(R.swings)R.swings.forEach((sw,k)=>sw.rotation.x=Math.sin(e*3.2+k)*.5);}
+      else if(PFX.id==="slide"&&e<1.6){fxY=.9-e*.6;fxZ=e*1.6;}
+      else if(PFX.id==="ball"&&PFX.ball&&e<1.4){PFX.ball.position.z=-2.5-e*4.4;PFX.ball.position.y=.4+Math.sin(e/1.4*Math.PI)*1.4;}
+      else if(PFX.id==="ducks"&&e<3){R.grp.children.forEach(c=>{if(c.userData&&c.userData.duck)c.position.y=.3+Math.abs(Math.sin(e*6+c.position.x))*.25;});}
+      else if(e>4.5)PFX=null;}
+    R.cam.position.set(P.x,(mode==="sit"?1.12:mode==="fly"?1.25:1.6)+Math.sin(bob)*.03+shk+fxY,P.z+fxZ);R.cam.rotation.y=P.yaw;R.cam.rotation.x=mode==="fly"?.02:-.05;R.cam.rotation.z=mode==="fly"&&FL?FL.bank*.12:0;
     R.npcs.forEach((nn,i)=>{const dx=P.x-nn.x,dz=P.z-nn.z,d=Math.hypot(dx,dz);if(d<7){const want=Math.atan2(-dx,-dz);let df=want-nn.s.rotation.y;while(df>Math.PI)df-=2*Math.PI;while(df<-Math.PI)df+=2*Math.PI;nn.s.rotation.y+=df*Math.min(1,dt*4);}
       nn.s.position.y=(nn.sit?-.42:0)+Math.sin(now/700+i)*.01;const A2=nn.s.userData.arms;if(A2){const tk=(talk&&talk.id===nn.id)||(STG&&stgTalk>now&&i===0);A2[1].rotation.x=tk?Math.sin(now/180)*.5-.3:Math.sin(now/900+i)*.06;A2[0].rotation.x=-Math.sin(now/900+i)*.06;}});
     if(performance.now()>msgT)msgEl.hidden=true;R.ren.render(R.scene,R.cam);requestAnimationFrame(loop);}

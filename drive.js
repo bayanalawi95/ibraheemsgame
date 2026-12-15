@@ -649,7 +649,7 @@ function open(o){addCss();
       else if(k==="up"){x.beginPath();x.moveTo(32,52);x.lineTo(32,20);x.stroke();x.beginPath();x.moveTo(16,28);x.lineTo(32,9);x.lineTo(48,28);x.closePath();x.fill();}
       else{x.beginPath();x.moveTo(12,32);x.lineTo(44,32);x.stroke();x.beginPath();x.moveTo(36,16);x.lineTo(55,32);x.lineTo(36,48);x.closePath();x.fill();}}));})();
     function lightMesh(){const gr=new T.Group();box(3,46,3,mat("#455a64"),0,23,0,gr);box(26,38,10,mat("#212121"),0,64,0,gr);box(27,39,1,mat("#ffd600"),0,64,5.2,gr);
-      const lamps=[];[["dot","dot","up"],["right","right","right"]].forEach((col,ci)=>col.forEach((k,ri)=>{const m=new T.Mesh(new T.CircleGeometry(4.6,22),new T.MeshBasicMaterial({map:arrowTex(k),color:"#333"}));
+      const lamps=[];[["up","up","up"],["right","right","right"]].forEach((col,ci)=>col.forEach((k,ri)=>{const m=new T.Mesh(new T.CircleGeometry(4.6,22),new T.MeshBasicMaterial({map:arrowTex(k),color:"#333"}));
         m.position.set(ci?6.5:-6.5,76-ri*12,5.9);gr.add(m);lamps.push(m);}));gr.userData.lamps=lamps;return gr;}
     let stat=new T.Group(),dyn=new T.Group();scene.add(stat,dyn);let builtFor=null,mine=null,me3=null,man3=null,aiM=[],lightM=[],stopM=[],zoneM={},police3=null,gateP=null,target3=null,metro3=null,peds=[];
     function clear(gr){while(gr.children.length){const c=gr.children.pop();c.traverse&&c.traverse(o=>{if(o.material&&o.material.map&&!Object.values(TXC).includes(o.material.map))o.material.map.dispose();});}}
