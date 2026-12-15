@@ -480,6 +480,8 @@ function open(o){addCss();if(o.place==="airport"){TRIP_DEST=rndDest([TRIP_DEST])
     drawHud();}
   function prop(p,F){const k=p[0];
     if(k==="box"){box(p[3],p[5],p[4],p[6],p[1],(p[7]||0)+p[5]/2,p[2],!p[7]);}
+    else if(k==="emo"&&/^(👨‍👩‍👧|👨‍👧|👨‍👩‍👦)$/u.test(p[1])){/* a family: real 3D people */[["🧔",-.35,0],["🧕",.3,0],["👦",0,.35]].forEach(([e,dx,dz],i)=>{const h=human(e);h.position.set(p[2]+dx,0,p[3]+dz);h.rotation.y=Math.PI+(i-1)*.4;R.grp.add(h);});}
+    else if(k==="emo"&&/^(🧍|🚶|🧔|🧕|👴|👵|👦|👧|🧒|👨|👩|🧑|👮|💂|🙋|🧏)/u.test(p[1])&&p[4]>=.9){const h=human(p[1].replace(/\u200d.*$/u,"")||p[1]);h.position.set(p[2],0,p[3]);h.rotation.y=Math.PI+((p[2]*7+p[3]*3)%3-1)*.6;R.grp.add(h);}
     else if(k==="emo"){const s=sprite(emoTex(p[1]),p[4],p[4]);s.position.set(p[2],p[5]!=null?p[5]:p[4]/2,p[3]);R.grp.add(s);}
     else if(k==="sign")sign(p[1],p[2],p[3],p[4],p[5],p[6]);
     else if(k==="carpet")flat(p[3],p[4],p[5],p[1],p[2],.01);
@@ -508,17 +510,24 @@ function open(o){addCss();if(o.place==="airport"){TRIP_DEST=rndDest([TRIP_DEST])
     "👳":{thobe:"#ffffff",turban:"#ffffff",beard:"#5d4037"},"🧔":{thobe:"#ffffff",ghutra:1,beard:"#3e2723"},"🧑‍🔧":{top:"#ef6c00",pants:"#1565c0",cap:"#ef6c00"},"🤵":{top:"#212121",pants:"#212121",tie:"#212121",shirt:"#ffffff",hair:"#212121"},
     "🧑‍💼":{top:"#455a64",pants:"#263238",tie:"#1565c0",hair:"#212121"},"💇‍♂️":{top:"#212121",pants:"#37474f",hair:"#6d4c41"},"🧑‍🍳":{top:"#ffffff",pants:"#424242",chef:1},"🏊":{top:"#d32f2f",pants:"#ffd600",hair:"#212121"},
     "👧":{top:"#ec407a",pants:"#7e57c2",hair:"#4e342e",kid:1,f:1,long:1},"👦":{top:"#43a047",pants:"#1565c0",hair:"#3e2723",kid:1},"👨‍🌾":{top:"#2e7d32",pants:"#5d4037",straw:1}};
-  function human(e){const L=LOOK[e]||{top:["#e53935","#1e88e5","#43a047","#fb8c00"][e.length%4],pants:"#37474f",hair:"#3e2723"},g=new T.Group(),sk=mat("#f1c27d");
+  function human(e){const hsh=[...e].reduce((a,c)=>a+c.codePointAt(0),0),L=LOOK[e]||{top:["#ffffff","#f48fb1","#e53935","#1e88e5","#fdd835","#43a047","#fb8c00","#ce93d8"][hsh%8],pants:["#7e57c2","#43a047","#5c6bc0","#37474f","#1e88e5"][hsh%5],hair:["#3e2723","#212121","#fbc02d","#5d4037"][hsh%4]},g=new T.Group(),sk=mat(["#f1c27d","#e0ac69","#ffdbac","#c68642","#f1c27d"][[...e].length%5]);
     const B=(w,h,d,c,x,y,z,par)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),typeof c==="string"?mat(c):c);m.position.set(x,y,z);(par||g).add(m);return m;};
     const S=(r,c,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(new T.SphereGeometry(r,16,12),typeof c==="string"?mat(c):c);m.position.set(x,y,z);if(sx)m.scale.set(sx,sy,sz);g.add(m);return m;};
-    if(L.thobe){B(.46,1.15,.28,L.thobe,0,.62,0);}else{B(.15,.75,.18,L.pants,-.11,.38,0);B(.15,.75,.18,L.pants,.11,.38,0);B(.17,.07,.26,"#212121",-.11,.04,-.04);B(.17,.07,.26,"#212121",.11,.04,-.04);}
-    B(.46,.62,.26,L.top||L.thobe,0,1.06,0);
-    if(L.coat){B(.48,.4,.27,L.top,0,.62,0);if(L.shirt)B(.14,.5,.02,L.shirt,0,1.1,-.135);}
-    if(L.tie){B(.18,.5,.02,L.shirt||"#ffffff",0,1.1,-.135);B(.06,.42,.025,L.tie,0,1.08,-.145);}
-    const arm=(sx)=>{const a=new T.Group();a.position.set(sx*.3,1.33,0);g.add(a);B(.13,.58,.15,L.top||L.thobe,0,-.28,0,a);const hd=new T.Mesh(new T.SphereGeometry(.07,10,8),sk);hd.position.set(0,-.6,0);a.add(hd);return a;};
-    g.userData.arms=[arm(-1),arm(1)];B(.12,.1,.12,sk,0,1.42,0);
-    const head=S(.19,sk,0,1.62,0);S(.028,"#212121",-.07,1.65,-.17);S(.028,"#212121",.07,1.65,-.17);B(.08,.018,.01,"#8d4a3c",0,1.55,-.185);
-    if(L.hijab){S(.215,L.hijab,0,1.63,.015,1,1.05,1);B(.42,.3,.3,L.hijab,0,1.36,.01);const face=new T.Mesh(new T.CircleGeometry(.15,20),sk);face.position.set(0,1.6,-.205);g.add(face);S(.028,"#212121",-.06,1.64,-.215);S(.028,"#212121",.06,1.64,-.215);B(.07,.016,.01,"#8d4a3c",0,1.54,-.22);}
+    /* smooth, rounded cartoon people (capsule limbs, round head, sneakers) — like modern 3D character art */
+    const C=(r,len,c,x,y,z,par,sx,sz)=>{const m=new T.Mesh(new T.CapsuleGeometry(r,len,6,14),typeof c==="string"?mat(c):c);m.position.set(x,y,z);if(sx)m.scale.set(sx,1,sz||sx);(par||g).add(m);return m;};
+    const sole=["#ce93d8","#7e57c2","#ef5350","#26a69a","#ffa726"][e.length%5];
+    const shoe=sx=>{const sh=new T.Mesh(new T.SphereGeometry(.1,14,10),mat("#fafafa"));sh.scale.set(1,.62,1.55);sh.position.set(sx,.06,-.05);g.add(sh);B(.19,.025,.3,sole,sx,.012,-.05);B(.1,.012,.05,sole,sx,.1,-.16);};
+    if(L.thobe){const th=new T.Mesh(new T.CylinderGeometry(.21,.27,1.12,20),mat(L.thobe));th.position.set(0,.64,0);g.add(th);shoe(-.1);shoe(.1);}
+    else if(L.hijab&&L.f&&!L.pants){const ab=new T.Mesh(new T.CylinderGeometry(.2,.28,1.12,20),mat(L.top||"#212121"));ab.position.set(0,.62,0);g.add(ab);shoe(-.1);shoe(.1);}
+    else{C(.085,.62,L.pants,-.1,.45,0);C(.085,.62,L.pants,.1,.45,0);shoe(-.1);shoe(.1);}
+    C(.2,.34,L.top||L.thobe,0,1.08,0,null,1.05,.72);
+    if(L.coat){const ct=new T.Mesh(new T.CylinderGeometry(.215,.24,.42,18),mat(L.top));ct.position.set(0,.72,0);ct.scale.z=.75;g.add(ct);if(L.shirt)B(.12,.42,.02,L.shirt,0,1.12,-.15);}
+    if(L.tie){B(.16,.44,.02,L.shirt||"#ffffff",0,1.12,-.15);B(.05,.36,.025,L.tie,0,1.1,-.16);}
+    const arm=(sx)=>{const a=new T.Group();a.position.set(sx*.27,1.3,0);a.rotation.z=sx*.12;g.add(a);C(.065,.42,L.top||L.thobe,0,-.26,0,a);const hd=new T.Mesh(new T.SphereGeometry(.07,12,10),sk);hd.position.set(0,-.55,0);a.add(hd);return a;};
+    g.userData.arms=[arm(-1),arm(1)];const nk=new T.Mesh(new T.CylinderGeometry(.06,.07,.12,12),sk);nk.position.set(0,1.42,0);g.add(nk);
+    const head=S(.2,sk,0,1.63,0,1,1.07,.98);S(.045,sk,-.2,1.62,0);S(.045,sk,.2,1.62,0);S(.03,sk,0,1.6,-.2);
+    S(.024,"#3e2723",-.07,1.66,-.18,1,1.3,1);S(.024,"#3e2723",.07,1.66,-.18,1,1.3,1);B(.07,.014,.01,"#a1574a",0,1.54,-.192);
+    if(L.hijab){S(.215,L.hijab,0,1.63,.015,1,1.05,1);B(.42,.3,.3,L.hijab,0,1.36,.01);const face=new T.Mesh(new T.CircleGeometry(.15,20),sk);face.position.set(0,1.6,-.205);g.add(face);S(.024,"#3e2723",-.06,1.64,-.215,1,1.3,1);S(.024,"#3e2723",.06,1.64,-.215,1,1.3,1);B(.07,.016,.01,"#a1574a",0,1.54,-.22);}
     else if(L.turban){S(.21,L.turban,0,1.72,0,1,.6,1);}
     else if(L.ghutra){S(.215,"#ffffff",0,1.66,.01,1,1.02,1);B(.44,.35,.3,"#ffffff",0,1.45,.04);const ig=new T.Mesh(new T.TorusGeometry(.17,.025,8,20),mat("#212121"));ig.rotation.x=Math.PI/2;ig.position.set(0,1.78,0);g.add(ig);const face=new T.Mesh(new T.CircleGeometry(.15,20),sk);face.position.set(0,1.6,-.205);g.add(face);S(.028,"#212121",-.06,1.64,-.215);S(.028,"#212121",.06,1.64,-.215);}
     else{S(.2,L.hair||"#3e2723",0,1.68,.03,1,.62,1);if(L.long)B(.36,.38,.12,L.hair,0,1.5,.14);}

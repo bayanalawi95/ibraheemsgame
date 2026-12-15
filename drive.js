@@ -682,10 +682,24 @@ function open(o){addCss();
             const gl=label("🌳 حديقة الحيّ",{bg:"#2e7d32",fs:56});gl.position.set(cx,58,GD.y+4);gl.scale.set(130,33,1);stat.add(gl);}
           /* people: men in thobes, women in abayas, children */
           const skin=["#ffcc80","#d7a574","#a1887f","#ffe0b2"],kidC=["#e53935","#1e88e5","#fdd835","#43a047","#8e24aa","#fb8c00"];
-          const walker=i=>{const g2=new T.Group(),ty=i%3,sk=mat(skin[i%4]);let legs=[];
-            if(ty===0){box(10,26,7,"#fafafa",0,15,0,g2);const hd=new T.Mesh(new T.SphereGeometry(5,12,9),sk);hd.position.set(0,32,0);g2.add(hd);box(12,3,10,i%2?"#c62828":"#fafafa",0,36.5,0,g2);box(11,9,2,i%2?"#c62828":"#fafafa",0,32,3.6,g2);legs=[box(3,4,3,"#5d4037",-2.5,1.5,0,g2),box(3,4,3,"#5d4037",2.5,1.5,0,g2)];}
-            else if(ty===1){const ab=new T.Mesh(new T.CylinderGeometry(4.5,7,28,10),mat("#212121"));ab.position.set(0,15,0);g2.add(ab);const hd=new T.Mesh(new T.SphereGeometry(5.2,12,9),mat("#212121"));hd.position.set(0,32,0);g2.add(hd);box(6,2.5,1,sk,0,32,-4.8,g2);legs=[box(3,3,3,"#212121",-2.5,1.2,0,g2),box(3,3,3,"#212121",2.5,1.2,0,g2)];}
-            else{box(8,10,6,kidC[i%6],0,13,0,g2);const hd=new T.Mesh(new T.SphereGeometry(4,12,9),sk);hd.position.set(0,22,0);g2.add(hd);legs=[box(3,8,3,"#1a237e",-2,4,0,g2),box(3,8,3,"#1a237e",2,4,0,g2)];}
+          /* smooth rounded 3D people (capsules + spheres): men in thobes, women in abayas, people in casual clothes, children */
+          const walker=i=>{const g2=new T.Group(),ty=i%4,sk=mat(skin[i%4]),K=20;
+            const C=(r,len,c,x,y,z,par)=>{const m=new T.Mesh(new T.CapsuleGeometry(r*K,len*K,5,12),typeof c==="string"?mat(c):c);m.position.set(x*K,y*K,z*K);(par||g2).add(m);return m;};
+            const Sp=(r,c,x,y,z,sy)=>{const m=new T.Mesh(new T.SphereGeometry(r*K,14,10),typeof c==="string"?mat(c):c);m.position.set(x*K,y*K,z*K);if(sy)m.scale.y=sy;g2.add(m);return m;};
+            const Cy=(r1,r2,h,c,y)=>{const m=new T.Mesh(new T.CylinderGeometry(r1*K,r2*K,h*K,16),mat(c));m.position.y=y*K;g2.add(m);return m;};
+            const sole=["#ce93d8","#7e57c2","#ef5350","#26a69a"][i%4];let legs=[];
+            const shoe=(sx,par)=>{const sh=new T.Mesh(new T.SphereGeometry(.1*K,12,8),mat("#fafafa"));sh.scale.set(1,.62,1.55);sh.position.set(sx*K,.06*K,-.05*K);(par||g2).add(sh);return sh;};
+            const top=["#ffffff","#f48fb1","#e53935","#1e88e5","#fdd835","#43a047"][i%6],pants=["#7e57c2","#43a047","#5c6bc0","#1e88e5"][i%4];
+            if(ty===0){Cy(.21,.27,1.12,"#fafafa",.64);legs=[shoe(-.1),shoe(.1)];}
+            else if(ty===1){Cy(.2,.29,1.15,"#212121",.62);legs=[shoe(-.1),shoe(.1)];}
+            else{legs=[-1,1].map(sd=>{const lg=new T.Group();lg.position.set(sd*.1*K,.78*K,0);g2.add(lg);C(.085,.56,pants,0,-.38,0,lg);const sh=shoe(0,lg);sh.position.y=-.72*K;return lg;});}
+            C(.2,.32,ty===0?"#fafafa":ty===1?"#212121":top,0,1.08,0).scale.z=.74;
+            [-1,1].forEach(sd=>{const a=new T.Group();a.position.set(sd*.27*K,1.3*K,0);a.rotation.z=sd*.12;g2.add(a);C(.065,.4,ty===0?"#fafafa":ty===1?"#212121":top,0,-.25,0,a);const h=new T.Mesh(new T.SphereGeometry(.07*K,10,8),sk);h.position.y=-.52*K;a.add(h);});
+            Sp(.2,sk,0,1.63,0,1.07);Sp(.024,"#3e2723",-.07,1.66,-.18,1.3);Sp(.024,"#3e2723",.07,1.66,-.18,1.3);Sp(.03,sk,0,1.6,-.2);
+            if(ty===0){const gc=i%2?"#c62828":"#fafafa";Sp(.215,gc,0,1.66,.01,1.02);const fl=new T.Mesh(new T.BoxGeometry(.44*K,.35*K,.3*K),mat(gc));fl.position.set(0,1.45*K,.06*K);g2.add(fl);const ig=new T.Mesh(new T.TorusGeometry(.17*K,.025*K,6,18),mat("#212121"));ig.rotation.x=Math.PI/2;ig.position.y=1.78*K;g2.add(ig);}
+            else if(ty===1){Sp(.218,"#212121",0,1.64,.02,1.05);const fl=new T.Mesh(new T.BoxGeometry(.42*K,.3*K,.3*K),mat("#212121"));fl.position.set(0,1.38*K,.02*K);g2.add(fl);const fc=new T.Mesh(new T.CircleGeometry(.15*K,18),sk);fc.position.set(0,1.6*K,-.208*K);fc.rotation.y=Math.PI;g2.add(fc);}
+            else{Sp(.205,["#3e2723","#212121","#fbc02d","#5d4037"][i%4],0,1.7,.03,.62);}
+            if(ty===3)g2.scale.setScalar(.7);
             g2.userData.legs=legs;return g2;};
           peds=[];for(let i=0;i<34;i++){const r=RD[i%3],ax=i%2?"h":"v",sd=(Math.floor(i/2)%2)?1:-1,g2=walker(i);dyn.add(g2);
             peds.push({g:g2,r,ax,off:r+sd*(RW2+SW/2)+(i%3-1)*3,p0:(i*397)%2300+50,sp:(ty=>ty===2?34:24)(i%3)+(i%5)*2,dir:(i*7)%3?1:-1});}
