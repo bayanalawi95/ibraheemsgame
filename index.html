@@ -4353,7 +4353,8 @@ function phoneRing(force,pick){
   };
   ring();setTimeout(()=>{if(GAME&&GAME.kind==="phone"&&step===0)missed();},5000);ringIv=setInterval(()=>{if(!GAME||GAME.kind!=="phone"){clearInterval(ringIv);return;}if(step===0){tone(1200,.08);tone(1500,.08,.12);tone(1200,.08,.24);}},1400);tone(1200,.08);tone(1500,.08,.12);
 }
-setInterval(()=>{if(S.phase==="reception"&&!GAME&&$("gameBox")&&$("gameBox").hidden&&Date.now()-CALL_LAST>4*60*1000&&Math.random()<0.4)phoneRing(false);},20000);
+/* surprise neighbour calls turned off (teacher asked) — calls only start from the phone set-up screen */
+if(false)setInterval(()=>{if(S.phase==="reception"&&!GAME&&$("gameBox")&&$("gameBox").hidden&&Date.now()-CALL_LAST>4*60*1000&&Math.random()<0.4)phoneRing(false);},20000);
 var _newRound7=newRound;
 newRound=function(keep){S.call=null;S.callPaid=false;return _newRound7(keep);};
 var _knockDoor7=knockDoor;
@@ -4651,16 +4652,19 @@ function wchHtml(){const row=k=>{const w=wch(k),pc=Math.min(100,w.n/WCH_GOAL*100
 function runScene(def){
   const o=$("gameBox"),me=PL_INFO[CUR].name;GAME={kind:def.kind};let i=0,log="",msg="",miss=0,okLines=[],bad=[],t0=Date.now(),tiv=null,locked=false;
   const npc=def.npc;
-  const bub=(who,a,t,e)=>{log+=`<div class="phb ${who}"><b>${who==="me"?V().e:(e||npc.e)}</b><div>${P(a,t||"")}</div></div>`;};
+  /* 🎬 3D stage behind the conversation: the person you talk to, in a real 3D room */
+  const ROOMS={occasion:"majlis",recipe:"kitchen",emergency:"hall",taxi:"taxi",kids:"yard"},PE={"🚒":"👨‍🚒","🚑":"🧑‍⚕️","🚓":"👮","🔧":"🧑‍🔧","👷":"👷","💂":"💂"},pe=e=>PE[e]||e;
+  let STEL=null,STG=null;try{if(window.PLACE3D&&PLACE3D.stage){STEL=document.createElement("div");STG=PLACE3D.stage({el:STEL,room:def.room||ROOMS[def.kind]||"majlis",npc:pe(npc.e),g:GV("m","f")});}}catch(e){STEL=null;}
+  const bub=(who,a,t,e)=>{if(who!=="me"&&STG){try{if(e)STG.npc(pe(e));STG.talk(Math.min(4000,600+String(a).length*45));}catch(er){}}log+=`<div class="phb ${who}"><b>${who==="me"?V().e:(e||npc.e)}</b><div>${P(a,t||"")}</div></div>`;};
   const step=()=>def.steps[i];
   const draw=()=>{const st=step();
-    o.innerHTML=`<div class="gcard phcard lifecard">${gHead(def.icon,def.title[0],def.title[1])}
+    o.innerHTML=`<div class="gcard phcard lifecard">${gHead(def.icon,def.title[0],def.title[1])}<div id="lsStage"></div>
       ${def.timer?`<div class="ltimer">⏱️ <b id="ltT">${ar(Math.floor((Date.now()-t0)/1000))}</b> ${P("ثانية","thaniya")}</div>`:""}
       ${def.sit?`<div class="lifesit">${typeof def.sit==="function"?def.sit():def.sit}</div>`:""}
       ${def.extra?def.extra():""}
       <div class="phlog">${log}</div>${msg?`<div class="alert center">${msg}</div>`:""}
       ${st&&st._o&&!locked?`${st.hint0?`<div class="hint center">${P(st.hint0[0],st.hint0[1]||"")}</div>`:""}<div class="phopts ${st.pics?"picopts":""}">${st._o.map((x,j)=>`<button class="big ${st._bad&&st._bad.includes(j)?"wrongb":""}" data-lo="${j}">${st.pics?`<span class="pic">${x.pic}</span>`:OP(x.t[0],x.t[1],x.t[2])}</button>`).join("")}</div>`:""}</div>`;
-    o.hidden=false;gBind(o);const lg=o.querySelector(".phlog");if(lg)lg.scrollTop=1e5;
+    o.hidden=false;gBind(o);{const sl=o.querySelector("#lsStage");if(sl&&STEL)sl.replaceWith(STEL);}const lg=o.querySelector(".phlog");if(lg)lg.scrollTop=1e5;
     o.querySelectorAll("[data-lo]").forEach(b=>b.onclick=()=>choose(+b.dataset.lo));};
   const enter=()=>{const st=step();if(!st){finish();return;}
     const say=typeof st.say==="function"?st.say():st.say;if(say)bub("them",say[0],say[1],st.e);
@@ -4820,12 +4824,13 @@ function scTaxi(){
   const o=$("gameBox"),dest=lpick(TAXI_SPOTS),wrongs=lshuf(TAXI_SPOTS.filter(s=>s!==dest)).slice(0,2);GAME={kind:"taxi"};
   let car={x:2,y:4,h:0},step=0,moves=0,miss=0,log="",msg="",okLines=[],bad=[];
   const DIRS=[[0,-1],[1,0],[0,1],[-1,0]],ROT=[0,90,180,270];
-  const bub=(who,a,t)=>{log+=`<div class="phb ${who}"><b>${who==="me"?V().e:"👨‍✈️"}</b><div>${P(a,t||"")}</div></div>`;};
+  let TXEL=null,TXS=null;try{if(window.PLACE3D&&PLACE3D.stage){TXEL=document.createElement("div");TXS=PLACE3D.stage({el:TXEL,room:"taxi",npc:"👨‍✈️",g:GV("m","f")});}}catch(e){TXEL=null;}
+  const bub=(who,a,t)=>{if(who!=="me"&&TXS)try{TXS.talk(1800);}catch(e){}log+=`<div class="phb ${who}"><b>${who==="me"?V().e:"👨‍✈️"}</b><div>${P(a,t||"")}</div></div>`;};
   const grid=()=>{let h=`<div class="tgrid">`;for(let y=0;y<5;y++)for(let x=0;x<5;x++){const s=TAXI_SPOTS.find(q=>q.x===x&&q.y===y),home=x===2&&y===4,isCar=car.x===x&&car.y===y;
       h+=`<div class="tc ${s===dest&&step>=1?"dest":""}">${s?`<span class="tl">${s.e}<small>${s.ar}</small></span>`:home?`<span class="tl">🏢<small>العمارة</small></span>`:""}${isCar?`<span class="tcar" style="transform:rotate(${ROT[car.h]}deg)">🚕</span>`:""}</div>`;}
     return h+`</div>`;};
-  const draw=body=>{o.innerHTML=`<div class="gcard phcard lifecard">${gHead("🚕","التاكسي","al-taksi")}${step>=1?`<div class="lifesit">🎯 ${P(`أوصل التاكسي إلى ${dest.e} ${dest.ar}`,"")} · 🧭 ${P("السيّارة تنظر إلى الأمام حيث يشير السهم","")}</div>`:""}${grid()}<div class="phlog">${log}</div>${msg?`<div class="alert center">${msg}</div>`:""}${body}</div>`;
-    o.hidden=false;gBind(o);const lg=o.querySelector(".phlog");if(lg)lg.scrollTop=1e5;o.querySelectorAll("[data-tx]").forEach(b=>b.onclick=()=>act(b.dataset.tx));};
+  const draw=body=>{o.innerHTML=`<div class="gcard phcard lifecard">${gHead("🚕","التاكسي","al-taksi")}<div id="txStage"></div>${step>=1?`<div class="lifesit">🎯 ${P(`أوصل التاكسي إلى ${dest.e} ${dest.ar}`,"")} · 🧭 ${P("السيّارة تنظر إلى الأمام حيث يشير السهم","")}</div>`:""}${grid()}<div class="phlog">${log}</div>${msg?`<div class="alert center">${msg}</div>`:""}${body}</div>`;
+    o.hidden=false;gBind(o);{const sl=o.querySelector("#txStage");if(sl&&TXEL)sl.replaceWith(TXEL);}const lg=o.querySelector(".phlog");if(lg)lg.scrollTop=1e5;o.querySelectorAll("[data-tx]").forEach(b=>b.onclick=()=>act(b.dataset.tx));};
   const opts=list=>`<div class="phopts">${list.map(x=>`<button class="big" data-tx="${x[2]}">${OP(x[0],x[1])}</button>`).join("")}</div>`;
   const pad=()=>`<div class="tpad"><button data-tx="L">⬅️ ${OP("يساراً","yasaran","Left")}</button><button data-tx="F">⬆️ ${OP("إلى الأمام","ila al-amam","Forward")}</button><button data-tx="R">➡️ ${OP("يميناً","yaminan","Right")}</button><button data-tx="S" class="stop">✋ ${OP("توقّف هنا","tawaqqaf huna","Stop here")}</button></div>`;
   const fare=()=>3+moves;

@@ -9,7 +9,9 @@
 const THREE_URL="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 const ARD=n=>String(n).replace(/[0-9]/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
 const FLN=["الأرضي","الأوّل","الثاني","الثالث","الرابع","الخامس","السادس","السابع","الثامن","التاسع","العاشر"];
-const css=`.p3w{position:relative;max-width:min(1180px,98vw,112vh);margin:6px auto;user-select:none;-webkit-user-select:none}
+const css=`.p3stagemode .p3ctl,.p3stagemode .p3keyshelp,.p3stagemode .p3hud,.p3stagemode .p3fl,.p3stagemode .p3cross,.p3stagemode .p3msg,.p3stagemode .p3prompt,.p3stagemode .p3ov,.p3stagemode .p3bag{display:none!important}
+.p3stagemode .p3w{margin:0 auto 6px;pointer-events:none}.p3stagemode .p3w canvas{aspect-ratio:16/7!important;border-radius:14px}
+.p3w{position:relative;max-width:min(1180px,98vw,112vh);margin:6px auto;user-select:none;-webkit-user-select:none}
 .p3w canvas{width:100%;display:block;border-radius:16px;background:#cfd8dc;touch-action:none;aspect-ratio:16/9}
 .p3hud{position:absolute;top:8px;right:8px;background:#263238e6;color:#fff;border-radius:12px;padding:6px 12px;font-weight:800;font-size:15px;max-width:46%;line-height:1.45;pointer-events:none}.p3hud small{display:block;color:#b2dfdb;font-weight:600;font-size:12px}
 .p3fl{position:absolute;top:8px;left:8px;background:#1565c0;color:#fff;border-radius:12px;padding:6px 12px;font-weight:900;font-size:15px;pointer-events:none;text-align:center}.p3fl small{display:block;font-size:11px;font-weight:700;color:#bbdefb}
@@ -387,13 +389,13 @@ const OBJ_TXT={shoes:["👟 خلعتَ حذاءك ووضعته في الرفّ."
 const rndDest=(not)=>{const ks=Object.keys(DESTS).filter(k=>k!=="sa"&&k!=="il"&&!(not||[]).includes(k));return ks[Math.floor(Math.random()*ks.length)]||"ae";};
 let FIDS_ROWS=null;
 function open(o){addCss();if(o.place==="airport"){TRIP_DEST=rndDest([TRIP_DEST]);const ks=[];for(let i=0;i<5;i++)ks.push(rndDest([TRIP_DEST,...ks]));FIDS_ROWS=ks.map(k=>DESTS[k].ar);}
-  const el=o.el,tone=o.tone||(()=>{}),G=(m,f)=>o.g==="f"?f:m,place=o.place,P0=place==="hotel"?HOTEL(o.hotel||{}):PLACES()[place];if(!P0){o.onDone&&o.onDone({place,stars:0,spoken:0,bought:[],done:false});return {stop(){}};}
+  const el=o.el,tone=o.tone||(()=>{}),G=(m,f)=>o.g==="f"?f:m,place=o.place,STG=o.stage||null,P0=o.def||(place==="hotel"?HOTEL(o.hotel||{}):PLACES()[place]);let stgTalk=0;if(STG)el.classList.add("p3stagemode");if(!P0){o.onDone&&o.onDone({place,stars:0,spoken:0,bought:[],done:false});return {stop(){}};}
   el.innerHTML=`<div class="p3w"><canvas></canvas><div class="p3cross"></div><div class="p3fl" id="p3Fl"></div><div class="p3hud" id="p3Hud"></div><div class="p3msg" id="p3Msg" hidden></div><div class="p3bag" id="p3Bag" hidden></div>
     <button class="p3prompt" id="p3Pr" hidden></button><div class="p3ov" id="p3Ov" hidden></div></div>
     <div class="p3ctl"><button data-k="l">↩️<small>لفّ يسار A</small></button><button class="go" data-k="f">⬆️<small>امشِ W</small></button><button data-k="b">⬇️<small>ارجع S</small></button><button data-k="r">↪️<small>لفّ يمين D</small></button><button class="tk" data-k="t">💬<small>كلّم / استعمل E</small></button><button class="ex" data-k="x">🚪<small>اخرج</small></button></div>
     <div class="p3keyshelp">⬆️⬇️ W S امشِ · ⬅️➡️ A D لفّ (أو اسحب بالماوس) · E أو انقر على الشخص لتكلّمه · 🛗 ادخل المصعد لتختار الطابق</div>`;
   const cv=el.querySelector("canvas"),$=id=>el.querySelector("#"+id),hud=$("p3Hud"),flEl=$("p3Fl"),msgEl=$("p3Msg"),prEl=$("p3Pr"),ov=$("p3Ov"),bagEl=$("p3Bag");
-  const widened=[];try{let pp=el.parentElement;for(let i=0;pp&&pp!==document.body&&i<6;i++,pp=pp.parentElement){const mw=getComputedStyle(pp).maxWidth;if(mw&&mw!=="none"&&parseFloat(mw)<1100){widened.push([pp,pp.style.maxWidth,pp.style.width]);pp.style.maxWidth="min(1200px,99vw)";pp.style.width="min(1200px,99vw)";break;}}}catch(e){}
+  const widened=[];if(!STG)try{let pp=el.parentElement;for(let i=0;pp&&pp!==document.body&&i<6;i++,pp=pp.parentElement){const mw=getComputedStyle(pp).maxWidth;if(mw&&mw!=="none"&&parseFloat(mw)<1100){widened.push([pp,pp.style.maxWidth,pp.style.width]);pp.style.maxWidth="min(1200px,99vw)";pp.style.width="min(1200px,99vw)";break;}}}catch(e){}
   /* state */
   let atB=!!((o.fromB||window.__fromB)&&P0.bsmt);try{delete window.__fromB;}catch(e){}
   let done=false,T=null,fi=0,P={x:0,z:0,yaw:0},keys={},goalI=0,stars=0,spoken=0,talk=null,mode="walk",msgT=0,inLiftShown=false,near=null,bag=[],order={},sitDone=false,objDone={},talked={};
@@ -411,7 +413,7 @@ function open(o){addCss();if(o.place==="airport"){TRIP_DEST=rndDest([TRIP_DEST])
     const F=R.curF||P0.floors[fi];flEl.innerHTML=F.train?`${F.name}`:P0.floors.length>1?`🛗 الطابق ${FLN[fi]}<small>${F.name}</small>`:`${F.name}`;
     if(place==="souq"){bagEl.hidden=false;bagEl.textContent=`🧺 ${bag.map(x=>x.e+(x.q>1?"×"+x.q:"")).join(" ")||"فارغة"}`;}}
   /* controls */
-  const KD=e=>{const t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"))return;const c=e.code;let u=true;
+  const KD=e=>{if(STG)return;const t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"))return;const c=e.code;let u=true;
     if(mode==="talk"){if((c==="Space"||c==="Enter")&&!e.repeat){micPress();e.preventDefault();}return;}
     if(mode==="fly"){if(c==="KeyW"||c==="ArrowUp")keys.f=1;else if(c==="KeyS"||c==="ArrowDown")keys.b=1;else if(c==="KeyA"||c==="ArrowLeft")keys.l=1;else if(c==="KeyD"||c==="ArrowRight")keys.r=1;else return;e.preventDefault();return;}
     if(mode==="sit"){if(["KeyW","ArrowUp","KeyS","ArrowDown","KeyE","Enter"].includes(c)&&!e.repeat){standUp();e.preventDefault();}return;}
@@ -474,7 +476,7 @@ function open(o){addCss();if(o.place==="airport"){TRIP_DEST=rndDest([TRIP_DEST])
     (F.npcs||[]).forEach(nn=>{const s=human(nn.e);s.position.set(nn.x,nn.sit?-.42:0,nn.z);if(nn.sit)R.seats=R.seats.filter(st=>Math.hypot(st.x-nn.x,st.z-nn.z)>.3);s.rotation.y=Math.atan2(-(P.x-nn.x),-(P.z-nn.z));R.grp.add(s);
       const hb=new T.Mesh(new T.BoxGeometry(.7,1.9,.7),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hb.position.set(nn.x,.95,nn.z);hb.userData={npc:nn.id};R.grp.add(hb);R.clicks.push(hb);
       const lb=sprite(textTex(nn.name,"#263238cc"),1.9,.3);lb.position.set(nn.x,2.05,nn.z);R.grp.add(lb);R.npcs.push(Object.assign({s,lb},nn));R.solids.push({x1:nn.x-.35,x2:nn.x+.35,z1:nn.z-.35,z2:nn.z+.35});});
-    if(first){const D2=P0.floors[0].d;P={x:0,z:D2/2-(P0.floors[0].out?2.2:2.8),yaw:0};
+    if(first){const D2=P0.floors[0].d;P={x:0,z:D2/2-(P0.floors[0].out?2.2:2.8),yaw:0};if(STG&&STG.cam)P=Object.assign({},STG.cam);
       if(atB&&R.lift){const r=(P0.floors[0].rooms||[]).find(x=>x.lift);P={x:R.lift.cx,z:R.lift.cz,yaw:r&&r.door==="w"?Math.PI/2:r&&r.door==="s"?Math.PI:r&&r.door==="n"?0:-Math.PI/2};
         setTimeout(()=>{if(done)return;say("🛗 أنت في نفس المصعد في القبو (B). اضغط زرّ G لتصعد إلى الصالة","You're in the lift at B. Press G to go up",6000);speakAr("اضغط زرّ جي لتصعد");},900);}}
     drawHud();}
@@ -893,7 +895,7 @@ function open(o){addCss();if(o.place==="airport"){TRIP_DEST=rndDest([TRIP_DEST])
     const shk=mode==="fly"&&FL?Math.sin(now/28)*.006*(FL.alt<.05?FL.spd:.3):0;
     R.cam.position.set(P.x,(mode==="sit"?1.12:mode==="fly"?1.25:1.6)+Math.sin(bob)*.03+shk,P.z);R.cam.rotation.y=P.yaw;R.cam.rotation.x=mode==="fly"?.02:-.05;R.cam.rotation.z=mode==="fly"&&FL?FL.bank*.12:0;
     R.npcs.forEach((nn,i)=>{const dx=P.x-nn.x,dz=P.z-nn.z,d=Math.hypot(dx,dz);if(d<7){const want=Math.atan2(-dx,-dz);let df=want-nn.s.rotation.y;while(df>Math.PI)df-=2*Math.PI;while(df<-Math.PI)df+=2*Math.PI;nn.s.rotation.y+=df*Math.min(1,dt*4);}
-      nn.s.position.y=(nn.sit?-.42:0)+Math.sin(now/700+i)*.01;const A2=nn.s.userData.arms;if(A2){const tk=talk&&talk.id===nn.id;A2[1].rotation.x=tk?Math.sin(now/180)*.5-.3:Math.sin(now/900+i)*.06;A2[0].rotation.x=-Math.sin(now/900+i)*.06;}});
+      nn.s.position.y=(nn.sit?-.42:0)+Math.sin(now/700+i)*.01;const A2=nn.s.userData.arms;if(A2){const tk=(talk&&talk.id===nn.id)||(STG&&stgTalk>now&&i===0);A2[1].rotation.x=tk?Math.sin(now/180)*.5-.3:Math.sin(now/900+i)*.06;A2[0].rotation.x=-Math.sin(now/900+i)*.06;}});
     if(performance.now()>msgT)msgEl.hidden=true;R.ren.render(R.scene,R.cam);requestAnimationFrame(loop);}
   function finish(nx){if(done)return;cleanup();const next=typeof nx==="string"?nx:null;setTimeout(()=>o.onDone&&o.onDone({place,stars,spoken,next,bought:place==="souq"&&goalI>=goals.length?bag.map(x=>({e:x.e,ar:x.ar,q:x.q})):[],done:goalI>=goals.length}),200);}
   /* 📢 airport announcements (chime + voice) */
@@ -904,7 +906,17 @@ function open(o){addCss();if(o.place==="airport"){TRIP_DEST=rndDest([TRIP_DEST])
     setTimeout(ann,6000);annT=setInterval(ann,32000);}
   function cleanup(){done=true;if(annT)clearInterval(annT);removeEventListener("keydown",KD);removeEventListener("keyup",KU);removeEventListener("pointerup",PU);widened.forEach(([pp,a,b])=>{pp.style.maxWidth=a;pp.style.width=b;});try{speechSynthesis.cancel();}catch(e){}try{R&&R.ren.dispose();}catch(e){}}
   setTimeout(()=>{say(`${P0.name} — أهلاً بك!`,"Walk with W/S, turn with A/D or drag. Press E to talk.",4500);},400);
+  if(STG)return {stop:cleanup,talk:(ms)=>{stgTalk=performance.now()+(ms||1800);},npc:(e)=>{if(!R||!T)return;const F=P0.floors[0];if(F.npcs&&F.npcs[0]&&F.npcs[0].e!==e){F.npcs[0].e=e;const c=Object.assign({},P);buildFloor(0);P=c;}}};
   return {stop:cleanup,state:()=>({place,fi,x:+P.x.toFixed(2),z:+P.z.toFixed(2),yaw:+P.yaw.toFixed(2),mode,goal:goalI,goals:goals.length,stars,spoken,bag:bag.length,near:near&&(near.id||near.t)}),
     _tp:(x,z,yaw,f)=>{if(f!=null&&f!==fi)buildFloor(f);P.x=x;P.z=z;if(yaw!=null)P.yaw=yaw;},_talk:id=>startTalk(id),_ok:()=>{if(talk&&talk.state!=="good")pass(false);},_use:()=>use(),_ride:f=>ride(f),_buy:i=>{const s=R.clicks.filter(c=>c.userData.prod)[i||0];if(s)buy(s.userData.prod,s);}};}
-window.PLACE3D={open,list:()=>Object.keys(PLACES()),dest:()=>Object.assign({k:TRIP_DEST},DST()),setDest:k=>{if(DESTS[k])TRIP_DEST=k;},dests:()=>DESTS};
+/* 🎬 STAGE: a small fixed-camera 3D room with a 3D person, used behind the conversation scenes (visit, recipe, emergency, taxi, kids…) */
+const STAGES={
+  majlis:{floor:"#d7ccc8",wall:"#f3e5d0",w:8,d:7,props:[["pat","rug",0,0,5,3.6,1,1,.02],["dec","sofa",0,-3,0],["dec","ctable",0,-1.2,0],["emo","☕",-.3,-1.2,.35,.62],["emo","🍪",.3,-1.2,.35,.6],["dec","plant",-3.4,-3,0],["dec","lamp",3.3,-3,0],["dec","window",-3.9,-.5,Math.PI/2]],npc:{x:0,z:-1.9}},
+  kitchen:{floor:"#eeeeee",wall:"#fff8e1",w:8,d:7,props:[["box",0,-3.1,6,.8,1,"#8d6e63"],["box",0,-3.1,6.1,.85,.06,"#eceff1",.95],["box",-2,-3.3,1.1,.5,.06,"#424242",1.0],["box",2.6,-3,1,.9,2.1,"#cfd8dc"],["dec","window",0,-3.45,0],["emo","🍅",-.6,-3,.3,1.15],["emo","🥒",-.2,-3,.3,1.15],["emo","🍋",.2,-3,.3,1.15],["emo","🫖",.7,-3,.35,1.18]],npc:{x:0,z:-2.2}},
+  hall:{floor:"#cfd8dc",wall:"#eceff1",w:8,d:7,props:[["box",0,-3.3,1.6,.1,2.3,"#8d6e63"],["sign","🚪 الشقّة",0,-3.25,0,2.55,"#5d4037"],["box",-2.6,-3.3,1.5,.12,2.4,"#b0bec5"],["sign","🛗 المصعد",-2.6,-3.2,0,2.7,"#37474f"],["dec","plant",3.2,-3,0]],npc:{x:.2,z:-2}},
+  yard:{floor:"#9ccc65",wall:"#bbdefb",w:9,d:8,out:1,props:[["emo","🛝",-2.6,-3,1.6,.8],["emo","⚽",1.5,-1.5,.4,.2],["tree",3.4,-3.2],["tree",-3.6,-1],["box",0,-3.7,9,.3,1,"#a1887f"]],npc:{x:0,z:-2}},
+  taxi:{floor:"#424242",wall:"#212121",w:4,d:4,props:[["box",0,-1.2,2.6,.6,.9,"#3e2723"],["box",-.55,-.2,.8,.7,.5,"#5d4037"],["box",.55,-.2,.8,.7,.5,"#5d4037"],["box",0,-1.55,2.8,.1,.8,"#90caf9",1.05],["emo","🚕",0,-1.9,.7,1.7]],npc:{x:-.55,z:-.55,sit:1}}};
+function stage(o){const S0=STAGES[o.room]||STAGES.majlis,F=Object.assign({name:"",props:S0.props,npcs:[{id:"s",e:o.npc||"🧔",name:"",x:S0.npc.x,z:S0.npc.z,sit:S0.npc.sit}]},S0);
+  const def={name:"",floors:[F],goals:[]};return open({el:o.el,place:"stage_"+(o.room||"majlis"),def,stage:{cam:{x:0,z:S0.d/2-1.6,yaw:0}},g:o.g,tone:()=>{},onDone:()=>{}});}
+window.PLACE3D={open,stage,list:()=>Object.keys(PLACES()),dest:()=>Object.assign({k:TRIP_DEST},DST()),setDest:k=>{if(DESTS[k])TRIP_DEST=k;},dests:()=>DESTS};
 })();
