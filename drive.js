@@ -130,18 +130,22 @@ function worldMap(o){
   m.solids=m.solids.filter(s=>!(s.k==="tree"&&s.x+s.w>GD.x-10&&s.x<GD.x+GD.w+10&&s.y+s.h>GD.y-10&&s.y<GD.y+GD.h+10));
   S(GD.x,GD.y,GD.w/2-30,6,"hedge");S(GD.x+GD.w/2+30,GD.y,GD.w/2-30,6,"hedge");S(GD.x,GD.y+GD.h-6,GD.w/2-30,6,"hedge");S(GD.x+GD.w/2+30,GD.y+GD.h-6,GD.w/2-30,6,"hedge");
   S(GD.x,GD.y,6,GD.h,"hedge");S(GD.x+GD.w-6,GD.y,6,GD.h,"hedge");S(GD.x+GD.w/2-22,GD.y+GD.h/2-22,44,44,"hedge",{fount:1});
-  m.lights=[];RD.forEach((x,i)=>RD.forEach((y,j)=>m.lights.push({x,y,t:(i*9+j*5)%LCYC})));
+  m.lights=[];RD.forEach((x,i)=>RD.forEach((y,j)=>m.lights.push({x,y,t:(i*13+j*7)%LCYC})));
   m.spawnOut={x:150,y:170,h:Math.PI/2};
   /* other cars drive on the LEFT (Malaysia) */
   const AI=[["h",0,1],["h",1,-1],["h",2,1],["v",0,-1],["v",1,1],["v",2,-1],["h",1,1],["v",1,-1]];
   m.ai=AI.map((a,k)=>({ax:a[0],road:RD[a[1]],d:a[2],p:200+k*280,sp:110+(k%3)*25,col:["#e53935","#1e88e5","#fdd835","#43a047","#8e24aa","#00897b","#f4511e","#5e35b1"][k]}));
   return m;}
 /* light state for the road the car is travelling on: axis "h" (east–west) or "v" (north–south) */
-/* 32-second cycle for each road: green 13 s (the last 5 s the green light BLINKS 5 times) → amber 2 s → red */
-const LCYC=32;
-function lightState(L,ax){const c=L.t%LCYC;const v=c<13?"g":c<15?"a":"r",h=c<16?"r":c<29?"g":c<31?"a":"r";return ax==="v"?v:h;}
-/* the lamp you actually see: during the last 5 s of green it flashes (on ½ s, off ½ s) five times */
-function lightLamp(L,ax){const st=lightState(L,ax);if(st!=="g")return st;const c=L.t%LCYC,g0=ax==="v"?0:16,e=c-g0;if(e>=8&&e<13&&(e-8)%1>=.5)return "";return "g";}
+/* 🚦 arrow signals, 4 phases (11 s each, 44 s cycle):
+   1) ↕ road straight ⬆️  2) ↕ road right turn ➡️  3) ↔ road straight ⬆️  4) ↔ road right turn ➡️
+   while one movement is green EVERYTHING else is red. Green 8 s — its last 5 s it blinks 5 times — then amber 2 s, then 1 s all-red. */
+const LCYC=44;
+function sigState(L,ax,kind){const c=L.t%LCYC,st=((ax==="v"?0:2)+(kind==="r"?1:0))*11,e=c-st;return e>=0&&e<8?"g":e>=8&&e<10?"a":"r";}
+/* for driving rules: your road may go if its straight OR its right-turn arrow is green */
+function lightState(L,ax){const a=sigState(L,ax,"s"),b=sigState(L,ax,"r");return a==="g"||b==="g"?"g":a==="a"||b==="a"?"a":"r";}
+function lampOf(L,ax,kind){const st=sigState(L,ax,kind);if(st!=="g")return st;const c=L.t%LCYC,e=c-((ax==="v"?0:2)+(kind==="r"?1:0))*11;if(e>=3&&e<8&&(e-3)%1>=.5)return "";return "g";}
+function lightLamp(L,ax){return lampOf(L,ax,"s");}
 
 /* ======================= 🎤 speaking: Arabic speech recognition (Chrome / Edge / Safari) ======================= */
 const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -432,7 +436,7 @@ function open(o){addCss();
   /* ---------- other cars (drive on the left, stop at red lights and behind you) ---------- */
   function aiPos(a){const off=a.ax==="h"?-a.d*35:a.d*35;return a.ax==="h"?{x:a.p,y:a.road+off,h:a.d>0?Math.PI/2:-Math.PI/2}:{x:a.road+off,y:a.p,h:a.d>0?Math.PI:0};}
   function aiUpdate(dt){const m=world;m.ai.forEach(a=>{let go=true;
-    RD.forEach(c=>{const stopAt=c-a.d*(RW2+18),dist=(stopAt-a.p)*a.d;if(dist>0&&dist<30){const L=m.lights.find(L=>(a.ax==="h"?L.x===c&&L.y===a.road:L.y===c&&L.x===a.road));if(L&&lightState(L,a.ax)!=="g")go=false;}});
+    RD.forEach(c=>{const stopAt=c-a.d*(RW2+18),dist=(stopAt-a.p)*a.d;if(dist>0&&dist<30){const L=m.lights.find(L=>(a.ax==="h"?L.x===c&&L.y===a.road:L.y===c&&L.x===a.road));if(L&&sigState(L,a.ax,"s")!=="g")go=false;}});
     if(map===world&&phase==="drive"){const ap=aiPos(a),fx=Math.sin(ap.h),fy=-Math.cos(ap.h),dx=car.x-ap.x,dy=car.y-ap.y,ahead=dx*fx+dy*fy,side=Math.abs(dx*fy-dy*fx);if(ahead>0&&ahead<75&&side<26)go=false;}
     if(go){a.p+=a.d*a.sp*dt;if(a.p>WW+60)a.p=-60;if(a.p<-60)a.p=WW+60;}a.stop=!go;});}
   function finish(){if(done)return;cleanup();setTimeout(()=>o.onDone&&o.onDone({stars,hits,reds,noSig,place:donePlace,spoken}),400);}
@@ -627,8 +631,13 @@ function open(o){addCss();
       return gr;}
     function personMesh(){const gr=new T.Group();box(10,16,7,mat("#1e88e5"),0,16,0,gr);const hd=new T.Mesh(new T.SphereGeometry(5.5,14,10),mat("#ffcc80"));hd.position.set(0,29,0);gr.add(hd);
       box(4,12,4,mat("#37474f"),-3,4,0,gr);box(4,12,4,mat("#37474f"),3,4,0,gr);box(3,3,3,mat("#ffd54f"),0,30,-6,gr);return gr;}
-    function lightMesh(){const gr=new T.Group();box(3,46,3,mat("#455a64"),0,23,0,gr);box(14,38,10,mat("#212121"),0,62,0,gr);box(15,39,1,mat("#ffd600"),0,62,5.2,gr);
-      const lamps=["#ff1744","#ffab00","#00e676"].map((c,i)=>{const m=new T.Mesh(new T.SphereGeometry(4.2,12,10),new T.MeshBasicMaterial({color:c}));m.position.set(0,74-i*12,6);gr.add(m);return m;});gr.userData.lamps=lamps;return gr;}
+    const arrowTex=(()=>{const C={};return k=>C[k]||(C[k]=ctex(64,64,(x,w,h)=>{x.fillStyle="#000";x.beginPath();x.arc(32,32,31,0,7);x.fill();x.fillStyle="#fff";x.strokeStyle="#fff";x.lineWidth=9;x.lineCap="round";
+      if(k==="dot"){x.beginPath();x.arc(32,32,24,0,7);x.fill();}
+      else if(k==="up"){x.beginPath();x.moveTo(32,52);x.lineTo(32,20);x.stroke();x.beginPath();x.moveTo(16,28);x.lineTo(32,9);x.lineTo(48,28);x.closePath();x.fill();}
+      else{x.beginPath();x.moveTo(12,32);x.lineTo(44,32);x.stroke();x.beginPath();x.moveTo(36,16);x.lineTo(55,32);x.lineTo(36,48);x.closePath();x.fill();}}));})();
+    function lightMesh(){const gr=new T.Group();box(3,46,3,mat("#455a64"),0,23,0,gr);box(26,38,10,mat("#212121"),0,64,0,gr);box(27,39,1,mat("#ffd600"),0,64,5.2,gr);
+      const lamps=[];[["dot","dot","up"],["right","right","right"]].forEach((col,ci)=>col.forEach((k,ri)=>{const m=new T.Mesh(new T.CircleGeometry(4.6,22),new T.MeshBasicMaterial({map:arrowTex(k),color:"#333"}));
+        m.position.set(ci?6.5:-6.5,76-ri*12,5.9);gr.add(m);lamps.push(m);}));gr.userData.lamps=lamps;return gr;}
     let stat=new T.Group(),dyn=new T.Group();scene.add(stat,dyn);let builtFor=null,mine=null,me3=null,man3=null,aiM=[],lightM=[],stopM=[],zoneM={},police3=null,gateP=null,target3=null,metro3=null,peds=[];
     function clear(gr){while(gr.children.length){const c=gr.children.pop();c.traverse&&c.traverse(o=>{if(o.material&&o.material.map&&!Object.values(TXC).includes(o.material.map))o.material.map.dispose();});}}
     function build(m){clear(stat);clear(dyn);peds=[];aiM=[];lightM=[];stopM=[];zoneM={};police3=null;gateP=null;target3=null;metro3=null;
@@ -787,7 +796,7 @@ function open(o){addCss();
         m.ai.forEach((a,i)=>{const p=aiPos(a);setCar(aiM[i],p.x,p.y,p.h);aiM[i].userData.brake.forEach(b=>b.material.color.set(a.stop?"#ff1744":"#7f0000"));});
         const fx=Math.sin(me.h),fy=-Math.cos(me.h),ax=Math.abs(fx)>Math.abs(fy)?"h":"v",sg=ax==="h"?(fx>0?-1:1):(fy<0?1:-1);
         m.lights.forEach((L,i)=>{const st=lightLamp(L,ax),lm=lightM[i];const px=ax==="v"?L.x+(sg>0?-RW2-22:RW2+22):L.x+sg*(RW2+22),py=ax==="v"?L.y+sg*(RW2+22):L.y+(sg<0?-RW2-22:RW2+22);
-          lm.position.set(px,0,py);lm.rotation.y=-me.h;lm.userData.lamps.forEach((lp,k)=>{const on=st===["r","a","g"][k];lp.material.color.set(on?["#ff1744","#ffab00","#00e676"][k]:["#4a1010","#4a3300","#0b3d1f"][k]);lp.scale.setScalar(on?1.25:1);});
+          lm.position.set(px,0,py);lm.rotation.y=-me.h+Math.PI;const sr=lampOf(L,ax,"r");lm.userData.lamps.forEach((lp,k)=>{const want=k<3?st:sr,ki=k%3,on=want===["r","a","g"][ki];lp.material.color.set(on?["#ff1744","#ffab00","#00e676"][ki]:["#3a1414","#3a2c08","#0f2e1c"][ki]);lp.scale.setScalar(on?1.12:1);});
           const sl=stopM[i];if(ax==="v"){sl.scale.set(RW2,6,1);sl.position.set(sg>0?L.x-RW2/2:L.x+RW2/2,.8,L.y+sg*(RW2+4));}else{sl.scale.set(6,RW2,1);sl.position.set(L.x+sg*(RW2+4),.8,sg<0?L.y-RW2/2:L.y+RW2/2);}});
         const pend=pending();zoneM.fuel.visible=pend.some(x=>x.k==="fuel");const fd=pend.find(x=>x.k==="food");zoneM.order.visible=!!(fd&&!fd.stage);zoneM.win.visible=!!(fd&&fd.stage);
         [zoneM.fuel,zoneM.order,zoneM.win].forEach(z=>z.material.opacity=.3+.25*Math.sin(t/250));
