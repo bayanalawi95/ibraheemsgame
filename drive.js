@@ -669,6 +669,17 @@ function open(o){addCss();
             g2.userData.legs=legs;return g2;};
           peds=[];for(let i=0;i<34;i++){const r=RD[i%3],ax=i%2?"h":"v",sd=(Math.floor(i/2)%2)?1:-1,g2=walker(i);dyn.add(g2);
             peds.push({g:g2,r,ax,off:r+sd*(RW2+SW/2)+(i%3-1)*3,p0:(i*397)%2300+50,sp:(ty=>ty===2?34:24)(i%3)+(i%5)*2,dir:(i*7)%3?1:-1});}
+          /* 🐈 street cats: some stroll on the pavement, some sit and look around */
+          const catCols=[["#ff9800","#ffe0b2"],["#9e9e9e","#eeeeee"],["#fafafa","#ffccbc"],["#212121","#424242"],["#8d6e63","#d7ccc8"],["#ffb74d","#fff3e0"]];
+          const cat=(i)=>{const g2=new T.Group(),[c1,c2]=catCols[i%6],m1=mat(c1),m2=mat(c2);box(5,4,11,m1,0,4.5,0,g2);box(4,1.5,8,m2,0,2.7,0,g2);
+            const hd=box(5,4.5,4.5,m1,0,7.5,-6.5,g2);[-1,1].forEach(sd=>{const e=new T.Mesh(new T.ConeGeometry(1.1,2.2,4),m1);e.position.set(sd*1.5,10.6,-6.5);g2.add(e);});
+            box(1,1,.3,"#33691e",-1.2,8,-8.8,g2);box(1,1,.3,"#33691e",1.2,8,-8.8,g2);box(.9,.6,.3,"#f48fb1",0,6.8,-8.8,g2);
+            const tl=box(1.2,1.2,8,m1,0,7,8.5,g2);tl.rotation.x=-.7;const legs=[[-1.6,-3.6],[1.6,-3.6],[-1.6,3.6],[1.6,3.6]].map(([x,z])=>box(1.3,3,1.3,m1,x,1.5,z,g2));
+            g2.userData.legs=legs;g2.userData.tail=tl;return g2;};
+          for(let i=0;i<14;i++){const r=RD[(i+1)%3],ax=i%2?"v":"h",sd=i%4<2?1:-1,g2=cat(i);g2.scale.setScalar(.85);dyn.add(g2);const off=r+sd*(RW2+SW-3);
+            if(i%3===0){const p=((i*523)%2200)+100;if(ax==="h")g2.position.set(p,0,off);else g2.position.set(off,0,p);g2.rotation.y=i;peds.push({g:g2,sit:1,ph:i});}
+            else peds.push({g:g2,cat:1,r,ax,off,p0:(i*613)%2300+50,sp:14+(i%4)*4,dir:i%5<2?-1:1,span:120+(i%3)*60});}
+          if(GD){[[GD.x+60,GD.y+150],[GD.x+GD.w-70,GD.y+60],[GD.x+GD.w/2+40,GD.y+GD.h/2+30]].forEach(([x,z],k)=>{const g2=cat(k+2);g2.scale.setScalar(.85);g2.position.set(x,0,z);g2.rotation.y=k*2;dyn.add(g2);peds.push({g:g2,sit:1,ph:k*3});});}
           if(GD){for(let i=0;i<5;i++){const g2=walker(i+40);dyn.add(g2);peds.push({g:g2,ring:i,cx:GD.x+GD.w/2,cz:GD.y+GD.h/2,R:40+(i%3)*14,sp:.25+(i%2)*.1});}}}
         const lt=m.lot;flat(lt.w,lt.h,"#78909c",lt.x+lt.w/2,lt.y+lt.h/2,.5);for(let i=0;i<=6;i++)flat(3,80,"#ffffff",lt.x+12+i*64,lt.y+50,.6);
         const ll=label("🅿️ اركن هنا وضع الناقل على P",{bg:"#0d47a1",fs:46});ll.position.set(lt.x+lt.w/2,40,lt.y+lt.h-40);ll.scale.set(150,38,1);stat.add(ll);
@@ -731,7 +742,10 @@ function open(o){addCss();
       const mc=!inCar()?(m.kind==="deck"?m.mine:(dir==="in"||SA?m.lotMine:null)):null;mine.visible=!!mc;if(mc)setCar(mine,mc.x,mc.y,mc.h||0);
       if(zoneM.target)zoneM.target.material.opacity=Math.floor(t/500)%2?.6:.3;
       if(m.kind==="world"){
-        peds.forEach((q,i)=>{const sw=Math.sin(t/140+i)*.6;if(q.g.userData.legs){q.g.userData.legs[0].rotation.x=sw;q.g.userData.legs[1].rotation.x=-sw;}
+        peds.forEach((q,i)=>{if(q.sit){const u=q.g.userData;if(u.tail)u.tail.rotation.y=Math.sin(t/400+q.ph)*.6;q.g.rotation.y+=Math.sin(t/2500+q.ph)*.002;return;}
+          const sw=Math.sin(t/140+i)*.6;if(q.g.userData.legs){const L=q.g.userData.legs;L[0].rotation.x=sw;L[1].rotation.x=-sw;if(L[2]){L[2].rotation.x=-sw;L[3].rotation.x=sw;}}
+          if(q.cat){if(q.g.userData.tail)q.g.userData.tail.rotation.y=Math.sin(t/300+i)*.4;const ph=(q.sp*t/1000)%(2*q.span),d=ph<q.span?ph:2*q.span-ph,fw=ph<q.span?q.dir:-q.dir,pp=q.p0+q.dir*d;
+            if(q.ax==="h"){q.g.position.set(pp,0,q.off);q.g.rotation.y=fw>0?-Math.PI/2:Math.PI/2;}else{q.g.position.set(q.off,0,pp);q.g.rotation.y=fw>0?Math.PI:0;}return;}
           if(q.ring!==undefined){const a=t/1000*q.sp+q.ring*1.26;q.g.position.set(q.cx+Math.cos(a)*q.R,0,q.cz+Math.sin(a)*q.R*.7);q.g.rotation.y=-a;return;}
           const L=2300,raw=(q.p0+q.dir*q.sp*t/1000)%L,pp=50+(raw<0?raw+L:raw);
           if(q.ax==="h"){q.g.position.set(pp,0,q.off);q.g.rotation.y=q.dir>0?-Math.PI/2:Math.PI/2;}else{q.g.position.set(q.off,0,pp);q.g.rotation.y=q.dir>0?Math.PI:0;}});
