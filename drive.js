@@ -171,7 +171,7 @@ function open(o){addCss();
   const el=o.el,tone=o.tone||(()=>{}),FREE=o.dir==="free",dir=FREE?"out":(o.dir||"out");
   let PF=getFloor();
   /* the car-park floor stays the same until YOU change it (on the "your car" card) */
-  el.innerHTML=`<div class="rdw"><canvas class="rdgl"></canvas><canvas class="rdhud" width="1100" height="620"></canvas><div class="rdmsg" id="rdMsg"></div><button class="rdboard" id="rdBoard" hidden></button><div class="rdlift" id="rdLift" hidden></div><div class="rdtalk" id="rdTalk" hidden></div><div class="rdtalk" id="rdPick" hidden></div><div class="rdtalk" id="rdHunt" hidden></div><div id="rdHuntL" hidden style="position:absolute;top:8px;left:8px;background:rgba(255,255,255,.93);border-radius:12px;padding:6px 10px;font-weight:800;font-size:13px;line-height:1.55;max-width:46%;direction:rtl;box-shadow:0 2px 8px #0003;z-index:3"></div></div>
+  el.innerHTML=`<div class="rdw"><canvas class="rdgl"></canvas><canvas class="rdhud" width="1100" height="620"></canvas><div class="rdmsg" id="rdMsg"></div><button class="rdboard" id="rdBoard" hidden></button><div class="rdlift" id="rdLift" hidden></div><div class="rdtalk" id="rdTalk" hidden></div><div class="rdtalk" id="rdPick" hidden></div><div class="rdtalk" id="rdHunt" hidden></div><button id="rdOut" hidden style="position:absolute;bottom:10px;right:10px;z-index:4;border:0;border-radius:14px;padding:8px 14px;font:inherit;font-weight:900;background:#fff;box-shadow:0 2px 8px #0004;cursor:pointer">🚶 انزل من السيّارة<small style="display:block;font-size:11px;opacity:.7">Get out (X)</small></button><button id="rdPet" hidden style="position:absolute;bottom:60px;left:50%;transform:translateX(-50%);z-index:4;border:0;border-radius:14px;padding:10px 18px;font:inherit;font-weight:900;font-size:17px;background:#ffd54f;box-shadow:0 2px 8px #0004;cursor:pointer">🐱 ربّت على القطّة<small style="display:block;font-size:11px;opacity:.7">Pet the cat (Enter)</small></button><div id="rdHuntL" hidden style="position:absolute;top:8px;left:8px;background:rgba(255,255,255,.93);border-radius:12px;padding:6px 10px;font-weight:800;font-size:13px;line-height:1.55;max-width:46%;direction:rtl;box-shadow:0 2px 8px #0003;z-index:3"></div></div>
     <div class="rdgear">${FREE?`<button id="rdGoB" class="rdgo">📍 إلى أين؟<small>Where to?</small></button>`:""}<b>⚙️ ناقل الحركة<br><small>Gear</small></b><button data-gear="P">P<small>وقوف · Park ⌨️P</small></button><button data-gear="R">R<small>رجوع · Reverse ⌨️R</small></button><button data-gear="D">D<small>قيادة · Drive ⌨️D</small></button></div>
     <div class="rdcol">🎨 لون سيّارتك:${CAR_COLS.map(c=>colLocked(c)?`<button disabled title="🔒 ${c[1]} — ${c[2]} أختام في جوازك" style="background:${c[0]};opacity:.35;cursor:not-allowed">🔒</button>`:`<button data-col="${c[0]}" title="${c[1]}" style="background:${c[0]}"></button>`).join("")}</div>
     <div class="rdctl"><button class="ind" data-k="il">⬅️💡<small>إشارة يسار Q</small></button><button data-k="l">↩️<small>يسار ⬅️</small></button><button class="brk" data-k="b">🛑<small>فرامل S ⬇️</small></button><button class="gas" data-k="g">⬆️<small>سِر W ⬆️</small></button><button data-k="r">↪️<small>يمين ➡️</small></button><button class="ind" data-k="ir">💡➡️<small>إشارة يمين E</small></button></div>
@@ -199,7 +199,8 @@ function open(o){addCss();
   const KD=e=>{const t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"))return;const c=e.code;let used=true;
     if(phase==="talk"){if((c==="Space"||c==="Enter")&&!e.repeat){e.preventDefault();micPress();}return;}
     if(c==="KeyW"||c==="ArrowUp")keys.g=1;else if(c==="KeyS"||c==="ArrowDown"||c==="Space")keys.b=1;else if(c==="ArrowLeft")keys.l=1;else if(c==="ArrowRight")keys.r=1;
-    else if(c==="Enter"&&!e.repeat){if(phase==="walk"||phase==="board")boardNext();}
+    else if(c==="Enter"&&!e.repeat){if(petNear){petCat();return;}if(phase==="walk"||phase==="board")boardNext();}
+    else if(c==="KeyX"&&!e.repeat)getOut();
     else if(c==="KeyQ"&&!e.repeat)setInd(-1);else if(c==="KeyE"&&!e.repeat)setInd(1);
     else if((c==="KeyP"||c==="Digit1"||c==="Numpad1")&&!e.repeat)setGear("P");else if((c==="KeyR"||c==="Digit2"||c==="Numpad2")&&!e.repeat)setGear("R");else if((c==="KeyD"||c==="KeyF"||c==="Digit3"||c==="Numpad3")&&!e.repeat)setGear("D");
     else used=false;if(used)e.preventDefault();};
@@ -324,7 +325,7 @@ function open(o){addCss();
     const b=BSTEPS[bstep];boardEl.innerHTML=`${b[0]}<small>${b[1]}</small>`;boardEl.hidden=false;}
   boardEl.onclick=boardNext;
   function startDriving(){if(SA&&!pickAsked){pickAsked=true;setTimeout(openPick,1500);}phase="drive";boardEl.hidden=true;const mc=myCarPos();car={x:mc.x,y:mc.y,h:mc.h};speed=0;gear="P";setGearUI();
-    tone(110,.4,0,"sawtooth",.06);tone(170,.4,.3,"sawtooth",.05);
+    tone(110,.4,0,"sawtooth",.06);tone(170,.4,.3,"sawtooth",.05);if(walkOut){walkOut=false;say("🔑 رجعتَ إلى السيّارة! ضع الناقل على D وانطلق 🚗","Back in the car — put it in D and go!",4000);return;}
     say("🔑 السيّارة تعمل! الناقل على P. سيّارتك أمام الجدار — ضع الناقل على R وارجع للخلف ↩️","The car is on! It's in P. Put it in R and back out of the bay",6000);}
   /* ---------- the basement lift (airport / metro): B → G ---------- */
   function baseLift(){const pl=map.base;phase="lift";Object.keys(keys).forEach(k=>keys[k]=0);tone(700,.06);tone(900,.08,.08);
@@ -361,7 +362,7 @@ function open(o){addCss();
   /* ---------- collisions ---------- */
   function solidList(){const s=map.solids.slice();if(map.kind==="world"&&map.gate&&map.gate.open<1)s.push(map.gate);
     if(map.kind==="deck"&&phase!=="drive"&&map.mine)s.push({x:map.mine.x-15,y:map.mine.y-26,w:30,h:52});
-    if(map.kind==="world"&&phase!=="drive"&&(dir==="in"||SA))s.push({x:map.lotMine.x-15,y:map.lotMine.y-26,w:30,h:52});return s;}
+    if(map.kind==="world"&&phase!=="drive"&&(dir==="in"||SA||walkOut))s.push({x:map.lotMine.x-15,y:map.lotMine.y-26,w:30,h:52});return s;}
   function hitAt(x,y,r){return solidList().some(s=>x+r>s.x&&x-r<s.x+s.w&&y+r>s.y&&y-r<s.y+s.h);}
   /* ---------- intersections: lights + indicators ---------- */
   const xs={};               // per light: {in, h0, ax}
@@ -512,7 +513,7 @@ function open(o){addCss();
     /* car park building + tunnel + barrier */
     g.fillStyle="#546e7a";g.fillRect(m.tunnel.x,m.tunnel.y,m.tunnel.w,m.tunnel.h);
     const gt=m.gate;g.save();g.translate(gt.x+4,gt.y);g.rotate(-gt.open*1.4);for(let k=0;k<9;k++){g.fillStyle=k%2?"#fff":"#e53935";g.fillRect(-4,k*10,8,10);}g.restore();g.fillStyle="#37474f";g.fillRect(gt.x-2,gt.y-8,12,10);
-    m.solids.forEach(s=>{if(s.k==="fence"){g.fillStyle="#5d4037";g.fillRect(s.x,s.y,s.w,s.h);}
+    m.solids.forEach(s=>{if(s.k==="fence"){return;}
       else if(s.k==="cp"){g.fillStyle="#90a4ae";g.fillRect(s.x,s.y,s.w,s.h);g.strokeStyle="#455a64";g.lineWidth=3;g.strokeRect(s.x,s.y,s.w,s.h);}
       else if(s.k==="bld"){g.fillStyle=s.col;g.fillRect(s.x,s.y,s.w,s.h);g.strokeStyle="#0003";g.lineWidth=3;g.strokeRect(s.x,s.y,s.w,s.h);emoji(s.e,s.x+s.w/2,s.y+s.h/2,46);}
       else if(s.k==="dest"){g.fillStyle="#fff3e0";g.fillRect(s.x,s.y,s.w,s.h);g.strokeStyle="#ef6c00";g.lineWidth=5;g.strokeRect(s.x,s.y,s.w,s.h);emoji(m.dest.e,s.x+s.w/2,s.y+s.h/2-10,90);if(m.dest.ar)label(m.dest.ar,s.x+s.w/2,s.y+s.h-30,22,"#bf360c");}
@@ -523,7 +524,7 @@ function open(o){addCss();
       else if(s.k==="food"){g.fillStyle="#fff8e1";g.fillRect(s.x,s.y,s.w,s.h);g.strokeStyle="#ff8f00";g.lineWidth=5;g.strokeRect(s.x,s.y,s.w,s.h);emoji("🍚",s.x+s.w/2,s.y+s.h/2-12,70);label("مطعم كبسة الخير",s.x+s.w/2,s.y+s.h-24,18,"#e65100");}
       else if(s.k==="car")carShape(s.x+s.w/2,s.y+s.h/2,0,s.col);});
     label("🅿️ موقف العمارة",m.cp.x+m.cp.w/2,m.cp.y+50,16,"#fff","#1565c0");
-    if((dir==="in"||SA)&&phase!=="drive"){carShape(m.lotMine.x,m.lotMine.y,m.lotMine.h||0,CARC);label("⬇ سيّارتك",m.lotMine.x,m.lotMine.y+44,14,"#3e2723","#ffd54f");}
+    if((dir==="in"||SA||walkOut)&&phase!=="drive"){carShape(m.lotMine.x,m.lotMine.y,m.lotMine.h||0,CARC);label("⬇ سيّارتك",m.lotMine.x,m.lotMine.y+44,14,"#3e2723","#ffd54f");}
     m.ai.forEach(a=>{const p=aiPos(a);carShape(p.x,p.y,p.h,a.col,{brake:a.stop});});}
   function target(){if(FREE&&map.kind==="world"&&!(police.active&&!police.done)&&!pending().length){if(!goal)return null;const d=freeDests().find(x=>x.k===goal);if(!d)return null;if(goal==="home")return {x:map.tunnel.x+30,y:map.tunnel.y+45};return {x:d.z.x+d.z.w/2,y:d.z.y+d.z.h/2};}if(map.kind==="world"){if(police.active&&!police.done)return {x:police.x,y:police.y};const p=pending()[0];if(p){const z=p.k==="fuel"?map.fuel.zone:(p.stage?map.food.win:map.food.order);return {x:z.x+z.w/2,y:z.y+z.h/2};}}
     if(map.base&&phase==="tolift"&&map.lift)return {x:map.lift.x+20,y:map.lift.y+30};
@@ -550,6 +551,18 @@ function open(o){addCss();
         let best=0;alts.forEach(x=>{const r=scoreSay(x,h.ar);if(r.sc>best)best=r.sc;});if(best>=.5){tone(900,.08);tone(1200,.1,.1);draw("🌟 ممتاز! قراءة صحيحة","");setTimeout(win,900);}else draw("قريب! اسمع 🔊 وحاول مرّة أخرى 💪","");});}};
     huntEl.hidden=false;draw("","");setTimeout(()=>speakAr("وجدت لوحة! اقرأها بصوت عال"),200);}
   setTimeout(huntList,50);
+  /* 🚶 free drive: get out of the car, walk around and pet the street cats 🐱 */
+  let walkOut=false,catList=[],petNear=null;const outEl=el.querySelector("#rdOut"),petEl=el.querySelector("#rdPet"),petted=new Set();
+  function getOut(){if(!FREE||map.kind!=="world"||phase!=="drive")return;if(Math.abs(speed)>3){say("✋ أوقف السيّارة أوّلاً","Stop the car first",2000);return;}
+    speed=0;gear="P";setGearUI();map.lotMine={x:car.x,y:car.y,h:car.h};walkOut=true;const sx=Math.cos(car.h),sy=Math.sin(car.h);man={x:car.x+sx*34,y:car.y+sy*34,h:car.h};phase="walk";tone(500,.08);tone(300,.1,.1);
+    say("🚶 نزلتَ من السيّارة! امشِ (⬆️ ⬅️ ➡️) وابحث عن القطط 🐱 — ارجع إلى سيّارتك لتركبها","You got out — walk around and find the cats!",5000);}
+  outEl.onclick=getOut;
+  function petCat(){const q=petNear;if(!q)return;q.petT=performance.now()+1600;tone(700,.12);tone(950,.15,.15);tone(800,.12,.32);const k=catList.indexOf(q);
+    const lines=["مياو! 🐱 القطّة سعيدة","القطّة تحبّك! 💛","مياو مياو! 😺","القطّة ناعمة جدّاً! 🐈"];say(`${lines[Math.floor(Math.random()*lines.length)]}`,"Meow! The cat is happy",2500);
+    if(!petted.has(k)){petted.add(k);stars++;}try{speakAr("ما أجمل القطّة!");}catch(e){}}
+  petEl.onclick=petCat;
+  function outUI(){outEl.hidden=!(FREE&&map.kind==="world"&&phase==="drive"&&Math.abs(speed)<3);
+    petNear=null;if(phase==="walk"&&walkOut){let best=40;catList.forEach(q=>{const p=q.g.position,d=Math.hypot(p.x-man.x,p.z-man.y);if(d<best){best=d;petNear=q;}});}petEl.hidden=!petNear;}
   function render(){
     const me=inCar()?car:man;camH=me.h;
     if(R3&&R3.ok){try{R3.draw(me);g.clearRect(0,0,W,H);}catch(e){console.warn("3D off",e);R3.ok=false;el.querySelector(".rdw").classList.remove("r3");}}
@@ -722,6 +735,7 @@ function open(o){addCss();
           for(let i=0;i<14;i++){const r=RD[(i+1)%3],ax=i%2?"v":"h",sd=i%4<2?1:-1,g2=cat(i);g2.scale.setScalar(.85);dyn.add(g2);const off=r+sd*(RW2+SW-3);
             if(i%3===0){const p=((i*523)%2200)+100;if(ax==="h")g2.position.set(p,0,off);else g2.position.set(off,0,p);g2.rotation.y=i;peds.push({g:g2,sit:1,ph:i});}
             else peds.push({g:g2,cat:1,r,ax,off,p0:(i*613)%2300+50,sp:14+(i%4)*4,dir:i%5<2?-1:1,span:120+(i%3)*60});}
+          setTimeout(()=>{catList=peds.filter(q=>q.cat||q.sit);},0);
           if(GD){[[GD.x+60,GD.y+150],[GD.x+GD.w-70,GD.y+60],[GD.x+GD.w/2+40,GD.y+GD.h/2+30]].forEach(([x,z],k)=>{const g2=cat(k+2);g2.scale.setScalar(.85);g2.position.set(x,0,z);g2.rotation.y=k*2;dyn.add(g2);peds.push({g:g2,sit:1,ph:k*3});});}
           if(GD){for(let i=0;i<5;i++){const g2=walker(i+40);dyn.add(g2);peds.push({g:g2,ring:i,cx:GD.x+GD.w/2,cz:GD.y+GD.h/2,R:40+(i%3)*14,sp:.25+(i%2)*.1});}}}
         const lt=m.lot;flat(lt.w,lt.h,"#78909c",lt.x+lt.w/2,lt.y+lt.h/2,.5);for(let i=0;i<=6;i++)flat(3,80,"#ffffff",lt.x+12+i*64,lt.y+50,.6);
@@ -751,7 +765,7 @@ function open(o){addCss();
             const sp=new T.Mesh(new T.CylinderGeometry(1,2,50,6),mat("#eceff1"));sp.position.set(cx,295,cz);stat.add(sp);const l=label("برج الفيصليّة 🌐",{bg:"#37474f",fs:56});l.position.set(cx,330,cz);l.scale.set(150,38,1);stat.add(l);return;}
           if(s.k==="tree"){const tr=new T.Mesh(new T.CylinderGeometry(3,4,18,8),mat("#6d4c41"));tr.position.set(cx,9,cz);stat.add(tr);const fo=new T.Mesh(new T.SphereGeometry(16,12,10),mat("#2e7d32"));fo.position.set(cx,30,cz);stat.add(fo);return;}
           if(s.k==="car"){const c=carMesh(s.col);c.position.set(cx,0,cz);stat.add(c);return;}
-          if(s.k==="hedge")return;
+          if(s.k==="hedge"||s.k==="fence")return;
           const hgt=(H2[s.k]||(()=>30))(s),col=s.k==="bld"?s.col:s.k==="cp"?"#90a4ae":s.k==="dest"?"#fff3e0":s.k==="fshop"?"#ffebee":s.k==="pump"?"#d32f2f":s.k==="food"?"#fff8e1":s.k==="fence"?"#5d4037":"#9e9e9e";
           box(s.w,hgt,s.h,col,cx,hgt/2,cz);if(s.k!=="fence"&&s.k!=="pump")box(s.w+2,3,s.h+2,"#00000033"===col?"#455a64":"#cfd8dc",cx,hgt+1.5,cz);
           if(s.k==="bld"&&s.e){const e=emo(s.e,50);e.position.set(cx,hgt+30,cz);stat.add(e);}
@@ -778,14 +792,15 @@ function open(o){addCss();
       const cw=glc.clientWidth|0,ch=glc.clientHeight|0;if(cw&&ch&&(glc.width!==Math.round(cw*ren.getPixelRatio())||glc.height!==Math.round(ch*ren.getPixelRatio()))){ren.setSize(cw,ch,false);cam.aspect=cw/ch;cam.updateProjectionMatrix();}
       const t=performance.now(),blink=Math.floor(t/350)%2===0;
       /* player */
-      me3.visible=inCar();man3.visible=!inCar()&&phase!=="lift";
+      try{outUI();}catch(e){}me3.visible=inCar();man3.visible=!inCar()&&phase!=="lift";
       if(me3.visible){setCar(me3,car.x,car.y,car.h);me3.userData.brake.forEach(b=>b.material.color.set(keys.b||gear==="P"?"#ff1744":gear==="R"?"#ffffff":"#7f0000"));
         me3.userData.ind.forEach((b,i)=>{const side=i%2?1:-1;b.material.color.set(ind===side&&blink?"#ffab00":"#5d4037");});}
       if(man3.visible){man3.position.set(man.x,0,man.y);man3.rotation.y=-man.h;}
-      const mc=!inCar()?(m.kind==="deck"?m.mine:(dir==="in"||SA?m.lotMine:null)):null;mine.visible=!!mc;if(mc)setCar(mine,mc.x,mc.y,mc.h||0);
+      const mc=!inCar()?(m.kind==="deck"?m.mine:(dir==="in"||SA||walkOut?m.lotMine:null)):null;mine.visible=!!mc;if(mc)setCar(mine,mc.x,mc.y,mc.h||0);
       if(zoneM.target)zoneM.target.material.opacity=Math.floor(t/500)%2?.6:.3;
       if(m.kind==="world"){
-        peds.forEach((q,i)=>{if(q.sit){const u=q.g.userData;if(u.tail)u.tail.rotation.y=Math.sin(t/400+q.ph)*.6;q.g.rotation.y+=Math.sin(t/2500+q.ph)*.002;return;}
+        peds.forEach((q,i)=>{if(q.petT){const on=q.petT>performance.now();q.g.position.y=on?Math.abs(Math.sin(t/110))*5:0;if(on&&q.g.userData.tail)q.g.userData.tail.rotation.y=Math.sin(t/60)*.9;if(!on)q.petT=0;}
+          if(q.sit){const u=q.g.userData;if(u.tail)u.tail.rotation.y=Math.sin(t/400+q.ph)*.6;q.g.rotation.y+=Math.sin(t/2500+q.ph)*.002;return;}
           const sw=Math.sin(t/140+i)*.6;if(q.g.userData.legs){const L=q.g.userData.legs;L[0].rotation.x=sw;L[1].rotation.x=-sw;if(L[2]){L[2].rotation.x=-sw;L[3].rotation.x=sw;}}
           if(q.cat){if(q.g.userData.tail)q.g.userData.tail.rotation.y=Math.sin(t/300+i)*.4;const ph=(q.sp*t/1000)%(2*q.span),d=ph<q.span?ph:2*q.span-ph,fw=ph<q.span?q.dir:-q.dir,pp=q.p0+q.dir*d;
             if(q.ax==="h"){q.g.position.set(pp,0,q.off);q.g.rotation.y=fw>0?-Math.PI/2:Math.PI/2;}else{q.g.position.set(q.off,0,pp);q.g.rotation.y=fw>0?Math.PI:0;}return;}
@@ -796,7 +811,7 @@ function open(o){addCss();
         m.ai.forEach((a,i)=>{const p=aiPos(a);setCar(aiM[i],p.x,p.y,p.h);aiM[i].userData.brake.forEach(b=>b.material.color.set(a.stop?"#ff1744":"#7f0000"));});
         const fx=Math.sin(me.h),fy=-Math.cos(me.h),ax=Math.abs(fx)>Math.abs(fy)?"h":"v",sg=ax==="h"?(fx>0?-1:1):(fy<0?1:-1);
         m.lights.forEach((L,i)=>{const st=lightLamp(L,ax),lm=lightM[i];const px=ax==="v"?L.x+(sg>0?-RW2-22:RW2+22):L.x+sg*(RW2+22),py=ax==="v"?L.y+sg*(RW2+22):L.y+(sg<0?-RW2-22:RW2+22);
-          lm.position.set(px,0,py);lm.rotation.y=-me.h+Math.PI;const sr=lampOf(L,ax,"r");lm.userData.lamps.forEach((lp,k)=>{const want=k<3?st:sr,ki=k%3,on=want===["r","a","g"][ki];lp.material.color.set(on?["#ff1744","#ffab00","#00e676"][ki]:["#3a1414","#3a2c08","#0f2e1c"][ki]);lp.scale.setScalar(on?1.12:1);});
+          lm.position.set(px,0,py);lm.rotation.y=Math.atan2(me.x-px,me.y-py);const sr=lampOf(L,ax,"r");lm.userData.lamps.forEach((lp,k)=>{const want=k<3?st:sr,ki=k%3,on=want===["r","a","g"][ki];lp.material.color.set(on?["#ff1744","#ffab00","#00e676"][ki]:["#3a1414","#3a2c08","#0f2e1c"][ki]);lp.scale.setScalar(on?1.12:1);});
           const sl=stopM[i];if(ax==="v"){sl.scale.set(RW2,6,1);sl.position.set(sg>0?L.x-RW2/2:L.x+RW2/2,.8,L.y+sg*(RW2+4));}else{sl.scale.set(6,RW2,1);sl.position.set(L.x+sg*(RW2+4),.8,sg<0?L.y-RW2/2:L.y+RW2/2);}});
         const pend=pending();zoneM.fuel.visible=pend.some(x=>x.k==="fuel");const fd=pend.find(x=>x.k==="food");zoneM.order.visible=!!(fd&&!fd.stage);zoneM.win.visible=!!(fd&&fd.stage);
         [zoneM.fuel,zoneM.order,zoneM.win].forEach(z=>z.material.opacity=.3+.25*Math.sin(t/250));
