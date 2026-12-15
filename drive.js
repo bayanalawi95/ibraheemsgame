@@ -139,8 +139,12 @@ function worldMap(o){
 /* light state for the road the car is travelling on: axis "h" (east–west) or "v" (north–south) */
 /* 🚦 arrow signals (38 s cycle). Each road in turn:
    0–8 s straight ⬆️ green · 8–16 s straight ⬆️ AND right ➡️ green · last 5 s of green they blink 5 times · 16–18 s amber · then red
-   RULE: the right arrow is NEVER green while straight is red, and while one road moves the other road is all red (1 s all-red between). */
-const LCYC=38;
+   RULE: the right arrow is NEVER green while straight is red, and while one road moves the other road is all red (1 s all-red between).
+   Then 12 s for people on foot: every car signal is red while the walking man is green. */
+const LCYC=50;
+/* 🚶 pedestrian phase: 38–46 s green walking man (blinks 43–46), ALL car signals red; then red standing man */
+function pedState(L){const c=L.t%LCYC;return c>=38&&c<46?"g":"r";}
+function pedLamp(L){const c=L.t%LCYC;if(c>=43&&c<46&&(c-43)%1>=.5)return "";return pedState(L);}
 function sigState(L,ax,kind){const c=L.t%LCYC,e=c-(ax==="v"?0:19);if(e<0||e>=18)return "r";if(e>=16)return "a";if(kind==="r")return e>=8?"g":"r";return "g";}
 function lightState(L,ax){const a=sigState(L,ax,"s"),b=sigState(L,ax,"r");return a==="g"||b==="g"?"g":a==="a"||b==="a"?"a":"r";}
 function lampOf(L,ax,kind){const st=sigState(L,ax,kind);if(st!=="g")return st;const e=L.t%LCYC-(ax==="v"?0:19);if(e>=11&&e<16&&(e-11)%1>=.5)return "";return "g";}
@@ -647,12 +651,19 @@ function open(o){addCss();
       if(k==="dot"){x.beginPath();x.arc(32,32,24,0,7);x.fill();}
       else if(k==="up"){x.beginPath();x.moveTo(32,52);x.lineTo(32,20);x.stroke();x.beginPath();x.moveTo(16,28);x.lineTo(32,9);x.lineTo(48,28);x.closePath();x.fill();}
       else{x.beginPath();x.moveTo(12,32);x.lineTo(44,32);x.stroke();x.beginPath();x.moveTo(36,16);x.lineTo(55,32);x.lineTo(36,48);x.closePath();x.fill();}}));})();
+    const pedTex=(()=>{const C={};return k=>C[k]||(C[k]=ctex(64,96,(x,w,h)=>{x.fillStyle="#111";x.fillRect(0,0,w,h);const c=k==="g"?"#00e676":k==="r"?"#ff1744":"#333";x.fillStyle=c;x.strokeStyle=c;x.lineCap="round";x.lineWidth=7;
+      x.beginPath();x.arc(32,16,8,0,7);x.fill();if(k==="g"){x.beginPath();x.moveTo(32,28);x.lineTo(30,56);x.moveTo(30,56);x.lineTo(18,82);x.moveTo(30,56);x.lineTo(44,80);x.moveTo(31,36);x.lineTo(16,50);x.moveTo(31,36);x.lineTo(46,48);x.stroke();}
+      else{x.beginPath();x.moveTo(32,28);x.lineTo(32,60);x.moveTo(32,60);x.lineTo(26,86);x.moveTo(32,60);x.lineTo(38,86);x.moveTo(32,34);x.lineTo(20,58);x.moveTo(32,34);x.lineTo(44,58);x.stroke();}}));})();
+    const roadArrowTex=(()=>{const C={};return k=>C[k]||(C[k]=ctex(64,128,(x,w,h)=>{x.clearRect(0,0,w,h);x.fillStyle="#fafafa";x.strokeStyle="#fafafa";x.lineWidth=10;x.lineCap="butt";
+      if(k==="up"){x.beginPath();x.moveTo(32,124);x.lineTo(32,40);x.stroke();x.beginPath();x.moveTo(12,46);x.lineTo(32,8);x.lineTo(52,46);x.closePath();x.fill();}
+      else{x.beginPath();x.moveTo(20,124);x.lineTo(20,52);x.quadraticCurveTo(20,36,36,36);x.stroke();x.beginPath();x.moveTo(34,16);x.lineTo(62,36);x.lineTo(34,56);x.closePath();x.fill();}}));})();
+    const arrowFlat=k=>{const m=new T.Mesh(new T.PlaneGeometry(18,36),new T.MeshBasicMaterial({map:roadArrowTex(k),transparent:true}));m.rotation.x=-Math.PI/2;return m;};
     function lightMesh(){const gr=new T.Group();box(3,46,3,mat("#455a64"),0,23,0,gr);box(26,38,10,mat("#212121"),0,64,0,gr);box(27,39,1,mat("#ffd600"),0,64,5.2,gr);
       const lamps=[];[["up","up","up"],["right","right","right"]].forEach((col,ci)=>col.forEach((k,ri)=>{const m=new T.Mesh(new T.CircleGeometry(4.6,22),new T.MeshBasicMaterial({map:arrowTex(k),color:"#333"}));
         m.position.set(ci?6.5:-6.5,76-ri*12,5.9);gr.add(m);lamps.push(m);}));gr.userData.lamps=lamps;return gr;}
-    let stat=new T.Group(),dyn=new T.Group();scene.add(stat,dyn);let builtFor=null,mine=null,me3=null,man3=null,aiM=[],lightM=[],stopM=[],zoneM={},police3=null,gateP=null,target3=null,metro3=null,peds=[];
+    let stat=new T.Group(),dyn=new T.Group();scene.add(stat,dyn);let builtFor=null,mine=null,me3=null,man3=null,aiM=[],lightM=[],pedM=[],stopM=[],zoneM={},police3=null,gateP=null,target3=null,metro3=null,peds=[];
     function clear(gr){while(gr.children.length){const c=gr.children.pop();c.traverse&&c.traverse(o=>{if(o.material&&o.material.map&&!Object.values(TXC).includes(o.material.map))o.material.map.dispose();});}}
-    function build(m){clear(stat);clear(dyn);peds=[];aiM=[];lightM=[];stopM=[];zoneM={};police3=null;gateP=null;target3=null;metro3=null;
+    function build(m){clear(stat);clear(dyn);peds=[];aiM=[];lightM=[];pedM=[];stopM=[];zoneM={};police3=null;gateP=null;target3=null;metro3=null;
       me3=carMesh(CARC,1);dyn.add(me3);man3=personMesh();dyn.add(man3);mine=carMesh(CARC,1);dyn.add(mine);
       if(m.kind==="deck"){scene.background=new T.Color("#263238");scene.fog=new T.Fog("#263238",500,1300);
         flat(m.W,m.H,"#616161",m.W/2,m.H/2,0);
@@ -678,7 +689,14 @@ function open(o){addCss();
         m.lights.forEach(L=>{flat(RW2*2,RW2*2,"#4f5b62",L.x,L.y,.6);
           /* 4 FIXED signal heads, one for each road coming into the crossing, each facing its own drivers (they don't turn with you) */
           const heads=[["h",-1],["h",1],["v",-1],["v",1]].map(([ax,sg])=>{const lm=lightMesh();const px=ax==="v"?L.x+(sg>0?-RW2-22:RW2+22):L.x+sg*(RW2+22),py=ax==="v"?L.y+sg*(RW2+22):L.y+(sg<0?-RW2-22:RW2+22);
-            lm.position.set(px,0,py);lm.rotation.y=ax==="h"?Math.atan2(sg,0):Math.atan2(0,sg);dyn.add(lm);return {lm,ax};});lightM.push(heads);const sl=flat(RW2,6,new T.MeshBasicMaterial({color:"#ffffff"}),L.x,L.y,.8,dyn);stopM.push(sl);});
+            lm.position.set(px,0,py);lm.rotation.y=ax==="h"?Math.atan2(sg,0):Math.atan2(0,sg);dyn.add(lm);return {lm,ax};});lightM.push(heads);
+          /* 🚶 pedestrian signals: one at each corner, facing across each zebra crossing */
+          const pd=[];[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([cx,cy])=>{const x=L.x+cx*(RW2+20),y=L.y+cy*(RW2+20);[[Math.atan2(0,-cy)],[Math.atan2(-cx,0)]].forEach(([ry])=>{const g2=new T.Group();box(2,30,2,mat("#455a64"),0,15,0,g2);box(9,13,4,mat("#212121"),0,34,0,g2);
+            const sc=new T.Mesh(new T.PlaneGeometry(7.5,11),new T.MeshBasicMaterial({map:pedTex("r")}));sc.position.set(0,34,2.05);g2.add(sc);g2.position.set(x,0,y);g2.rotation.y=ry;dyn.add(g2);pd.push(sc);});});pedM.push(pd);
+          /* ➡️ right-turn lane before each signal: the inner lane of your side, with arrows painted on the road */
+          [["h",-1],["h",1],["v",-1],["v",1]].forEach(([ax,sg])=>{const st0=RW2+6,len=170;for(let k=0;k<len;k+=22){const a=st0+k;if(ax==="h"){flat(12,2.4,"#fafafa",L.x+sg*(a+6),L.y+(sg<0?-RW2/2:RW2/2),.62);}else{flat(2.4,12,"#fafafa",L.x+(sg>0?-RW2/2:RW2/2),L.y+sg*(a+6),.62);}}
+            [45,125].forEach(d=>{const a=st0+d;const turn=arrowFlat("turn"),str=arrowFlat("up");const inner=ax==="h"?[L.x+sg*a,L.y+(sg<0?-RW2/4:RW2/4)]:[L.x+(sg>0?-RW2/4:RW2/4),L.y+sg*a],outer=ax==="h"?[L.x+sg*a,L.y+(sg<0?-RW2*3/4:RW2*3/4)]:[L.x+(sg>0?-RW2*3/4:RW2*3/4),L.y+sg*a];
+              const heading=ax==="h"?(sg<0?-Math.PI/2:Math.PI/2):(sg>0?0:Math.PI);[[turn,inner],[str,outer]].forEach(([mm,pp])=>{mm.position.set(pp[0],.66,pp[1]);mm.rotation.z=heading;stat.add(mm);});});});const sl=flat(RW2,6,new T.MeshBasicMaterial({color:"#ffffff"}),L.x,L.y,.8,dyn);stopM.push(sl);});
         /* 🚶 a real street: pavements and kerbs, zebra crossings, street lamps, palm trees and people walking */
         {const SW=16,swM=mat("#d7ccc8"),kbM=mat("#9e9e9e"),zb=mat("#fafafa");
           RD.forEach(r=>[-1,1].forEach(sd=>{const o=r+sd*(RW2+SW/2);flat(m.W,SW,swM,m.W/2,o,.3);flat(SW,m.H,swM,o,m.H/2,.31);
@@ -807,11 +825,17 @@ function open(o){addCss();
           if(q.cat){if(q.g.userData.tail)q.g.userData.tail.rotation.y=Math.sin(t/300+i)*.4;const ph=(q.sp*t/1000)%(2*q.span),d=ph<q.span?ph:2*q.span-ph,fw=ph<q.span?q.dir:-q.dir,pp=q.p0+q.dir*d;
             if(q.ax==="h"){q.g.position.set(pp,0,q.off);q.g.rotation.y=fw>0?-Math.PI/2:Math.PI/2;}else{q.g.position.set(q.off,0,pp);q.g.rotation.y=fw>0?Math.PI:0;}return;}
           if(q.ring!==undefined){const a=t/1000*q.sp+q.ring*1.26;q.g.position.set(q.cx+Math.cos(a)*q.R,0,q.cz+Math.sin(a)*q.R*.7);q.g.rotation.y=-a;return;}
-          const L=2300,raw=(q.p0+q.dir*q.sp*t/1000)%L,pp=50+(raw<0?raw+L:raw);
+          const dtp=q.lt?Math.min(.1,(t-q.lt)/1000):0;q.lt=t;if(q.pp==null)q.pp=q.p0;
+          let nx=q.pp+q.dir*q.sp*dtp;if(nx>2350)nx=50;if(nx<50)nx=2350;
+          /* 🚶 wait at the zebra crossing while the pedestrian signal is red */
+          const zone=c=>Math.abs(nx-c)<RW2+10,inside=c=>Math.abs(q.pp-c)<RW2+10;let wait=false;
+          RD.forEach(c=>{if(zone(c)&&!inside(c)){const Lx=m.lights.find(L=>q.ax==="h"?(L.x===c&&L.y===q.r):(L.y===c&&L.x===q.r));if(Lx&&pedState(Lx)!=="g")wait=true;}});
+          if(!wait)q.pp=nx;q.wait=wait;if(wait&&q.g.userData.legs)q.g.userData.legs.forEach(l=>l.rotation.x=0);const pp=q.pp;
           if(q.ax==="h"){q.g.position.set(pp,0,q.off);q.g.rotation.y=q.dir>0?-Math.PI/2:Math.PI/2;}else{q.g.position.set(q.off,0,pp);q.g.rotation.y=q.dir>0?Math.PI:0;}});
         if(metro3&&m.metro){const M2=m.metro,L=M2.x1-M2.x0-200,p=(t/30)%(2*L),x=p<L?p:2*L-p;metro3.position.x=M2.x0+130+x;metro3.rotation.y=p<L?0:Math.PI;}
         m.ai.forEach((a,i)=>{const p=aiPos(a);setCar(aiM[i],p.x,p.y,p.h);aiM[i].userData.brake.forEach(b=>b.material.color.set(a.stop?"#ff1744":"#7f0000"));});
         const fx=Math.sin(me.h),fy=-Math.cos(me.h),ax=Math.abs(fx)>Math.abs(fy)?"h":"v",sg=ax==="h"?(fx>0?-1:1):(fy<0?1:-1);
+        m.lights.forEach((L,i)=>{const pl=pedLamp(L);(pedM[i]||[]).forEach(sc=>{const k=pl===""?"off":pl;if(sc.userData.k!==k){sc.userData.k=k;sc.material.map=pedTex(k);sc.material.needsUpdate=true;}});});
         m.lights.forEach((L,i)=>{lightM[i].forEach(H=>{const st=lightLamp(L,H.ax),sr=lampOf(L,H.ax,"r");H.lm.userData.lamps.forEach((lp,k)=>{const want=k<3?st:sr,ki=k%3,on=want===["r","a","g"][ki];lp.material.color.set(on?["#ff1744","#ffab00","#00e676"][ki]:["#3a1414","#3a2c08","#0f2e1c"][ki]);lp.scale.setScalar(on?1.12:1);});});
           const sl=stopM[i];if(ax==="v"){sl.scale.set(RW2,6,1);sl.position.set(sg>0?L.x-RW2/2:L.x+RW2/2,.8,L.y+sg*(RW2+4));}else{sl.scale.set(6,RW2,1);sl.position.set(L.x+sg*(RW2+4),.8,sg<0?L.y-RW2/2:L.y+RW2/2);}});
         const pend=pending();zoneM.fuel.visible=pend.some(x=>x.k==="fuel");const fd=pend.find(x=>x.k==="food");zoneM.order.visible=!!(fd&&!fd.stage);zoneM.win.visible=!!(fd&&fd.stage);
