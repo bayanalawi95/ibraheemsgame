@@ -657,7 +657,7 @@ function open(o){addCss();
       if(k==="dot"){x.beginPath();x.arc(32,32,24,0,7);x.fill();}
       else if(k==="up"){x.beginPath();x.moveTo(32,52);x.lineTo(32,20);x.stroke();x.beginPath();x.moveTo(16,28);x.lineTo(32,9);x.lineTo(48,28);x.closePath();x.fill();}
       else{x.beginPath();x.moveTo(12,32);x.lineTo(44,32);x.stroke();x.beginPath();x.moveTo(36,16);x.lineTo(55,32);x.lineTo(36,48);x.closePath();x.fill();}}));})();
-    const pedTex=(()=>{const C={};return k=>C[k]||(C[k]=ctex(64,96,(x,w,h)=>{x.fillStyle="#111";x.fillRect(0,0,w,h);const c=k==="g"?"#00e676":k==="r"?"#ff1744":"#333";x.fillStyle=c;x.strokeStyle=c;x.lineCap="round";x.lineWidth=7;
+    const pedTex=(()=>{const C={};return k=>C[k]||(C[k]=ctex(64,96,(x,w,h)=>{x.fillStyle="#0a0a0a";x.fillRect(0,0,w,h);const c=k==="g"?"#00ff7f":k==="r"?"#ff2d2d":"#3a3a3a";if(k!=="off"){x.shadowColor=c;x.shadowBlur=14;}x.fillStyle=c;x.strokeStyle=c;x.lineCap="round";x.lineWidth=10;
       x.beginPath();x.arc(32,16,8,0,7);x.fill();if(k==="g"){x.beginPath();x.moveTo(32,28);x.lineTo(30,56);x.moveTo(30,56);x.lineTo(18,82);x.moveTo(30,56);x.lineTo(44,80);x.moveTo(31,36);x.lineTo(16,50);x.moveTo(31,36);x.lineTo(46,48);x.stroke();}
       else{x.beginPath();x.moveTo(32,28);x.lineTo(32,60);x.moveTo(32,60);x.lineTo(26,86);x.moveTo(32,60);x.lineTo(38,86);x.moveTo(32,34);x.lineTo(20,58);x.moveTo(32,34);x.lineTo(44,58);x.stroke();}}));})();
     const roadArrowTex=(()=>{const C={};return k=>C[k]||(C[k]=ctex(64,128,(x,w,h)=>{x.clearRect(0,0,w,h);x.fillStyle="#fafafa";x.strokeStyle="#fafafa";x.lineWidth=10;x.lineCap="butt";
@@ -697,9 +697,9 @@ function open(o){addCss();
           const heads=[["h",-1],["h",1],["v",-1],["v",1]].map(([ax,sg])=>{const lm=lightMesh();const px=ax==="v"?L.x+(sg>0?-RW2-22:RW2+22):L.x+sg*(RW2+22),py=ax==="v"?L.y+sg*(RW2+22):L.y+(sg<0?-RW2-22:RW2+22);
             lm.position.set(px,0,py);lm.rotation.y=ax==="h"?Math.atan2(sg,0):Math.atan2(0,sg);dyn.add(lm);return {lm,ax};});lightM.push(heads);
           /* 🚶 pedestrian signals: one at each corner, facing across each zebra crossing */
-          const pd=[];[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([cx,cy])=>{const x=L.x+cx*(RW2+20),y=L.y+cy*(RW2+20);[[Math.atan2(0,-cy)],[Math.atan2(-cx,0)]].forEach(([ry])=>{const g2=new T.Group();box(2,30,2,mat("#455a64"),0,15,0,g2);box(9,13,4,mat("#212121"),0,34,0,g2);
-            [2.1,-2.1].forEach(zz=>{const sc=new T.Mesh(new T.PlaneGeometry(7.5,11),new T.MeshBasicMaterial({map:pedTex("r"),side:T.DoubleSide}));sc.position.set(0,34,zz);if(zz<0)sc.rotation.y=Math.PI;g2.add(sc);pd.push(sc);});
-            const glowB=new T.Mesh(new T.SphereGeometry(1.6,8,6),new T.MeshBasicMaterial({color:"#ff1744"}));glowB.position.set(0,42.5,0);g2.add(glowB);pd.push(glowB);g2.position.set(x,0,y);g2.rotation.y=ry;dyn.add(g2);});});pedM.push(pd);
+          const pd=[];[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([cx,cy])=>{const x=L.x+cx*(RW2+20),y=L.y+cy*(RW2+20);[[Math.atan2(0,-cy)],[Math.atan2(-cx,0)]].forEach(([ry])=>{const g2=new T.Group();box(2.4,32,2.4,mat("#455a64"),0,16,0,g2);box(14,20,4,mat("#212121"),0,40,0,g2);box(15,21,3.6,mat("#ffd600"),0,40,0,g2);
+            [2.15,-2.15].forEach(zz=>{const sc=new T.Mesh(new T.PlaneGeometry(12,18),new T.MeshBasicMaterial({map:pedTex("r"),side:T.DoubleSide}));sc.position.set(0,40,zz);if(zz<0)sc.rotation.y=Math.PI;g2.add(sc);pd.push(sc);});
+            const glowB=new T.Mesh(new T.SphereGeometry(1.6,8,6),new T.MeshBasicMaterial({color:"#ff1744"}));glowB.position.set(0,52,0);g2.add(glowB);pd.push(glowB);g2.position.set(x,0,y);g2.rotation.y=ry;dyn.add(g2);});});pedM.push(pd);
           /* ➡️ right-turn lane before each signal: the inner lane of your side, with arrows painted on the road */
           [["h",-1],["h",1],["v",-1],["v",1]].forEach(([ax,sg])=>{const st0=RW2+6,len=170;for(let k=0;k<len;k+=22){const a=st0+k;if(ax==="h"){flat(12,2.4,"#fafafa",L.x+sg*(a+6),L.y+(sg<0?-RW2/2:RW2/2),.62);}else{flat(2.4,12,"#fafafa",L.x+(sg>0?-RW2/2:RW2/2),L.y+sg*(a+6),.62);}}
             [45,125].forEach(d=>{const a=st0+d;const turn=arrowFlat("turn"),str=arrowFlat("up");const inner=ax==="h"?[L.x+sg*a,L.y+(sg<0?-RW2/4:RW2/4)]:[L.x+(sg>0?-RW2/4:RW2/4),L.y+sg*a],outer=ax==="h"?[L.x+sg*a,L.y+(sg<0?-RW2*3/4:RW2*3/4)]:[L.x+(sg>0?-RW2*3/4:RW2*3/4),L.y+sg*a];
