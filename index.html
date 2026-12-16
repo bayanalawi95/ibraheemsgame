@@ -6261,6 +6261,27 @@ var _openAdvR=openAdv;openAdv=function(){_openAdvR.apply(this,arguments);const g
   const _sp=startPlace;startPlace=function(k){const map={masjid:"masjid",airport:"airport",beach:"beach",park:"park"};if(map[k]){goPlace3D(map[k]);return;}return _sp.apply(this,arguments);};
   Object.assign(FREE_GO,{masjid:P3("masjid"),doctor:P3("doctor"),pharmacy:P3("pharmacy"),barber:P3("barber"),restaurant:P3("restaurant"),airport:P3("airport"),beach:P3("beach"),park:P3("park")});
   try{Object.values(HW_ROLES).forEach(R=>{const g=R.go;R.go=()=>{try{g();}catch(e){}};});HW_ROLES.mosque.go=P3("masjid");HW_ROLES.doctor.go=P3("doctor");HW_ROLES.pharmacy.go=P3("pharmacy");HW_ROLES.barber.go=P3("barber");HW_ROLES.restaurant.go=P3("restaurant");}catch(e){}})();
+
+/* 🔗 page addresses: the browser bar shows where you are, e.g. /DriveAnywhere/QiyadaHurra
+   (vercel.json sends every such address back to this page, and opening one takes you straight there) */
+(function(){
+  const PN={airport:"Matar",masjid:"Masjid",doctor:"Iyada",pharmacy:"Saydaliyya",barber:"Hallaq",restaurant:"Matam",souq:"Souq",beach:"Shati",park:"HadiqatAlMarah",metro:"MetroAlRiyadh",hotel:"Funduq",
+    mall:"Mall",post:"Bareed",zoo:"HadiqatAlHayawan",desert:"Barr",boulevard:"Boulevard",plane:"Tayyara",arrivals:"SalatAlWusul",work:"Amal"};
+  const GK={free:"DriveAnywhere/QiyadaHurra",work:"Work/Amal",taxi:"Taxi/Taksi",uber:"Uber/UberAlRiyadh",hotels:"Travel/Fanadiq",bookflat:"Home/HajzShaqqa",news:"TV/AkhbarWaTaqs",cashier:"Shop/Kashir",shop:"Shop/Matjari",
+    shopsetup:"Shop/Tajhiz",phone:"Phone/Mukalama",phsetup:"Phone/Tajhiz",errand:"Errands/Mishwar",report:"Report/Taqrir",escape:"Games/Hurub",catch:"Games/Imsak",moves:"Games/Harakat",wheel:"Games/Ajala",pin:"Home/Raqam",
+    occasion:"Life/Munasaba",recipe:"Life/WasfatAlJadda",emergency:"Life/Tawari",doctor:"Places/Iyada",pharmacy:"Places/Saydaliyya",barber:"Places/Hallaq",restaurant:"Places/Matam"};
+  const pas=x=>String(x||"").replace(/(^|[_\-\s])(\w)/g,(m,a,b)=>b.toUpperCase());
+  let curPlace=null;const _gp=goPlace3D;goPlace3D=function(k){curPlace=k;return _gp.apply(this,arguments);};
+  const route=()=>{try{if(GAME&&GAME.kind){if(GAME.kind==="place3d")return "Places/"+(PN[curPlace]||pas(curPlace));return GK[GAME.kind]||("Games/"+pas(GAME.kind));}
+      if(typeof HWV!=="undefined"&&HWV&&HWV.open)return "Homework/Wajibat";
+      if(S.phase==="myhome")return "Home/Shaqqati";if(S.phase==="lift"||S.phase==="ride")return "Building/Misad";if(S.phase==="door"||S.phase==="inside")return "Building/Ziyara";}catch(e){}return "";};
+  let last=null;setInterval(()=>{const r=route();if(r===last)return;last=r;try{history.replaceState(null,"","/"+r);}catch(e){}},400);
+  /* opening an address directly */
+  const want=decodeURIComponent(location.pathname.replace(/^\/+|\/+$/g,""));
+  if(want&&want!=="index.html"){const inv={};Object.entries(PN).forEach(([k,v])=>inv["Places/"+v]=()=>goPlace3D(k));
+    inv["DriveAnywhere/QiyadaHurra"]=()=>startFreeDrive();inv["Taxi/Taksi"]=()=>scTaxi();inv["Life/WasfatAlJadda"]=()=>scRecipe();inv["Life/Munasaba"]=()=>scOccasion();inv["Life/Tawari"]=()=>scEmergency();
+    const go=inv[want];if(go)setTimeout(()=>{try{if(!GAME)go();}catch(e){}},2200);}
+})();
 </script>
 <script type="module">
 /* ================= 🧊 3D building: lobby, lifts, cab buttons, floor corridor with doors & bells =================
