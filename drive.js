@@ -140,17 +140,19 @@ function worldMap(o){
 /* 🚦 arrow signals (38 s cycle). Each road in turn:
    0–8 s straight ⬆️ green · 8–16 s straight ⬆️ AND right ➡️ green · last 5 s of green they blink 5 times · 16–18 s amber · then red
    RULE: the right arrow is NEVER green while straight is red, and while one road moves the other road is all red (1 s all-red between).
-   Then 12 s for people on foot: every car signal is red while the walking man is green. */
+   Then 12 s for people on foot: every car signal is red while the walking man is green.
+   EVERY green (straight, right, left, walking man) blinks 5 times in its last 5 seconds before it changes. */
 const LCYC=50;
 /* 🚶 pedestrian phase: 38–46 s green walking man (blinks 43–46), ALL car signals red; then red standing man */
 function pedState(L){const c=L.t%LCYC;return c>=38&&c<46?"g":"r";}
-function pedLamp(L){const c=L.t%LCYC;if(c>=43&&c<46&&(c-43)%1>=.5)return "";return pedState(L);}
+function pedLamp(L){const c=L.t%LCYC;if(c>=41&&c<46&&(c-41)%1>=.5)return "";return pedState(L);}   /* green man blinks 5 times (41–46 s) before turning red */
 function sigState(L,ax,kind){const c=L.t%LCYC,e=c-(ax==="v"?0:19);if(e<0||e>=18)return "r";if(e>=16)return "a";if(kind==="r")return e>=8?"g":"r";return "g";}
 function lightState(L,ax){const a=sigState(L,ax,"s"),b=sigState(L,ax,"r");return a==="g"||b==="g"?"g":a==="a"||b==="a"?"a":"r";}
 function lampOf(L,ax,kind){const st=sigState(L,ax,kind);if(st!=="g")return st;const e=L.t%LCYC-(ax==="v"?0:19);if(e>=11&&e<16&&(e-11)%1>=.5)return "";return "g";}
 function lightLamp(L,ax){return lampOf(L,ax,"s");}
 /* ⬅️ the left-turn signal (kerb side, free turn): green all the time, amber 2 s before people cross, RED while the walking man is green */
 function leftState(L){const c=L.t%LCYC;return c>=38&&c<46?"r":c>=36&&c<38?"a":"g";}
+function leftLamp(L){const c=L.t%LCYC;if(c>=31&&c<36&&(c-31)%1>=.5)return "";return leftState(L);}   /* left arrow blinks 5 times (31–36 s) before amber */
 
 /* ======================= 🎤 speaking: Arabic speech recognition (Chrome / Edge / Safari) ======================= */
 const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -864,7 +866,7 @@ function open(o){addCss();
         m.ai.forEach((a,i)=>{const p=aiPos(a);setCar(aiM[i],p.x,p.y,p.h);aiM[i].userData.brake.forEach(b=>b.material.color.set(a.stop?"#ff1744":"#7f0000"));});
         const fx=Math.sin(me.h),fy=-Math.cos(me.h),ax=Math.abs(fx)>Math.abs(fy)?"h":"v",sg=ax==="h"?(fx>0?-1:1):(fy<0?1:-1);
         m.lights.forEach((L,i)=>{const pl=pedLamp(L);(pedM[i]||[]).forEach(sc=>{const k=pl===""?"off":pl;if(sc.userData.k!==k){sc.userData.k=k;if(sc.geometry.type==="SphereGeometry"){sc.material.color.set(k==="g"?"#00e676":k==="r"?"#ff1744":"#333333");}else{sc.material.map=pedTex(k);sc.material.needsUpdate=true;}}});});
-        m.lights.forEach((L,i)=>{lightM[i].forEach(H=>{const st=lightLamp(L,H.ax),sr=lampOf(L,H.ax,"r"),sl=leftState(L);H.lm.userData.lamps.forEach((lp,k)=>{const want=k<3?st:k<6?sr:sl,ki=k%3,on=want===["r","a","g"][ki];lp.material.color.set(on?["#ff1744","#ffab00","#00e676"][ki]:["#3a1414","#3a2c08","#0f2e1c"][ki]);lp.scale.setScalar(on?1.12:1);});});
+        m.lights.forEach((L,i)=>{lightM[i].forEach(H=>{const st=lightLamp(L,H.ax),sr=lampOf(L,H.ax,"r"),sl=leftLamp(L);H.lm.userData.lamps.forEach((lp,k)=>{const want=k<3?st:k<6?sr:sl,ki=k%3,on=want===["r","a","g"][ki];lp.material.color.set(on?["#ff1744","#ffab00","#00e676"][ki]:["#3a1414","#3a2c08","#0f2e1c"][ki]);lp.scale.setScalar(on?1.12:1);});});
           const sl=stopM[i];if(ax==="v"){sl.scale.set(RW2,6,1);sl.position.set(sg>0?L.x-RW2/2:L.x+RW2/2,.8,L.y+sg*(RW2+4));}else{sl.scale.set(6,RW2,1);sl.position.set(L.x+sg*(RW2+4),.8,sg<0?L.y-RW2/2:L.y+RW2/2);}});
         const pend=pending();zoneM.fuel.visible=pend.some(x=>x.k==="fuel");const fd=pend.find(x=>x.k==="food");zoneM.order.visible=!!(fd&&!fd.stage);zoneM.win.visible=!!(fd&&fd.stage);
         [zoneM.fuel,zoneM.order,zoneM.win].forEach(z=>z.material.opacity=.3+.25*Math.sin(t/250));
