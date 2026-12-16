@@ -221,7 +221,8 @@ function open(o){addCss();
   const STOPS=[];if(!FREE){const r=Math.random();if(r<.42)STOPS.push({k:"fuel"});else if(r<.84)STOPS.push({k:"food",stage:0});else STOPS.push({k:"fuel"},{k:"food",stage:0});}
   const pending=()=>STOPS.filter(x=>!x.done);
   let fuel=STOPS.some(x=>x.k==="fuel")?.14:.85,spoken=0,distW=0,talk=null,foodOrder=[];
-  const police={on:Math.random()<(FREE?.5:dir==="out"?.85:.6),done:false,active:false,x:0,y:0,ax:"h",d:1};
+  const police={on:!FREE&&Math.random()<(dir==="out"?.85:.6),   /* no police check in free drive (teacher asked) */
+    done:false,active:false,x:0,y:0,ax:"h",d:1};
   const PRAISE=[["ممتاز! 🎉","Excellent!"],["صوتك رائع! 💪","Great voice!"],["أحسنت! ⭐","Well done!"],["واضح جداً! 👏","Very clear!"],["يا بطل! 🦸","Hero!"]];
   const L3=(a,t,e,x)=>({ar:a,tr:t,en:e,alt:x||[]});
   function script(kind){
