@@ -1409,10 +1409,16 @@ const itemsN=d=>((d&&d.home&&d.home.items)||[]).length;
 function backupRow(k,d,why){try{if(!SB||!d)return;const day=new Date().toISOString().slice(0,10).replace(/-/g,"");SB.from("tower_players").upsert({id:`${k}__bak_${day}`,data:Object.assign({},d,{_why:why,_at:Date.now()}),updated_at:new Date().toISOString()}).then(()=>{});}catch(e){}}
 function syncPlayer(){
   if(!SB)return;if(!cloudReady){syncPending=true;return;}clearTimeout(pTimer);
-  pTimer=setTimeout(()=>{const k=CUR,data=JSON.parse(JSON.stringify(PL[k])),old=cloudLast[k];
+  pTimer=setTimeout(async()=>{const k=CUR;
+    /* before uploading: if the cloud copy was changed by someone else after the copy this device is based on
+       (e.g. the teacher restored the stars), take the cloud copy instead of overwriting it */
+    try{const q=await SB.from("tower_players").select("data").eq("id",k);const rd=q&&q.data&&q.data[0]&&q.data[0].data;
+      if(rd&&rd.home&&rd._src!==TAB&&(rd._ts||0)>(PL[k]._base||0)){PL[k]=Object.assign(PL[k],rd);PL[k]._base=rd._ts||0;cloudLast[k]=rd;if(k===CUR){HOME=PL[k].home;S.stars=PL[k].stars||0;}
+        try{localStorage.setItem("tower-players-v1",JSON.stringify(PL));}catch(e){}try{layout();render();}catch(e){}return;}}catch(e){}
+    const data=JSON.parse(JSON.stringify(PL[k])),old=cloudLast[k];
     /* a big drop in stars or furniture: keep a backup copy of what the cloud had, so it can always be restored */
     if(old&&(((old.stars||0)-(data.stars||0)>300)||(itemsN(old)>=5&&itemsN(data)<itemsN(old)/2)))backupRow(k,old,"drop");
-    data._src=TAB;SB.from("tower_players").upsert({id:k,data,updated_at:new Date().toISOString()}).then(r=>{if(!r||!r.error)cloudLast[k]=data;});},700);
+    data._src=TAB;PL[k]._base=data._ts||0;data._base=data._ts||0;SB.from("tower_players").upsert({id:k,data,updated_at:new Date().toISOString()}).then(r=>{if(!r||!r.error)cloudLast[k]=data;});},700);
 }
 (async()=>{
   try{
@@ -1421,7 +1427,7 @@ function syncPlayer(){
     // players' progress
     const pr=await SB.from("tower_players").select("*");
     if(!pr.error&&pr.data){
-      for(const row of pr.data){if(PL[row.id]&&row.data&&row.data.home){cloudLast[row.id]=row.data;
+      for(const row of pr.data){if(PL[row.id]&&row.data&&row.data.home){cloudLast[row.id]=row.data;PL[row.id]._base=row.data._ts||0;
           /* keep whichever copy is newer for THIS player (offline progress on this device wins only if it is newer) */
           const cTs=Math.max(row.data._ts||0,Date.parse(row.updated_at)||0),lTs=PL[row.id]._ts||0;
           if(row.id===CUR&&lTs>cTs&&itemsN(PL[row.id])>=itemsN(row.data)&&(PL[row.id].stars||0)>=(row.data.stars||0))PL[row.id]=Object.assign({},row.data,PL[row.id]);
@@ -1453,7 +1459,7 @@ function syncPlayer(){
       .on("postgres_changes",{event:"*",schema:"public",table:"tower_players"},p=>{
         const row=p.new;if(row&&PL[row.id]&&row.data&&row.data.home)cloudLast[row.id]=row.data;
         /* my own progress was changed somewhere else (the teacher restored it, or my other device) and it is NEWER → take it */
-        if(row&&row.id===CUR&&row.data&&row.data.home&&(row.data._ts||0)>(PL[CUR]._ts||0)&&row.data._src!==TAB){PL[CUR]=Object.assign(PL[CUR],row.data);HOME=PL[CUR].home;S.stars=PL[CUR].stars||0;try{localStorage.setItem("tower-players-v1",JSON.stringify(PL));}catch(e){}layout();render();return;}
+        if(row&&row.id===CUR&&row.data&&row.data.home&&(row.data._ts||0)>(PL[CUR]._base||0)&&row.data._src!==TAB){PL[CUR]=Object.assign(PL[CUR],row.data);PL[CUR]._base=row.data._ts||0;HOME=PL[CUR].home;S.stars=PL[CUR].stars||0;try{localStorage.setItem("tower-players-v1",JSON.stringify(PL));}catch(e){}layout();render();return;}
         if(!row||!PL[row.id]||row.id===CUR||!row.data||!row.data.home)return;
         PL[row.id]=Object.assign(PL[row.id],row.data);layout();render();})
       .subscribe();
