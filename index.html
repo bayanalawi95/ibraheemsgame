@@ -1412,7 +1412,7 @@ function syncPlayer(){
   pTimer=setTimeout(()=>{const k=CUR,data=JSON.parse(JSON.stringify(PL[k])),old=cloudLast[k];
     /* a big drop in stars or furniture: keep a backup copy of what the cloud had, so it can always be restored */
     if(old&&(((old.stars||0)-(data.stars||0)>300)||(itemsN(old)>=5&&itemsN(data)<itemsN(old)/2)))backupRow(k,old,"drop");
-    SB.from("tower_players").upsert({id:k,data,updated_at:new Date().toISOString()}).then(r=>{if(!r||!r.error)cloudLast[k]=data;});},700);
+    data._src=TAB;SB.from("tower_players").upsert({id:k,data,updated_at:new Date().toISOString()}).then(r=>{if(!r||!r.error)cloudLast[k]=data;});},700);
 }
 (async()=>{
   try{
@@ -1451,7 +1451,10 @@ function syncPlayer(){
       .on("postgres_changes",{event:"UPDATE",schema:"public",table:"tower_messages"},p=>{
         const m=rowToMsg(p.new);if(applyEdit(m)){saveChat();if(CHT.open&&!CHT.editId){CHT.keepScroll=true;drawChat();}render();}})
       .on("postgres_changes",{event:"*",schema:"public",table:"tower_players"},p=>{
-        const row=p.new;if(row&&PL[row.id]&&row.data&&row.data.home)cloudLast[row.id]=row.data;if(!row||!PL[row.id]||row.id===CUR||!row.data||!row.data.home)return;
+        const row=p.new;if(row&&PL[row.id]&&row.data&&row.data.home)cloudLast[row.id]=row.data;
+        /* my own progress was changed somewhere else (the teacher restored it, or my other device) and it is NEWER → take it */
+        if(row&&row.id===CUR&&row.data&&row.data.home&&(row.data._ts||0)>(PL[CUR]._ts||0)&&row.data._src!==TAB){PL[CUR]=Object.assign(PL[CUR],row.data);HOME=PL[CUR].home;S.stars=PL[CUR].stars||0;try{localStorage.setItem("tower-players-v1",JSON.stringify(PL));}catch(e){}layout();render();return;}
+        if(!row||!PL[row.id]||row.id===CUR||!row.data||!row.data.home)return;
         PL[row.id]=Object.assign(PL[row.id],row.data);layout();render();})
       .subscribe();
     // who is online now
@@ -2849,7 +2852,7 @@ function render(){
   $("players").innerHTML=`<span class="mebadge">${PL_INFO[CUR].e} ${P(PL_INFO[CUR].name,PL_INFO[CUR].tr)} <small>⭐${ar(S.stars)}</small></span> <button class="pl" id="pwB" title="Change password">🔑 ${P("كلمة المرور","kalimat al-murur")}</button> <button class="pl" id="outB" title="Log out">🚪 ${P("خروج","khuruj")}</button>`;
   $("pwB").onclick=openPw;$("outB").onclick=logOut;
   const pend=(PL[CUR].pend||[]).length;$("homeB").innerHTML=pend?`🏠 شقّتي 🎁${ar(pend)}`:"🏠 شقّتي";$("homeB").classList.toggle("ping",pend>0);
-  $("homeInfo").innerHTML=HOME.f?P(`${FL[HOME.f].ar}، الشقّة ${aptNo(HOME.f,HOME.s)} · ${ar(HOME.items.length)} قطع أثاث <span class="furnrow">${HOME.items.map(x=>`<span>${FURN[x.i][0]}</span>`).join("")}</span>`,`${HOME.items.length} pieces`):P("لم تستأجر شقّة بعد. أنجز مهمّة!","lam tasta'jir shaqqa baʿd.");
+  $("homeInfo").innerHTML=HOME.f?P(`${FL[HOME.f].ar}، الشقّة ${aptNo(HOME.f,HOME.s)} · ${ar(HOME.items.length)} قطع أثاث <span class="furnrow">${HOME.items.slice(0,40).map(x=>`<span>${(FURN[x.i]||["📦"])[0]}</span>`).concat(HOME.items.length>40?["<span>…</span>"]:[]).join("")}</span>`,`${HOME.items.length} pieces`):P("لم تستأجر شقّة بعد. أنجز مهمّة!","lam tasta'jir shaqqa baʿd.");
   renderPanel();renderScene();renderCast();renderPrayerInfo();if(typeof updateMeta==="function")updateMeta();
 }
 
@@ -6447,7 +6450,7 @@ function aptSync(){
     if(typeof HSTYLE!=="undefined"){aWallM.color.set(hexOf((HSTYLE.wall[st.wall]||HSTYLE.wall[0])[2],"#f7e3c4"));aFloorM.color.set(hexOf((HSTYLE.floor[st.floor]||HSTYLE.floor[0])[2],"#c8915a"));
       const N=HSTYLE.win[st.win]||HSTYLE.win[0];aSkyM.color.set(isNight()?"#1a237e":hexOf(N[3],"#9fdcff"));const ve=isNight()&&st.win!==4?"🌙":(st.win?N[2]:"☀️");aView.material.map=emoTex(ve);aView.material.needsUpdate=true;}
     aItems.forEach(o=>apt.remove(o));aItems=[];
-    const per={};items.forEach((it,j)=>{const f=FURN[it.i];if(!f)return;const p=ASPOT[it.p]?it.p:4;const n=per[p]=(per[p]||0)+1;
+    const per={};items.forEach((it,j)=>{const f=FURN[it.i];if(!f)return;const p=ASPOT[it.p]?it.p:4;const n=per[p]=(per[p]||0)+1;if(n>9)return;
       const sp=sprite(f[0],1.25,apt);const [x,z]=ASPOT[p];const off=(n-1)*.95*((n%2)?1:-1)*Math.ceil((n-1)/2)/Math.max(1,Math.ceil((n-1)/2));
       sp.position.set(AX+x+(n>1?((n%2?1:-1)*Math.ceil((n-1)/2)*.95):0),.75,z+(n>2?.4:0));sp.userData.aitem=j;aItems.push(sp);});
     const nm=`🏠 شقّة ${PL_INFO[k]?PL_INFO[k].name:""} · ${FL[h.f]?FL[h.f].ar:""}`;if(nm!==aNameLast){aNameLast=nm;redraw(aName.material.map,(x,w,hh)=>{x.fillStyle="#ffffffdd";x.fillRect(0,0,w,hh);x.fillStyle="#3e2723";x.font=`900 34px ${FONT}`;x.textAlign="center";x.fillText(nm,w/2,42);});}
