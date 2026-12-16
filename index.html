@@ -1278,7 +1278,7 @@ var CHATW=(()=>{try{const w=localStorage.getItem("tower-chatwith-"+CUR);return w
 const other=()=>(CHATW&&CHATW!==CUR&&PL_INFO[CHATW])?CHATW:defW();
 function setChatW(k,quiet){if(!PL_INFO[k]||k===CUR||k===other())return;CHATW=k;try{localStorage.setItem("tower-chatwith-"+CUR,k);}catch(e){}TYP.until=0;if(quiet)return;if(typeof layout==="function")layout();if(CHT.open)drawChat();render();}
 const isIb=()=>CUR!=="by", isBy=()=>CUR==="by";
-function saveHome(){if(typeof syncPlayer==="function")setTimeout(syncPlayer,0);PL[CUR].stars=S.stars;try{localStorage.setItem("tower-players-v1",JSON.stringify(PL));localStorage.setItem("tower-player",CUR);}catch(e){}}
+function saveHome(){PL[CUR]._ts=Date.now();if(typeof syncPlayer==="function")setTimeout(syncPlayer,0);PL[CUR].stars=S.stars;try{localStorage.setItem("tower-players-v1",JSON.stringify(PL));localStorage.setItem("tower-player",CUR);}catch(e){}}
 const IB_RES={e:"👦",ar:"إبراهيم",tr:"ibrahim",en:"Ibraheem",g:"m",m:1,ab:"أنا جارُ المعلّمة بيان، وأحبّ الألعاب والتقنية!",abt:"ana jaru al-muʿallima bayan, wa uhibbu al-alʿaba wal-tiqniyya!",abe:"I'm Teacher Bayan's neighbor, and I love games and tech!"};
 const BY_RES={e:"👩‍🏫",ar:"المعلّمة بيان",tr:"al-muʿallima bayan",en:"Teacher Bayan",g:"f",m:1,ab:"أنا معلّمة لغة عربية، وجارةُ إبراهيم!",abt:"ana muʿallimatu lugha ʿarabiyya, wa jaratu ibrahim!",abe:"I'm an Arabic teacher, and Ibraheem's neighbor!"};
 const MH_RES={e:"👦🏽",ar:"مشهور",tr:"mashhur",en:"Mashhour",g:"m",m:1,ab:"أنا جارُ المعلّمة بيان، وأحبّ اللعب والمغامرات!",abt:"ana jaru al-muʿallima bayan, wa uhibbu al-laʿiba wal-mughamarat!",abe:"I'm Teacher Bayan's neighbor, and I love games and adventures!"};
@@ -1402,10 +1402,17 @@ function notifyFresh(fresh){
 }
 function pushPresence(){if(presCh)presCh.track({pl:CUR,at:Date.now()}).catch(()=>{});}
 let pTimer=null;
+/* 🛡️ SAFE SYNC — never upload before this device has read the saved progress from the cloud
+   (a fresh/old device used to overwrite the real stars and furniture with empty data) */
+let cloudReady=false,syncPending=false;const cloudLast={};
+const itemsN=d=>((d&&d.home&&d.home.items)||[]).length;
+function backupRow(k,d,why){try{if(!SB||!d)return;const day=new Date().toISOString().slice(0,10).replace(/-/g,"");SB.from("tower_players").upsert({id:`${k}__bak_${day}`,data:Object.assign({},d,{_why:why,_at:Date.now()}),updated_at:new Date().toISOString()}).then(()=>{});}catch(e){}}
 function syncPlayer(){
-  if(!SB)return;clearTimeout(pTimer);
-  const k=CUR,data=JSON.parse(JSON.stringify(PL[k]));
-  pTimer=setTimeout(()=>{SB.from("tower_players").upsert({id:k,data,updated_at:new Date().toISOString()}).then(()=>{});},700);
+  if(!SB)return;if(!cloudReady){syncPending=true;return;}clearTimeout(pTimer);
+  pTimer=setTimeout(()=>{const k=CUR,data=JSON.parse(JSON.stringify(PL[k])),old=cloudLast[k];
+    /* a big drop in stars or furniture: keep a backup copy of what the cloud had, so it can always be restored */
+    if(old&&(((old.stars||0)-(data.stars||0)>300)||(itemsN(old)>=5&&itemsN(data)<itemsN(old)/2)))backupRow(k,old,"drop");
+    SB.from("tower_players").upsert({id:k,data,updated_at:new Date().toISOString()}).then(r=>{if(!r||!r.error)cloudLast[k]=data;});},700);
 }
 (async()=>{
   try{
@@ -1414,7 +1421,13 @@ function syncPlayer(){
     // players' progress
     const pr=await SB.from("tower_players").select("*");
     if(!pr.error&&pr.data){
-      for(const row of pr.data){if(PL[row.id]&&row.data&&row.data.home){PL[row.id]=Object.assign(PL[row.id],row.data);if(!Array.isArray(PL[row.id].opts))PL[row.id].opts=[];}}
+      for(const row of pr.data){if(PL[row.id]&&row.data&&row.data.home){cloudLast[row.id]=row.data;
+          /* keep whichever copy is newer for THIS player (offline progress on this device wins only if it is newer) */
+          const cTs=Math.max(row.data._ts||0,Date.parse(row.updated_at)||0),lTs=PL[row.id]._ts||0;
+          if(row.id===CUR&&lTs>cTs&&itemsN(PL[row.id])>=itemsN(row.data)&&(PL[row.id].stars||0)>=(row.data.stars||0))PL[row.id]=Object.assign({},row.data,PL[row.id]);
+          else PL[row.id]=Object.assign(PL[row.id],row.data);
+          if(!Array.isArray(PL[row.id].opts))PL[row.id].opts=[];}}
+      cloudReady=true;if(syncPending){syncPending=false;setTimeout(syncPlayer,50);}
       HOME=PL[CUR].home;S.stars=PL[CUR].stars||0;S.detOn=PL[CUR].cfg?PL[CUR].cfg.det!==false:true;
       try{localStorage.setItem("tower-players-v1",JSON.stringify(PL));}catch(e){}
       layout();render();
@@ -1438,7 +1451,7 @@ function syncPlayer(){
       .on("postgres_changes",{event:"UPDATE",schema:"public",table:"tower_messages"},p=>{
         const m=rowToMsg(p.new);if(applyEdit(m)){saveChat();if(CHT.open&&!CHT.editId){CHT.keepScroll=true;drawChat();}render();}})
       .on("postgres_changes",{event:"*",schema:"public",table:"tower_players"},p=>{
-        const row=p.new;if(!row||!PL[row.id]||row.id===CUR||!row.data||!row.data.home)return;
+        const row=p.new;if(row&&PL[row.id]&&row.data&&row.data.home)cloudLast[row.id]=row.data;if(!row||!PL[row.id]||row.id===CUR||!row.data||!row.data.home)return;
         PL[row.id]=Object.assign(PL[row.id],row.data);layout();render();})
       .subscribe();
     // who is online now
@@ -1654,7 +1667,7 @@ function applyHome(){layout();}
 const END_TAG="§END§";
 const isEndMsg=m=>typeof m.text==="string"&&m.text.startsWith(END_TAG);
 function pickFurnFor(k){const owned=new Set(((PL[k].home||{}).items||[]).map(i=>i.i).concat(PL[k].pend||[]));if(k===CUR&&S.reward!=null&&!S.rewardTaken)owned.add(S.reward);const free=FURN.map((_,i)=>i).filter(i=>!owned.has(i));return free.length?free[Math.floor(Math.random()*free.length)]:-1;}
-function syncPlayerKey(k){if(!SB)return;const data=JSON.parse(JSON.stringify(PL[k]));SB.from("tower_players").upsert({id:k,data,updated_at:new Date().toISOString()}).then(()=>{});}
+function syncPlayerKey(k){if(!SB||!cloudReady)return;const data=JSON.parse(JSON.stringify(PL[k]));SB.from("tower_players").upsert({id:k,data,updated_at:new Date().toISOString()}).then(()=>{});}
 function giveGift(k){const g=pickFurnFor(k);if(g<0){PL[k].stars=(PL[k].stars||0)+5;if(k===CUR)S.stars=PL[k].stars;return null;}(PL[k].pend=PL[k].pend||[]).push(g);return g;}
 // a gift message reached this player from another device: claim it once
 function claimGifts(){
