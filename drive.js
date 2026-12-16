@@ -151,8 +151,9 @@ function lightState(L,ax){const a=sigState(L,ax,"s"),b=sigState(L,ax,"r");return
 function lampOf(L,ax,kind){const st=sigState(L,ax,kind);if(st!=="g")return st;const e=L.t%LCYC-(ax==="v"?0:19);if(e>=11&&e<16&&(e-11)%1>=.5)return "";return "g";}
 function lightLamp(L,ax){return lampOf(L,ax,"s");}
 /* ⬅️ the left-turn signal (kerb side, free turn): green all the time, amber 2 s before people cross, RED while the walking man is green */
-function leftState(L){const c=L.t%LCYC;return c>=38&&c<46?"r":c>=36&&c<38?"a":"g";}
-function leftLamp(L){const c=L.t%LCYC;if(c>=31&&c<36&&(c-31)%1>=.5)return "";return leftState(L);}   /* left arrow blinks 5 times (31–36 s) before amber */
+/* ⬅️ left signal: green ONLY during its own road's turn (with straight), so while one road moves every other side is red */
+function leftState(L,ax){return sigState(L,ax||"v","s");}
+function leftLamp(L,ax){return lampOf(L,ax||"v","s");}   /* left arrow blinks 5 times with the straight arrow */
 
 /* ======================= 🎤 speaking: Arabic speech recognition (Chrome / Edge / Safari) ======================= */
 const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -377,7 +378,7 @@ function open(o){addCss();
   /* which signal is yours: the inner lane (next to the centre line) is the RIGHT-turn lane → right arrow;
      the outer lane goes straight → straight arrow, or LEFT (with the left indicator on) → left signal */
   function myLane(L,ax){const d=ax==="h"?car.y-L.y:car.x-L.x;return Math.abs(d)<RW2/2?"r":"s";}
-  function laneLight(L,ax,lane){lane=lane||myLane(L,ax);if(lane==="r")return sigState(L,ax,"r");if(ind===-1)return leftState(L);return sigState(L,ax,"s");}
+  function laneLight(L,ax,lane){lane=lane||myLane(L,ax);if(lane==="r")return sigState(L,ax,"r");if(ind===-1)return leftState(L,ax);return sigState(L,ax,"s");}
   const laneName=(L,ax)=>myLane(L,ax)==="r"?" (مسار اليمين ➡️)":ind===-1?" (اليسار ⬅️)":"";
   function crossCheck(){if(map.kind!=="world")return;
     map.lights.forEach((L,i)=>{const inside=Math.abs(car.x-L.x)<RW2&&Math.abs(car.y-L.y)<RW2;const st=xs[i]||(xs[i]={in:false});
@@ -866,7 +867,7 @@ function open(o){addCss();
         m.ai.forEach((a,i)=>{const p=aiPos(a);setCar(aiM[i],p.x,p.y,p.h);aiM[i].userData.brake.forEach(b=>b.material.color.set(a.stop?"#ff1744":"#7f0000"));});
         const fx=Math.sin(me.h),fy=-Math.cos(me.h),ax=Math.abs(fx)>Math.abs(fy)?"h":"v",sg=ax==="h"?(fx>0?-1:1):(fy<0?1:-1);
         m.lights.forEach((L,i)=>{const pl=pedLamp(L);(pedM[i]||[]).forEach(sc=>{const k=pl===""?"off":pl;if(sc.userData.k!==k){sc.userData.k=k;if(sc.geometry.type==="SphereGeometry"){sc.material.color.set(k==="g"?"#00e676":k==="r"?"#ff1744":"#333333");}else{sc.material.map=pedTex(k);sc.material.needsUpdate=true;}}});});
-        m.lights.forEach((L,i)=>{lightM[i].forEach(H=>{const st=lightLamp(L,H.ax),sr=lampOf(L,H.ax,"r"),sl=leftLamp(L);H.lm.userData.lamps.forEach((lp,k)=>{const want=k<3?st:k<6?sr:sl,ki=k%3,on=want===["r","a","g"][ki];lp.material.color.set(on?["#ff1744","#ffab00","#00e676"][ki]:["#3a1414","#3a2c08","#0f2e1c"][ki]);lp.scale.setScalar(on?1.12:1);});});
+        m.lights.forEach((L,i)=>{lightM[i].forEach(H=>{const st=lightLamp(L,H.ax),sr=lampOf(L,H.ax,"r"),sl=leftLamp(L,H.ax);H.lm.userData.lamps.forEach((lp,k)=>{const want=k<3?st:k<6?sr:sl,ki=k%3,on=want===["r","a","g"][ki];lp.material.color.set(on?["#ff1744","#ffab00","#00e676"][ki]:["#3a1414","#3a2c08","#0f2e1c"][ki]);lp.scale.setScalar(on?1.12:1);});});
           const sl=stopM[i];if(ax==="v"){sl.scale.set(RW2,6,1);sl.position.set(sg>0?L.x-RW2/2:L.x+RW2/2,.8,L.y+sg*(RW2+4));}else{sl.scale.set(6,RW2,1);sl.position.set(L.x+sg*(RW2+4),.8,sg<0?L.y-RW2/2:L.y+RW2/2);}});
         const pend=pending();zoneM.fuel.visible=pend.some(x=>x.k==="fuel");const fd=pend.find(x=>x.k==="food");zoneM.order.visible=!!(fd&&!fd.stage);zoneM.win.visible=!!(fd&&fd.stage);
         [zoneM.fuel,zoneM.order,zoneM.win].forEach(z=>z.material.opacity=.3+.25*Math.sin(t/250));
