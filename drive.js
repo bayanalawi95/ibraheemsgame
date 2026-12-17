@@ -79,16 +79,20 @@ function deckMap(f,mode,PF,o){
   return m;}
 const RD=[300,1200,2100],RW2=70,WW=2400;
 function onRoadXY(x,y){return RD.some(r=>Math.abs(x-r)<RW2||Math.abs(y-r)<RW2);}
+/* 🏜️ the endless desert outside the town: dunes come from a hash of the grid cell, so they are the same every time and never end */
+const DCELL=260;function dfr(n){n=Math.sin(n)*43758.5453;return n-Math.floor(n);}
+function outTown(x,y,m){return x<-60-m||x>WW+60+m||y<-60-m||y>WW+60+m;}
+function duneCell(i,j){const h=dfr(i*127.1+j*311.7);if(h>.42)return null;const r=40+dfr(h*91.3)*62,x=i*DCELL+60+dfr(h*13.7)*140,y=j*DCELL+60+dfr(h*57.9)*140;
+  if(!outTown(x,y,r+40))return null;if(Math.abs(y-1650)<RW2+r+50&&x<WW+1500)return null;if(x>WW+900&&x<WW+1400&&Math.abs(y-1650)<330)return null;return {x,y,rx:r,ry:r*.62,r};}
+function duneHit(x,y,rr){const i0=Math.floor(x/DCELL),j0=Math.floor(y/DCELL);for(let i=i0-1;i<=i0+1;i++)for(let j=j0-1;j<=j0+1;j++){const d=duneCell(i,j);if(!d)continue;const dx=(x-d.x)/(d.rx+rr),dy=(y-d.y)/(d.ry+rr);if(dx*dx+dy*dy<1)return true;}return false;}
 function worldMap(o){
   const m={kind:"world",W:WW,H:WW,solids:[],cars:[],zones:[],deco:[]};
   const S=(x,y,w,h,k,extra)=>m.solids.push(Object.assign({x,y,w,h,k},extra||{}));
   /* 🏜️ the town has a fence all round, with ONE gap on the east side: the desert road */
   const DY=1650,DW=1400;
-  S(-40,-40,WW+DW+80,40,"fence");S(-40,WW,WW+DW+80,40,"fence");S(-40,0,40,WW,"fence");S(WW,0,40,DY-RW2,"fence",{dfence:1});S(WW,DY+RW2,40,WW-DY-RW2,"fence",{dfence:1});S(WW+DW,0,40,WW,"fence");
-  m.XW=WW+DW;m.desert={x:WW+40,y:0,w:DW-40,h:WW,road:{y:DY,x0:RD[2]+RW2,x1:WW+1100},camp:{x:WW+1020,y:DY-120,w:240,h:240}};
+  S(-40,-40,WW+80,40,"fence");S(-40,WW,WW+80,40,"fence");S(-40,0,40,WW,"fence");S(WW,0,40,DY-RW2,"fence",{dfence:1});S(WW,DY+RW2,40,WW-DY-RW2,"fence",{dfence:1});
+  m.XW=Infinity;m.desert={x:WW+40,y:0,w:DW-40,h:WW,road:{y:DY,x0:RD[2]+RW2,x1:WW+1100},camp:{x:WW+1020,y:DY-120,w:240,h:240}};
   {let sd=7;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280,D=m.desert;
-    for(let i=0;i<46;i++){const r=40+rnd()*70,x=D.x+80+rnd()*(D.w-160),y=60+rnd()*(WW-120);if(Math.abs(y-DY)<r+RW2+40)continue;if(x>D.camp.x-140&&Math.abs(y-DY)<300)continue;S(x-r,y-r*.6,r*2,r*1.2,"dune",{r});}
-    for(let i=0;i<9;i++){const x=D.x+150+rnd()*(D.w-300),y=DY+(i%2?1:-1)*(RW2+90+rnd()*500);S(x-14,y-10,28,20,"camel",{h:rnd()*6});}
     S(D.camp.x+40,D.camp.y+30,70,60,"tent");S(D.camp.x+150,D.camp.y+150,60,50,"tent");
     [[0,0],[200,10],[10,215],[215,200]].forEach(([dx,dy])=>S(D.camp.x+dx,D.camp.y+dy,20,20,"dpalm"));}
   /* the building car park (top-left block) with its exit tunnel and barrier */
@@ -195,11 +199,12 @@ const strip=w=>w.replace(/^(و|ف|ب|ل)?(ال)?/,"");
 function lev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;const d=[...Array(n+1).keys()];for(let i=1;i<=m;i++){let p=d[0];d[0]=i;for(let j=1;j<=n;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t;}}return d[n];}
 function wMatch(a,b){if(a===b)return true;const sa=strip(a),sb=strip(b);if(sa&&sa===sb)return true;if(Math.min(sa.length,sb.length)>=3&&(sa.includes(sb)||sb.includes(sa)))return true;return Math.min(sa.length,sb.length)>=4&&lev(sa,sb)<=1;}
 /* how much of the sentence was said: 0..1, plus which target words were heard */
-function scoreSay(heard,target){const tw=norm(target).split(" ").filter(Boolean),hw=norm(heard).split(" ").filter(Boolean);if(!tw.length)return {sc:0,hit:[]};
+function scoreSay0(heard,target){const tw=norm(target).split(" ").filter(Boolean),hw=norm(heard).split(" ").filter(Boolean);if(!tw.length)return {sc:0,hit:[]};
+function scoreSay(heard,target){const r=scoreSay0(heard,target);try{window.__arScored&&window.__arScored(target,r.sc);}catch(_){}return r;}
   const hit=tw.map(w=>hw.some(h=>wMatch(h,w)));return {sc:hit.filter(Boolean).length/tw.length,hit};}
 function listenAr(cb){if(!SRC){cb(null,"nosr");return null;}let r,fin=false;try{r=new SRC();}catch(e){cb(null,"nosr");return null;}
   r.lang="ar-SA";r.interimResults=false;r.maxAlternatives=5;r.continuous=false;
-  r.onresult=e=>{if(fin)return;fin=true;const a=[];for(const res of e.results)for(let i=0;i<res.length;i++)a.push(res[i].transcript);cb(a,null);};
+  r.onresult=e=>{if(fin)return;fin=true;const a=[];for(const res of e.results)for(let i=0;i<res.length;i++)a.push(res[i].transcript);try{window.__arHeard&&window.__arHeard(a);}catch(_){}cb(a,null);};
   r.onerror=e=>{if(fin)return;fin=true;cb(null,e.error||"err");};r.onend=()=>{if(!fin){fin=true;cb([],"no-speech");}};
   try{r.start();}catch(e){fin=true;cb(null,"start");}return r;}
 function speakAr(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[🍔🍟🧃💧🥛🍗🍕🍚🍖🍛🥗🐟⛽👮🚗🪟😋✅]/gu,""));const v=speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang));u.lang=v?v.lang:"ar-SA";if(v)u.voice=v;u.rate=.85;speechSynthesis.speak(u);}catch(e){}}
@@ -355,14 +360,14 @@ function open(o){addCss();
   function txBoard(){const L=TXD().filter(d=>d.k!==TX.last);TX.dest=L[Math.floor(Math.random()*L.length)];TX.phr=TXP[Math.floor(Math.random()*TXP.length)](TX.dest);
     TX.inCar=true;TX.pass=null;TX.t0=performance.now();TX.hint=false;TX.wrong=null;goal=null;tone(800,.08);tone(1000,.1,.1);txShow();setTimeout(()=>speakAr(TX.phr),350);
     say("🧑 ركب الراكب! اسمع: إلى أين يريد أن يذهب؟ 👂","The passenger got in — listen: where do they want to go?",3500);}
-  function txPay(d){const sec=(performance.now()-TX.t0)/1000,fare=3,tip=TX.hint?0:sec<70?3:sec<130?2:1;stars+=fare+tip;TX.n++;TX.last=d.k;TX.drop=d.z;TX.inCar=false;
+  function txPay(d){try{window.__gameEv&&window.__gameEv("taxi",{to:d.k,ar:d.ar});}catch(_){}const sec=(performance.now()-TX.t0)/1000,fare=3,tip=TX.hint?0:sec<70?3:sec<130?2:1;stars+=fare+tip;TX.n++;TX.last=d.k;TX.drop=d.z;TX.inCar=false;
     tone(900,.1);tone(1200,.12,.12);tone(1500,.14,.26);speakAr(tip?"شكراً جزيلاً! تفضّل الأجرة، وهذا بقشيش لك":"شكراً! تفضّل الأجرة");
     say(`💰 الأجرة ${fare}⭐${tip?` + بقشيش ${tip}⭐`:""} — أحسنت يا سائق! 🚕`,tip?`Fare + tip!`:"Fare paid!",4200);
     txEl.innerHTML=`✅ أوصلتَ الراكب إلى ${d.e} ${d.ar}!<div style="font-size:20px;margin-top:4px">💰 +${fare}⭐ ${tip?`🎁 بقشيش +${tip}⭐`:""}</div>`+(TX.min?"":txX);if(TX.min)txShow();else txWire();setTimeout(txSpawn,3500);}
   function txCheck(){if(!TX.on||map.kind!=="world"||phase!=="drive")return;
     if(TX.drop&&!inR(car,TX.drop,40))TX.drop=null;
     if(TX.pass&&!TX.inCar&&Math.hypot(car.x-TX.pass.x,car.y-TX.pass.y)<80&&Math.abs(speed)<6)txBoard();
-    if(TX.inCar&&Math.abs(speed)<8){const d=TXD().find(d=>inR(car,d.z,25));if(d){if(d.k===TX.dest.k)txPay(d);else if(TX.wrong!==d.k){TX.wrong=d.k;tone(300,.15);speakAr(`لا، هذا ${d.ar}! أنا أريد ${TX.dest.ar}`);say(`🙅 «لا، هذا ${d.ar}! أنا أريد ${TX.dest.ar}»`,"Not here! Listen again 👂",4000);}}}}
+    if(TX.inCar&&Math.abs(speed)<8){const d=TXD().find(d=>inR(car,d.z,25));if(d){if(d.k===TX.dest.k)txPay(d);else if(TX.wrong!==d.k){TX.wrong=d.k;try{window.__gameEv&&window.__gameEv("taxiwrong",{want:TX.dest.ar,got:d.ar});}catch(_){}tone(300,.15);speakAr(`لا، هذا ${d.ar}! أنا أريد ${TX.dest.ar}`);say(`🙅 «لا، هذا ${d.ar}! أنا أريد ${TX.dest.ar}»`,"Not here! Listen again 👂",4000);}}}}
   let deserted=false,campSaid=false,goal=o.goal||null,pickPrev=null,pickMsg="",pickAsked=!!o.goal;
   function freeDests(){const w=world||worldMap(o);return w.places.map(p=>({k:p.k,e:p.e,ar:p.ar,tr:"",z:p.lot})).concat([
     {k:"fuel",e:"⛽",ar:"محطة البنزين",z:w.fuel.zone},{k:"food",e:"🍚",ar:"مطعم كبسة الخير",z:w.food.order},{k:"work",e:"🏢",ar:"العمل",z:w.lot},{k:"home",e:"🏠",ar:o.homeAr||"البيت",z:w.tunnel},{k:"desert",e:"🏜️",ar:"الصحراء",z:w.desert.camp}]);}
@@ -437,7 +442,17 @@ function open(o){addCss();
   function solidList(){const s=map.solids.slice();if(map.kind==="world"&&map.gate&&map.gate.open<1)s.push(map.gate);
     if(map.kind==="deck"&&phase!=="drive"&&map.mine)s.push({x:map.mine.x-15,y:map.mine.y-26,w:30,h:52});
     if(map.kind==="world"&&phase!=="drive"&&(dir==="in"||SA||walkOut))s.push({x:map.lotMine.x-15,y:map.lotMine.y-26,w:30,h:52});return s;}
-  function hitAt(x,y,r){return solidList().some(s=>x+r>s.x&&x-r<s.x+s.w&&y+r>s.y&&y-r<s.y+s.h);}
+  function hitAt(x,y,r){if(map.kind==="world"&&outTown(x,y,0)){if(duneHit(x,y,r))return true;if(camels.some(c=>Math.hypot(c.x-x,c.y-y)<r+16))return true;}return solidList().some(s=>x+r>s.x&&x-r<s.x+s.w&&y+r>s.y&&y-r<s.y+s.h);}
+  /* 🐪 camels: a small herd that always walks around somewhere near you in the desert */
+  const camels=[];function camelSpot(near){for(let k=0;k<40;k++){const a=Math.random()*Math.PI*2,d=near?300+Math.random()*500:700+Math.random()*500,x=car.x+Math.cos(a)*d,y=car.y+Math.sin(a)*d;if(outTown(x,y,80)&&!duneHit(x,y,30))return {x,y};}return null;}
+  function camelUpdate(dt){if(map.kind!=="world")return;const me=inCar()?car:man,out=outTown(me.x,me.y,-200);
+    if(!camels.length){const D=map.desert;if(D)for(let k=0;k<10;k++)camels.push({x:D.camp.x-200+((k*173)%600),y:D.road.y+(k%2?1:-1)*(150+(k*97)%380),h:k*1.3,sp:14+(k%3)*5,turn:1+k%4,walk:k,rest:0});}
+    camels.forEach(c=>{if(Math.hypot(c.x-me.x,c.y-me.y)>1700&&out){const p=camelSpot(false);if(p){c.x=p.x;c.y=p.y;}}
+      c.turn-=dt;if(c.turn<0){c.turn=3+Math.random()*5;c.rest=Math.random()<.3?2+Math.random()*3:0;c.h+=(Math.random()-.5)*2.2;}
+      if(c.rest>0){c.rest-=dt;return;}
+      const nx=c.x+Math.sin(c.h)*c.sp*dt,ny=c.y-Math.cos(c.h)*c.sp*dt;
+      if(!outTown(nx,ny,40)||duneHit(nx,ny,22)||Math.hypot(nx-car.x,ny-car.y)<60){c.h+=Math.PI*(.6+Math.random()*.6);return;}
+      c.x=nx;c.y=ny;c.walk+=dt*c.sp*.16;});}
   /* ---------- intersections: lights + indicators ---------- */
   const xs={};               // per light: {in, h0, ax}
   /* which signal is yours: the inner lane (next to the centre line) is the RIGHT-turn lane → right arrow;
@@ -464,7 +479,7 @@ function open(o){addCss();
   /* ---------- update ---------- */
   function update(dt){
     if(world)world.lights.forEach(L=>{L.t=(L.t+dt)%LCYC;});
-    if(world)aiUpdate(dt);
+    if(world)aiUpdate(dt);try{camelUpdate(dt);}catch(e){}
     if(hitCool>0)hitCool-=dt;if(bump>0)bump-=dt;
     if(phase==="lift"||phase==="board"||phase==="talk"||phase==="pick"){return;}
     const steer=(keys.r?1:0)-(keys.l?1:0);
@@ -511,8 +526,8 @@ function open(o){addCss();
     if(dir==="in"&&map.kind==="world"&&car.x<190&&inR(car,map.tunnel)){if(pending().length){car.x=200;speed=0;say(`✋ أوّلاً: ${pending()[0].k==="fuel"?"⛽ عبّئ البنزين":"🍚 خذ طلبك من مطعم كبسة الخير"} — اتبع السهم`,"First finish your stop — follow the arrow",3500);}else loadDeck(1,"drive");}
     if(FREE){if(TX.on&&!TX.pass&&!TX.inCar&&map.kind==="world"&&!TX.wait){TX.wait=1;setTimeout(()=>{TX.wait=0;if(!TX.pass&&!TX.inCar)txSpawn();},3600);}txCheck();}
     /* 🏜️ the desert: say hello once, and a star for reaching the camp */
-    if(map.kind==="world"&&map.desert){const D=map.desert;if(car.x>WW+20&&!deserted){deserted=true;tone(700,.1);tone(900,.12,.12);say("🏜️ أنت في الصحراء! انتبه للكثبان والجِمال 🐪","You're in the desert — watch out for dunes and camels!",4500);speakAr("أنت في الصحراء");}
-      if(!campSaid&&inR(car,D.camp)){campSaid=true;stars+=2;tone(900,.1);tone(1200,.12,.12);say("⛺ وصلتَ إلى مخيّم الصحراء! ⭐⭐","You reached the desert camp!",4000);speakAr("وصلت إلى مخيم الصحراء");if(goal==="desert")goal=null;}}
+    if(map.kind==="world"&&map.desert){const D=map.desert;if(car.x>WW+20&&!deserted){deserted=true;try{window.__gameEv&&window.__gameEv("desert");}catch(_){}tone(700,.1);tone(900,.12,.12);say("🏜️ أنت في الصحراء! انتبه للكثبان والجِمال 🐪","You're in the desert — watch out for dunes and camels!",4500);speakAr("أنت في الصحراء");}
+      if(!campSaid&&inR(car,D.camp)){campSaid=true;try{window.__gameEv&&window.__gameEv("camp");}catch(_){}stars+=2;tone(900,.1);tone(1200,.12,.12);say("⛺ وصلتَ إلى مخيّم الصحراء! ⭐⭐","You reached the desert camp!",4000);speakAr("وصلت إلى مخيم الصحراء");if(goal==="desert")goal=null;}}
     /* --- parking: in the right place, stopped, and the gear on P --- */
     huntCheck();if(phase!=="drive")return;
     if(FREE&&map.kind==="world"&&!parked&&distW>250&&!TX.inCar&&!TX.drop){const pl=map.places.find(p=>inR(car,p.lot))||(inR(car,map.lot)?{k:"work",e:map.dest.e,ar:"العمل"}:null);
@@ -581,8 +596,10 @@ function open(o){addCss();
     [["r","#ff1744","#4a1010"],["a","#ffab00","#4a3300"],["g","#00e676","#0b3d1f"]].forEach((c,i)=>{const on=st===c[0],cy=bt+9+i*18;
       g.fillStyle=on?c[1]:c[2];if(on){g.shadowColor=c[1];g.shadowBlur=14;}g.beginPath();g.arc(0,cy,6.5,0,7);g.fill();g.shadowBlur=0;
       if(on){g.fillStyle="#ffffff88";g.beginPath();g.arc(-2,cy-2,2,0,7);g.fill();}});});}
-  function drawWorld(m){g.fillStyle="#7cb342";g.fillRect(-40,-40,m.W+80,m.H+80);
-    if(m.desert){const D=m.desert;g.fillStyle="#e9c98b";g.fillRect(WW,-40,(m.XW-WW)+80,m.H+80);g.fillStyle="#a1887f";g.fillRect(D.road.x0,D.road.y-45,D.road.x1-D.road.x0,90);g.fillStyle="#d7b479";g.fillRect(D.camp.x,D.camp.y,D.camp.w,D.camp.h);label("🏜️ مخيّم الصحراء",D.camp.x+D.camp.w/2,D.camp.y+D.camp.h/2,18,"#fff","#8d6e63");}
+  function drawWorld(m){if(m.desert){const me=inCar()?car:man;g.fillStyle="#e9c98b";g.fillRect(me.x-3000,me.y-3000,6000,6000);
+      const ci=Math.floor(me.x/DCELL),cj=Math.floor(me.y/DCELL);g.fillStyle="#dcb46f";for(let i=ci-6;i<=ci+6;i++)for(let j=cj-6;j<=cj+6;j++){const d=duneCell(i,j);if(d){g.beginPath();g.ellipse(d.x,d.y,d.rx,d.ry,0,0,7);g.fill();}}}
+    g.fillStyle="#7cb342";g.fillRect(-40,-40,m.W+80,m.H+80);
+    if(m.desert){const D=m.desert;camels.forEach(c=>emoji("🐪",c.x,c.y,42));g.fillStyle="#a1887f";g.fillRect(D.road.x0,D.road.y-45,D.road.x1-D.road.x0,90);g.fillStyle="#d7b479";g.fillRect(D.camp.x,D.camp.y,D.camp.w,D.camp.h);label("🏜️ مخيّم الصحراء",D.camp.x+D.camp.w/2,D.camp.y+D.camp.h/2,18,"#fff","#8d6e63");}
     g.fillStyle="#689f38";for(let x=0;x<m.W;x+=120)for(let y=(x/120)%2*60;y<m.H;y+=120)g.fillRect(x,y,60,60);
     g.fillStyle="#546e7a";RD.forEach(r=>{g.fillRect(0,r-RW2,m.W,RW2*2);g.fillRect(r-RW2,0,RW2*2,m.H);});
     g.strokeStyle="#fff";g.lineWidth=3;g.setLineDash([26,22]);RD.forEach(r=>{g.beginPath();g.moveTo(0,r);g.lineTo(m.W,r);g.stroke();g.beginPath();g.moveTo(r,0);g.lineTo(r,m.H);g.stroke();});g.setLineDash([]);
@@ -668,7 +685,7 @@ function open(o){addCss();
     speed=0;gear="P";setGearUI();map.lotMine={x:car.x,y:car.y,h:car.h};walkOut=true;const sx=Math.cos(car.h),sy=Math.sin(car.h);man={x:car.x+sx*34,y:car.y+sy*34,h:car.h};phase="walk";tone(500,.08);tone(300,.1,.1);
     say("🚶 نزلتَ من السيّارة! امشِ (⬆️ ⬅️ ➡️) وابحث عن القطط 🐱 — ارجع إلى سيّارتك لتركبها","You got out — walk around and find the cats!",5000);}
   outEl.onclick=getOut;
-  function petCat(){const q=petNear;if(!q)return;q.petT=performance.now()+1600;tone(700,.12);tone(950,.15,.15);tone(800,.12,.32);const k=catList.indexOf(q);
+  function petCat(){const q=petNear;if(!q)return;try{window.__gameEv&&window.__gameEv("cat");}catch(_){}q.petT=performance.now()+1600;tone(700,.12);tone(950,.15,.15);tone(800,.12,.32);const k=catList.indexOf(q);
     const lines=["مياو! 🐱 القطّة سعيدة","القطّة تحبّك! 💛","مياو مياو! 😺","القطّة ناعمة جدّاً! 🐈"];say(`${lines[Math.floor(Math.random()*lines.length)]}`,"Meow! The cat is happy",2500);
     if(!petted.has(k)){petted.add(k);stars++;}try{speakAr("ما أجمل القطّة!");}catch(e){}}
   petEl.onclick=petCat;
@@ -759,6 +776,16 @@ function open(o){addCss();
       gr.userData.brake=[box(6,3,.6,new T.MeshBasicMaterial({color:"#7f0000"}),-8,9,24.2,gr),box(6,3,.6,new T.MeshBasicMaterial({color:"#7f0000"}),8,9,24.2,gr)];
       gr.userData.ind=[box(4,4,4,new T.MeshBasicMaterial({color:"#5d4037"}),-13,10,-22,gr),box(4,4,4,new T.MeshBasicMaterial({color:"#5d4037"}),13,10,-22,gr),box(4,4,4,new T.MeshBasicMaterial({color:"#5d4037"}),-13,10,22,gr),box(4,4,4,new T.MeshBasicMaterial({color:"#5d4037"}),13,10,22,gr)];
       return gr;}
+    /* 🐪 a 3D camel: body, hump, long neck, head, four legs that swing when it walks */
+    const DUNE_G=new T.SphereGeometry(1,22,12,0,Math.PI*2,0,Math.PI/2),DUNE_M=mat("#e2bd78");
+    const camC=mat("#c69c6d"),camD=mat("#a47b4f");
+    function camelMesh(){const gr=new T.Group(),body=new T.Mesh(new T.SphereGeometry(1,16,12),camC);body.scale.set(9,9,19);body.position.set(0,30,0);gr.add(body);
+      const hump=new T.Mesh(new T.SphereGeometry(1,14,10),camC);hump.scale.set(7,8,9);hump.position.set(0,39,2);gr.add(hump);
+      const neck=new T.Group();neck.position.set(0,32,-15);gr.add(neck);const nk=box(5,22,6,camC,0,10,-3,neck);nk.rotation.x=-.5;
+      const head=new T.Group();head.position.set(0,21,-9);neck.add(head);box(6,6,12,camC,0,0,-3,head);box(5,4,4,camD,0,-1,-10,head);
+      [-2.2,2.2].forEach(x=>{const e=new T.Mesh(new T.SphereGeometry(.9,8,6),mat("#212121"));e.position.set(x,1.8,-5);head.add(e);box(1.4,3,1.4,camD,x,4,0,head);});
+      const legs=[];[[-5,-12],[5,-12],[-5,12],[5,12]].forEach(([x,z])=>{const lg=new T.Group();lg.position.set(x,26,z);box(3.4,26,3.4,camC,0,-13,0,lg);box(4,2.5,5,camD,0,-25.5,-.6,lg);gr.add(lg);legs.push(lg);});
+      const tail=box(1.5,9,1.5,camD,0,28,19.5,gr);tail.rotation.x=.4;gr.userData={legs,neck};return gr;}
     function personMesh(){const gr=new T.Group();box(10,16,7,mat("#1e88e5"),0,16,0,gr);const hd=new T.Mesh(new T.SphereGeometry(5.5,14,10),mat("#ffcc80"));hd.position.set(0,29,0);gr.add(hd);
       box(4,12,4,mat("#37474f"),-3,4,0,gr);box(4,12,4,mat("#37474f"),3,4,0,gr);box(3,3,3,mat("#ffd54f"),0,30,-6,gr);return gr;}
     const arrowTex=(()=>{const C={};return k=>C[k]||(C[k]=ctex(64,64,(x,w,h)=>{x.fillStyle="#000";x.beginPath();x.arc(32,32,31,0,7);x.fill();x.fillStyle="#fff";x.strokeStyle="#fff";x.lineWidth=9;x.lineCap="round";
@@ -782,9 +809,9 @@ function open(o){addCss();
       if(has.l){const lx=-(bw/2+12);box(bw/2+12-6,2,2,mat("#455a64"),-(bw/2+12)/2-3,64,0,gr);box(11,38,9,mat("#212121"),lx,64,0,gr);box(12,39,1,mat("#ffd600"),lx,64,4.7,gr);
         for(let ri=0;ri<3;ri++){const m=new T.Mesh(new T.CircleGeometry(4.4,22),new T.MeshBasicMaterial({map:arrowTex("left"),color:"#333"}));m.position.set(lx,76-ri*12,5.4);gr.add(m);lamps[6+ri]=m;}}
       gr.userData.lamps=lamps;return gr;}
-    let stat=new T.Group(),dyn=new T.Group();scene.add(stat,dyn);let builtFor=null,mine=null,me3=null,man3=null,aiM=[],lightM=[],pedM=[],stopM=[],zoneM={},police3=null,gateP=null,target3=null,metro3=null,peds=[],taxiM=null;
+    let stat=new T.Group(),dyn=new T.Group();scene.add(stat,dyn);let builtFor=null,mine=null,me3=null,man3=null,aiM=[],lightM=[],pedM=[],stopM=[],zoneM={},police3=null,gateP=null,target3=null,metro3=null,peds=[],taxiM=null,sand3=null,duneM=new Map(),camel3=[];
     function clear(gr){while(gr.children.length){const c=gr.children.pop();c.traverse&&c.traverse(o=>{if(o.material&&o.material.map&&!Object.values(TXC).includes(o.material.map))o.material.map.dispose();});}}
-    function build(m){clear(stat);clear(dyn);peds=[];aiM=[];lightM=[];pedM=[];stopM=[];zoneM={};police3=null;gateP=null;target3=null;metro3=null;taxiM=null;
+    function build(m){clear(stat);clear(dyn);peds=[];aiM=[];lightM=[];pedM=[];stopM=[];zoneM={};police3=null;gateP=null;target3=null;metro3=null;taxiM=null;sand3=null;duneM=new Map();camel3=[];
       me3=carMesh(CARC,1);dyn.add(me3);man3=personMesh();dyn.add(man3);mine=carMesh(CARC,1);dyn.add(mine);
       if(m.kind==="deck"){scene.background=new T.Color("#263238");scene.fog=new T.Fog("#263238",500,1300);
         flat(m.W,m.H,"#616161",m.W/2,m.H/2,0);
@@ -802,9 +829,9 @@ function open(o){addCss();
         if(m.base){box(3,34,40,"#90a4ae",22,17,210);box(3.4,30,2,"#37474f",22.5,15,210);const ll=label(`🛗 المصعد ← ${m.base.ar}`,{bg:"#2e7d32",fs:54});ll.position.set(40,50,210);ll.scale.set(130,33,1);stat.add(ll);}}
       else{scene.background=new T.Color("#9ddcff");scene.fog=new T.Fog("#9ddcff",700,2300);
         const gt=ctex(256,256,(x,w,h)=>{x.fillStyle="#7cb342";x.fillRect(0,0,w,h);for(let i=0;i<900;i++){x.fillStyle=Math.random()<.5?"#73a83c":"#86bd4c";x.fillRect(Math.random()*w,Math.random()*h,3,3);}});gt.wrapS=gt.wrapT=T.RepeatWrapping;gt.repeat.set(30,30);
-        flat(m.W+1600,m.H+1600,new T.MeshLambertMaterial({map:gt}),m.W/2,m.H/2,-.3);
+        flat(m.desert?m.W+120:m.W+1600,m.desert?m.H+120:m.H+1600,new T.MeshLambertMaterial({map:gt}),m.W/2,m.H/2,-.3);
         if(m.desert){const D=m.desert,st2=ctex(256,256,(x,w,h)=>{x.fillStyle="#e9c98b";x.fillRect(0,0,w,h);for(let i=0;i<900;i++){x.fillStyle=Math.random()<.5?"#e0bb78":"#f2d9a2";x.fillRect(Math.random()*w,Math.random()*h,3,2);}x.strokeStyle="#d9b06a";x.lineWidth=2;for(let y=10;y<h;y+=28){x.beginPath();x.moveTo(0,y);for(let xx=0;xx<=w;xx+=16)x.lineTo(xx,y+Math.sin(xx/20+y)*4);x.stroke();}});
-          st2.wrapS=st2.wrapT=T.RepeatWrapping;st2.repeat.set(14,24);flat(2400,m.H+1600,new T.MeshLambertMaterial({map:st2}),WW+1200,m.H/2,-.22);
+          st2.wrapS=st2.wrapT=T.RepeatWrapping;st2.repeat.set(30,30);sand3=flat(6000,6000,new T.MeshLambertMaterial({map:st2}),WW/2,WW/2,-.36);
           flat(D.road.x1-D.road.x0,90,"#a1887f",(D.road.x0+D.road.x1)/2,D.road.y,.38);for(let x=D.road.x0+30;x<D.road.x1;x+=60)flat(26,3,"#efebe9",x,D.road.y,.42);
           flat(D.camp.w,D.camp.h,"#d7b479",D.camp.x+D.camp.w/2,D.camp.y+D.camp.h/2,.36);
           const fire=emo("🔥",40);fire.position.set(D.camp.x+D.camp.w/2,16,D.camp.y+D.camp.h/2);stat.add(fire);
@@ -984,13 +1011,20 @@ function open(o){addCss();
           pv.userData.pc.userData.siren.material.color.set(blink?"#2962ff":"#ff1744");const ox=P2.ax==="h"?P2.x-P2.d*20:P2.r+P2.d*45,oy=P2.ax==="h"?P2.r-P2.d*45:P2.y-P2.d*20;pv.userData.off.position.set(ox,26,oy);
           pv.userData.cones.forEach((c,k)=>{const cx=P2.ax==="h"?P2.x+P2.d*75:P2.x+(k-1)*22,cy=P2.ax==="h"?P2.y+(k-1)*22:P2.y+P2.d*75;c.position.set(cx,7,cy);});}}
       /* where to go: a floating yellow ring */
+      if(m.kind==="world"&&m.desert){if(sand3){sand3.position.x=Math.round(me.x/200)*200;sand3.position.z=Math.round(me.y/200)*200;}
+        const ci=Math.floor(me.x/DCELL),cj=Math.floor(me.y/DCELL),RR=7,keep=new Set();
+        if(outTown(me.x,me.y,-(RR+1)*DCELL))for(let i=ci-RR;i<=ci+RR;i++)for(let j=cj-RR;j<=cj+RR;j++){const key=i+","+j;keep.add(key);if(duneM.has(key))continue;const d=duneCell(i,j);let mm=null;
+          if(d){mm=new T.Mesh(DUNE_G,DUNE_M);mm.scale.set(d.rx*1.15,d.r*.5,d.ry*1.15);mm.position.set(d.x,-.3,d.y);dyn.add(mm);}duneM.set(key,mm);}
+        duneM.forEach((mm,key)=>{if(!keep.has(key)){if(mm)dyn.remove(mm);duneM.delete(key);}});
+        while(camel3.length<camels.length){const c3=camelMesh();dyn.add(c3);camel3.push(c3);}
+        camels.forEach((c,k)=>{const c3=camel3[k];c3.position.set(c.x,0,c.y);c3.rotation.y=-c.h;const sw=c.rest>0?0:Math.sin(c.walk*2.2)*.42;c3.userData.legs.forEach((lg,q)=>lg.rotation.x=(q===0||q===3)?sw:-sw);c3.userData.neck.rotation.x=c.rest>0?.35+Math.sin(t/600+k)*.1:Math.sin(c.walk*2.2)*.06;});}
       if(taxiM){taxiM.visible=!!(TX.pass&&!TX.inCar&&m.kind==="world");if(taxiM.visible){taxiM.position.set(TX.pass.x,0,TX.pass.y);taxiM.rotation.y=Math.atan2(car.x-TX.pass.x,car.y-TX.pass.y);}}
       const tg=phase==="drive"?target():null;target3.visible=!!tg;if(tg){target3.position.set(tg.x,1,tg.y);target3.userData.arw.position.y=46+Math.sin(t/200)*6;target3.rotation.y=t/700;}
       /* chase camera */
       const walking=!inCar(),deck=m.kind==="deck",dist=walking?62:deck?92:118,hgt=walking?34:deck?44:58;
       const fx=Math.sin(me.h),fz=-Math.cos(me.h),sh=bump>0?Math.sin(bump*50)*3:0;
       /* don't put the camera inside a building/wall: come closer instead */
-      let dd=dist;for(let k=10;k<=dist;k+=6){const px=me.x-fx*k,py=me.y-fz*k;if(hitAt(px,py,6)||px<4||py<4||px>(m.XW||m.W)-4||py>m.H-4){dd=Math.max(14,k-10);break;}}
+      let dd=dist;for(let k=10;k<=dist;k+=6){const px=me.x-fx*k,py=me.y-fz*k;if(hitAt(px,py,6)||(!(m.desert&&outTown(px,py,0))&&(px<4||py<4||px>(m.XW||m.W)-4||py>m.H-4))){dd=Math.max(14,k-10);break;}}
       const hh=hgt*(.55+.45*dd/dist),tx=me.x-fx*dd+sh,tz=me.y-fz*dd;
       if(camSnap){cp.set(tx,hh,tz);camSnap=false;}else{const k=dd<dist?.35:.12;cp.x+=(tx-cp.x)*k;cp.y+=(hh-cp.y)*k;cp.z+=(tz-cp.z)*k;}
       cam.position.copy(cp);lk.set(me.x+fx*(walking?30:55),walking?14:10,me.y+fz*(walking?30:55));cam.lookAt(lk);

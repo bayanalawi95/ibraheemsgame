@@ -857,7 +857,7 @@ function open(o){addCss();if(o.place==="airport"){TRIP_DEST=rndDest([TRIP_DEST])
       if(el2>15){f.ph="descend";say(`🛬 «سيّداتي وسادتي، نستعدّ للهبوط في ${DST().ar}.»`,`Preparing to land in ${DST().en}`,4000);speakAr("سيداتي وسادتي، نستعد للهبوط في "+DST().ar);flyBar(`<span>🛬 نهبط الآن… انظر إلى المدرج!<small>Landing…</small></span>`);}}
     else if(f.ph==="descend"){f.alt=Math.max(0,f.alt-dt*.26);f.pitch+=(-.12-f.pitch)*Math.min(1,dt*2);if(f.alt<=0){f.ph="roll";f.pitch=0;tone(180,.25);}}
     else if(f.ph==="roll"){f.spd=Math.max(0,f.spd-dt*.4);f.pitch*=.9;if(f.spd<=0){f.ph="landed";stars+=2;flyBar(null);try{window.confetti&&confetti(70);}catch(e){}
-      say(`🎉 هبطنا بسلام في ${DST().ar}! الحمد لله على السلامة`,`We landed safely in ${DST().en}!`,4000);speakAr("هبطنا بسلام في "+DST().ar+"! الحمد لله على السلامة");setTimeout(()=>finish("arrivals"),3800);}}
+      say(`🎉 هبطنا بسلام في ${DST().ar}! الحمد لله على السلامة`,`We landed safely in ${DST().en}!`,4000);speakAr("هبطنا بسلام في "+DST().ar+"! الحمد لله على السلامة");try{window.__gameEv&&window.__gameEv("flight",{to:DST().ar});}catch(_){}setTimeout(()=>finish("arrivals"),3800);}}
     if(now>f.hudT){f.hudT=now+250;hud.innerHTML=`✈️ السرعة ${ARD(Math.round(f.spd*280))} كم/س · الارتفاع ${ARD(Math.round(f.alt*10000))} م<small>الرياض ← ${DST().ar} ${nightR()?"🌙":"☀️"}</small>`;}}
   /* ---------- 🏨 hotel → book a flat → get your car ---------- */
   function bookApt(){if(done)return;mode="exit";
