@@ -83,14 +83,15 @@ function onRoadXY(x,y){return RD.some(r=>Math.abs(x-r)<RW2||Math.abs(y-r)<RW2);}
 const DCELL=260;function dfr(n){n=Math.sin(n)*43758.5453;return n-Math.floor(n);}
 function outTown(x,y,m){return x<-60-m||x>WW+60+m||y<-60-m||y>WW+60+m;}
 function duneCell(i,j){const h=dfr(i*127.1+j*311.7);if(h>.42)return null;const r=40+dfr(h*91.3)*62,x=i*DCELL+60+dfr(h*13.7)*140,y=j*DCELL+60+dfr(h*57.9)*140;
-  if(!outTown(x,y,r+40))return null;if(Math.abs(y-1650)<RW2+r+50&&x<WW+1500)return null;if(x>WW+900&&x<WW+1400&&Math.abs(y-1650)<330)return null;return {x,y,rx:r,ry:r*.62,r};}
+  if(!outTown(x,y,r+40))return null;if(Math.abs(y-1650)<RW2+r+50&&x<WW+1500)return null;for(const q of RD){if(Math.abs(y-q)<RW2+r+50&&(x<0&&x>-1500||x>WW&&x<WW+1500))return null;if(Math.abs(x-q)<RW2+r+50&&(y<0&&y>-1500||y>WW&&y<WW+1500))return null;}if(x>WW+900&&x<WW+1400&&Math.abs(y-1650)<330)return null;return {x,y,rx:r,ry:r*.62,r};}
 function duneHit(x,y,rr){const i0=Math.floor(x/DCELL),j0=Math.floor(y/DCELL);for(let i=i0-1;i<=i0+1;i++)for(let j=j0-1;j<=j0+1;j++){const d=duneCell(i,j);if(!d)continue;const dx=(x-d.x)/(d.rx+rr),dy=(y-d.y)/(d.ry+rr);if(dx*dx+dy*dy<1)return true;}return false;}
 function worldMap(o){
   const m={kind:"world",W:WW,H:WW,solids:[],cars:[],zones:[],deco:[]};
   const S=(x,y,w,h,k,extra)=>m.solids.push(Object.assign({x,y,w,h,k},extra||{}));
   /* 🏜️ the town has a fence all round, with ONE gap on the east side: the desert road */
   const DY=1650,DW=1400;
-  S(-40,-40,WW+80,40,"fence");S(-40,WW,WW+80,40,"fence");S(-40,0,40,WW,"fence");S(WW,0,40,DY-RW2,"fence",{dfence:1});S(WW,DY+RW2,40,WW-DY-RW2,"fence",{dfence:1});
+  {const gapsH=RD.slice(),gapsE=RD.concat([DY]).sort((a,b)=>a-b);const run=(gaps,f)=>{let a=-40;gaps.forEach(g=>{f(a,g-RW2);a=g+RW2;});f(a,WW+40);};
+    run(gapsH,(a,b)=>{if(b>a){S(a,-40,b-a,40,"fence");S(a,WW,b-a,40,"fence");}});run(gapsH,(a,b)=>{if(b>a)S(-40,a,40,b-a,"fence");});run(gapsE,(a,b)=>{if(b>a)S(WW,a,40,b-a,"fence");});}
   m.XW=Infinity;m.desert={x:WW+40,y:0,w:DW-40,h:WW,road:{y:DY,x0:RD[2]+RW2,x1:WW+1100},camp:{x:WW+1020,y:DY-120,w:240,h:240}};
   {let sd=7;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280,D=m.desert;
     S(D.camp.x+40,D.camp.y+30,70,60,"tent");S(D.camp.x+150,D.camp.y+150,60,50,"tent");
@@ -172,7 +173,7 @@ function apLamp(L,ax,sg,kind){const st=apState(L,ax,sg,kind);if(st!=="g")return 
 /* 🚧 blocked roads: the road ends past the outer crossings (dead end at the town edge) — nothing comes OUT of a blocked road
    and you can't go INTO it, so: no signal head for a blocked road, and no arrow pointing into a blocked road.
    The only open edge road is the one to the building car park tunnel (north of the top-left crossing). */
-function armBlocked(L,ax,side){const v=ax==="h"?L.x:L.y,lo=RD[0],hi=RD[RD.length-1];if(ax==="v"&&side<0&&L.x===lo&&L.y===lo)return false;return (side<0&&v===lo)||(side>0&&v===hi);}
+function armBlocked(L,ax,side){return false;const v=ax==="h"?L.x:L.y,lo=RD[0],hi=RD[RD.length-1];if(ax==="v"&&side<0&&L.x===lo&&L.y===lo)return false;return (side<0&&v===lo)||(side>0&&v===hi);}
 function armBlockedAI(L,ax,side){const v=ax==="h"?L.x:L.y,lo=RD[0],hi=RD[RD.length-1];return (side<0&&v===lo)||(side>0&&v===hi);}
 /* where each turn takes you from an approach (ax, sg = the side you come FROM): [axis, side] of the road you leave on */
 function exitArm(ax,sg,kind){if(kind==="s")return [ax,-sg];if(kind==="r")return ax==="h"?["v",-sg]:["h",sg];return ax==="h"?["v",sg]:["h",-sg];}
@@ -526,7 +527,7 @@ function open(o){addCss();
     if(dir==="in"&&map.kind==="world"&&car.x<190&&inR(car,map.tunnel)){if(pending().length){car.x=200;speed=0;say(`✋ أوّلاً: ${pending()[0].k==="fuel"?"⛽ عبّئ البنزين":"🍚 خذ طلبك من مطعم كبسة الخير"} — اتبع السهم`,"First finish your stop — follow the arrow",3500);}else loadDeck(1,"drive");}
     if(FREE){if(TX.on&&!TX.pass&&!TX.inCar&&map.kind==="world"&&!TX.wait){TX.wait=1;setTimeout(()=>{TX.wait=0;if(!TX.pass&&!TX.inCar)txSpawn();},3600);}txCheck();}
     /* 🏜️ the desert: say hello once, and a star for reaching the camp */
-    if(map.kind==="world"&&map.desert){const D=map.desert;if(car.x>WW+20&&!deserted){deserted=true;try{window.__gameEv&&window.__gameEv("desert");}catch(_){}tone(700,.1);tone(900,.12,.12);say("🏜️ أنت في الصحراء! انتبه للكثبان والجِمال 🐪","You're in the desert — watch out for dunes and camels!",4500);speakAr("أنت في الصحراء");}
+    if(map.kind==="world"&&map.desert){const D=map.desert;if(outTown(car.x,car.y,20)&&!deserted){deserted=true;try{window.__gameEv&&window.__gameEv("desert");}catch(_){}tone(700,.1);tone(900,.12,.12);say("🏜️ أنت في الصحراء! انتبه للكثبان والجِمال 🐪","You're in the desert — watch out for dunes and camels!",4500);speakAr("أنت في الصحراء");}
       if(!campSaid&&inR(car,D.camp)){campSaid=true;try{window.__gameEv&&window.__gameEv("camp");}catch(_){}stars+=2;tone(900,.1);tone(1200,.12,.12);say("⛺ وصلتَ إلى مخيّم الصحراء! ⭐⭐","You reached the desert camp!",4000);speakAr("وصلت إلى مخيم الصحراء");if(goal==="desert")goal=null;}}
     /* --- parking: in the right place, stopped, and the gear on P --- */
     huntCheck();if(phase!=="drive")return;
@@ -599,7 +600,7 @@ function open(o){addCss();
   function drawWorld(m){if(m.desert){const me=inCar()?car:man;g.fillStyle="#e9c98b";g.fillRect(me.x-3000,me.y-3000,6000,6000);
       const ci=Math.floor(me.x/DCELL),cj=Math.floor(me.y/DCELL);g.fillStyle="#dcb46f";for(let i=ci-6;i<=ci+6;i++)for(let j=cj-6;j<=cj+6;j++){const d=duneCell(i,j);if(d){g.beginPath();g.ellipse(d.x,d.y,d.rx,d.ry,0,0,7);g.fill();}}}
     g.fillStyle="#7cb342";g.fillRect(-40,-40,m.W+80,m.H+80);
-    if(m.desert){const D=m.desert;camels.forEach(c=>emoji("🐪",c.x,c.y,42));g.fillStyle="#a1887f";g.fillRect(D.road.x0,D.road.y-45,D.road.x1-D.road.x0,90);g.fillStyle="#d7b479";g.fillRect(D.camp.x,D.camp.y,D.camp.w,D.camp.h);label("🏜️ مخيّم الصحراء",D.camp.x+D.camp.w/2,D.camp.y+D.camp.h/2,18,"#fff","#8d6e63");}
+    if(m.desert){const D=m.desert;camels.forEach(c=>emoji("🐪",c.x,c.y,42));g.fillStyle="#a1887f";g.fillRect(D.road.x0,D.road.y-45,D.road.x1-D.road.x0,90);RD.forEach(q=>{g.fillRect(-1540,q-RW2,1540,RW2*2);g.fillRect(WW,q-RW2,1540,RW2*2);g.fillRect(q-RW2,-1540,RW2*2,1540);g.fillRect(q-RW2,WW,RW2*2,1540);});g.fillStyle="#d7b479";g.fillRect(D.camp.x,D.camp.y,D.camp.w,D.camp.h);label("🏜️ مخيّم الصحراء",D.camp.x+D.camp.w/2,D.camp.y+D.camp.h/2,18,"#fff","#8d6e63");}
     g.fillStyle="#689f38";for(let x=0;x<m.W;x+=120)for(let y=(x/120)%2*60;y<m.H;y+=120)g.fillRect(x,y,60,60);
     g.fillStyle="#546e7a";RD.forEach(r=>{g.fillRect(0,r-RW2,m.W,RW2*2);g.fillRect(r-RW2,0,RW2*2,m.H);});
     g.strokeStyle="#fff";g.lineWidth=3;g.setLineDash([26,22]);RD.forEach(r=>{g.beginPath();g.moveTo(0,r);g.lineTo(m.W,r);g.stroke();g.beginPath();g.moveTo(r,0);g.lineTo(r,m.H);g.stroke();});g.setLineDash([]);
@@ -832,7 +833,7 @@ function open(o){addCss();
         flat(m.desert?m.W+120:m.W+1600,m.desert?m.H+120:m.H+1600,new T.MeshLambertMaterial({map:gt}),m.W/2,m.H/2,-.3);
         if(m.desert){const D=m.desert,st2=ctex(256,256,(x,w,h)=>{x.fillStyle="#e9c98b";x.fillRect(0,0,w,h);for(let i=0;i<900;i++){x.fillStyle=Math.random()<.5?"#e0bb78":"#f2d9a2";x.fillRect(Math.random()*w,Math.random()*h,3,2);}x.strokeStyle="#d9b06a";x.lineWidth=2;for(let y=10;y<h;y+=28){x.beginPath();x.moveTo(0,y);for(let xx=0;xx<=w;xx+=16)x.lineTo(xx,y+Math.sin(xx/20+y)*4);x.stroke();}});
           st2.wrapS=st2.wrapT=T.RepeatWrapping;st2.repeat.set(30,30);sand3=flat(6000,6000,new T.MeshLambertMaterial({map:st2}),WW/2,WW/2,-.36);
-          flat(D.road.x1-D.road.x0,90,"#a1887f",(D.road.x0+D.road.x1)/2,D.road.y,.38);for(let x=D.road.x0+30;x<D.road.x1;x+=60)flat(26,3,"#efebe9",x,D.road.y,.42);
+          flat(D.road.x1-D.road.x0,90,"#a1887f",(D.road.x0+D.road.x1)/2,D.road.y,.38);RD.forEach(q=>{[[-750,q,1500,RW2*2],[WW+750,q,1500,RW2*2],[q,-750,RW2*2,1500],[q,WW+750,RW2*2,1500]].forEach(([x,z,w,d])=>{flat(w,d,"#a1887f",x,z,.38);});});for(let x=D.road.x0+30;x<D.road.x1;x+=60)flat(26,3,"#efebe9",x,D.road.y,.42);
           flat(D.camp.w,D.camp.h,"#d7b479",D.camp.x+D.camp.w/2,D.camp.y+D.camp.h/2,.36);
           const fire=emo("🔥",40);fire.position.set(D.camp.x+D.camp.w/2,16,D.camp.y+D.camp.h/2);stat.add(fire);
           [[RD[2]+RW2+40,D.road.y-70,"🏜️ إلى الصحراء"],[WW+60,D.road.y-70,"🏜️ أهلاً بك في الصحراء"],[D.camp.x+D.camp.w/2,D.camp.y-20,"⛺ مخيّم الصحراء"]].forEach(([x,z,t])=>{box(3,40,3,"#6d4c41",x,20,z);const lb=label(t,{bg:"#8d6e63",fs:50});lb.position.set(x,52,z);lb.scale.set(150,34,1);stat.add(lb);});}   /* grass BELOW the roads (0 meant .5 = on top of them) */
