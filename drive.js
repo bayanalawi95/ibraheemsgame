@@ -336,12 +336,16 @@ function open(o){addCss();
   const txEl=document.createElement("div");txEl.hidden=true;txEl.style.cssText="position:absolute;top:54px;left:10px;z-index:5;max-width:300px;background:#fffde7;border:3px solid #fbc02d;border-radius:16px;padding:10px 12px;direction:rtl;box-shadow:0 3px 12px #0004;font-weight:800;color:#3e2723";
   const TXP=[d=>`خذني إلى ${d.ar} من فضلك`,d=>`أريد أن أذهب إلى ${d.ar}`,d=>`إلى ${d.ar} لو سمحت`,d=>`السلام عليكم! أوصلني إلى ${d.ar} من فضلك`];
   const TXD=()=>freeDests().filter(d=>["home","work","fuel","desert"].indexOf(d.k)<0);
-  function txShow(){if(!TX.on){txEl.hidden=true;return;}txEl.hidden=false;
-    if(!TX.inCar){txEl.innerHTML=`🚕 <b>سائق التاكسي</b> · ركّاب: ${TX.n}<div style="font-size:13px;margin-top:4px">🙋 راكب ينتظرك على الرصيف — اتبع السهم الأصفر وقف بجانبه<br><small style="color:#795548">A passenger is waiting — follow the yellow arrow and stop next to them</small></div>`;return;}
+  const txX=`<button id="txX" title="إغلاق" style="position:absolute;top:6px;left:6px;border:0;border-radius:50%;width:26px;height:26px;background:#fff;box-shadow:0 1px 4px #0003;font:inherit;font-weight:900;cursor:pointer">✕</button>`;
+  function txWire(){const x=txEl.querySelector("#txX");if(x)x.onclick=()=>{TX.min=true;tone(500,.05);txShow();};const mx=txEl.querySelector("#txMax");if(mx)mx.onclick=()=>{TX.min=false;tone(800,.05);txShow();};}
+  function txShow(){if(!TX.on){txEl.hidden=true;return;}txEl.hidden=false;txEl.style.position="absolute";
+    if(TX.min){txEl.style.padding="4px 6px";txEl.innerHTML=`<button id="txMax" style="border:0;border-radius:10px;padding:6px 10px;font:inherit;font-weight:900;background:#fdd835;cursor:pointer">🚕 ${TX.inCar?"🧑 الراكب":"تاكسي"} ▾</button>`;txWire();return;}
+    txEl.style.padding="10px 12px 10px 38px";
+    if(!TX.inCar){txEl.innerHTML=`🚕 <b>سائق التاكسي</b> · ركّاب: ${TX.n}<div style="font-size:13px;margin-top:4px">🙋 راكب ينتظرك على الرصيف — اتبع السهم الأصفر وقف بجانبه<br><small style="color:#795548">A passenger is waiting — follow the yellow arrow and stop next to them</small></div>`+txX;txWire();return;}
     txEl.innerHTML=`🧑 الراكب يقول:<div style="font-size:21px;margin:6px 0;color:#1a237e">«${TX.phr}»</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap"><button id="txAgain" style="border:0;border-radius:10px;padding:6px 10px;font:inherit;background:#bbdefb;cursor:pointer">🔊 اسمع مرّة ثانية</button>
       <button id="txHint" style="border:0;border-radius:10px;padding:6px 10px;font:inherit;background:${TX.hint?"#e0e0e0":"#ffe082"};cursor:pointer">💡 ${TX.hint?TX.dest.e+" "+TX.dest.ar:"مساعدة (بلا بقشيش)"}</button></div>
-      <div style="font-size:12px;margin-top:6px;color:#795548">🅿️ أوصله إلى المكان وقف في موقفه · Take them there and stop in its car park</div>`;
+      <div style="font-size:12px;margin-top:6px;color:#795548">🅿️ أوصله إلى المكان وقف في موقفه · Take them there and stop in its car park</div>`+txX;txWire();
     txEl.querySelector("#txAgain").onclick=()=>speakAr(TX.phr);
     txEl.querySelector("#txHint").onclick=()=>{if(TX.hint)return;TX.hint=true;tone(600,.08);txShow();say(`💡 ${TX.dest.e} ${TX.dest.ar} — اتبع السهم الأصفر`,"Hint: follow the yellow arrow",3000);};}
   function txSpawn(){if(!TX.on||!world)return;let best=null;
@@ -354,7 +358,7 @@ function open(o){addCss();
   function txPay(d){const sec=(performance.now()-TX.t0)/1000,fare=3,tip=TX.hint?0:sec<70?3:sec<130?2:1;stars+=fare+tip;TX.n++;TX.last=d.k;TX.drop=d.z;TX.inCar=false;
     tone(900,.1);tone(1200,.12,.12);tone(1500,.14,.26);speakAr(tip?"شكراً جزيلاً! تفضّل الأجرة، وهذا بقشيش لك":"شكراً! تفضّل الأجرة");
     say(`💰 الأجرة ${fare}⭐${tip?` + بقشيش ${tip}⭐`:""} — أحسنت يا سائق! 🚕`,tip?`Fare + tip!`:"Fare paid!",4200);
-    txEl.innerHTML=`✅ أوصلتَ الراكب إلى ${d.e} ${d.ar}!<div style="font-size:20px;margin-top:4px">💰 +${fare}⭐ ${tip?`🎁 بقشيش +${tip}⭐`:""}</div>`;setTimeout(txSpawn,3500);}
+    txEl.innerHTML=`✅ أوصلتَ الراكب إلى ${d.e} ${d.ar}!<div style="font-size:20px;margin-top:4px">💰 +${fare}⭐ ${tip?`🎁 بقشيش +${tip}⭐`:""}</div>`+(TX.min?"":txX);if(TX.min)txShow();else txWire();setTimeout(txSpawn,3500);}
   function txCheck(){if(!TX.on||map.kind!=="world"||phase!=="drive")return;
     if(TX.drop&&!inR(car,TX.drop,40))TX.drop=null;
     if(TX.pass&&!TX.inCar&&Math.hypot(car.x-TX.pass.x,car.y-TX.pass.y)<80&&Math.abs(speed)<6)txBoard();
