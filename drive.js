@@ -804,7 +804,7 @@ function open(o){addCss();
           flat(D.road.x1-D.road.x0,90,"#a1887f",(D.road.x0+D.road.x1)/2,D.road.y,.38);for(let x=D.road.x0+30;x<D.road.x1;x+=60)flat(26,3,"#efebe9",x,D.road.y,.42);
           flat(D.camp.w,D.camp.h,"#d7b479",D.camp.x+D.camp.w/2,D.camp.y+D.camp.h/2,.36);
           const fire=emo("🔥",40);fire.position.set(D.camp.x+D.camp.w/2,16,D.camp.y+D.camp.h/2);stat.add(fire);
-          [[RD[2]+RW2+40,D.road.y-70,"🏜️ إلى الصحراء ⬅️ ➡️ Desert"],[WW+60,D.road.y-70,"🏜️ أهلاً بك في الصحراء"],[D.camp.x+D.camp.w/2,D.camp.y-20,"⛺ مخيّم الصحراء"]].forEach(([x,z,t])=>{box(3,40,3,"#6d4c41",x,20,z);const lb=label(t,{bg:"#8d6e63",fs:50});lb.position.set(x,52,z);lb.scale.set(150,34,1);stat.add(lb);});}   /* grass BELOW the roads (0 meant .5 = on top of them) */
+          [[RD[2]+RW2+40,D.road.y-70,"🏜️ إلى الصحراء"],[WW+60,D.road.y-70,"🏜️ أهلاً بك في الصحراء"],[D.camp.x+D.camp.w/2,D.camp.y-20,"⛺ مخيّم الصحراء"]].forEach(([x,z,t])=>{box(3,40,3,"#6d4c41",x,20,z);const lb=label(t,{bg:"#8d6e63",fs:50});lb.position.set(x,52,z);lb.scale.set(150,34,1);stat.add(lb);});}   /* grass BELOW the roads (0 meant .5 = on top of them) */
         const rt=ctex(256,64,(x,w,h)=>{x.fillStyle="#4f5b62";x.fillRect(0,0,w,h);for(let i=0;i<500;i++){x.fillStyle=Math.random()<.5?"#56636a":"#48535a";x.fillRect(Math.random()*w,Math.random()*h,2,2);}
           x.fillStyle="#fafafa";x.fillRect(0,29,w,2.5);x.fillRect(0,33,w,2.5);x.fillStyle="#ffffff";x.fillRect(0,3,w,2);x.fillRect(0,h-5,w,2);});rt.wrapS=T.RepeatWrapping;rt.repeat.set(m.W/240,1);
         const rm=new T.MeshLambertMaterial({map:rt});
@@ -994,7 +994,7 @@ function open(o){addCss();
     return {ok:true,draw,recolor:c=>{[me3,mine].forEach(g=>{if(g&&g.userData.body)g.userData.body.color.set(c);});}};}
   function loop(now){if(done)return;if(!el.isConnected){cleanup();return;}const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);render();requestAnimationFrame(loop);}
   render();requestAnimationFrame(loop);
-  return {_dbg:(x,y,h)=>{phase="drive";boardEl.hidden=true;liftEl.hidden=true;if(!map||map.kind!=="world")loadWorld();car={x,y,h};gear="D";setGearUI();},_talk:k=>{if(!map||map.kind!=="world")loadWorld();startTalk(k);},_okTalk:()=>{if(talk&&talk.state!=="good")passStep(false);},stop:cleanup,state:()=>({talk:talk&&talk.kind,stops:pending().map(x=>x.k+(x.stage||"")),police:police.on&&!police.done,spoken,fuel:+fuel.toFixed(2),h:car.h,mx:Math.round(man.x),my:Math.round(man.y),mh:+man.h.toFixed(2),phase,gear,map:map.kind,floor:map.kind==="deck"?deckF:0,x:Math.round(car.x),y:Math.round(car.y),speed:kmh(),done,stars,hits,reds,PF})};
+  return {_tx:()=>TX,_dbg:(x,y,h)=>{phase="drive";boardEl.hidden=true;liftEl.hidden=true;if(!map||map.kind!=="world")loadWorld();car={x,y,h};gear="D";setGearUI();},_talk:k=>{if(!map||map.kind!=="world")loadWorld();startTalk(k);},_okTalk:()=>{if(talk&&talk.state!=="good")passStep(false);},stop:cleanup,state:()=>({talk:talk&&talk.kind,stops:pending().map(x=>x.k+(x.stage||"")),police:police.on&&!police.done,spoken,fuel:+fuel.toFixed(2),h:car.h,mx:Math.round(man.x),my:Math.round(man.y),mh:+man.h.toFixed(2),phase,gear,map:map.kind,floor:map.kind==="deck"?deckF:0,x:Math.round(car.x),y:Math.round(car.y),speed:kmh(),done,stars,hits,reds,PF})};
 }
 window.ROADDRIVE={_world:worldMap,getCarColor,open,pickerHtml,bindPicker,getFloor,setFloor,FLAR};
 })();
