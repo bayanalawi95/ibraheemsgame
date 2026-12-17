@@ -200,8 +200,8 @@ function lev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;const 
 function wMatch(a,b){if(a===b)return true;const sa=strip(a),sb=strip(b);if(sa&&sa===sb)return true;if(Math.min(sa.length,sb.length)>=3&&(sa.includes(sb)||sb.includes(sa)))return true;return Math.min(sa.length,sb.length)>=4&&lev(sa,sb)<=1;}
 /* how much of the sentence was said: 0..1, plus which target words were heard */
 function scoreSay0(heard,target){const tw=norm(target).split(" ").filter(Boolean),hw=norm(heard).split(" ").filter(Boolean);if(!tw.length)return {sc:0,hit:[]};
-function scoreSay(heard,target){const r=scoreSay0(heard,target);try{window.__arScored&&window.__arScored(target,r.sc);}catch(_){}return r;}
   const hit=tw.map(w=>hw.some(h=>wMatch(h,w)));return {sc:hit.filter(Boolean).length/tw.length,hit};}
+function scoreSay(heard,target){const r=scoreSay0(heard,target);try{window.__arScored&&window.__arScored(target,r.sc);}catch(_){}return r;}
 function listenAr(cb){if(!SRC){cb(null,"nosr");return null;}let r,fin=false;try{r=new SRC();}catch(e){cb(null,"nosr");return null;}
   r.lang="ar-SA";r.interimResults=false;r.maxAlternatives=5;r.continuous=false;
   r.onresult=e=>{if(fin)return;fin=true;const a=[];for(const res of e.results)for(let i=0;i<res.length;i++)a.push(res[i].transcript);try{window.__arHeard&&window.__arHeard(a);}catch(_){}cb(a,null);};
