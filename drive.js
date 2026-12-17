@@ -801,14 +801,22 @@ function open(o){addCss();
       if(k==="up"){x.beginPath();x.moveTo(32,124);x.lineTo(32,40);x.stroke();x.beginPath();x.moveTo(12,46);x.lineTo(32,8);x.lineTo(52,46);x.closePath();x.fill();}
       else{x.beginPath();x.moveTo(20,124);x.lineTo(20,52);x.quadraticCurveTo(20,36,36,36);x.stroke();x.beginPath();x.moveTo(34,16);x.lineTo(62,36);x.lineTo(34,56);x.closePath();x.fill();}}));})();
     const arrowFlat=k=>{const m=new T.Mesh(new T.PlaneGeometry(18,36),new T.MeshBasicMaterial({map:roadArrowTex(k),transparent:true}));m.rotation.x=-Math.PI/2;return m;};
-    function lightMesh(has){has=has||{s:1,r:1,l:1};const gr=new T.Group();box(3,46,3,mat("#455a64"),0,23,0,gr);
-      const cols=[has.s?"up":null,has.r?"right":null].filter(Boolean),two=cols.length===2,bw=two?26:14;
-      box(bw,38,10,mat("#212121"),0,64,0,gr);box(bw+1,39,1,mat("#ffd600"),0,64,5.2,gr);
-      const lamps=new Array(9).fill(null);[["up",0],["right",3]].forEach(([k,base])=>{if(cols.indexOf(k)<0)return;const xx=two?(k==="up"?-6.5:6.5):0;
-        for(let ri=0;ri<3;ri++){const m=new T.Mesh(new T.CircleGeometry(4.6,22),new T.MeshBasicMaterial({map:arrowTex(k),color:"#333"}));m.position.set(xx,76-ri*12,5.9);gr.add(m);lamps[base+ri]=m;}});
-      /* ⬅️ the LEFT signal: its own separate box, on an arm to the driver's left (only if you can turn left there) */
-      if(has.l){const lx=-(bw/2+12);box(bw/2+12-6,2,2,mat("#455a64"),-(bw/2+12)/2-3,64,0,gr);box(11,38,9,mat("#212121"),lx,64,0,gr);box(12,39,1,mat("#ffd600"),lx,64,4.7,gr);
-        for(let ri=0;ri<3;ri++){const m=new T.Mesh(new T.CircleGeometry(4.4,22),new T.MeshBasicMaterial({map:arrowTex("left"),color:"#333"}));m.position.set(lx,76-ri*12,5.4);gr.add(m);lamps[6+ri]=m;}}
+    function lightMesh(has){has=has||{s:1,r:1,l:1};const gr=new T.Group(),poleM=mat("#3a3f44"),boxM=mat("#2b2f33"),ringM=mat("#111315"),visM=new T.MeshLambertMaterial({color:"#1d2023",side:T.DoubleSide});
+      /* like a real signal: a LONG vertical pole, a horizontal arm, and the box sitting on the end of the arm (dark grey, a hood over every lamp) */
+      box(4.2,118,4.2,poleM,0,59,0,gr);box(5.5,3,5.5,poleM,0,118.5,0,gr);
+      const lamps=new Array(9).fill(null);
+      const head=(cols,bx,by,armY,kinds)=>{const w=cols*12+4,h=40;
+        box(bx+2,3.2,3.2,poleM,bx/2,armY,0,gr);box(3.4,by-h/2-armY,3.4,poleM,bx,(armY+by-h/2)/2,0,gr);
+        box(w,h,10,boxM,bx,by,0,gr);box(w+.6,h+.6,.6,mat("#1f2225"),bx,by,-5.2,gr);
+        kinds.forEach(([k,base],ci)=>{const xx=bx+(cols===2?(ci?6:-6):0);for(let ri=0;ri<3;ri++){const yy=by+12.5-ri*12.5;
+          const rg=new T.Mesh(new T.CircleGeometry(5.3,24),ringM);rg.position.set(xx,yy,5.15);gr.add(rg);
+          const m=new T.Mesh(new T.CircleGeometry(4.5,24),new T.MeshBasicMaterial({map:arrowTex(k),color:"#333"}));m.position.set(xx,yy,5.3);gr.add(m);lamps[base+ri]=m;
+          const vs=new T.Mesh(new T.CylinderGeometry(5.4,5.4,5,18,1,true,-Math.PI/2,Math.PI),visM);vs.rotation.x=-Math.PI/2;vs.position.set(xx,yy,7.6);gr.add(vs);}});};
+      const kinds=[has.s?["up",0]:null,has.r?["right",3]:null].filter(Boolean);
+      /* ⬆️➡️ on the long top arm, out over the road */
+      if(kinds.length)head(kinds.length,kinds.length===2?52:46,104,82,kinds);
+      /* ⬅️ the LEFT signal: its own box on its own (lower, shorter) arm, over the left lane */
+      if(has.l)head(1,22,62,40,[["left",6]]);
       gr.userData.lamps=lamps;return gr;}
     let stat=new T.Group(),dyn=new T.Group();scene.add(stat,dyn);let builtFor=null,mine=null,me3=null,man3=null,aiM=[],lightM=[],pedM=[],stopM=[],zoneM={},police3=null,gateP=null,target3=null,metro3=null,peds=[],taxiM=null,sand3=null,duneM=new Map(),camel3=[];
     function clear(gr){while(gr.children.length){const c=gr.children.pop();c.traverse&&c.traverse(o=>{if(o.material&&o.material.map&&!Object.values(TXC).includes(o.material.map))o.material.map.dispose();});}}
