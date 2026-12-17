@@ -82,7 +82,15 @@ function onRoadXY(x,y){return RD.some(r=>Math.abs(x-r)<RW2||Math.abs(y-r)<RW2);}
 function worldMap(o){
   const m={kind:"world",W:WW,H:WW,solids:[],cars:[],zones:[],deco:[]};
   const S=(x,y,w,h,k,extra)=>m.solids.push(Object.assign({x,y,w,h,k},extra||{}));
-  S(-40,-40,WW+80,40,"fence");S(-40,WW,WW+80,40,"fence");S(-40,0,40,WW,"fence");S(WW,0,40,WW,"fence");
+  /* 🏜️ the town has a fence all round, with ONE gap on the east side: the desert road */
+  const DY=1650,DW=1400;
+  S(-40,-40,WW+DW+80,40,"fence");S(-40,WW,WW+DW+80,40,"fence");S(-40,0,40,WW,"fence");S(WW,0,40,DY-RW2,"fence",{dfence:1});S(WW,DY+RW2,40,WW-DY-RW2,"fence",{dfence:1});S(WW+DW,0,40,WW,"fence");
+  m.XW=WW+DW;m.desert={x:WW+40,y:0,w:DW-40,h:WW,road:{y:DY,x0:RD[2]+RW2,x1:WW+1100},camp:{x:WW+1020,y:DY-120,w:240,h:240}};
+  {let sd=7;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280,D=m.desert;
+    for(let i=0;i<46;i++){const r=40+rnd()*70,x=D.x+80+rnd()*(D.w-160),y=60+rnd()*(WW-120);if(Math.abs(y-DY)<r+RW2+40)continue;if(x>D.camp.x-140&&Math.abs(y-DY)<300)continue;S(x-r,y-r*.6,r*2,r*1.2,"dune",{r});}
+    for(let i=0;i<9;i++){const x=D.x+150+rnd()*(D.w-300),y=DY+(i%2?1:-1)*(RW2+90+rnd()*500);S(x-14,y-10,28,20,"camel",{h:rnd()*6});}
+    S(D.camp.x+40,D.camp.y+30,70,60,"tent");S(D.camp.x+150,D.camp.y+150,60,50,"tent");
+    [[0,0],[200,10],[10,215],[215,200]].forEach(([dx,dy])=>S(D.camp.x+dx,D.camp.y+dy,20,20,"dpalm"));}
   /* the building car park (top-left block) with its exit tunnel and barrier */
   m.cp={x:30,y:40,w:170,h:240};
   S(30,40,170,85,"cp");S(30,215,170,65,"cp");S(30,125,90,90,"cp");
@@ -97,7 +105,7 @@ function worldMap(o){
   S(m.fuel.shop.x,m.fuel.shop.y,m.fuel.shop.w,m.fuel.shop.h,"fshop");S(560,1000,16,26,"pump");S(630,1000,16,26,"pump");
   m.food={x:1400,y:560,w:340,h:330,bld:{x:1510,y:600,w:200,h:170},order:{x:1425,y:770,w:70,h:80},win:{x:1425,y:630,w:70,h:80}};
   S(m.food.bld.x,m.food.bld.y,m.food.bld.w,m.food.bld.h,"food");
-  const RES=[{x:420,y:930,w:340,h:220},{x:1380,y:540,w:380,h:370}];
+  const RES=[{x:420,y:930,w:340,h:220},{x:1380,y:540,w:380,h:370},{x:RD[2]+RW2-10,y:1650-RW2-60,w:WW-RD[2]-RW2+60,h:RW2*2+120}];
   /* every place in town has its own car park: park there (gear on P) in free driving to go inside */
   const PLW=[["restaurant","🍽️","المطعم","#ffe0b2",420,385],["souq","🛒","السوبرماركت","#d1c4e9",800,385],["masjid","🕌","المسجد","#c8e6c9",420,1285],["doctor","🏥","العيادة","#f8bbd0",800,1285],
     ["pharmacy","💊","الصيدليّة","#b2dfdb",420,1905,1],["barber","💈","الحلّاق","#ffcdd2",800,1905,1],["airport","✈️","المطار","#b3e5fc",1785,385],["beach","🏖️","الشاطئ","#fff59d",420,2180,2],["park","🌳","الحديقة","#a5d6a7",1300,140,3],["metro","🚇","مترو الرياض","#b39ddb",1530,2180,2],["hotel","🏨","فندق الرياض","#ffe082",820,740]];
@@ -203,7 +211,7 @@ function open(o){addCss();
   let PF=getFloor();
   /* the car-park floor stays the same until YOU change it (on the "your car" card) */
   el.innerHTML=`<div class="rdw"><canvas class="rdgl"></canvas><canvas class="rdhud" width="1100" height="620"></canvas><div class="rdmsg" id="rdMsg"></div><button class="rdboard" id="rdBoard" hidden></button><div class="rdlift" id="rdLift" hidden></div><div class="rdtalk" id="rdTalk" hidden></div><div class="rdtalk" id="rdPick" hidden></div><div class="rdtalk" id="rdHunt" hidden></div><button id="rdOut" hidden style="position:absolute;bottom:10px;right:10px;z-index:4;border:0;border-radius:14px;padding:8px 14px;font:inherit;font-weight:900;background:#fff;box-shadow:0 2px 8px #0004;cursor:pointer">🚶 انزل من السيّارة<small style="display:block;font-size:11px;opacity:.7">Get out (X)</small></button><button id="rdEnter" hidden style="position:absolute;bottom:112px;left:50%;transform:translateX(-50%);z-index:4;border:0;border-radius:14px;padding:10px 18px;font:inherit;font-weight:900;font-size:17px;background:#43a047;color:#fff;box-shadow:0 2px 8px #0004;cursor:pointer"></button><button id="rdPet" hidden style="position:absolute;bottom:60px;left:50%;transform:translateX(-50%);z-index:4;border:0;border-radius:14px;padding:10px 18px;font:inherit;font-weight:900;font-size:17px;background:#ffd54f;box-shadow:0 2px 8px #0004;cursor:pointer">🐱 ربّت على القطّة<small style="display:block;font-size:11px;opacity:.7">Pet the cat (Enter)</small></button><div id="rdHuntL" hidden style="position:absolute;top:8px;left:8px;background:rgba(255,255,255,.93);border-radius:12px;padding:6px 10px;font-weight:800;font-size:13px;line-height:1.55;max-width:46%;direction:rtl;box-shadow:0 2px 8px #0003;z-index:3"></div></div>
-    <div class="rdgear">${FREE?`<button id="rdGoB" class="rdgo">📍 إلى أين؟<small>Where to?</small></button>`:""}<b>⚙️ ناقل الحركة<br><small>Gear</small></b><button data-gear="P">P<small>وقوف · Park ⌨️P</small></button><button data-gear="R">R<small>رجوع · Reverse ⌨️R</small></button><button data-gear="D">D<small>قيادة · Drive ⌨️D</small></button></div>
+    <div class="rdgear">${FREE?`<button id="rdGoB" class="rdgo">📍 إلى أين؟<small>Where to?</small></button><button id="rdTaxiB" class="rdgo" style="background:#fdd835;color:#3e2723">🚕 تاكسي<small>Taxi driver</small></button>`:""}<b>⚙️ ناقل الحركة<br><small>Gear</small></b><button data-gear="P">P<small>وقوف · Park ⌨️P</small></button><button data-gear="R">R<small>رجوع · Reverse ⌨️R</small></button><button data-gear="D">D<small>قيادة · Drive ⌨️D</small></button></div>
     <div class="rdcol">🎨 لون سيّارتك:${CAR_COLS.map(c=>colLocked(c)?`<button disabled title="🔒 ${c[1]} — ${c[2]} أختام في جوازك" style="background:${c[0]};opacity:.35;cursor:not-allowed">🔒</button>`:`<button data-col="${c[0]}" title="${c[1]}" style="background:${c[0]}"></button>`).join("")}</div>
     <div class="rdctl"><button class="ind" data-k="il">⬅️💡<small>إشارة يسار Q</small></button><button data-k="l">↩️<small>يسار ⬅️</small></button><button class="brk" data-k="b">🛑<small>فرامل S ⬇️</small></button><button class="gas" data-k="g">⬆️<small>سِر W ⬆️</small></button><button data-k="r">↪️<small>يمين ➡️</small></button><button class="ind" data-k="ir">💡➡️<small>إشارة يمين E</small></button></div>
     <div class="rdkeys">⌨️ <b>P</b> وقوف · <b>R</b> رجوع · <b>D</b> قيادة · ⬆️ أو W سِر · ⬇️ أو S فرامل · ⬅️➡️ لفّ المقود · Q / E الإشارات</div>`;
@@ -323,10 +331,38 @@ function open(o){addCss();
       if(inR(car,z)&&Math.abs(speed)<15){startTalk(st.k==="fuel"?"fuel":(st.stage?"window":"order"));return;}}}
 
   /* ======================= 📍 free drive: choose where to go (tap or say it) and follow the arrow ======================= */
-  const pickEl=el.querySelector("#rdPick");let goal=o.goal||null,pickPrev=null,pickMsg="",pickAsked=!!o.goal;
+  const pickEl=el.querySelector("#rdPick");/* 🚕 TAXI DRIVER (free drive): pick up a passenger, LISTEN to where they want to go, take them there → fare + tip */
+  const TX={on:false,pass:null,dest:null,inCar:false,t0:0,wrong:null,n:0,hint:false,drop:null,last:null};
+  const txEl=document.createElement("div");txEl.hidden=true;txEl.style.cssText="position:absolute;top:54px;left:10px;z-index:5;max-width:300px;background:#fffde7;border:3px solid #fbc02d;border-radius:16px;padding:10px 12px;direction:rtl;box-shadow:0 3px 12px #0004;font-weight:800;color:#3e2723";
+  const TXP=[d=>`خذني إلى ${d.ar} من فضلك`,d=>`أريد أن أذهب إلى ${d.ar}`,d=>`إلى ${d.ar} لو سمحت`,d=>`السلام عليكم! أوصلني إلى ${d.ar} من فضلك`];
+  const TXD=()=>freeDests().filter(d=>["home","work","fuel","desert"].indexOf(d.k)<0);
+  function txShow(){if(!TX.on){txEl.hidden=true;return;}txEl.hidden=false;
+    if(!TX.inCar){txEl.innerHTML=`🚕 <b>سائق التاكسي</b> · ركّاب: ${TX.n}<div style="font-size:13px;margin-top:4px">🙋 راكب ينتظرك على الرصيف — اتبع السهم الأصفر وقف بجانبه<br><small style="color:#795548">A passenger is waiting — follow the yellow arrow and stop next to them</small></div>`;return;}
+    txEl.innerHTML=`🧑 الراكب يقول:<div style="font-size:21px;margin:6px 0;color:#1a237e">«${TX.phr}»</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><button id="txAgain" style="border:0;border-radius:10px;padding:6px 10px;font:inherit;background:#bbdefb;cursor:pointer">🔊 اسمع مرّة ثانية</button>
+      <button id="txHint" style="border:0;border-radius:10px;padding:6px 10px;font:inherit;background:${TX.hint?"#e0e0e0":"#ffe082"};cursor:pointer">💡 ${TX.hint?TX.dest.e+" "+TX.dest.ar:"مساعدة (بلا بقشيش)"}</button></div>
+      <div style="font-size:12px;margin-top:6px;color:#795548">🅿️ أوصله إلى المكان وقف في موقفه · Take them there and stop in its car park</div>`;
+    txEl.querySelector("#txAgain").onclick=()=>speakAr(TX.phr);
+    txEl.querySelector("#txHint").onclick=()=>{if(TX.hint)return;TX.hint=true;tone(600,.08);txShow();say(`💡 ${TX.dest.e} ${TX.dest.ar} — اتبع السهم الأصفر`,"Hint: follow the yellow arrow",3000);};}
+  function txSpawn(){if(!TX.on||!world)return;let best=null;
+    for(let k=0;k<80;k++){const r=RD[Math.floor(Math.random()*3)],ax=Math.random()<.5?"h":"v",p=430+Math.random()*1540,sd=Math.random()<.5?-1:1;if(RD.some(c=>Math.abs(p-c)<RW2+90))continue;
+      const pt=ax==="h"?{x:p,y:r+sd*(RW2+14)}:{x:r+sd*(RW2+14),y:p};if(hitAt(pt.x,pt.y,12))continue;const dd=Math.hypot(pt.x-car.x,pt.y-car.y);if(!best||Math.abs(dd-500)<Math.abs(best.dd-500))best=Object.assign(pt,{dd});}
+    TX.pass=best;TX.inCar=false;txShow();}
+  function txBoard(){const L=TXD().filter(d=>d.k!==TX.last);TX.dest=L[Math.floor(Math.random()*L.length)];TX.phr=TXP[Math.floor(Math.random()*TXP.length)](TX.dest);
+    TX.inCar=true;TX.pass=null;TX.t0=performance.now();TX.hint=false;TX.wrong=null;goal=null;tone(800,.08);tone(1000,.1,.1);txShow();setTimeout(()=>speakAr(TX.phr),350);
+    say("🧑 ركب الراكب! اسمع: إلى أين يريد أن يذهب؟ 👂","The passenger got in — listen: where do they want to go?",3500);}
+  function txPay(d){const sec=(performance.now()-TX.t0)/1000,fare=3,tip=TX.hint?0:sec<70?3:sec<130?2:1;stars+=fare+tip;TX.n++;TX.last=d.k;TX.drop=d.z;TX.inCar=false;
+    tone(900,.1);tone(1200,.12,.12);tone(1500,.14,.26);speakAr(tip?"شكراً جزيلاً! تفضّل الأجرة، وهذا بقشيش لك":"شكراً! تفضّل الأجرة");
+    say(`💰 الأجرة ${fare}⭐${tip?` + بقشيش ${tip}⭐`:""} — أحسنت يا سائق! 🚕`,tip?`Fare + tip!`:"Fare paid!",4200);
+    txEl.innerHTML=`✅ أوصلتَ الراكب إلى ${d.e} ${d.ar}!<div style="font-size:20px;margin-top:4px">💰 +${fare}⭐ ${tip?`🎁 بقشيش +${tip}⭐`:""}</div>`;setTimeout(txSpawn,3500);}
+  function txCheck(){if(!TX.on||map.kind!=="world"||phase!=="drive")return;
+    if(TX.drop&&!inR(car,TX.drop,40))TX.drop=null;
+    if(TX.pass&&!TX.inCar&&Math.hypot(car.x-TX.pass.x,car.y-TX.pass.y)<80&&Math.abs(speed)<6)txBoard();
+    if(TX.inCar&&Math.abs(speed)<8){const d=TXD().find(d=>inR(car,d.z,25));if(d){if(d.k===TX.dest.k)txPay(d);else if(TX.wrong!==d.k){TX.wrong=d.k;tone(300,.15);speakAr(`لا، هذا ${d.ar}! أنا أريد ${TX.dest.ar}`);say(`🙅 «لا، هذا ${d.ar}! أنا أريد ${TX.dest.ar}»`,"Not here! Listen again 👂",4000);}}}}
+  let deserted=false,campSaid=false,goal=o.goal||null,pickPrev=null,pickMsg="",pickAsked=!!o.goal;
   function freeDests(){const w=world||worldMap(o);return w.places.map(p=>({k:p.k,e:p.e,ar:p.ar,tr:"",z:p.lot})).concat([
-    {k:"fuel",e:"⛽",ar:"محطة البنزين",z:w.fuel.zone},{k:"food",e:"🍚",ar:"مطعم كبسة الخير",z:w.food.order},{k:"work",e:"🏢",ar:"العمل",z:w.lot},{k:"home",e:"🏠",ar:o.homeAr||"البيت",z:w.tunnel}]);}
-  const DTR={hotel:"funduq al-riyad",metro:"mitru al-riyad",restaurant:"al-matʿam",souq:"al-subirmarkit",masjid:"al-masjid",doctor:"al-ʿiyada",pharmacy:"al-saydaliyya",barber:"al-hallaq",airport:"al-matar",beach:"al-shati'",park:"al-hadiqa",fuel:"mahattat al-banzin",food:"matʿam kabsat al-khayr",work:"al-ʿamal",home:"al-bayt"};
+    {k:"fuel",e:"⛽",ar:"محطة البنزين",z:w.fuel.zone},{k:"food",e:"🍚",ar:"مطعم كبسة الخير",z:w.food.order},{k:"work",e:"🏢",ar:"العمل",z:w.lot},{k:"home",e:"🏠",ar:o.homeAr||"البيت",z:w.tunnel},{k:"desert",e:"🏜️",ar:"الصحراء",z:w.desert.camp}]);}
+  const DTR={hotel:"funduq al-riyad",metro:"mitru al-riyad",restaurant:"al-matʿam",souq:"al-subirmarkit",masjid:"al-masjid",doctor:"al-ʿiyada",pharmacy:"al-saydaliyya",barber:"al-hallaq",airport:"al-matar",beach:"al-shati'",park:"al-hadiqa",fuel:"mahattat al-banzin",food:"matʿam kabsat al-khayr",work:"al-ʿamal",home:"al-bayt",desert:"al-sahra'"};
   function openPick(){if(phase==="talk"||phase==="lift"||done)return;if(phase!=="pick"){pickPrev=phase;phase="pick";}speed=0;Object.keys(keys).forEach(k=>keys[k]=0);drawPick();setTimeout(()=>speakAr("إلى أين تريد أن تذهب؟"),200);}
   function closePick(){pickEl.hidden=true;if(phase==="pick")phase=pickPrev||"drive";}
   function setGoal(d){goal=d.k;pickMsg="";tone(900,.08);tone(1200,.1,.1);
@@ -346,7 +382,9 @@ function open(o){addCss();
         for(const d of L){const ws=norm(d.ar).split(" ").map(strip).filter(w=>w.length>1);if(ws.length&&ws.every(w=>H.split(/[ |]+/).some(h=>wMatch(h,w)))){found=d;break;}}
         if(found){spoken++;try{window.onArSpoke&&window.onArSpoke();}catch(e){}stars++;setGoal(found);say(`✅ ممتاز! هيّا إلى ${found.ar} ${found.e}`,"Great! Let's go!",3500);}
         else{pickMsg=(alts&&alts[0])?`👂 سمعتُ: «${alts[0]}» — قُل اسم مكان من القائمة 🙂`:"👂 لم أسمعك — تكلّم بصوت أعلى 🙂";drawPick();}});};}
-  if(FREE){const gb=el.querySelector("#rdGoB");if(gb)gb.onclick=openPick;}
+  if(FREE){const gb=el.querySelector("#rdGoB");if(gb)gb.onclick=openPick;el.querySelector(".rdw").appendChild(txEl);
+    const tb=el.querySelector("#rdTaxiB");if(tb)tb.onclick=()=>{TX.on=!TX.on;tb.style.background=TX.on?"#ff8f00":"#fdd835";tone(TX.on?900:400,.08);
+      if(TX.on){if(map.kind!=="world"){say("🚕 اخرج من الموقف أوّلاً ثمّ ابدأ","Drive out of the car park first");}say("🚕 أنت سائق تاكسي! اتبع السهم الأصفر إلى الراكب 🙋","You're a taxi driver! Follow the arrow to the passenger",4000);txSpawn();}else{TX.pass=null;TX.inCar=false;txShow();}};}
 
   /* ---------- boarding ---------- */
   let bstep=0;const BSTEPS=[["🚗 اركب السيّارة","Get in the car (Enter)"],["🔒 اربط حزام الأمان","Fasten your seatbelt"],["🔑 شغّل السيّارة","Start the car"]];
@@ -467,9 +505,13 @@ function open(o){addCss();
       if(dir==="out"){if(deckF===1){loadWorld("out");speed=0;if(FREE&&!pickAsked){pickAsked=true;setTimeout(openPick,600);}say("🚧 هذا حاجز الموقف — قف قليلاً ليُفتح","The car-park barrier — stop so it opens",3500);}else loadDeck(deckF-1,"drive");}
       else loadDeck(deckF+1,"drive");}
     if(dir==="in"&&map.kind==="world"&&car.x<190&&inR(car,map.tunnel)){if(pending().length){car.x=200;speed=0;say(`✋ أوّلاً: ${pending()[0].k==="fuel"?"⛽ عبّئ البنزين":"🍚 خذ طلبك من مطعم كبسة الخير"} — اتبع السهم`,"First finish your stop — follow the arrow",3500);}else loadDeck(1,"drive");}
+    if(FREE){if(TX.on&&!TX.pass&&!TX.inCar&&map.kind==="world"&&!TX.wait){TX.wait=1;setTimeout(()=>{TX.wait=0;if(!TX.pass&&!TX.inCar)txSpawn();},3600);}txCheck();}
+    /* 🏜️ the desert: say hello once, and a star for reaching the camp */
+    if(map.kind==="world"&&map.desert){const D=map.desert;if(car.x>WW+20&&!deserted){deserted=true;tone(700,.1);tone(900,.12,.12);say("🏜️ أنت في الصحراء! انتبه للكثبان والجِمال 🐪","You're in the desert — watch out for dunes and camels!",4500);speakAr("أنت في الصحراء");}
+      if(!campSaid&&inR(car,D.camp)){campSaid=true;stars+=2;tone(900,.1);tone(1200,.12,.12);say("⛺ وصلتَ إلى مخيّم الصحراء! ⭐⭐","You reached the desert camp!",4000);speakAr("وصلت إلى مخيم الصحراء");if(goal==="desert")goal=null;}}
     /* --- parking: in the right place, stopped, and the gear on P --- */
     huntCheck();if(phase!=="drive")return;
-    if(FREE&&map.kind==="world"&&!parked&&distW>250){const pl=map.places.find(p=>inR(car,p.lot))||(inR(car,map.lot)?{k:"work",e:map.dest.e,ar:"العمل"}:null);
+    if(FREE&&map.kind==="world"&&!parked&&distW>250&&!TX.inCar&&!TX.drop){const pl=map.places.find(p=>inR(car,p.lot))||(inR(car,map.lot)?{k:"work",e:map.dest.e,ar:"العمل"}:null);
       if(pl&&(pl.k==="metro"||pl.k==="airport")){loadBase(pl);return;}   /* stop this frame here: the map is now the basement (no tunnel) */
       else if(pl&&gear==="P"){parked=true;stars++;tone(900,.1);tone(1200,.12,.12);say(`🅿️ ركنتَ في موقف ${pl.ar}! هيّا ندخل ${pl.e}`,`Parked at the ${pl.k} — let's go in!`,3000);donePlace=pl.k;setTimeout(finish,1500);}
       if(car.x>300)leftCP=true;
@@ -482,18 +524,24 @@ function open(o){addCss();
         say(dir==="out"?"🅿️ ركنتَ السيّارة ووضعتَ الناقل على P! 👏":`🅿️ ركنتَ سيّارتك في P${PF} ووضعتَ الناقل على P! 👏`,dir==="out"?"Parked, gear in P!":`Parked on P${PF}, gear in P!`,3000);setTimeout(finish,1500);}}
   }
   /* ---------- other cars (drive on the left, stop at red lights and behind you) ---------- */
-  function aiPos(a){const off=a.ax==="h"?-a.d*35:a.d*35;return a.ax==="h"?{x:a.p,y:a.road+off,h:a.d>0?Math.PI/2:-Math.PI/2}:{x:a.road+off,y:a.p,h:a.d>0?Math.PI:0};}
+  function lanePt(ax,road,d,p){return ax==="h"?{x:p,y:road-d*35}:{x:road+d*35,y:p};}
+  function aiPos(a){if(a.arc){const A=a.arc,t=A.t,u=1-t,x=u*u*A.P0.x+2*u*t*A.C.x+t*t*A.P1.x,y=u*u*A.P0.y+2*u*t*A.C.y+t*t*A.P1.y,dx=2*u*(A.C.x-A.P0.x)+2*t*(A.P1.x-A.C.x),dy=2*u*(A.C.y-A.P0.y)+2*t*(A.P1.y-A.C.y);return {x,y,h:Math.atan2(dx,-dy)};}
+    const off=a.ax==="h"?-a.d*35:a.d*35;return a.ax==="h"?{x:a.p,y:a.road+off,h:a.d>0?Math.PI/2:-Math.PI/2}:{x:a.road+off,y:a.p,h:a.d>0?Math.PI:0};}
   function aiUpdate(dt){const m=world;m.ai.forEach(a=>{let go=true;
-    /* the next crossing ahead: pick where to go (never into a blocked road), then obey THAT arrow */
-    RD.forEach(c=>{const stopAt=c-a.d*(RW2+18),dist=(stopAt-a.p)*a.d;if(dist>0&&dist<30){const L=m.lights.find(L=>(a.ax==="h"?L.x===c&&L.y===a.road:L.y===c&&L.x===a.road));if(!L)return;const sg=-a.d;
-        if(a.tc!==c){a.tc=c;const opt=["s","r","l"].filter(k=>canGo(L,a.ax,sg,k,1));a.turn=opt.indexOf("s")>=0&&Math.random()<.6?"s":opt[Math.floor(Math.random()*opt.length)]||"s";}
-        const st=a.turn==="l"?leftState(L):sigState(L,a.ax,a.turn==="r"?"r":"s",sg);if(st!=="g")go=false;}});
+    /* the next crossing ahead: pick where to go early (indicator on!), never into a blocked road, then obey THAT arrow */
+    if(!a.arc)RD.forEach(c=>{const stopAt=c-a.d*(RW2+18),dist=(stopAt-a.p)*a.d;if(dist>-RW2&&dist<220){const L=m.lights.find(L=>(a.ax==="h"?L.x===c&&L.y===a.road:L.y===c&&L.x===a.road));if(!L)return;const sg=-a.d;
+        if(a.tc!==c){a.tc=c;const opt=["s","r","l"].filter(k=>canGo(L,a.ax,sg,k,1));a.turn=opt.indexOf("s")>=0&&Math.random()<.55?"s":opt[Math.floor(Math.random()*opt.length)]||"s";}
+        if(dist>0&&dist<30){const st=a.turn==="l"?leftState(L):sigState(L,a.ax,a.turn==="r"?"r":"s",sg);if(st!=="g")go=false;}}});
     if(map===world&&phase==="drive"){const ap=aiPos(a),fx=Math.sin(ap.h),fy=-Math.cos(ap.h),dx=car.x-ap.x,dy=car.y-ap.y,ahead=dx*fx+dy*fy,side=Math.abs(dx*fy-dy*fx);if(ahead>0&&ahead<75&&side<26)go=false;}
-    if(go){const old=a.p;a.p+=a.d*a.sp*dt;
-      /* turning: at the middle of the crossing, swap to the other road */
-      if(a.tc!=null&&a.turn&&a.turn!=="s"&&(old-a.tc)*(a.p-a.tc)<=0){const [a2,s2]=exitArm(a.ax,-a.d,a.turn);const nr=a.tc;a.p=a.road;a.road=nr;a.ax=a2;a.d=s2;a.tc=null;a.turn=null;}
-      else if(a.tc!=null&&(a.p-a.tc)*a.d>RW2)a.tc=null;
-      if(a.p>WW+60)a.p=-60;if(a.p<-60)a.p=WW+60;}a.stop=!go;});}
+    if(go){
+      if(a.arc){const A=a.arc;A.t+=a.sp*.8*dt/A.len;if(A.t>=1){a.ax=A.a2;a.road=A.c;a.d=A.s2;a.p=A.pex;a.arc=null;a.tc=null;a.turn=null;}}
+      else{const old=a.p;a.p+=a.d*a.sp*dt;
+        /* turning: from the edge of the crossing, drive a smooth curve onto the other road */
+        if(a.tc!=null&&a.turn&&a.turn!=="s"){const pe=a.tc-a.d*RW2;if((old-pe)*(a.p-pe)<=0){const [a2,s2]=exitArm(a.ax,-a.d,a.turn),pex=a.road+s2*RW2,P0=lanePt(a.ax,a.road,a.d,pe),P1=lanePt(a2,a.tc,s2,pex),C=a.ax==="h"?{x:P1.x,y:P0.y}:{x:P0.x,y:P1.y};
+          a.arc={P0,C,P1,t:0,len:(Math.hypot(C.x-P0.x,C.y-P0.y)+Math.hypot(P1.x-C.x,P1.y-C.y))*.85,a2,s2,c:a.tc,pex};}}
+        else if(a.tc!=null&&(a.p-a.tc)*a.d>RW2){a.tc=null;a.turn=null;}
+        if(a.p>WW+60)a.p=-60;if(a.p<-60)a.p=WW+60;}}
+    a.stop=!go;a.ind=a.turn==="l"?-1:a.turn==="r"?1:0;});}
   function finish(){if(done)return;cleanup();setTimeout(()=>o.onDone&&o.onDone({stars,hits,reds,noSig,place:donePlace,spoken}),400);}
   const cleanup=()=>{widened.forEach(([pp,a,b])=>{pp.style.maxWidth=a;pp.style.width=b;});widened.length=0;done=true;removeEventListener("keydown",KD);removeEventListener("keyup",KU);};
   /* ---------- drawing ---------- */
@@ -530,6 +578,7 @@ function open(o){addCss();
       g.fillStyle=on?c[1]:c[2];if(on){g.shadowColor=c[1];g.shadowBlur=14;}g.beginPath();g.arc(0,cy,6.5,0,7);g.fill();g.shadowBlur=0;
       if(on){g.fillStyle="#ffffff88";g.beginPath();g.arc(-2,cy-2,2,0,7);g.fill();}});});}
   function drawWorld(m){g.fillStyle="#7cb342";g.fillRect(-40,-40,m.W+80,m.H+80);
+    if(m.desert){const D=m.desert;g.fillStyle="#e9c98b";g.fillRect(WW,-40,(m.XW-WW)+80,m.H+80);g.fillStyle="#a1887f";g.fillRect(D.road.x0,D.road.y-45,D.road.x1-D.road.x0,90);g.fillStyle="#d7b479";g.fillRect(D.camp.x,D.camp.y,D.camp.w,D.camp.h);label("🏜️ مخيّم الصحراء",D.camp.x+D.camp.w/2,D.camp.y+D.camp.h/2,18,"#fff","#8d6e63");}
     g.fillStyle="#689f38";for(let x=0;x<m.W;x+=120)for(let y=(x/120)%2*60;y<m.H;y+=120)g.fillRect(x,y,60,60);
     g.fillStyle="#546e7a";RD.forEach(r=>{g.fillRect(0,r-RW2,m.W,RW2*2);g.fillRect(r-RW2,0,RW2*2,m.H);});
     g.strokeStyle="#fff";g.lineWidth=3;g.setLineDash([26,22]);RD.forEach(r=>{g.beginPath();g.moveTo(0,r);g.lineTo(m.W,r);g.stroke();g.beginPath();g.moveTo(r,0);g.lineTo(r,m.H);g.stroke();});g.setLineDash([]);
@@ -540,6 +589,7 @@ function open(o){addCss();
       if(ax==="v")g.fillRect(s>0?L.x-RW2:L.x,L.y+s*(RW2+4)-(s<0?6:0),RW2,6);else g.fillRect(L.x+s*(RW2+4)-(s<0?6:0),s<0?L.y-RW2:L.y,6,RW2);
       const px=ax==="v"?L.x+(s>0?-RW2-22:RW2+22):L.x+s*(RW2+22),py=ax==="v"?L.y+s*(RW2+22):L.y+(s<0?-RW2-22:RW2+22);
       trafficLight(px,py,st);});
+    if(TX.pass&&!TX.inCar){emoji("🙋",TX.pass.x,TX.pass.y,44);label("🚕 تاكسي!",TX.pass.x,TX.pass.y-36,14,"#3e2723","#fdd835");}
     /* destination car park */
     const lt=m.lot;g.fillStyle="#78909c";g.fillRect(lt.x,lt.y,lt.w,lt.h);g.strokeStyle="#fff";g.lineWidth=3;for(let i=0;i<=6;i++){g.beginPath();g.moveTo(lt.x+12+i*64,lt.y+10);g.lineTo(lt.x+12+i*64,lt.y+90);g.stroke();}
     label("🅿️ موقف — اركن هنا وضع الناقل على P",lt.x+lt.w/2,lt.y+lt.h-60,16,"#fff","#0d47a1");
@@ -568,6 +618,8 @@ function open(o){addCss();
     g.fillStyle="#546e7a";g.fillRect(m.tunnel.x,m.tunnel.y,m.tunnel.w,m.tunnel.h);
     const gt=m.gate;g.save();g.translate(gt.x+4,gt.y);g.rotate(-gt.open*1.4);for(let k=0;k<9;k++){g.fillStyle=k%2?"#fff":"#e53935";g.fillRect(-4,k*10,8,10);}g.restore();g.fillStyle="#37474f";g.fillRect(gt.x-2,gt.y-8,12,10);
     m.solids.forEach(s=>{if(s.k==="fence"){return;}
+      else if(s.k==="dune"){g.fillStyle="#dcb46f";g.beginPath();g.ellipse(s.x+s.w/2,s.y+s.h/2,s.w/2,s.h/2,0,0,7);g.fill();}
+      else if(s.k==="camel")emoji("🐪",s.x+14,s.y+10,40);else if(s.k==="tent")emoji("⛺",s.x+s.w/2,s.y+s.h/2,60);else if(s.k==="dpalm")emoji("🌴",s.x+10,s.y+10,44);
       else if(s.k==="barrier"){for(let q=0;q<Math.max(s.w,s.h);q+=14){g.fillStyle=(q/14)%2?"#fff":"#e53935";if(s.w>s.h)g.fillRect(s.x+q,s.y,14,s.h);else g.fillRect(s.x,s.y+q,s.w,14);}label("🚧 طريق مسدود",s.x+s.w/2,s.y+s.h/2,14,"#fff","#c62828");}
       else if(s.k==="cp"){g.fillStyle="#90a4ae";g.fillRect(s.x,s.y,s.w,s.h);g.strokeStyle="#455a64";g.lineWidth=3;g.strokeRect(s.x,s.y,s.w,s.h);}
       else if(s.k==="bld"){g.fillStyle=s.col;g.fillRect(s.x,s.y,s.w,s.h);g.strokeStyle="#0003";g.lineWidth=3;g.strokeRect(s.x,s.y,s.w,s.h);emoji(s.e,s.x+s.w/2,s.y+s.h/2,46);}
@@ -580,8 +632,8 @@ function open(o){addCss();
       else if(s.k==="car")carShape(s.x+s.w/2,s.y+s.h/2,0,s.col);});
     label("🅿️ موقف العمارة",m.cp.x+m.cp.w/2,m.cp.y+50,16,"#fff","#1565c0");
     if((dir==="in"||SA||walkOut)&&phase!=="drive"){carShape(m.lotMine.x,m.lotMine.y,m.lotMine.h||0,CARC);label("⬇ سيّارتك",m.lotMine.x,m.lotMine.y+44,14,"#3e2723","#ffd54f");}
-    m.ai.forEach(a=>{const p=aiPos(a);carShape(p.x,p.y,p.h,a.col,{brake:a.stop});});}
-  function target(){if(FREE&&map.kind==="world"&&!(police.active&&!police.done)&&!pending().length){if(!goal)return null;const d=freeDests().find(x=>x.k===goal);if(!d)return null;if(goal==="home")return {x:map.tunnel.x+30,y:map.tunnel.y+45};return {x:d.z.x+d.z.w/2,y:d.z.y+d.z.h/2};}if(map.kind==="world"){if(police.active&&!police.done)return {x:police.x,y:police.y};const p=pending()[0];if(p){const z=p.k==="fuel"?map.fuel.zone:(p.stage?map.food.win:map.food.order);return {x:z.x+z.w/2,y:z.y+z.h/2};}}
+    m.ai.forEach(a=>{const p=aiPos(a);carShape(p.x,p.y,p.h,a.col,{brake:a.stop,ind:a.ind});});}
+  function target(){if(FREE&&TX.on&&map.kind==="world"){if(TX.pass&&!TX.inCar)return {x:TX.pass.x,y:TX.pass.y};if(TX.inCar)return TX.hint?{x:TX.dest.z.x+TX.dest.z.w/2,y:TX.dest.z.y+TX.dest.z.h/2}:null;}if(FREE&&map.kind==="world"&&!(police.active&&!police.done)&&!pending().length){if(!goal)return null;const d=freeDests().find(x=>x.k===goal);if(!d)return null;if(goal==="home")return {x:map.tunnel.x+30,y:map.tunnel.y+45};return {x:d.z.x+d.z.w/2,y:d.z.y+d.z.h/2};}if(map.kind==="world"){if(police.active&&!police.done)return {x:police.x,y:police.y};const p=pending()[0];if(p){const z=p.k==="fuel"?map.fuel.zone:(p.stage?map.food.win:map.food.order);return {x:z.x+z.w/2,y:z.y+z.h/2};}}
     if(map.base&&phase==="tolift"&&map.lift)return {x:map.lift.x+20,y:map.lift.y+30};
     if(map.base&&map.target)return {x:map.target.x+26,y:map.target.y+41};
     if(dir==="out")return map.kind==="deck"?(map.ramp?{x:map.ramp.x+50,y:map.ramp.y+100}:null):{x:map.lot.x+map.lot.w/2,y:map.lot.y+map.lot.h/2};
@@ -726,9 +778,9 @@ function open(o){addCss();
       if(has.l){const lx=-(bw/2+12);box(bw/2+12-6,2,2,mat("#455a64"),-(bw/2+12)/2-3,64,0,gr);box(11,38,9,mat("#212121"),lx,64,0,gr);box(12,39,1,mat("#ffd600"),lx,64,4.7,gr);
         for(let ri=0;ri<3;ri++){const m=new T.Mesh(new T.CircleGeometry(4.4,22),new T.MeshBasicMaterial({map:arrowTex("left"),color:"#333"}));m.position.set(lx,76-ri*12,5.4);gr.add(m);lamps[6+ri]=m;}}
       gr.userData.lamps=lamps;return gr;}
-    let stat=new T.Group(),dyn=new T.Group();scene.add(stat,dyn);let builtFor=null,mine=null,me3=null,man3=null,aiM=[],lightM=[],pedM=[],stopM=[],zoneM={},police3=null,gateP=null,target3=null,metro3=null,peds=[];
+    let stat=new T.Group(),dyn=new T.Group();scene.add(stat,dyn);let builtFor=null,mine=null,me3=null,man3=null,aiM=[],lightM=[],pedM=[],stopM=[],zoneM={},police3=null,gateP=null,target3=null,metro3=null,peds=[],taxiM=null;
     function clear(gr){while(gr.children.length){const c=gr.children.pop();c.traverse&&c.traverse(o=>{if(o.material&&o.material.map&&!Object.values(TXC).includes(o.material.map))o.material.map.dispose();});}}
-    function build(m){clear(stat);clear(dyn);peds=[];aiM=[];lightM=[];pedM=[];stopM=[];zoneM={};police3=null;gateP=null;target3=null;metro3=null;
+    function build(m){clear(stat);clear(dyn);peds=[];aiM=[];lightM=[];pedM=[];stopM=[];zoneM={};police3=null;gateP=null;target3=null;metro3=null;taxiM=null;
       me3=carMesh(CARC,1);dyn.add(me3);man3=personMesh();dyn.add(man3);mine=carMesh(CARC,1);dyn.add(mine);
       if(m.kind==="deck"){scene.background=new T.Color("#263238");scene.fog=new T.Fog("#263238",500,1300);
         flat(m.W,m.H,"#616161",m.W/2,m.H/2,0);
@@ -746,7 +798,13 @@ function open(o){addCss();
         if(m.base){box(3,34,40,"#90a4ae",22,17,210);box(3.4,30,2,"#37474f",22.5,15,210);const ll=label(`🛗 المصعد ← ${m.base.ar}`,{bg:"#2e7d32",fs:54});ll.position.set(40,50,210);ll.scale.set(130,33,1);stat.add(ll);}}
       else{scene.background=new T.Color("#9ddcff");scene.fog=new T.Fog("#9ddcff",700,2300);
         const gt=ctex(256,256,(x,w,h)=>{x.fillStyle="#7cb342";x.fillRect(0,0,w,h);for(let i=0;i<900;i++){x.fillStyle=Math.random()<.5?"#73a83c":"#86bd4c";x.fillRect(Math.random()*w,Math.random()*h,3,3);}});gt.wrapS=gt.wrapT=T.RepeatWrapping;gt.repeat.set(30,30);
-        flat(m.W+1600,m.H+1600,new T.MeshLambertMaterial({map:gt}),m.W/2,m.H/2,-.3);   /* grass BELOW the roads (0 meant .5 = on top of them) */
+        flat(m.W+1600,m.H+1600,new T.MeshLambertMaterial({map:gt}),m.W/2,m.H/2,-.3);
+        if(m.desert){const D=m.desert,st2=ctex(256,256,(x,w,h)=>{x.fillStyle="#e9c98b";x.fillRect(0,0,w,h);for(let i=0;i<900;i++){x.fillStyle=Math.random()<.5?"#e0bb78":"#f2d9a2";x.fillRect(Math.random()*w,Math.random()*h,3,2);}x.strokeStyle="#d9b06a";x.lineWidth=2;for(let y=10;y<h;y+=28){x.beginPath();x.moveTo(0,y);for(let xx=0;xx<=w;xx+=16)x.lineTo(xx,y+Math.sin(xx/20+y)*4);x.stroke();}});
+          st2.wrapS=st2.wrapT=T.RepeatWrapping;st2.repeat.set(14,24);flat(2400,m.H+1600,new T.MeshLambertMaterial({map:st2}),WW+1200,m.H/2,-.22);
+          flat(D.road.x1-D.road.x0,90,"#a1887f",(D.road.x0+D.road.x1)/2,D.road.y,.38);for(let x=D.road.x0+30;x<D.road.x1;x+=60)flat(26,3,"#efebe9",x,D.road.y,.42);
+          flat(D.camp.w,D.camp.h,"#d7b479",D.camp.x+D.camp.w/2,D.camp.y+D.camp.h/2,.36);
+          const fire=emo("🔥",40);fire.position.set(D.camp.x+D.camp.w/2,16,D.camp.y+D.camp.h/2);stat.add(fire);
+          [[RD[2]+RW2+40,D.road.y-70,"🏜️ إلى الصحراء ⬅️ ➡️ Desert"],[WW+60,D.road.y-70,"🏜️ أهلاً بك في الصحراء"],[D.camp.x+D.camp.w/2,D.camp.y-20,"⛺ مخيّم الصحراء"]].forEach(([x,z,t])=>{box(3,40,3,"#6d4c41",x,20,z);const lb=label(t,{bg:"#8d6e63",fs:50});lb.position.set(x,52,z);lb.scale.set(150,34,1);stat.add(lb);});}   /* grass BELOW the roads (0 meant .5 = on top of them) */
         const rt=ctex(256,64,(x,w,h)=>{x.fillStyle="#4f5b62";x.fillRect(0,0,w,h);for(let i=0;i<500;i++){x.fillStyle=Math.random()<.5?"#56636a":"#48535a";x.fillRect(Math.random()*w,Math.random()*h,2,2);}
           x.fillStyle="#fafafa";x.fillRect(0,29,w,2.5);x.fillRect(0,33,w,2.5);x.fillStyle="#ffffff";x.fillRect(0,3,w,2);x.fillRect(0,h-5,w,2);});rt.wrapS=T.RepeatWrapping;rt.repeat.set(m.W/240,1);
         const rm=new T.MeshLambertMaterial({map:rt});
@@ -825,6 +883,7 @@ function open(o){addCss();
             else peds.push({g:g2,cat:1,r,ax,off,p0:(i*613)%2300+50,sp:14+(i%4)*4,dir:i%5<2?-1:1,span:120+(i%3)*60});}
           setTimeout(()=>{catList=peds.filter(q=>q.cat||q.sit);},0);
           if(GD){[[GD.x+60,GD.y+150],[GD.x+GD.w-70,GD.y+60],[GD.x+GD.w/2+40,GD.y+GD.h/2+30]].forEach(([x,z],k)=>{const g2=cat(k+2);g2.scale.setScalar(.85);g2.position.set(x,0,z);g2.rotation.y=k*2;dyn.add(g2);peds.push({g:g2,sit:1,ph:k*3});});}
+          taxiM=walker(4);taxiM.visible=false;{const ts=label("🙋 تاكسي!",{bg:"#f9a825",fs:54});ts.position.set(0,62,0);ts.scale.set(80,22,1);taxiM.add(ts);}dyn.add(taxiM);
           if(GD){for(let i=0;i<5;i++){const g2=walker(i+40);dyn.add(g2);peds.push({g:g2,ring:i,cx:GD.x+GD.w/2,cz:GD.y+GD.h/2,R:40+(i%3)*14,sp:.25+(i%2)*.1});}}}
         const lt=m.lot;flat(lt.w,lt.h,"#78909c",lt.x+lt.w/2,lt.y+lt.h/2,.5);for(let i=0;i<=6;i++)flat(3,80,"#ffffff",lt.x+12+i*64,lt.y+50,.6);
         const ll=label("🅿️ اركن هنا وضع الناقل على P",{bg:"#0d47a1",fs:46});ll.position.set(lt.x+lt.w/2,40,lt.y+lt.h-40);ll.scale.set(150,38,1);stat.add(ll);
@@ -840,6 +899,10 @@ function open(o){addCss();
         for(let k=0;k<9;k++)box(6,5,10,k%2?"#ffffff":"#e53935",0,0,5+k*10,arm);box(10,24,10,"#37474f",m.gate.x+4,12,m.gate.y-6);
         const H2={bld:s=>45+((s.x*7+s.y*3)%55),cp:()=>70,dest:()=>85,fshop:()=>32,pump:()=>24,food:()=>48,fence:()=>12};
         m.solids.forEach(s=>{const cx=s.x+s.w/2,cz=s.y+s.h/2;
+          if(s.k==="dune"){const dn=new T.Mesh(new T.SphereGeometry(1,18,10,0,Math.PI*2,0,Math.PI/2),mat("#e2bd78"));dn.scale.set(s.w/2,s.r*.45,s.h/2);dn.position.set(cx,-.2,cz);stat.add(dn);return;}
+          if(s.k==="camel"){const e=emo("🐪",52);e.position.set(cx,24,cz);stat.add(e);return;}
+          if(s.k==="tent"){const tn=new T.Mesh(new T.ConeGeometry(Math.max(s.w,s.h)*.62,46,4),mat("#a1887f"));tn.rotation.y=Math.PI/4;tn.position.set(cx,23,cz);stat.add(tn);box(14,20,1,"#4e342e",cx,10,s.y+s.h+2);return;}
+          if(s.k==="dpalm"){box(5,60,5,"#8d6e63",cx,30,cz);const lf=new T.Mesh(new T.ConeGeometry(26,16,7),mat("#43a047"));lf.position.set(cx,64,cz);stat.add(lf);return;}
           if(s.k==="barrier"){const long=Math.max(s.w,s.h),n=Math.floor(long/14);for(let q=0;q<n;q++){const col=q%2?"#fafafa":"#e53935",o=-long/2+7+q*14;if(s.w>s.h)box(14,12,4,col,s.x+7+q*14,22,cz);else box(4,12,14,col,cx,22,s.y+7+q*14);}
             [-1,1].forEach(e=>{const lx=s.w>s.h?cx+e*(long/2-4):cx,lz=s.w>s.h?cz:cz+e*(long/2-4);box(4,26,4,"#455a64",lx,13,lz);});
             const sg2=label("🚧 طريق مسدود",{bg:"#c62828",fs:54});sg2.position.set(cx,44,cz);sg2.scale.set(90,24,1);stat.add(sg2);return;}
@@ -904,7 +967,7 @@ function open(o){addCss();
           if(!wait)q.pp=nx;q.wait=wait;if(wait&&q.g.userData.legs)q.g.userData.legs.forEach(l=>l.rotation.x=0);const pp=q.pp;
           if(q.ax==="h"){q.g.position.set(pp,0,q.off);q.g.rotation.y=q.dir>0?-Math.PI/2:Math.PI/2;}else{q.g.position.set(q.off,0,pp);q.g.rotation.y=q.dir>0?Math.PI:0;}});
         if(metro3&&m.metro){const M2=m.metro,L=M2.x1-M2.x0-200,p=(t/30)%(2*L),x=p<L?p:2*L-p;metro3.position.x=M2.x0+130+x;metro3.rotation.y=p<L?0:Math.PI;}
-        m.ai.forEach((a,i)=>{const p=aiPos(a);setCar(aiM[i],p.x,p.y,p.h);aiM[i].userData.brake.forEach(b=>b.material.color.set(a.stop?"#ff1744":"#7f0000"));});
+        m.ai.forEach((a,i)=>{const p=aiPos(a);setCar(aiM[i],p.x,p.y,p.h);aiM[i].userData.brake.forEach(b=>b.material.color.set(a.stop?"#ff1744":"#7f0000"));aiM[i].userData.ind.forEach((b,k)=>{const side=k%2?1:-1;b.material.color.set(a.ind===side&&Math.floor(performance.now()/350)%2===0?"#ffab00":"#5d4037");});});
         const fx=Math.sin(me.h),fy=-Math.cos(me.h),ax=Math.abs(fx)>Math.abs(fy)?"h":"v",sg=ax==="h"?(fx>0?-1:1):(fy<0?1:-1);
         m.lights.forEach((L,i)=>{const pl=pedLamp(L);(pedM[i]||[]).forEach(sc=>{const k=pl===""?"off":pl;if(sc.userData.k!==k){sc.userData.k=k;if(sc.geometry.type==="SphereGeometry"){sc.material.color.set(k==="g"?"#00e676":k==="r"?"#ff1744":"#333333");}else{sc.material.map=pedTex(k);sc.material.needsUpdate=true;}}});});
         m.lights.forEach((L,i)=>{lightM[i].forEach(H=>{const st=lightLamp(L,H.ax,H.sg),sr=lampOf(L,H.ax,"r",H.sg),sl=leftLamp(L,H.ax,H.sg);H.lm.userData.lamps.forEach((lp,k)=>{if(!lp)return;const want=k<3?st:k<6?sr:sl,ki=k%3,on=want===["r","a","g"][ki];lp.material.color.set(on?["#ff1744","#ffab00","#00e676"][ki]:["#3a1414","#3a2c08","#0f2e1c"][ki]);lp.scale.setScalar(on?1.12:1);});});
@@ -917,12 +980,13 @@ function open(o){addCss();
           pv.userData.pc.userData.siren.material.color.set(blink?"#2962ff":"#ff1744");const ox=P2.ax==="h"?P2.x-P2.d*20:P2.r+P2.d*45,oy=P2.ax==="h"?P2.r-P2.d*45:P2.y-P2.d*20;pv.userData.off.position.set(ox,26,oy);
           pv.userData.cones.forEach((c,k)=>{const cx=P2.ax==="h"?P2.x+P2.d*75:P2.x+(k-1)*22,cy=P2.ax==="h"?P2.y+(k-1)*22:P2.y+P2.d*75;c.position.set(cx,7,cy);});}}
       /* where to go: a floating yellow ring */
+      if(taxiM){taxiM.visible=!!(TX.pass&&!TX.inCar&&m.kind==="world");if(taxiM.visible){taxiM.position.set(TX.pass.x,0,TX.pass.y);taxiM.rotation.y=Math.atan2(car.x-TX.pass.x,car.y-TX.pass.y);}}
       const tg=phase==="drive"?target():null;target3.visible=!!tg;if(tg){target3.position.set(tg.x,1,tg.y);target3.userData.arw.position.y=46+Math.sin(t/200)*6;target3.rotation.y=t/700;}
       /* chase camera */
       const walking=!inCar(),deck=m.kind==="deck",dist=walking?62:deck?92:118,hgt=walking?34:deck?44:58;
       const fx=Math.sin(me.h),fz=-Math.cos(me.h),sh=bump>0?Math.sin(bump*50)*3:0;
       /* don't put the camera inside a building/wall: come closer instead */
-      let dd=dist;for(let k=10;k<=dist;k+=6){const px=me.x-fx*k,py=me.y-fz*k;if(hitAt(px,py,6)||px<4||py<4||px>m.W-4||py>m.H-4){dd=Math.max(14,k-10);break;}}
+      let dd=dist;for(let k=10;k<=dist;k+=6){const px=me.x-fx*k,py=me.y-fz*k;if(hitAt(px,py,6)||px<4||py<4||px>(m.XW||m.W)-4||py>m.H-4){dd=Math.max(14,k-10);break;}}
       const hh=hgt*(.55+.45*dd/dist),tx=me.x-fx*dd+sh,tz=me.y-fz*dd;
       if(camSnap){cp.set(tx,hh,tz);camSnap=false;}else{const k=dd<dist?.35:.12;cp.x+=(tx-cp.x)*k;cp.y+=(hh-cp.y)*k;cp.z+=(tz-cp.z)*k;}
       cam.position.copy(cp);lk.set(me.x+fx*(walking?30:55),walking?14:10,me.y+fz*(walking?30:55));cam.lookAt(lk);
