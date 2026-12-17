@@ -803,10 +803,10 @@ function open(o){addCss();
     const arrowFlat=k=>{const m=new T.Mesh(new T.PlaneGeometry(18,36),new T.MeshBasicMaterial({map:roadArrowTex(k),transparent:true}));m.rotation.x=-Math.PI/2;return m;};
     function lightMesh(has){has=has||{s:1,r:1,l:1};const gr=new T.Group(),poleM=mat("#3a3f44"),boxM=mat("#2b2f33"),ringM=mat("#111315"),visM=new T.MeshLambertMaterial({color:"#1d2023",side:T.DoubleSide});
       /* like a real signal: a LONG vertical pole, a horizontal arm, and the box sitting on the end of the arm (dark grey, a hood over every lamp) */
-      box(4.2,118,4.2,poleM,0,59,0,gr);box(5.5,3,5.5,poleM,0,118.5,0,gr);
+      box(4.2,100,4.2,poleM,0,50,0,gr);box(5.5,3,5.5,poleM,0,100.5,0,gr);
       const lamps=new Array(9).fill(null);
       const head=(cols,bx,by,armY,kinds)=>{const w=cols*12+4,h=40;
-        box(bx+2,3.2,3.2,poleM,bx/2,armY,0,gr);box(3.4,by-h/2-armY,3.4,poleM,bx,(armY+by-h/2)/2,0,gr);
+        box(Math.abs(bx)+2,3.2,3.2,poleM,bx/2,armY,0,gr);box(3.4,by-h/2-armY,3.4,poleM,bx,(armY+by-h/2)/2,0,gr);
         box(w,h,10,boxM,bx,by,0,gr);box(w+.6,h+.6,.6,mat("#1f2225"),bx,by,-5.2,gr);
         kinds.forEach(([k,base],ci)=>{const xx=bx+(cols===2?(ci?6:-6):0);for(let ri=0;ri<3;ri++){const yy=by+12.5-ri*12.5;
           const rg=new T.Mesh(new T.CircleGeometry(5.3,24),ringM);rg.position.set(xx,yy,5.15);gr.add(rg);
@@ -814,9 +814,9 @@ function open(o){addCss();
           const vs=new T.Mesh(new T.CylinderGeometry(5.4,5.4,5,18,1,true,-Math.PI/2,Math.PI),visM);vs.rotation.x=-Math.PI/2;vs.position.set(xx,yy,7.6);gr.add(vs);}});};
       const kinds=[has.s?["up",0]:null,has.r?["right",3]:null].filter(Boolean);
       /* ⬆️➡️ on the long top arm, out over the road */
-      if(kinds.length)head(kinds.length,kinds.length===2?52:46,104,82,kinds);
+      if(kinds.length)head(kinds.length,kinds.length===2?40:34,80,58,kinds);
       /* ⬅️ the LEFT signal: its own box on its own (lower, shorter) arm, over the left lane */
-      if(has.l)head(1,22,62,40,[["left",6]]);
+      if(has.l)head(1,-22,80,58,[["left",6]]);
       gr.userData.lamps=lamps;return gr;}
     let stat=new T.Group(),dyn=new T.Group();scene.add(stat,dyn);let builtFor=null,mine=null,me3=null,man3=null,aiM=[],lightM=[],pedM=[],stopM=[],zoneM={},police3=null,gateP=null,target3=null,metro3=null,peds=[],taxiM=null,sand3=null,duneM=new Map(),camel3=[];
     function clear(gr){while(gr.children.length){const c=gr.children.pop();c.traverse&&c.traverse(o=>{if(o.material&&o.material.map&&!Object.values(TXC).includes(o.material.map))o.material.map.dispose();});}}
