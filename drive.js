@@ -477,13 +477,13 @@ function open(o){addCss();
       const ax=Math.abs(Math.sin(car.h))>Math.abs(Math.cos(car.h))?"h":"v";
       if(!inside)st.lane=myLane(L,ax);
       if(inside&&!st.in){st.in=true;st.h0=car.h;st.ind0=ind;
-        if(Math.abs(speed)>20){const s=laneLight(L,ax,st.lane);if(s==="r"){reds++;tone(200,.3,0,"square");say(`❌ تجاوزتَ الإشارة الحمراء${st.lane==="r"?" — إشارة مسار اليمين ➡️ كانت حمراء":""}! هذا خطر 🚨`,st.lane==="r"?"You ran the red right-turn arrow!":"You ran a red light!",3400);}else{stars++;tone(1000,.06);say(s==="a"?"🟡 مررتَ والإشارة صفراء — انتبه!":"✅ مررتَ والإشارة خضراء 👍",s==="a"?"Careful — it was amber":"Passed on green");}}}
+        if(Math.abs(speed)>20){const s=laneLight(L,ax,st.lane);if(s==="r"){reds++;}else{stars++;}}}
       else if(!inside&&st.in){st.in=false;let dh=car.h-st.h0;while(dh>Math.PI)dh-=2*Math.PI;while(dh<-Math.PI)dh+=2*Math.PI;
         if(Math.abs(dh)>0.9&&speed>0){const need=dh>0?1:-1;if(ind===need||st.ind0===need){stars++;tone(1100,.07);say("✅ أحسنت! أشّرتَ قبل أن تلفّ 💡","Great — you signalled before turning!");}else{noSig++;tone(300,.12);say(`⚠️ استعمل الإشارة قبل أن تلفّ! (${need<0?"Q يسار":"E يمين"})`,"Use your indicator before turning!");}
           ind=0;el.querySelectorAll(".rdctl .ind").forEach(b=>b.classList.remove("on"));}}
       // waiting properly at a red light, just before the crossing
       const near=!inside&&Math.abs(car.x-L.x)<RW2+90&&Math.abs(car.y-L.y)<RW2+90;
-      if(near&&Math.abs(speed)<4&&laneLight(L,ax)==="r"&&!st.waited&&onRoadXY(car.x,car.y)){st.waited=true;stars++;say("👏 ممتاز! وقفتَ عند الإشارة الحمراء","Well done — you stopped at the red light!");}
+      if(near&&Math.abs(speed)<4&&laneLight(L,ax)==="r"&&!st.waited&&onRoadXY(car.x,car.y)){st.waited=true;stars++;}
       if(!near&&!inside)st.waited=false;});}
   /* ---------- update ---------- */
   function update(dt){
@@ -497,10 +497,10 @@ function open(o){addCss();
       const L=map.lift;if(L&&Math.hypot(man.x-(L.x+L.w/2),man.y-(L.y+L.h/2))<55)baseLift();return;}
     if(phase==="walk"&&walkOut&&map.kind==="world"){const zb=(L)=>[{x:L.x-RW2,y:L.y-RW2-22,w:RW2*2,h:20},{x:L.x-RW2,y:L.y+RW2+2,w:RW2*2,h:20},{x:L.x-RW2-22,y:L.y-RW2,w:20,h:RW2*2},{x:L.x+RW2+2,y:L.y-RW2,w:20,h:RW2*2}];
       let inZ=null;map.lights.forEach((L,li)=>zb(L).forEach((z,zi)=>{if(man.x>z.x&&man.x<z.x+z.w&&man.y>z.y&&man.y<z.y+z.h)inZ={L,key:li+"_"+zi};}));
-      if(inZ&&inZ.key!==walkZone){const ps=pedState(inZ.L);if(ps==="g"){stars++;tone(1000,.06);tone(1300,.08,.08);say("👏 أحسنت! عبرتَ والإشارة خضراء للمشاة 🚶‍♂️🟢","Well done — you crossed on the green man!",3200);}
-        else{reds++;tone(200,.3,0,"square");say("❌ عبرتَ والإشارة حمراء للمشاة! هذا خطر 🚨 انتظر الرجل الأخضر","You crossed on the red man — wait for the green man!",3600);}}
+      if(inZ&&inZ.key!==walkZone){const ps=pedState(inZ.L);if(ps==="g"){stars++;}
+        else{reds++;}}
       walkZone=inZ?inZ.key:null;
-      if(!inZ){let near2=false;map.lights.forEach(L=>{if(Math.abs(man.x-L.x)<RW2+40&&Math.abs(man.y-L.y)<RW2+40&&pedState(L)!=="g")near2=true;});if(near2&&!walkWaitSaid){walkWaitSaid=true;say("🧍 الإشارة حمراء للمشاة — انتظر حتّى يصير الرجل أخضر 🟢","Red man — wait for the green man",3000);}if(!near2)walkWaitSaid=false;}}
+      if(!inZ){let near2=false;map.lights.forEach(L=>{if(Math.abs(man.x-L.x)<RW2+40&&Math.abs(man.y-L.y)<RW2+40&&pedState(L)!=="g")near2=true;});if(near2&&!walkWaitSaid){walkWaitSaid=true;}if(!near2)walkWaitSaid=false;}}
     if(phase==="walk"){man.h+=steer*2.6*dt;const v=keys.g?95:keys.b?-50:0;const nx=man.x+Math.sin(man.h)*v*dt,ny=man.y-Math.cos(man.h)*v*dt;
       if(!hitAt(nx,man.y,9))man.x=nx;if(!hitAt(man.x,ny,9))man.y=ny;
       const mc=myCarPos();const near=mc&&Math.hypot(man.x-mc.x,man.y-mc.y)<85;
