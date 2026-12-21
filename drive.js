@@ -735,9 +735,7 @@ function open(o){addCss();
     if(phase==="walk"){const mc=myCarPos();if(mc&&Math.hypot(man.x-mc.x,man.y-mc.y)<85)return "🚗 وصلتَ إلى سيّارتك! اضغط «اركب السيّارة» أو Enter<small>You reached your car — press Get in / Enter</small>";
       return "🚶 امشِ إلى سيّارتك (⬆️ للمشي، ⬅️➡️ للدوران)<small>Walk to your blue car</small>";}
     if(phase==="board")return "🚗 جلستَ في السيّارة — اتبع الخطوات<small>You're in the car — follow the steps</small>";
-    if(map.kind==="world"){for(const L of map.lights){const dx=L.x-car.x,dy=L.y-car.y,fx=Math.sin(car.h),fy=-Math.cos(car.h),ahead=dx*fx+dy*fy,side=Math.abs(dx*fy-dy*fx);
-        if(ahead>RW2&&ahead<RW2+190&&side<RW2&&onRoadXY(car.x,car.y)){const ax=Math.abs(fx)>Math.abs(fy)?"h":"v",st=laneLight(L,ax);
-          if(st==="r")return `🔴 إشارتك حمراء${laneName(L,ax)} — قِف قبل الخطّ! (S)<small>Your light is red — stop before the line!</small>`;if(st==="a")return "🟡 الإشارة صفراء — خفّف السرعة واستعدّ للوقوف<small>Amber — slow down</small>";return "🟢 الإشارة خضراء — تابع، وأشّر إذا ستلفّ 💡<small>Green — go, signal if you turn</small>";}}
+    if(map.kind==="world"){/* (no traffic-light hints on approach — the lights themselves are the hint) */
       if(police.active&&!police.done)return "🚨👮 الشرطة! قِف بجانب الشرطي (S) لتتكلّم معه<small>Police! Stop next to the officer to talk</small>";
       const pd=pending()[0];if(pd){const z=pd.k==="fuel"?map.fuel.zone:(pd.stage?map.food.win:map.food.order),near=inR(car,z,90);
         if(pd.k==="fuel")return near?"⛽ قِف داخل المربّع الأصفر بجانب المضخّة<small>Stop inside the yellow box</small>":"⛽ البنزين قليل! قُد إلى محطة البنزين — اتبع السهم الأصفر<small>Low fuel! Drive to the petrol station</small>";
