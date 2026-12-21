@@ -12,11 +12,26 @@ const ARD=n=>String(n).replace(/[0-9]/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
 const CARK="tower-carcolor";const CAR_COLS=[["#1565c0","أزرق"],["#d32f2f","أحمر"],["#fafafa","أبيض"],["#212121","أسود"],["#2e7d32","أخضر"],["#fbc02d","أصفر"],["#ef6c00","برتقالي"],["#7b1fa2","بنفسجي"],["#90a4ae","فضّي"],["#ec407a","وردي"],["#d4af37","ذهبي",3],["#b9f2ff","ألماسي",6],["#00e676","نيون",12]];
 const colLocked=c=>c[2]&&((window.passCount&&window.passCount())||0)<c[2];
 function getCarColor(){try{const v=localStorage.getItem(CARK);return CAR_COLS.some(c=>c[0]===v)?v:"#1565c0";}catch(e){return "#1565c0";}}
-function getFloor(){try{const v=+localStorage.getItem(LS);return v>=1&&v<=6?v:5;}catch(e){return 5;}}
+/* 🅿️ 13 bays on every floor, one per apartment: P1 = 76…64, P2 = 63…51, P3 = 50…38, P4 = 37…25, P5 = 24…12, P6 = 11…1 (+2 visitor bays) */
+const APTS=76,BPF=13;
+function myApt(){const a=+window.__myApt;return a>=1&&a<=APTS?a:0;}
+function aptFloor(a){return Math.min(6,Math.floor((APTS-a)/BPF)+1);}
+function bayApt(f,idx){const a=APTS-(f-1)*BPF-idx;return a>=1?a:0;}
+function aptBay(a){return APTS-a-(aptFloor(a)-1)*BPF;}
+const ARDG="٠١٢٣٤٥٦٧٨٩",arN=n=>String(n).replace(/\d/g,d=>ARDG[d]);
+/* 🚘 number plates: 4 numbers + 3 letters, Arabic on top and English below */
+const PLT=[["أ","A"],["ب","B"],["ح","J"],["د","D"],["ر","R"],["س","S"],["ص","X"],["ط","T"],["ع","E"],["ق","G"],["ك","K"],["ل","L"],["م","Z"],["ن","N"],["هـ","H"],["و","U"],["ى","V"]];
+function plateOf(seed){const r=k=>{const x=Math.sin(seed*12.9898+k*78.233)*43758.5453;return x-Math.floor(x);};return {n:String(1000+Math.floor(r(1)*9000)),l:[0,1,2].map(k=>Math.floor(r(k+2)*PLT.length))};}
+const PLK="rd_plate";
+function setPlate(p){try{localStorage.setItem(PLK,JSON.stringify(p));}catch(e){}return p;}
+function getPlate(){try{const v=JSON.parse(localStorage.getItem(PLK)||"null");if(v&&/^\d{1,4}$/.test(v.n)&&Array.isArray(v.l)&&v.l.length===3)return v;}catch(e){}return setPlate(plateOf(Math.floor(Math.random()*99991)));}
+const plateAr=p=>arN(p.n)+"  "+p.l.map(i=>PLT[i][0]).join(" "),plateEn=p=>p.n+"  "+p.l.map(i=>PLT[i][1]).join(" ");
+function getFloor(){const a=myApt();if(a)return aptFloor(a);try{const v=+localStorage.getItem(LS);return v>=1&&v<=6?v:5;}catch(e){return 5;}}
 function setFloor(v){v=Math.max(1,Math.min(6,+v||5));try{localStorage.setItem(LS,String(v));}catch(e){}return v;}
 /* the "your car" card: tells you which car-park floor your car is on — you go there yourself in the lift */
-function pickerHtml(){const f=getFloor();return `<div class="cpk"><div class="cpkT">🅿️ سيّارتك في موقف السيّارات — الطابق <b class="cpkF">${FLAR[f]}</b> (<span class="cpkP">P${f}</span>)<small>Your car is on car-park floor P${f}. Take the lift to that floor!</small></div>
-  <div class="cpkB"><span>🔁 غيّر طابق الموقف:</span>${[1,2,3,4,5,6].map(n=>`<button data-pf="${n}" class="${n===f?"on":""}">P${n}</button>`).join("")}</div></div>`;}
+function pickerHtml(){const f=getFloor(),a=myApt(),p=getPlate();return `<div class="cpk"><div class="cpkT">🅿️ سيّارتك في موقف السيّارات — الطابق <b class="cpkF">${FLAR[f]}</b> (<span class="cpkP">P${f}</span>)${a?` · موقف الشقّة <b>${arN(a)}</b>`:""}<small>Your car is on car-park floor P${f}${a?`, in the bay of flat ${a}`:""}. Take the lift to that floor!</small></div>
+  <div class="cpkT" style="margin-top:4px">🚘 لوحة سيّارتك: <b style="background:#fff;border:2px solid #263238;border-radius:6px;padding:1px 8px;direction:ltr;display:inline-block">${plateAr(p)} · ${plateEn(p)}</b></div>
+  <div class="cpkB" ${a?"hidden":""}><span>🔁 غيّر طابق الموقف:</span>${[1,2,3,4,5,6].map(n=>`<button data-pf="${n}" class="${n===f?"on":""}">P${n}</button>`).join("")}</div></div>`;}
 function bindPicker(root){const r=root||document;r.querySelectorAll("[data-pf]").forEach(b=>b.onclick=()=>{const f=setFloor(+b.dataset.pf);r.querySelectorAll("[data-pf]").forEach(x=>x.classList.toggle("on",+x.dataset.pf===f));
   const F=r.querySelector(".cpkF"),Pp=r.querySelector(".cpkP"),sm=r.querySelector(".cpkT small");if(F)F.textContent=FLAR[f];if(Pp)Pp.textContent="P"+f;if(sm)sm.textContent=`Your car is on car-park floor P${f}. Take the lift to that floor!`;});}
 const css=`.cpk{background:#eceff1;border-radius:14px;padding:8px 10px;margin:8px auto;max-width:520px;text-align:center}.cpkT{font-weight:800}.cpkT small{display:block;font-weight:600;color:#607d8b;font-size:12px}.cpkB{display:flex;gap:5px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:6px;font-weight:700;font-size:13px}.cpkB button{border:2px solid #b0bec5;background:#fff;border-radius:10px;padding:4px 9px;font-weight:900;cursor:pointer}.cpkB button.on{background:#1565c0;color:#fff;border-color:#1565c0}
@@ -38,7 +53,7 @@ const css=`.cpk{background:#eceff1;border-radius:14px;padding:8px 10px;margin:8p
 .rlkeys button small{display:block;font-size:11px;color:#607d8b}.rlkeys button.lit{background:#fff59d;border-color:#f9a825;box-shadow:0 0 12px #ffeb3b}.rlkeys button:disabled{opacity:.6;cursor:default}
 .rlok{color:#2e7d32}.rlbad{color:#c62828}
 .rdw [hidden],.rdlift[hidden],.rdboard[hidden]{display:none!important}
-.rdcol{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:6px;font-weight:800;font-size:13px;color:#455a64}.rdcol button{width:26px;height:26px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #90a4ae;cursor:pointer;padding:0}.rdcol button.on{box-shadow:0 0 0 3px #ff9800;transform:scale(1.15)}
+.rdcol{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:6px;font-weight:800;font-size:13px;color:#455a64}.rdcol button{width:26px;height:26px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #90a4ae;cursor:pointer;padding:0}.rdcol button.on{box-shadow:0 0 0 3px #ff9800;transform:scale(1.15)}#rdPlateB,#rdPlateEd button{height:auto!important;min-height:30px;border-radius:10px!important;box-shadow:none}
 .rdgo{background:#ffd600!important;color:#3e2723!important;min-width:110px!important;font-size:18px!important}
 .pkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin:8px 0}.pkgrid button{border:2px solid #e0e0e0;background:#fff;border-radius:14px;padding:8px 4px;cursor:pointer;font:inherit;font-weight:900;font-size:15px}.pkgrid button span{display:block;font-size:30px}.pkgrid button small{display:block;color:#78909c;font-size:11px;font-weight:700}.pkgrid button.on{border-color:#ff9800;background:#fff3e0}
 .rdtalk{position:absolute;inset:0;border-radius:16px;background:#000a;display:flex;align-items:center;justify-content:center;z-index:4;padding:4px}
@@ -63,13 +78,13 @@ function deckMap(f,mode,PF,o){
   S(0,0,DW,20,"wall");S(0,DH-20,DW,20,"wall");S(0,0,20,DH,"wall");S(DW-20,0,20,DH,"wall");
   for(let k=0;k<=8;k+=2){S(BAYX(k)-7,100,14,14,"pillar");S(BAYX(k)-7,326,14,14,"pillar");}
   const cols=["#e53935","#fdd835","#43a047","#8e24aa","#fb8c00","#90a4ae","#6d4c41","#00897b"];
-  let mine=null,target=null;
-  for(let row=0;row<2;row++)for(let i=0;i<8;i++){
-    const bx=BAYX(i),by=row?330:20,cx=bx+30,cy=by+45;
-    if(mode==="out"&&f===PF&&row===0&&i===2){mine={x:cx,y:cy+8,h:0};continue;}
-    if(mode==="in"&&f===PF&&row===1&&i===5){target={x:bx+4,y:by+4,w:52,h:82};continue;}
+  let mine=null,target=null;const BASE=!!(o&&o.base),A=BASE?0:myApt(),own=BASE?12:A&&aptFloor(A)===f?aptBay(A):(A?-1:(mode==="out"?2:12));m.bayList=[];
+  for(let idx=0;idx<BPF;idx++){const row=idx<7?0:1,i=row?idx-7:idx,bx=BAYX(i),by=row?330:20,cx=bx+30,cy=by+45,apt=bayApt(f,idx);
+    if(!BASE)m.bayList.push({idx,apt,x:bx,y:by,row,mine:idx===own&&f===PF});
+    if(mode==="out"&&f===PF&&idx===own){mine={x:cx,y:cy+8,h:0};continue;}
+    if(mode==="in"&&f===PF&&idx===own){target={x:bx+4,y:by+4,w:52,h:82};continue;}
     if(((i*7+row*3+f*5)%9)===4)continue;                       // a few empty bays
-    S(cx-15,cy-26,30,52,"car",{col:cols[(i+row*3+f)%8]});}
+    S(cx-15,cy-26,30,52,"car",{col:cols[(i+row*3+f)%8],plate:plateOf(f*100+idx)});}
   m.bays=true;m.mine=mine;m.target=target;
   const last=mode==="out"?f===1:false, noRamp=mode==="in"&&f===PF;
   if(!noRamp)m.ramp={x:640,y:120,w:100,h:200,txt:mode==="out"?(last?"🚪 المخرج":`⬇ انزل إلى P${f-1}`):`⬆ اصعد إلى P${f+1}`,en:mode==="out"?(last?"EXIT":`down to P${f-1}`):`up to P${f+1}`};
@@ -219,12 +234,26 @@ function open(o){addCss();
   /* the car-park floor stays the same until YOU change it (on the "your car" card) */
   el.innerHTML=`<div class="rdw"><canvas class="rdgl"></canvas><canvas class="rdhud" width="1100" height="620"></canvas><div class="rdmsg" id="rdMsg"></div><button class="rdboard" id="rdBoard" hidden></button><div class="rdlift" id="rdLift" hidden></div><div class="rdtalk" id="rdTalk" hidden></div><div class="rdtalk" id="rdPick" hidden></div><div class="rdtalk" id="rdHunt" hidden></div><button id="rdOut" hidden style="position:absolute;bottom:10px;right:10px;z-index:4;border:0;border-radius:14px;padding:8px 14px;font:inherit;font-weight:900;background:#fff;box-shadow:0 2px 8px #0004;cursor:pointer">🚶 انزل من السيّارة<small style="display:block;font-size:11px;opacity:.7">Get out (X)</small></button><button id="rdEnter" hidden style="position:absolute;bottom:112px;left:50%;transform:translateX(-50%);z-index:4;border:0;border-radius:14px;padding:10px 18px;font:inherit;font-weight:900;font-size:17px;background:#43a047;color:#fff;box-shadow:0 2px 8px #0004;cursor:pointer"></button><button id="rdPet" hidden style="position:absolute;bottom:60px;left:50%;transform:translateX(-50%);z-index:4;border:0;border-radius:14px;padding:10px 18px;font:inherit;font-weight:900;font-size:17px;background:#ffd54f;box-shadow:0 2px 8px #0004;cursor:pointer">🐱 ربّت على القطّة<small style="display:block;font-size:11px;opacity:.7">Pet the cat (Enter)</small></button><button id="rdClock" title="+٣ ساعات" style="position:absolute;bottom:78px;left:10px;z-index:4;border:0;border-radius:12px;padding:5px 10px;font:inherit;font-weight:900;font-size:15px;background:rgba(20,30,60,.82);color:#fff;box-shadow:0 2px 8px #0004;cursor:pointer;direction:rtl"></button><button class="rdfullb" id="rdFull" title="شاشة كاملة (F)">⛶ شاشة كاملة<small style="display:block;font-size:10px;opacity:.7">Full screen (F)</small></button><div id="rdHuntL" hidden style="position:absolute;top:8px;left:8px;background:rgba(255,255,255,.93);border-radius:12px;padding:6px 10px;font-weight:800;font-size:13px;line-height:1.55;max-width:46%;direction:rtl;box-shadow:0 2px 8px #0003;z-index:3"></div></div>
     <div class="rdgear">${FREE?`<button id="rdGoB" class="rdgo">📍 إلى أين؟<small>Where to?</small></button><button id="rdTaxiB" class="rdgo" style="background:#fdd835;color:#3e2723">🚕 تاكسي<small>Taxi driver</small></button>`:""}<b>⚙️ ناقل الحركة<br><small>Gear</small></b><button data-gear="P">P<small>وقوف · Park ⌨️P</small></button><button data-gear="R">R<small>رجوع · Reverse ⌨️R</small></button><button data-gear="D">D<small>قيادة · Drive ⌨️D</small></button></div>
-    <div class="rdcol">🎨 لون سيّارتك:${CAR_COLS.map(c=>colLocked(c)?`<button disabled title="🔒 ${c[1]} — ${c[2]} أختام في جوازك" style="background:${c[0]};opacity:.35;cursor:not-allowed">🔒</button>`:`<button data-col="${c[0]}" title="${c[1]}" style="background:${c[0]}"></button>`).join("")}</div>
+    <div class="rdcol"><button id="rdPlateB" style="width:auto;padding:0 10px;border-radius:10px;font:inherit;font-weight:900;background:#fff;border:2px solid #263238;cursor:pointer">🚘 لوحتي</button><div id="rdPlateEd" hidden style="flex-basis:100%;background:#fff;border:2px solid #263238;border-radius:12px;padding:8px;margin:4px 0;direction:rtl"></div>🎨 لون سيّارتك:${CAR_COLS.map(c=>colLocked(c)?`<button disabled title="🔒 ${c[1]} — ${c[2]} أختام في جوازك" style="background:${c[0]};opacity:.35;cursor:not-allowed">🔒</button>`:`<button data-col="${c[0]}" title="${c[1]}" style="background:${c[0]}"></button>`).join("")}</div>
     <div class="rdctl"><button class="ind" data-k="il">⬅️💡<small>إشارة يسار Q</small></button><button data-k="l">↩️<small>يسار ⬅️</small></button><button class="brk" data-k="b">🛑<small>فرامل S ⬇️</small></button><button class="gas" data-k="g">⬆️<small>سِر W ⬆️</small></button><button data-k="r">↪️<small>يمين ➡️</small></button><button class="ind" data-k="ir">💡➡️<small>إشارة يمين E</small></button></div>
     <div class="rdkeys">⌨️ <b>P</b> وقوف · <b>R</b> رجوع · <b>D</b> قيادة · ⬆️ أو W سِر · ⬇️ أو S فرامل · ⬅️➡️ لفّ المقود · Q / E الإشارات</div>`;
   /* make the window around the game wide enough for the big 3D view */
   const widened=[];try{let pp=el.parentElement;for(let i=0;pp&&pp!==document.body&&i<6;i++,pp=pp.parentElement){const mw=getComputedStyle(pp).maxWidth;if(mw&&mw!=="none"&&parseFloat(mw)<1100){widened.push([pp,pp.style.maxWidth,pp.style.width]);pp.style.maxWidth="min(1200px,99vw)";pp.style.width="min(1200px,99vw)";break;}}}catch(e){}
   /* ⛶ full screen: the game fills the whole screen (the buttons below are hidden); press again (or Esc / F) to make it small with the buttons back */
+  let onPlate=null;{const pb=el.querySelector("#rdPlateB"),pe=el.querySelector("#rdPlateEd");
+    const drawEd=()=>{const p=getPlate(),opt=sel=>PLT.map((L,i)=>`<option value="${i}" ${i===sel?"selected":""}>${L[0]} ${L[1]}</option>`).join("");
+      pe.innerHTML=`<b>🚘 لوحة سيّارتك</b> <small style="color:#607d8b">Your number plate</small><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px">
+        <input id="rpN" value="${p.n}" inputmode="numeric" maxlength="4" style="width:80px;font:inherit;font-size:18px;font-weight:900;text-align:center;border:2px solid #90a4ae;border-radius:8px;direction:ltr">
+        ${[0,1,2].map(k=>`<select id="rpL${k}" style="font:inherit;font-size:16px;border:2px solid #90a4ae;border-radius:8px">${opt(p.l[k])}</select>`).join("")}
+        <button id="rpOk" style="width:auto;border:0;border-radius:10px;padding:6px 14px;font:inherit;font-weight:900;background:#43a047;color:#fff;cursor:pointer">✅ احفظ</button>
+        <button id="rpRnd" style="width:auto;border:0;border-radius:10px;padding:6px 10px;font:inherit;font-weight:900;background:#eceff1;cursor:pointer">🎲</button></div>
+        <div id="rpPrev" style="margin-top:6px;font-weight:900;direction:ltr;display:inline-block;background:#fff;border:2px solid #111;border-radius:6px;padding:2px 10px">${plateAr(p)} · ${plateEn(p)}</div>`;
+      const cur=()=>({n:(pe.querySelector("#rpN").value.replace(/[٠-٩]/g,d=>ARDG.indexOf(d)).replace(/\D/g,"").slice(0,4))||"1",l:[0,1,2].map(k=>+pe.querySelector("#rpL"+k).value)});
+      const prev=()=>{const q=cur();pe.querySelector("#rpPrev").textContent=plateAr(q)+" · "+plateEn(q);};
+      pe.querySelectorAll("input,select").forEach(x=>{x.oninput=prev;x.onkeydown=e=>e.stopPropagation();});
+      pe.querySelector("#rpRnd").onclick=()=>{setPlate(plateOf(Math.floor(Math.random()*99991)));drawEd();if(onPlate)onPlate();};
+      pe.querySelector("#rpOk").onclick=()=>{setPlate(cur());if(onPlate)onPlate();tone(900,.08);tone(1200,.1,.1);pe.hidden=true;};};
+    pb.onclick=()=>{pe.hidden=!pe.hidden;if(!pe.hidden)drawEd();};}
   const rdwEl=el.querySelector(".rdw"),fullB=el.querySelector("#rdFull"),clockEl=el.querySelector("#rdClock");clockEl.onclick=e=>{e.stopPropagation();window.__gameHour=(gameHour()+3)%24;clockEl.blur();};let isFull=false;
   function setFull(on){if(on===isFull)return;isFull=on;rdwEl.classList.toggle("rdfull",on);
     fullB.innerHTML=on?`🗗 صغّر الشاشة<small style="display:block;font-size:10px;opacity:.7">Small screen (F / Esc)</small>`:`⛶ شاشة كاملة<small style="display:block;font-size:10px;opacity:.7">Full screen (F)</small>`;
@@ -436,7 +465,7 @@ function open(o){addCss();
   let deckF=0;
   function loadDeck(f,spawn){deckF=f;map=deckMap(f,dir,PF,o);if(spawn==="drive"){car={x:map.spawnDrive.x,y:map.spawnDrive.y,h:map.spawnDrive.h};}
     say(`🅿️ الطابق ${FLAR[f]} (P${f})`,`Car-park floor P${f}`,2200);tone(700,.06);}
-  function loadBase(pl){map=deckMap(1,"in",1,o);map.base=pl;car={x:map.spawnDrive.x,y:map.spawnDrive.y,h:map.spawnDrive.h};speed=0;tone(500,.1);
+  function loadBase(pl){map=deckMap(1,"in",1,Object.assign({},o,{base:1}));map.base=pl;car={x:map.spawnDrive.x,y:map.spawnDrive.y,h:map.spawnDrive.h};speed=0;tone(500,.1);
     say(`⬇️ مواقف ${pl.ar} في القبو! اركن في المكان الأزرق وضع الناقل على P`,`${pl.k} parking is in the basement — park in the blue bay and put it on P`,4500);}
   let world=null;
   function loadWorld(spawn){if(!world)world=worldMap(o);map=world;if(spawn==="out"){car={x:map.spawnOut.x,y:map.spawnOut.y,h:map.spawnOut.h};}}
@@ -590,7 +619,7 @@ function open(o){addCss();
     if(opts.ind&&Math.floor(performance.now()/350)%2===0){g.fillStyle="#ffab00";g.shadowColor="#ffab00";g.shadowBlur=10;const sx=opts.ind<0?-w/2-2:w/2-4;g.fillRect(sx,-l/2+1,6,6);g.fillRect(sx,l/2-7,6,6);g.shadowBlur=0;}
     g.restore();}
   function drawDeck(m){g.fillStyle="#616161";g.fillRect(0,0,m.W,m.H);
-    g.strokeStyle="#fff";g.lineWidth=3;for(let row=0;row<2;row++)for(let i=0;i<=8;i++){const by=row?330:20;g.beginPath();g.moveTo(BAYX(i),by);g.lineTo(BAYX(i),by+90);g.stroke();}
+    g.strokeStyle="#fff";g.lineWidth=3;for(let row=0;row<2;row++)for(let i=0;i<=(row?6:7);i++){const by=row?330:20;g.beginPath();g.moveTo(BAYX(i),by);g.lineTo(BAYX(i),by+90);g.stroke();}(m.bayList||[]).forEach(b=>label(b.apt?(b.mine?"🏠 ":"")+arN(b.apt):"زوّار",b.x+30,b.row?b.y+14:b.y+76,b.apt?20:14,b.mine?"#ffd600":"#fff"));
     g.strokeStyle="#ffd54f";g.setLineDash([24,18]);g.beginPath();g.moveTo(30,220);g.lineTo(630,220);g.stroke();g.setLineDash([]);
     label(`P${m.f}`,380,220,64,"#ffffff33");
     if(m.ramp){const r=m.ramp;g.fillStyle="#9e9e9e";g.fillRect(r.x,r.y,r.w,r.h);g.fillStyle="#ffd54f";for(let k=0;k<r.h;k+=28)g.fillRect(r.x,r.y+k,r.w,12);label(r.txt,r.x+r.w/2,r.y+r.h/2-12,22,"#fff","#1565c0");label(r.en,r.x+r.w/2,r.y+r.h/2+18,13,"#fff","#1565c0");}
@@ -794,7 +823,14 @@ function open(o){addCss();
       DN.pool.visible=nt>.05;DN.pool.opacity=.55*nt;DN.beam.visible=nt>.1;DN.beam.opacity=.55*nt;if(DN.bulb)DN.bulb.color.set(nt>.35?"#fff59d":"#e0e0e0");head.color.set(nt>.35?"#ffffff":"#fff59d");
       DN.stars.visible=nt>.3;DN.stars.material.opacity=Math.min(1,(nt-.3)*2);DN.stars.position.copy(cam.position);
       const hm=Math.floor(hr*60);if(hm!==DN.hm&&clockEl){DN.hm=hm;const H=Math.floor(hr),M=Math.floor((hr-H)*60),h12=((H+11)%12)+1;const ph=dusk>.4?(H<12?["🌅","شروق · Sunrise"]:["🌇","غروب · Sunset"]):f>.5?["☀️","نهار · Day"]:["🌙","ليل · Night"];clockEl.innerHTML=`${ph[0]} ${h12}:${String(M).padStart(2,"0")} ${H<12?"ص":"م"}<small style="display:block;font-size:10px;opacity:.7">${ph[1]}</small>`;}}
-    function carMesh(col,own){const gr=new T.Group(),c=own?new T.MeshLambertMaterial({color:col}):mat(col);gr.userData.body=c;
+    /* 🚘 number plate texture (cached): Arabic numbers + letters on top, English below, a blue KSA strip on the right */
+    const PTX={};let plSeed=1;
+    function plateTex(p){const k=p.n+p.l.join();if(PTX[k])return PTX[k];return PTX[k]=ctex(256,104,(x,w,h)=>{x.fillStyle="#fff";x.fillRect(0,0,w,h);x.strokeStyle="#111";x.lineWidth=6;x.strokeRect(3,3,w-6,h-6);
+        x.fillStyle="#1565c0";x.fillRect(w-44,6,38,h-12);x.fillStyle="#fff";x.font="bold 15px sans-serif";x.textAlign="center";x.fillText("KSA",w-25,h-16);x.fillText("🇸🇦",w-25,32);
+        x.fillStyle="#111";x.beginPath();x.moveTo(6,h/2);x.lineTo(w-46,h/2);x.lineWidth=2;x.stroke();x.textAlign="center";x.textBaseline="middle";
+        x.font='900 36px "Noto Sans Arabic",Tahoma,sans-serif';x.fillText(plateAr(p),(w-46)/2,h*.27);x.font="900 34px Arial,sans-serif";x.fillText(plateEn(p),(w-46)/2,h*.76);});}
+    function addPlates(gr,p){gr.userData.plates=[-1,1].map(e=>{const pm=new T.Mesh(PLN,new T.MeshBasicMaterial({map:plateTex(p)}));pm.scale.set(14,5.6,1);pm.position.set(0,6,e*24.45);if(e<0)pm.rotation.y=Math.PI;gr.add(pm);return pm;});}
+    function carMesh(col,own,plate){const gr=new T.Group(),c=own?new T.MeshLambertMaterial({color:col}):mat(col);gr.userData.body=c;addPlates(gr,plate||plateOf(plSeed++*7919));
       box(26,10,48,c,0,8,0,gr);box(22,9,24,c,0,17,2,gr);box(22.4,6,.6,glass,0,17,-10.3,gr);box(22.4,6,.6,glass,0,17,14.3,gr);box(.6,6,20,glass,11.2,17,2,gr);box(.6,6,20,glass,-11.2,17,2,gr);
       [[-12,-15],[12,-15],[-12,15],[12,15]].forEach(([x,z])=>{const w=new T.Mesh(new T.CylinderGeometry(5,5,4,14),tyre);w.rotation.z=Math.PI/2;w.position.set(x,5,z);gr.add(w);});
       box(6,3,.6,head,-8,9,-24.2,gr);box(6,3,.6,head,8,9,-24.2,gr);{const bm=new T.Mesh(PLN,DN.beam);bm.scale.set(44,100,1);bm.rotation.x=-Math.PI/2;bm.position.set(0,1.1,-74);gr.add(bm);}
@@ -845,10 +881,12 @@ function open(o){addCss();
     let stat=new T.Group(),dyn=new T.Group();scene.add(stat,dyn);let builtFor=null,mine=null,me3=null,man3=null,aiM=[],lightM=[],pedM=[],stopM=[],zoneM={},police3=null,gateP=null,target3=null,metro3=null,peds=[],taxiM=null,sand3=null,duneM=new Map(),camel3=[];
     function clear(gr){while(gr.children.length){const c=gr.children.pop();c.traverse&&c.traverse(o=>{if(o.material&&o.material.map&&!Object.values(TXC).includes(o.material.map))o.material.map.dispose();});}}
     function build(m){clear(stat);clear(dyn);peds=[];aiM=[];lightM=[];pedM=[];stopM=[];zoneM={};police3=null;gateP=null;target3=null;metro3=null;taxiM=null;sand3=null;duneM=new Map();camel3=[];
-      me3=carMesh(CARC,1);dyn.add(me3);man3=personMesh();dyn.add(man3);mine=carMesh(CARC,1);dyn.add(mine);
+      me3=carMesh(CARC,1,getPlate());dyn.add(me3);man3=personMesh();dyn.add(man3);mine=carMesh(CARC,1,getPlate());dyn.add(mine);onPlate=()=>{const t=plateTex(getPlate());[me3,mine].forEach(c=>c&&c.userData.plates.forEach(pm=>pm.material.map=t));};
       if(m.kind==="deck"){scene.background=new T.Color("#263238");scene.fog=new T.Fog("#263238",500,1300);
         flat(m.W,m.H,"#616161",m.W/2,m.H/2,0);
-        for(let row=0;row<2;row++)for(let i=0;i<=8;i++)flat(3,90,"#ffffff",BAYX(i),(row?330:20)+45,.6);
+        for(let row=0;row<2;row++)for(let i=0;i<=(row?6:7);i++)flat(3,90,"#ffffff",BAYX(i),(row?330:20)+45,.6);
+        (m.bayList||[]).forEach(b=>{const t=b.apt?(b.mine?"🏠 ":"")+arN(b.apt):"زوّار",tx=label(t,{fs:b.apt?92:64,col:b.mine?"#ffd600":"#ffffff"}).material.map;
+          const pm=flat(50,14,new T.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}),b.x+30,b.row?b.y+12:b.y+78,.66);if(b.row)pm.rotation.z=Math.PI;});
         for(let x=40;x<620;x+=42)flat(24,3,"#ffd54f",x+12,220,.6);
         const fl=label(`P${m.f}`,{fs:110,col:"#ffffff55"});fl.position.set(380,2,220);fl.scale.set(220,55,1);stat.add(fl);
         if(m.ramp){const r=m.ramp,rt=ctex(128,128,(x,w,h)=>{x.fillStyle="#9e9e9e";x.fillRect(0,0,w,h);x.fillStyle="#ffd54f";for(let k=0;k<h;k+=32)x.fillRect(0,k,w,14);});rt.wrapS=rt.wrapT=T.RepeatWrapping;rt.repeat.set(1,3);
@@ -857,7 +895,7 @@ function open(o){addCss();
           const lb=label("🅿️ مكانك",{bg:"#0d47a1",fs:56});lb.position.set(m.target.x+26,30,m.target.y+41);lb.scale.set(120,30,1);stat.add(lb);}
         const wallM=new T.MeshLambertMaterial({color:"#37474f",transparent:true,opacity:.45});
         m.solids.forEach(s=>{if(s.k==="wall")box(s.w,40,s.h,wallM,s.x+s.w/2,20,s.y+s.h/2);else if(s.k==="pillar"){box(s.w,40,s.h,"#bdbdbd",s.x+s.w/2,20,s.y+s.h/2);box(s.w+1,6,s.h+1,"#ffd54f",s.x+s.w/2,3,s.y+s.h/2);}
-          else if(s.k==="car"){const c=carMesh(s.col);c.position.set(s.x+s.w/2,0,s.y+s.h/2);stat.add(c);}});
+          else if(s.k==="car"){const c=carMesh(s.col,0,s.plate);c.position.set(s.x+s.w/2,0,s.y+s.h/2);stat.add(c);}});
         box(2,30,44,"#b0bec5",21,15,210);const le=emo("🛗",18);le.position.set(23,36,210);stat.add(le);
         if(m.base){box(3,34,40,"#90a4ae",22,17,210);box(3.4,30,2,"#37474f",22.5,15,210);const ll=label(`🛗 المصعد ← ${m.base.ar}`,{bg:"#2e7d32",fs:54});ll.position.set(40,50,210);ll.scale.set(130,33,1);stat.add(ll);}}
       else{scene.background=new T.Color("#9ddcff");scene.fog=new T.Fog("#9ddcff",700,2300);
@@ -982,7 +1020,7 @@ function open(o){addCss();
             const gb=new T.Mesh(new T.SphereGeometry(16,20,14),new T.MeshStandardMaterial({color:"#ffd54f",metalness:.6,roughness:.25,emissive:"#5d4000"}));gb.position.set(cx,195,cz);stat.add(gb);
             const sp=new T.Mesh(new T.CylinderGeometry(1,2,50,6),mat("#eceff1"));sp.position.set(cx,295,cz);stat.add(sp);const l=label("برج الفيصليّة 🌐",{bg:"#37474f",fs:56});l.position.set(cx,330,cz);l.scale.set(150,38,1);stat.add(l);return;}
           if(s.k==="tree"){const tr=new T.Mesh(new T.CylinderGeometry(3,4,18,8),mat("#6d4c41"));tr.position.set(cx,9,cz);stat.add(tr);const fo=new T.Mesh(new T.SphereGeometry(16,12,10),mat("#2e7d32"));fo.position.set(cx,30,cz);stat.add(fo);return;}
-          if(s.k==="car"){const c=carMesh(s.col);c.position.set(cx,0,cz);stat.add(c);return;}
+          if(s.k==="car"){const c=carMesh(s.col,0,s.plate||plateOf(Math.round(s.x*7+s.y*13)));c.position.set(cx,0,cz);stat.add(c);return;}
           if(s.k==="hedge"||s.k==="fence")return;
           const hgt=(H2[s.k]||(()=>30))(s),col=s.k==="bld"?s.col:s.k==="cp"?"#90a4ae":s.k==="dest"?"#fff3e0":s.k==="fshop"?"#ffebee":s.k==="pump"?"#d32f2f":s.k==="food"?"#fff8e1":s.k==="fence"?"#5d4037":"#9e9e9e";
           box(s.w,hgt,s.h,col,cx,hgt/2,cz);if(s.k!=="fence"&&s.k!=="pump")box(s.w+2,3,s.h+2,"#00000033"===col?"#455a64":"#cfd8dc",cx,hgt+1.5,cz);
@@ -999,7 +1037,7 @@ function open(o){addCss();
           metro3=new T.Group();for(let k=0;k<3;k++){const cr=new T.Group();box(60,20,18,"#fafafa",0,0,0,cr);box(60,5,18.5,"#7b1fa2",0,-5,0,cr);for(let w=-24;w<=24;w+=12)box(8,7,18.6,"#263238",w,4,0,cr);cr.position.set(-k*64,78,0);metro3.add(cr);}
           metro3.position.set(M2.x0+100,0,y);dyn.add(metro3);const ml=label("🚇 مترو الرياض",{bg:"#6a1b9a",fs:54});ml.position.set(1660,120,y);ml.scale.set(140,35,1);stat.add(ml);}
         const cl=label("🅿️ موقف العمارة",{bg:"#1565c0",fs:54});cl.position.set(m.cp.x+m.cp.w/2,96,m.cp.y+m.cp.h/2);cl.scale.set(140,35,1);stat.add(cl);
-        m.ai.forEach(a=>{const c=carMesh(a.col);dyn.add(c);aiM.push(c);});
+        m.ai.forEach((a,k)=>{const c=carMesh(a.col,0,plateOf(500+k));dyn.add(c);aiM.push(c);});
         police3=new T.Group();const pc=carMesh("#eceff1");pc.userData.isP=1;police3.add(pc);const siren=box(14,4,6,new T.MeshBasicMaterial({color:"#2962ff"}),0,24,2,pc);pc.userData.siren=siren;
         const off=emo("👮",44);off.position.set(0,26,0);police3.add(off);police3.userData={pc,off,cones:[0,1,2].map(()=>{const c=new T.Mesh(new T.ConeGeometry(5,14,10),mat("#ff6d00"));police3.add(c);return c;})};dyn.add(police3);}
       target3=new T.Group();const ring=new T.Mesh(new T.TorusGeometry(26,3,8,30),new T.MeshBasicMaterial({color:"#ffd600"}));ring.rotation.x=Math.PI/2;target3.add(ring);const arw=new T.Mesh(new T.ConeGeometry(10,22,4),new T.MeshBasicMaterial({color:"#ffd600"}));arw.rotation.x=Math.PI;arw.position.y=46;target3.add(arw);target3.userData.arw=arw;dyn.add(target3);

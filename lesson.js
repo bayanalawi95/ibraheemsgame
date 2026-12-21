@@ -302,5 +302,7 @@ function addButtons(){const a=$$("hwB")||$$("advB");if(!a)return;
 setInterval(addButtons,1500);setTimeout(addButtons,400);
 setInterval(()=>{if(!me()||!isTeacher())return;const n=RNOW();if(["Mon","Tue","Wed","Thu"].indexOf(n.wd)<0)return;const mm=n.h*60+n.m;if(mm<11*60+20||mm>12*60)return;
   const k="rpShown_"+DAY();try{if(localStorage.getItem(k))return;localStorage.setItem(k,"1");}catch(e){}RP.date=DAY();openReport();},30000);
+/* 🅿️ the drive needs your apartment number (your car is parked in your apartment's bay) */
+try{Object.defineProperty(window,"__myApt",{configurable:true,get(){try{const h=PL[CUR].home;return (h.f-1)*4+h.s+1;}catch(e){return 0;}}});}catch(e){}
 window.LESSON={openReport,openWords,wgMount,bagMount,MSTEPS,CHAT,BAGS};
 })();
