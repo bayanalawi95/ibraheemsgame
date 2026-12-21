@@ -854,7 +854,7 @@ function open(o){addCss();
           const heads=[["h",-1],["h",1],["v",-1],["v",1]].filter(([ax,sg])=>hasHead(L,ax,sg)).map(([ax,sg])=>{const lm=lightMesh({s:canGo(L,ax,sg,"s"),r:canGo(L,ax,sg,"r"),l:canGo(L,ax,sg,"l")});const px=ax==="v"?L.x+(sg>0?-RW2-22:RW2+22):L.x+sg*(RW2+22),py=ax==="v"?L.y+sg*(RW2+22):L.y+(sg<0?-RW2-22:RW2+22);
             lm.position.set(px,0,py);lm.rotation.y=ax==="h"?Math.atan2(sg,0):Math.atan2(0,sg);dyn.add(lm);return {lm,ax,sg};});lightM.push(heads);
           /* 🚶 pedestrian signals: one at each corner, facing across each zebra crossing */
-          const pd=[],E2=RW2+16,Z2=RW2+12,O2=11,spots=[];[-1,1].forEach(sd=>{[-1,1].forEach(en=>{spots.push([L.x+en*E2,L.y+sd*(Z2+O2),en>0?-Math.PI/2:Math.PI/2]);spots.push([L.x+sd*(Z2+O2),L.y+en*E2,en>0?Math.PI:0]);});});
+          const pd=[],E2=RW2+16,Z2=RW2+12,O2=11,spots=[];[-1,1].forEach(sd=>{[-1,1].forEach(en=>{spots.push([L.x+en*E2,L.y+sd*(Z2-O2),en>0?-Math.PI/2:Math.PI/2]);spots.push([L.x+sd*(Z2-O2),L.y+en*E2,en>0?Math.PI:0]);});});
           spots.forEach(([x,y,ry])=>{{const g2=new T.Group();box(2.4,32,2.4,mat("#455a64"),0,16,0,g2);box(14,20,4,mat("#212121"),0,40,0,g2);box(15,21,3.6,mat("#ffd600"),0,40,0,g2);
             [2.15,-2.15].forEach(zz=>{const sc=new T.Mesh(new T.PlaneGeometry(12,18),new T.MeshBasicMaterial({map:pedTex("r"),side:T.DoubleSide}));sc.position.set(0,40,zz);if(zz<0)sc.rotation.y=Math.PI;g2.add(sc);pd.push(sc);});
             const glowB=new T.Mesh(new T.SphereGeometry(1.6,8,6),new T.MeshBasicMaterial({color:"#ff1744"}));glowB.position.set(0,52,0);g2.add(glowB);pd.push(glowB);g2.position.set(x,0,y);g2.rotation.y=ry;dyn.add(g2);}});pedM.push(pd);

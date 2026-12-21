@@ -49,7 +49,7 @@ let SG=null;function sgFlush(){if(!SG)return;const g=SG;SG=null;clearTimeout(g.t
 window.__arScored=(target,sc)=>{const now=Date.now();if(!SG||now-SG.t>1500){sgFlush();SG={t:now,best:sc,tg:target};}else if(sc>SG.best){SG.best=sc;SG.tg=target;}SG.t=now;clearTimeout(SG.to);SG.to=setTimeout(sgFlush,1600);};
 /* 🎮 game events (drive.js / places3d.js) */
 window.__gameEv=(k,d)=>{d=d||{};if(k==="taxiwrong")statMiss("taxi",`أراد ${d.want} — ذهب إلى ${d.got}`);else if(k==="redwalk")statMiss("redwalk","");else statOk(k);missionCheck(k,d);};
-try{const ro=ROADDRIVE.open;ROADDRIVE.open=function(o){const od=o&&o.onDone;if(o)o.onDone=r=>{try{if(r){if(r.reds)statMiss("red","",r.reds);if(r.hits)statMiss("hit","",r.hits);if(r.noSig)statMiss("nosig","",r.noSig);}}catch(e){}return od&&od.apply(this,arguments);};return ro.apply(this,arguments);};}catch(e){}
+try{const ro=ROADDRIVE.open;ROADDRIVE.open=function(o){const od=o&&o.onDone;if(o)o.onDone=function(r){try{if(r){if(r.reds)statMiss("red","",r.reds);if(r.hits)statMiss("hit","",r.hits);if(r.noSig)statMiss("nosig","",r.noSig);}}catch(e){}return od&&od.apply(this,arguments);};return ro.apply(this,arguments);};}catch(e){}
 try{const _la=logAct;logAct=function(kind,data,k){const r=_la.apply(this,arguments);try{if(!k||k===CUR)missionCheck("log",{kind,data:data||{}});}catch(e){}return r;};}catch(e){}
 try{const _gp=goPlace3D;goPlace3D=function(k){try{missionCheck("visit",{k});}catch(e){}return _gp.apply(this,arguments);};}catch(e){}
 try{const _lo=licOpen,_lc=licClose;licOpen=function(){window.__routeX="Life/Rukhsa";return _lo.apply(this,arguments);};licClose=function(){window.__routeX=null;return _lc.apply(this,arguments);};setTimeout(()=>{const lb=$$("licB");if(lb)lb.onclick=licOpen;},500);}catch(e){}
