@@ -632,7 +632,7 @@ function open(o){addCss();
     else if(map.kind==="deck"&&map.ramp&&inR(car,map.ramp)&&car.x>map.ramp.x+map.ramp.w*.82){
       if(dir==="out"){if(deckF===1){loadWorld("out");speed=0;if(FREE&&!pickAsked){pickAsked=true;setTimeout(openPick,600);}say("🚧 هذا حاجز الموقف — قف قليلاً ليُفتح","The car-park barrier — stop so it opens",3500);}else loadDeck(deckF-1,"ramp");}
       else loadDeck(deckF+1,"ramp");}
-    if(dir==="in"&&map.kind==="world"&&car.x<190&&inR(car,map.tunnel)){if(pending().length){car.x=200;speed=0;say(`✋ أوّلاً: ${pending()[0].k==="fuel"?"⛽ عبّئ البنزين":"🍚 خذ طلبك من مطعم كبسة الخير"} — اتبع السهم`,"First finish your stop — follow the arrow",3500);}else loadDeck(1,"drive");}
+    if(dir==="in"&&map.kind==="world"&&car.x<140&&inR(car,map.tunnel)){if(pending().length){car.x=200;speed=0;say(`✋ أوّلاً: ${pending()[0].k==="fuel"?"⛽ عبّئ البنزين":"🍚 خذ طلبك من مطعم كبسة الخير"} — اتبع السهم`,"First finish your stop — follow the arrow",3500);}else loadDeck(1,"drive");}
     if(FREE){try{txDirs();dlCheck();}catch(e){}
       if(map.kind==="world"&&fuel<.2&&!STOPS.some(x=>x.k==="fuel"&&!x.done)){STOPS.push({k:"fuel"});tone(400,.2);tone(300,.2,.25);speakAr("البنزين قليل! اذهب إلى محطّة البنزين");}}
     if(FREE){if(TX.on&&!TX.pass&&!TX.inCar&&map.kind==="world"&&!TX.wait){TX.wait=1;setTimeout(()=>{TX.wait=0;if(!TX.pass&&!TX.inCar)txSpawn();},3600);}txCheck();}
@@ -648,7 +648,7 @@ function open(o){addCss();
       if(pl&&(pl.k==="metro"||pl.k==="airport")){loadBase(pl);return;}   /* stop this frame here: the map is now the basement (no tunnel) */
       else if(pl&&gear==="P"){parked=true;stars++;tone(900,.1);tone(1200,.12,.12);say(`🅿️ ركنتَ في موقف ${pl.ar}! هيّا ندخل ${pl.e}`,`Parked at the ${pl.k} — let's go in!`,3000);donePlace=pl.k;setTimeout(finish,1500);}
       if(car.x>300)leftCP=true;
-      if(leftCP&&!window.__house&&car.x<190&&inR(car,map.tunnel)){parked=true;donePlace="home";say("🏠 رجعتَ إلى موقف العمارة!","Back at the building",2500);setTimeout(finish,1200);}}
+      if(leftCP&&!window.__house&&car.x<140&&inR(car,map.tunnel)){parked=true;donePlace="home";say("🏠 رجعتَ إلى موقف العمارة!","Back at the building",2500);setTimeout(finish,1200);}}
     if(FREE&&map.kind==="deck"&&map.base&&!parked&&map.target&&inR(car,map.target)&&gear==="P"){parked=true;stars++;tone(900,.1);tone(1200,.12,.12);speed=0;
       say(`🅿️ ركنتَ في القبو! انزل من السيّارة وامشِ إلى المصعد 🛗 (على اليسار)`,`Parked! Get out and walk to the lift (on the left)`,4500);
       map.mine={x:car.x,y:car.y,h:car.h};man={x:car.x,y:car.y-62,h:-Math.PI/2};phase="tolift";}
@@ -1082,8 +1082,18 @@ function open(o){addCss();
         zoneM.order=flat(m.food.order.w,m.food.order.h,new T.MeshBasicMaterial({color:"#ffd600",transparent:true,opacity:.45}),m.food.order.x+35,m.food.order.y+40,.9);
         zoneM.win=flat(m.food.win.w,m.food.win.h,new T.MeshBasicMaterial({color:"#ffd600",transparent:true,opacity:.45}),m.food.win.x+35,m.food.win.y+40,.9);
         const ob=label("🎤 اطلب هنا",{bg:"#ffd600",col:"#3e2723",fs:54});ob.position.set(1395,34,810);ob.scale.set(96,24,1);stat.add(ob);const wb=label("🪟 النافذة",{bg:"#ffd600",col:"#3e2723",fs:54});wb.position.set(1505,34,670);wb.scale.set(88,22,1);stat.add(wb);
-        flat(m.tunnel.w,m.tunnel.h,"#546e7a",m.tunnel.x+m.tunnel.w/2,m.tunnel.y+m.tunnel.h/2,.5);
-        gateP=new T.Group();gateP.position.set(m.gate.x+4,12,m.gate.y);stat.add(gateP);const arm=new T.Group();gateP.add(arm);
+        {/* 🛣️ the car-park ENTRANCE / EXIT ramp: up from the street into the car park, down when you leave */
+          const TN=m.tunnel,x0=135,x1=TN.x+TN.w,rl=x1-x0,L=Math.hypot(rl,24),ang=-Math.atan2(24,rl),cz=TN.y+TN.h/2;
+          flat(x0-TN.x,TN.h,"#455a64",(TN.x+x0)/2,cz,24.2);
+          const sl=new T.Mesh(BOX,mat("#607d8b"));sl.scale.set(L,1.4,TN.h-6);sl.position.set(x0+rl/2,12,cz);sl.rotation.z=ang;stat.add(sl);
+          const und=new T.Mesh(BOX,mat("#37474f"));und.scale.set(rl,24,TN.h-8);und.position.set(x0+rl/2,0,cz);stat.add(und);
+          [TN.y+4,TN.y+TN.h-4].forEach(z=>{const kb=new T.Mesh(BOX,mat("#fdd835"));kb.scale.set(L,5,4);kb.position.set(x0+rl/2,15,z);kb.rotation.z=ang;stat.add(kb);
+            const wl=new T.Mesh(BOX,mat("#90a4ae"));wl.scale.set(rl,20,3);wl.position.set(x0+rl/2,10,z+(z<cz?-3:3));stat.add(wl);});
+          [0,1].forEach(k=>{const lb2=label(k?"⬇️":"⬆️",{fs:90});const ap=new T.Mesh(PLN,new T.MeshBasicMaterial({map:lb2.material.map,transparent:true,depthWrite:false}));ap.scale.set(30,30,1);ap.rotation.x=-Math.PI/2;
+            const g2=new T.Group();g2.add(ap);const xx=x0+rl*(k?.72:.38);g2.position.set(xx,24*(x1-xx)/rl+1.6,cz+(k?-22:22));g2.rotation.z=ang;stat.add(g2);});
+          box(2,40,TN.h-6,"#1a1a1a",TN.x+1.5,44,cz);
+          const sg=label("🅿️ ⬆ مدخل الموقف · ⬇ المخرج",{bg:"#1565c0",fs:54});sg.position.set(x0+20,62,cz);sg.scale.set(150,28,1);stat.add(sg);}
+        gateP=new T.Group();gateP.position.set(m.gate.x+4,12+24*Math.max(0,(m.tunnel.x+m.tunnel.w-m.gate.x-4)/(m.tunnel.x+m.tunnel.w-135)),m.gate.y);stat.add(gateP);const arm=new T.Group();gateP.add(arm);
         for(let k=0;k<9;k++)box(6,5,10,k%2?"#ffffff":"#e53935",0,0,5+k*10,arm);box(10,24,10,"#37474f",m.gate.x+4,12,m.gate.y-6);
         const H2={bld:s=>45+((s.x*7+s.y*3)%55),cp:()=>70,dest:()=>85,fshop:()=>32,pump:()=>24,food:()=>48,fence:()=>12};
         (m.villas||[]).forEach(v=>{const P=v.plot,B=v.bld,mine=window.__house===v.id,sale=v.forSale&&!window.__house,wallC=mat("#e6d5b8"),capC=mat("#bcaaa4");
@@ -1148,7 +1158,7 @@ function open(o){addCss();
       const t=performance.now(),blink=Math.floor(t/350)%2===0;
       /* player */
       try{outUI();}catch(e){}me3.visible=inCar();man3.visible=!inCar()&&phase!=="lift";
-      if(me3.visible){setCar(me3,car.x,car.y,car.h);if(m.kind==="deck"&&m.ramp&&inR(car,m.ramp)){const pr=Math.max(0,Math.min(1,(car.x-m.ramp.x)/m.ramp.w));me3.position.y=(m.ramp.dy||0)*pr;}else me3.position.y=0;me3.userData.brake.forEach(b=>b.material.color.set(keys.b||gear==="P"?"#ff1744":gear==="R"?"#ffffff":"#7f0000"));
+      if(me3.visible){setCar(me3,car.x,car.y,car.h);if(m.kind==="deck"&&m.ramp&&inR(car,m.ramp)){const pr=Math.max(0,Math.min(1,(car.x-m.ramp.x)/m.ramp.w));me3.position.y=(m.ramp.dy||0)*pr;}else if(m.kind==="world"&&m.tunnel&&inR(car,m.tunnel)){const x1=m.tunnel.x+m.tunnel.w;me3.position.y=24*Math.max(0,Math.min(1,(x1-car.x)/(x1-135)));}else me3.position.y=0;me3.userData.brake.forEach(b=>b.material.color.set(keys.b||gear==="P"?"#ff1744":gear==="R"?"#ffffff":"#7f0000"));
         me3.userData.ind.forEach((b,i)=>{const side=i%2?1:-1;b.material.color.set(ind===side&&blink?"#ffab00":"#5d4037");});}
       if(man3.visible){man3.position.set(man.x,0,man.y);man3.rotation.y=-man.h;}
       const mc=!inCar()?(m.kind==="deck"?m.mine:(dir==="in"||SA||walkOut?m.lotMine:null)):null;mine.visible=!!mc;if(mc)setCar(mine,mc.x,mc.y,mc.h||0);
