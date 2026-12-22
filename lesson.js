@@ -31,7 +31,7 @@ function statWok(arw){const d=sday();if(!d)return;d.wok[arw]=(d.wok[arw]||0)+1;d
 const ROUTE_AR={"DriveAnywhere/QiyadaHurra":"🚗 القيادة الحرّة","Work/Amal":"🏢 الذهاب إلى العمل","Taxi/Taksi":"🚕 مشهد التاكسي","Uber/UberAlRiyadh":"🚙 أوبر","Travel/Fanadiq":"🏨 حجز الفندق","Home/HajzShaqqa":"🏠 حجز شقّة",
   "TV/AkhbarWaTaqs":"📺 الأخبار والطقس","Shop/Kashir":"🧾 الكاشير","Shop/Matjari":"🏪 متجري","Phone/Mukalama":"📞 المكالمات","Errands/Mishwar":"🛍️ المشاوير","Report/Taqrir":"📝 تقرير الدرس","Games/Hurub":"🏃 لعبة الهروب","Games/Imsak":"🎯 لعبة الإمساك",
   "Games/Harakat":"🤸 الحركات","Games/Ajala":"🎡 العجلة","Home/Raqam":"🔢 رقم الشقّة","Life/Munasaba":"🎉 مناسبة","Life/WasfatAlJadda":"🍲 وصفة الجدّة","Life/Tawari":"🚨 الطوارئ","Homework/Wajibat":"📚 الواجبات","Home/Shaqqati":"🏠 شقّتي",
-  "Building/Misad":"🛗 المصعد","Building/Ziyara":"🚪 زيارة الجيران","Main/Imara":"🏢 العمارة (اللعبة الرئيسية)","Life/Rukhsa":"🪪 اختبار رخصة القيادة","Words/Kalimat":"📖 كلمات اليوم","Homework/mission":"🕵️ واجب: مهمّة سرّية","Homework/chat":"📱 واجب: رسائل الشخصيات",
+  "Building/Misad":"🛗 المصعد","Building/Ziyara":"🚪 زيارة الجيران","Main/Imara":"🏢 العمارة (اللعبة الرئيسية)","Life/Rukhsa":"🪪 اختبار رخصة القيادة","Words/Kalimat":"📖 كلمات اليوم","Home/Bayti":"🏡 بيتي (الفيلا)","Homework/mission":"🕵️ واجب: مهمّة سرّية","Homework/chat":"📱 واجب: رسائل الشخصيات",
   "Homework/wgame":"🧩 واجب: ألعاب الكلمات","Homework/bag":"🧳 واجب: القائمة والحقيبة","Homework/quiz":"🧩 واجب: اختبار كلمات","Homework/say":"🎤 واجب: جمل بصوته","Homework/voice":"🎙️ واجب: رسالة صوتية","Homework/hunt":"🔍 واجب: صيد اللوحات","Homework/role":"🎭 واجب: مهمّة تمثيل",
   "Places/Matar":"✈️ المطار","Places/Masjid":"🕌 المسجد","Places/Iyada":"🏥 العيادة","Places/Saydaliyya":"💊 الصيدليّة","Places/Hallaq":"💈 الحلّاق","Places/Matam":"🍽️ المطعم","Places/Souq":"🛒 السوق","Places/Shati":"🏖️ الشاطئ","Places/HadiqatAlMarah":"🌳 حديقة المرح",
   "Places/MetroAlRiyadh":"🚇 المترو","Places/Funduq":"🏨 الفندق","Places/Tayyara":"✈️ الطائرة","Places/SalatAlWusul":"🛬 صالة الوصول","Places/Amal":"🏢 العمل","Places/Mall":"🛍️ المول","Places/Bareed":"📮 البريد","Places/HadiqatAlHayawan":"🦁 حديقة الحيوان","Places/Barr":"🏜️ البرّ","Places/Boulevard":"🎡 البوليفارد"};
@@ -48,7 +48,7 @@ window.__arHeard=alts=>{const d=sday();if(!d||!alts||!alts[0])return;AN(alts[0])
 let SG=null;function sgFlush(){if(!SG)return;const g=SG;SG=null;clearTimeout(g.to);if(g.best<.45)statMiss("say",g.tg);else statOk("say");}
 window.__arScored=(target,sc)=>{const now=Date.now();if(!SG||now-SG.t>1500){sgFlush();SG={t:now,best:sc,tg:target};}else if(sc>SG.best){SG.best=sc;SG.tg=target;}SG.t=now;clearTimeout(SG.to);SG.to=setTimeout(sgFlush,1600);};
 /* 🎮 game events (drive.js / places3d.js) */
-window.__gameEv=(k,d)=>{d=d||{};if(k==="taxiwrong")statMiss("taxi",`أراد ${d.want} — ذهب إلى ${d.got}`);else if(k==="redwalk")statMiss("redwalk","");else statOk(k);missionCheck(k,d);};
+window.__gameEv=(k,d)=>{d=d||{};if(k==="dirwrong")statMiss("dir",d.want||"");else if(k==="dlwrong")statMiss("deliver",d.q||"");else if(k==="taxiwrong")statMiss("taxi",`أراد ${d.want} — ذهب إلى ${d.got}`);else if(k==="redwalk")statMiss("redwalk","");else statOk(k);missionCheck(k,d);};
 try{const ro=ROADDRIVE.open;ROADDRIVE.open=function(o){const od=o&&o.onDone;if(o)o.onDone=function(r){try{if(r){if(r.reds)statMiss("red","",r.reds);if(r.hits)statMiss("hit","",r.hits);if(r.noSig)statMiss("nosig","",r.noSig);}}catch(e){}return od&&od.apply(this,arguments);};return ro.apply(this,arguments);};}catch(e){}
 try{const _la=logAct;logAct=function(kind,data,k){const r=_la.apply(this,arguments);try{if(!k||k===CUR)missionCheck("log",{kind,data:data||{}});}catch(e){}return r;};}catch(e){}
 try{const _gp=goPlace3D;goPlace3D=function(k){try{missionCheck("visit",{k});}catch(e){}return _gp.apply(this,arguments);};}catch(e){}
@@ -137,7 +137,7 @@ NEWHW.chat={lbl:t=>["📱","رسائل من "+(CHAT[t.ch%CHAT.length].who[1]),`�
 function wordsFromText(txt){return String(txt||"").split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split("|").map(x=>x.trim());let a=p[0]||"",e="";const m=a.match(/^(\S+)\s+(.+)$/);if(m&&/\p{Extended_Pictographic}/u.test(m[1])){e=m[1];a=m[2];}
   return {e,ar:a,tr:p.length>2?p[1]:"",en:p.length>2?p[2]:(p[1]||"")};}).filter(w=>w.ar);}
 const wordsToText=L=>(L||[]).map(w=>`${w.e?w.e+" ":""}${w.ar} | ${w.tr||""} | ${w.en||""}`).join("\n");
-const letters=w=>Array.from(String(w).replace(/[\u064B-\u0652\u0670\u0640\s]/g,""));
+const letters=w=>Array.from(String(w).replace(/[\u064B-\u0652\u0670\u0640]/g,"").trim().replace(/\s+/g," "));
 /* mount the three mini games in a box. a = saved progress {st,...}; onSave() after each change; onEnd() when all done */
 function wgMount(box,words,a,onSave,onEnd){words=words.slice(0,6);a.st=a.st||0;let sel=null,M=null,li=a.li||0,pos=0,rnd=0,score=0,falling=null;
   const save=()=>{try{onSave&&onSave();}catch(e){}};const head=(n,t2,en)=>`<div style="display:flex;justify-content:center;gap:6px;margin-bottom:6px">${["🃏","🔤","🎯"].map((e,k)=>`<span style="padding:3px 10px;border-radius:10px;background:${k<a.st?"#c8e6c9":k===a.st?"#fff59d":"#eceff1"}">${k<a.st?"✅":e}</span>`).join("")}</div><h3 style="margin:4px 0">${t2}</h3><div class="hint center"><small>${en}</small></div>`;
@@ -150,11 +150,11 @@ function wgMount(box,words,a,onSave,onEnd){words=words.slice(0,6);a.st=a.st||0;l
         const c0=M[sel];if(c0.i===c.i&&c0.ty!==c.ty){c0.ok=c.ok=true;beep(1);statWok(AW(words[c.i].ar));sel=null;if(M.every(x=>x.ok)){a.st=1;save();setTimeout(draw,600);}draw();}
         else{beep(0);statMiss("word",words[(c0.ty==="a"?c0:c).i].ar);b.style.borderColor="#e53935";const s0=sel;sel=null;setTimeout(draw,450);}});}
     else if(a.st===1){/* 🔤 build the word from its letters */
-      const L2=words.filter(w=>letters(w.ar).length<=9).slice(0,4);if(!L2.length){a.st=2;save();draw();return;}if(li>=L2.length){a.st=2;a.li=0;save();draw();return;}
+      const L2=words.filter(w=>letters(w.ar).length<=11).slice(0,4);if(!L2.length){a.st=2;save();draw();return;}if(li>=L2.length){a.st=2;a.li=0;save();draw();return;}
       const w=L2[li],ls=letters(w.ar);if(!M||M.w!==w){M={w,tiles:shuffle(ls.map((ch,k)=>({ch,k,used:false})))};pos=0;}
       box.innerHTML=head(1,"🔤 "+P("رتّب الحروف لتكتب الكلمة","rattib al-huruf"),`Tap the letters in order · word ${li+1} of ${L2.length}`)+`<div class="center" style="text-align:center">${card(w)}<button data-spk="${esc(w.ar)}" style="border:0;border-radius:10px;padding:5px 10px;cursor:pointer;margin:4px">🔊</button>
-        <div style="font-size:2.1rem;font-weight:900;min-height:52px;letter-spacing:2px;color:#1a237e;direction:rtl">${esc(ls.slice(0,pos).join(""))}<span style="color:#cfd8dc">${"_".repeat(ls.length-pos)}</span></div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;direction:rtl">${M.tiles.map((tl,k)=>`<button data-lt="${k}" ${tl.used?"disabled":""} style="width:52px;height:52px;border-radius:12px;border:3px solid #ffb300;background:${tl.used?"#eee":"#fff8e1"};font:inherit;font-size:1.6rem;font-weight:900;cursor:pointer;opacity:${tl.used?.3:1}">${esc(tl.ch)}</button>`).join("")}</div></div>`;
+        <div style="font-size:2.1rem;font-weight:900;min-height:52px;letter-spacing:2px;color:#1a237e;direction:rtl">${esc(ls.slice(0,pos).join(""))}<span style="color:#cfd8dc">${ls.slice(pos).map(c=>c===" "?"  ":"_").join("")}</span></div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;direction:rtl">${M.tiles.map((tl,k)=>`<button data-lt="${k}" ${tl.used?"disabled":""} style="width:52px;height:52px;border-radius:12px;border:3px solid #ffb300;background:${tl.used?"#eee":"#fff8e1"};font:inherit;font-size:1.6rem;font-weight:900;cursor:pointer;opacity:${tl.used?.3:1}">${tl.ch===" "?"<small style=\"font-size:.7rem\">مسافة<br>␣</small>":esc(tl.ch)}</button>`).join("")}</div></div>`;
       box.querySelectorAll("[data-spk]").forEach(b=>b.onclick=()=>say(b.dataset.spk));
       box.querySelectorAll("[data-lt]").forEach(b=>b.onclick=()=>{const tl=M.tiles[+b.dataset.lt];if(tl.used)return;if(tl.ch===ls[pos]){tl.used=true;pos++;beep(1);if(pos>=ls.length){statWok(AW(w.ar));say(w.ar);li++;a.li=li;save();setTimeout(()=>{M=null;draw();},800);}draw();}
         else{beep(0);statMiss("spell",w.ar);b.animate([{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"none"}],{duration:280});}});}
@@ -255,7 +255,7 @@ async function loadRows(){const ids=hwStudents().concat(["by"]);const out={};ids
 async function openReport(){if(!isTeacher())return;RP.st=RP.st||hwStudents()[0];const b=rpBox();b.hidden=false;b.innerHTML=`<div class="homecard"><div class="hint center">⏳ ${P("أجمع التقرير…","")}</div></div>`;RP.rows=await loadRows();drawReport();}
 function closeReport(){rpBox().hidden=true;rpBox().innerHTML="";}
 const MISS={red:["🚦","قطع الإشارة الحمراء بالسيّارة"],hit:["💥","اصطدام بالسيّارة"],nosig:["↪️","لفّ بدون إشارة (الغمّاز)"],redwalk:["🚶","عبر الشارع والرجل أحمر"],taxi:["🚕","أوصل الراكب إلى مكان خطأ"],say:["🗣️","جمل صعب نطقها"],word:["🧩","معاني كلمات أخطأ فيها"],
-  spell:["🔤","تهجئة (ترتيب الحروف)"],sign:["🪧","لوحات الطريق"],chat:["📱","ردود خاطئة في الرسائل"],bag:["🧳","أخذ شيئاً ليس في القائمة"]};
+  spell:["🔤","تهجئة (ترتيب الحروف)"],sign:["🪧","لوحات الطريق"],chat:["📱","ردود خاطئة في الرسائل"],bag:["🧳","أخذ شيئاً ليس في القائمة"],dir:["🧭","لم يتبع اتجاه الراكب (يمين/يسار)"],deliver:["🍚","أخطأ في قراءة طلب التوصيل"]};
 function rpData(row,date){const d=((row||{}).stat||{})[date]||{t:{},m:[],w:{},ok:{},wok:{}};const tot=Object.values(d.t).reduce((a,b)=>a+b,0);
   const acts=Object.entries(d.t).sort((a,b)=>b[1]-a[1]);const mk={};(d.m||[]).forEach(x=>{const g=mk[x.k]=mk[x.k]||{n:0,ex:{}};g.n+=x.n||1;if(x.x)g.ex[x.x]=(g.ex[x.x]||0)+(x.n||1);});
   const miss=Object.entries(mk).sort((a,b)=>b[1].n-a[1].n);const words=Object.entries(d.w||{}).sort((a,b)=>b[1]-a[1]);return {d,tot,acts,miss,words};}
@@ -303,6 +303,9 @@ setInterval(addButtons,1500);setTimeout(addButtons,400);
 setInterval(()=>{if(!me()||!isTeacher())return;const n=RNOW();if(["Mon","Tue","Wed","Thu"].indexOf(n.wd)<0)return;const mm=n.h*60+n.m;if(mm<11*60+20||mm>12*60)return;
   const k="rpShown_"+DAY();try{if(localStorage.getItem(k))return;localStorage.setItem(k,"1");}catch(e){}RP.date=DAY();openReport();},30000);
 /* 🅿️ the drive needs your apartment number (your car is parked in your apartment's bay) */
+/* 🪪 driver points (0–100), shown on the licence */
+let ptsT=null;window.__drvPtsGet=()=>{try{const v=PL[CUR].drv;return typeof v==="number"?v:80;}catch(e){return 80;}};
+window.__drvPts=(v)=>{try{PL[CUR].drv=v;clearTimeout(ptsT);ptsT=setTimeout(()=>{try{saveHome();}catch(e){}},4000);}catch(e){}};
 try{Object.defineProperty(window,"__myApt",{configurable:true,get(){try{const h=PL[CUR].home;return (h.f-1)*4+h.s+1;}catch(e){return 0;}}});}catch(e){}
 window.LESSON={openReport,openWords,wgMount,bagMount,MSTEPS,CHAT,BAGS};
 })();
