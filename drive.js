@@ -641,8 +641,8 @@ function open(o){addCss();
       if(!campSaid&&inR(car,D.camp)){campSaid=true;try{window.__gameEv&&window.__gameEv("camp");}catch(_){}stars+=2;tone(900,.1);tone(1200,.12,.12);say("⛺ وصلتَ إلى مخيّم الصحراء! ⭐⭐","You reached the desert camp!",4000);speakAr("وصلت إلى مخيم الصحراء");if(goal==="desert")goal=null;}}
     /* --- parking: in the right place, stopped, and the gear on P --- */
     huntCheck();if(phase!=="drive")return;
-    if(FREE&&map.kind==="world"&&!parked&&map.villas&&!TX.inCar&&!(DL.on&&(DL.stage==="go"||DL.stage==="ask"))){const mh=window.__house||null,hunt=!!window.__houseHunt&&!mh;
-      const vv=map.villas.find(v=>inR(car,v.lot)&&(v.id===mh||(hunt&&v.forSale)));
+    if(FREE&&map.kind==="world"&&!parked&&map.villas&&distW>150&&!TX.inCar&&!(DL.on&&(DL.stage==="go"||DL.stage==="ask"))){const mh=window.__house||null,hunt=!mh;
+      const vv=map.villas.find(v=>(inR(car,v.lot,45)||inR(car,v.plot,8))&&(v.id===mh||(hunt&&v.forSale)));
       if(vv&&gear==="P"&&Math.abs(speed)<4){parked=true;stars++;tone(900,.1);tone(1200,.12,.12);tone(1500,.14,.26);speakAr(vv.id===mh?"وصلت إلى بيتك":"هذا بيتك الجديد! مبروك");donePlace="villa:"+vv.id;window.__fromB=0;setTimeout(finish,1300);}}
     if(FREE&&map.kind==="world"&&!parked&&distW>250&&!TX.inCar&&!TX.drop&&!(DL.on&&(DL.stage==="go"||DL.stage==="ask"))&&!DL.drop){const pl=map.places.find(p=>inR(car,p.lot))||(inR(car,map.lot)?{k:"work",e:map.dest.e,ar:"العمل"}:null);
       if(pl&&(pl.k==="metro"||pl.k==="airport")){loadBase(pl);return;}   /* stop this frame here: the map is now the basement (no tunnel) */

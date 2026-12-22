@@ -43,6 +43,10 @@ function backToBuilding(){ask(`<div style="font-size:3rem">🏡 ➜ 🏢</div><h
 function onVilla(id){const h=HS();
   if(!h&&PL[CUR].houseMove){const n=+id.slice(1);PL[CUR].house={id,ar:"فيلا "+ARD(n),since:Date.now()};delete PL[CUR].houseMove;try{saveHome();logAct("house",{id});}catch(e){}
     setTimeout(()=>{try{confetti(80);yay();pop("🏡",`مبروك! «فيلا ${ARD(n)}» صارت بيتك! أغراضك انتقلت معك 📦`);}catch(e){}try{render();}catch(e){}openVilla();},500);return;}
+  if(!h&&!PL[CUR].houseMove){const n=+id.slice(1);/* parked at a house «للبيع» without pressing the button first: ask now */
+    setTimeout(()=>ask(`<div style="font-size:3rem">🏢 ➜ 🏡</div><h2>${P(`تريد «فيلا ${ARD(n)}» بيتاً لك؟`,"turid hadha al-bayt?")}</h2><div class="hint">${P("ستغادر شقّتك في العمارة، وأغراضك كلّها تنتقل معك 📦 (مجاناً)","")}</div><small>Leave your apartment and move into this house (free)?</small>`,
+      "✅ "+P("نعم، هذا بيتي!","naʿam"),P("لا","la"),()=>{PL[CUR].houseMove=true;onVilla(id);}),450);
+    const b=$$("houseAsk");setTimeout(()=>{const nb=$$("haNo");if(nb){const oc=nb.onclick;nb.onclick=()=>{oc&&oc();startFreeDrive("villa:"+id);};}},500);return;}
   if(h&&h.id===id)setTimeout(openVilla,450);}
 try{const ro=ROADDRIVE.open;ROADDRIVE.open=function(o){if(o&&o.dir==="free"){const od=o.onDone;o.onDone=function(r){const res=od?od.apply(this,arguments):undefined;try{if(r&&typeof r.place==="string"&&r.place.indexOf("villa:")===0)onVilla(r.place.slice(6));}catch(e){}return res;};}return ro.apply(this,arguments);};}catch(e){}
 /* free drive starts at your villa when you live in one */
