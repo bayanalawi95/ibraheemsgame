@@ -420,6 +420,8 @@ function open(o){addCss();
   const pickEl=el.querySelector("#rdPick");/* 🚕 TAXI DRIVER (free drive): pick up a passenger, LISTEN to where they want to go, take them there → fare + tip */
   const TX={on:false,pass:null,dest:null,inCar:false,t0:0,wrong:null,n:0,hint:false,drop:null,last:null};
   const txEl=document.createElement("div");txEl.hidden=true;txEl.style.cssText="position:absolute;top:54px;left:10px;z-index:5;max-width:300px;background:#fffde7;border:3px solid #fbc02d;border-radius:16px;padding:10px 12px;direction:rtl;box-shadow:0 3px 12px #0004;font-weight:800;color:#3e2723";
+  const TXPT=[t=>`khudhni ila ${t} min fadlak`,t=>`uridu an adhhaba ila ${t}`,t=>`ila ${t} law samaht`,t=>`al-salamu ʿalaykum! awsilni ila ${t} min fadlak`];
+  function txTr(){if(TX.dirs&&TX.cmd)return TX.cmd.tr||"";if(TX.dirs)return "al-salamu ʿalaykum! sa-adulluka ʿala al-tariq, isimaʿni jayyidan";return TX.dest?TXPT[TX.pi||0](TRP(TX.dest)):"";}
   const TXP=[d=>`خذني إلى ${d.ar} من فضلك`,d=>`أريد أن أذهب إلى ${d.ar}`,d=>`إلى ${d.ar} لو سمحت`,d=>`السلام عليكم! أوصلني إلى ${d.ar} من فضلك`];
   const TXD=()=>freeDests().filter(d=>["home","work","fuel","desert","wash","school"].indexOf(d.k)<0);
   const txX=`<button id="txX" title="إغلاق" style="position:absolute;top:6px;left:6px;border:0;border-radius:50%;width:26px;height:26px;background:#fff;box-shadow:0 1px 4px #0003;font:inherit;font-weight:900;cursor:pointer">✕</button>`;
@@ -427,8 +429,8 @@ function open(o){addCss();
   function txShow(){if(!TX.on){txEl.hidden=true;return;}txEl.hidden=false;txEl.style.position="absolute";
     if(TX.min){txEl.style.padding="4px 6px";txEl.innerHTML=`<button id="txMax" style="border:0;border-radius:10px;padding:6px 10px;font:inherit;font-weight:900;background:#fdd835;cursor:pointer">🚕 ${TX.inCar?"🧑 الراكب":"تاكسي"} ▾</button>`;txWire();return;}
     txEl.style.padding="10px 12px 10px 38px";
-    if(!TX.inCar){txEl.innerHTML=`🚕 <b>سائق التاكسي</b> · ركّاب: ${TX.n}<div style="font-size:13px;margin-top:4px">🙋 راكب ينتظرك على الرصيف — اتبع السهم الأصفر وقف بجانبه<br><small style="color:#795548">A passenger is waiting — follow the yellow arrow and stop next to them</small></div>`+txX;txWire();return;}
-    txEl.innerHTML=`🧑 الراكب يقول:<div style="font-size:21px;margin:6px 0;color:#1a237e">«${TX.dirs&&TX.cmd?TX.cmd.t:TX.phr}»</div>${TX.dirs&&TX.cmd?`<div style="font-size:40px;text-align:center">${TX.cmd.e}</div>`:""}
+    if(!TX.inCar){txEl.innerHTML=`🚕 <b>سائق التاكسي</b> · ركّاب: ${TX.n}<div style="font-size:13px;margin-top:4px">🙋 راكب ينتظرك على الرصيف — اتبع السهم الأصفر وقف بجانبه${TRL("rakib yantaziruk ʿala al-rasif — ittabiʿ al-sahm al-asfar")}<small style="color:#795548">A passenger is waiting — follow the yellow arrow and stop next to them</small></div>`+txX;txWire();return;}
+    txEl.innerHTML=`🧑 الراكب يقول:<div style="font-size:21px;margin:6px 0 2px;color:#1a237e">«${TX.dirs&&TX.cmd?TX.cmd.t:TX.phr}»</div>${TRL(txTr())}${TX.dirs&&TX.cmd?`<div style="font-size:40px;text-align:center">${TX.cmd.e}</div>`:""}
       <div style="display:flex;gap:6px;flex-wrap:wrap"><button id="txAgain" style="border:0;border-radius:10px;padding:6px 10px;font:inherit;background:#bbdefb;cursor:pointer">🔊 اسمع مرّة ثانية</button>
       <button id="txHint" style="border:0;border-radius:10px;padding:6px 10px;font:inherit;background:${TX.hint?"#e0e0e0":"#ffe082"};cursor:pointer">💡 ${TX.hint?TX.dest.e+" "+TX.dest.ar:"مساعدة (بلا بقشيش)"}</button></div>
       <div style="font-size:12px;margin-top:6px;color:#795548">🅿️ أوصله إلى المكان وقف في موقفه · Take them there and stop in its car park</div>`+txX;txWire();
@@ -438,7 +440,7 @@ function open(o){addCss();
     for(let k=0;k<80;k++){const r=RD[Math.floor(Math.random()*3)],ax=Math.random()<.5?"h":"v",p=430+Math.random()*1540,sd=Math.random()<.5?-1:1;if(RD.some(c=>Math.abs(p-c)<RW2+90))continue;
       const pt=ax==="h"?{x:p,y:r+sd*(RW2+14)}:{x:r+sd*(RW2+14),y:p};if(hitAt(pt.x,pt.y,12))continue;const dd=Math.hypot(pt.x-car.x,pt.y-car.y);if(!best||Math.abs(dd-500)<Math.abs(best.dd-500))best=Object.assign(pt,{dd});}
     TX.pass=best;TX.inCar=false;txShow();}
-  function txBoard(){const L=TXD().filter(d=>d.k!==TX.last);TX.dest=L[Math.floor(Math.random()*L.length)];TX.dirs=TX.n%2===1;TX.cmd=null;TX.lk=null;TX.nearSaid=false;TX.phr=TX.dirs?"السلام عليكم! سأدلّك على الطريق، اسمعني جيّداً 🧭":TXP[Math.floor(Math.random()*TXP.length)](TX.dest);
+  function txBoard(){const L=TXD().filter(d=>d.k!==TX.last);TX.dest=L[Math.floor(Math.random()*L.length)];TX.dirs=TX.n%2===1;TX.cmd=null;TX.lk=null;TX.nearSaid=false;TX.phr=TX.dirs?"السلام عليكم! سأدلّك على الطريق، اسمعني جيّداً 🧭":(TX.pi=Math.floor(Math.random()*TXP.length),TXP[TX.pi](TX.dest));
     TX.inCar=true;TX.pass=null;TX.t0=performance.now();TX.hint=false;TX.wrong=null;goal=null;tone(800,.08);tone(1000,.1,.1);txShow();setTimeout(()=>speakAr(TX.phr),350);
     say("🧑 ركب الراكب! اسمع: إلى أين يريد أن يذهب؟ 👂","The passenger got in — listen: where do they want to go?",3500);}
   function txPay(d){pts(2);try{window.__gameEv&&window.__gameEv("taxi",{to:d.k,ar:d.ar});}catch(_){}const sec=(performance.now()-TX.t0)/1000,fare=3,tip=TX.hint?0:sec<70?3:sec<130?2:1;stars+=fare+tip;TX.n++;TX.last=d.k;TX.drop=d.z;TX.inCar=false;
@@ -457,15 +459,15 @@ function open(o){addCss();
   /* 🍚 KABSA DELIVERY: pick up an order at «مطعم كبسة الخير», READ the address, deliver it before the time runs out */
   const DL={on:false,stage:"",order:null,dest:null,t0:0,lim:0,drop:null,hint:false,n:0,msg:""};
   const dlEl=document.createElement("div");dlEl.hidden=true;dlEl.style.cssText="position:absolute;top:54px;left:10px;z-index:5;max-width:310px;background:#fff3e0;border:3px solid #fb8c00;border-radius:16px;padding:10px 12px 10px 38px;direction:rtl;box-shadow:0 3px 12px #0004;font-weight:800;color:#3e2723";
-  const MENU=[["كبسة دجاج","🍗"],["كبسة لحم","🥩"],["عصير برتقال","🧃"],["لبن","🥛"],["سلطة","🥗"],["ماء","💧"]];
+  const MENU=[["كبسة دجاج","🍗"],["كبسة لحم","🥩"],["عصير برتقال","🧃"],["لبن","🥛"],["سلطة","🥗"],["ماء","💧"]],MENUT={"كبسة دجاج":"kabsat dajaj","كبسة لحم":"kabsat lahm","عصير برتقال":"ʿasir burtuqal","لبن":"laban","سلطة":"salata","ماء":"ma'"};
   function dlShow(){if(!DL.on){dlEl.hidden=true;return;}dlEl.hidden=false;const X=`<button id="dlX" style="position:absolute;top:6px;left:6px;border:0;border-radius:50%;width:26px;height:26px;background:#fff;box-shadow:0 1px 4px #0003;font:inherit;font-weight:900;cursor:pointer">✕</button>`;
     if(DL.min){dlEl.style.padding="4px 6px";dlEl.innerHTML=`<button id="dlMax" style="border:0;border-radius:10px;padding:6px 10px;font:inherit;font-weight:900;background:#ffcc80;cursor:pointer">🍚 التوصيل ▾</button>`;dlEl.querySelector("#dlMax").onclick=()=>{DL.min=false;dlShow();};return;}
     dlEl.style.padding="10px 12px 10px 38px";let h="";
-    if(DL.stage==="pick")h=`🍚 <b>توصيل الكبسة</b> · طلبات: ${arN(DL.n)}<div style="font-size:13px;margin-top:4px">🏪 اذهب إلى «مطعم كبسة الخير» وقِف عند شبّاك الاستلام — اتبع السهم<br><small style="color:#795548">Go to the kabsa restaurant pick-up window</small></div>`;
-    else if(DL.order){const O=DL.order;h=`🧾 <b>طلب رقم ${arN(O.no)}</b><div style="background:#fff;border-radius:10px;padding:6px 8px;margin:6px 0;line-height:1.8">${O.items.map(it=>`${arN(it.q)} × ${it.e} ${it.ar}`).join("<br>")}</div>
-      📍 أوصله إلى: <span style="font-size:19px;color:#1a237e">«${DL.dest.ar}»</span>
+    if(DL.stage==="pick")h=`🍚 <b>توصيل الكبسة</b> · طلبات: ${arN(DL.n)}<div style="font-size:13px;margin-top:4px">🏪 اذهب إلى «مطعم كبسة الخير» وقِف عند شبّاك الاستلام — اتبع السهم${TRL("idhhab ila «matʿam kabsat al-khayr» wa-qif ʿind shubbak al-istilam")}<small style="color:#795548">Go to the kabsa restaurant pick-up window</small></div>`;
+    else if(DL.order){const O=DL.order;h=`🧾 <b>طلب رقم ${arN(O.no)}</b><div style="background:#fff;border-radius:10px;padding:6px 8px;margin:6px 0;line-height:1.8">${O.items.map(it=>`${arN(it.q)} × ${it.e} ${it.ar} <small style="color:#1565c0">(${MENUT[it.ar]||""})</small>`).join("<br>")}</div>
+      📍 أوصله إلى: <span style="font-size:19px;color:#1a237e">«${DL.dest.ar}»</span>${TRL("awsilhu ila: «"+TRP(DL.dest)+"»")}
       <div style="height:12px;background:#eee;border-radius:8px;overflow:hidden;margin:6px 0"><div id="dlBar" style="height:100%;width:100%;background:#43a047"></div></div><div id="dlT" style="font-size:13px"></div>
-      ${DL.stage==="ask"?`<div style="margin-top:6px">🙂 الزبون: «${O.ask}»</div><div style="display:flex;gap:6px;margin-top:6px">${O.choices.map(c=>`<button data-dla="${c}" style="flex:1;border:0;border-radius:10px;padding:8px;font:inherit;font-size:18px;font-weight:900;background:#bbdefb;cursor:pointer">${arN(c)}</button>`).join("")}</div>`:
+      ${DL.stage==="ask"?`<div style="margin-top:6px">🙂 الزبون: «${O.ask}»</div>${TRL("shukran! kam kabsa fil-talab?")}<div style="display:flex;gap:6px;margin-top:6px">${O.choices.map(c=>`<button data-dla="${c}" style="flex:1;border:0;border-radius:10px;padding:8px;font:inherit;font-size:18px;font-weight:900;background:#bbdefb;cursor:pointer">${arN(c)}</button>`).join("")}</div>`:
       `<div style="display:flex;gap:6px;margin-top:4px"><button id="dlSpk" style="border:0;border-radius:10px;padding:5px 9px;font:inherit;background:#bbdefb;cursor:pointer">🔊</button><button id="dlHint" style="border:0;border-radius:10px;padding:5px 9px;font:inherit;background:${DL.hint?"#e0e0e0":"#ffe082"};cursor:pointer">💡 ${DL.hint?DL.dest.e:"السهم (بلا بقشيش)"}</button></div>`}
       ${DL.msg?`<div style="margin-top:6px;color:#c62828">${DL.msg}</div>`:""}`;}
     dlEl.innerHTML=h+X;dlEl.querySelector("#dlX").onclick=()=>{DL.min=true;dlShow();};
@@ -490,12 +492,12 @@ function open(o){addCss();
   const DIRW={s:["استمرّ مستقيماً","⬆️","Go straight on"],r:["عند الإشارة لفّ يميناً","➡️","Turn right at the lights"],l:["عند الإشارة لفّ يساراً","⬅️","Turn left at the lights"]};
   function txDirs(){if(!TX.on||!TX.inCar||!TX.dirs||map.kind!=="world")return;const f={x:Math.sin(car.h),y:-Math.cos(car.h)},rt={x:Math.cos(car.h),y:Math.sin(car.h)},z=TX.dest.z,dc={x:z.x+z.w/2,y:z.y+z.h/2};
     const dd=Math.hypot(dc.x-car.x,dc.y-car.y);
-    if(dd<380){if(!TX.nearSaid){TX.nearSaid=true;const side=((dc.x-car.x)*rt.x+(dc.y-car.y)*rt.y)>0?"على اليمين":"على اليسار";TX.cmd={t:`قِف هنا! ${TX.dest.ar} ${side}`,e:"🅿️",en:"Stop here!"};speakAr(TX.cmd.t);txShow();}return;}
+    if(dd<380){if(!TX.nearSaid){TX.nearSaid=true;const rgt=((dc.x-car.x)*rt.x+(dc.y-car.y)*rt.y)>0,side=rgt?"على اليمين":"على اليسار";TX.cmd={t:`قِف هنا! ${TX.dest.ar} ${side}`,e:"🅿️",en:"Stop here!",tr:`qif huna! ${TRP(TX.dest)} ʿala al-${rgt?"yamin":"yasar"}`};speakAr(TX.cmd.t);txShow();}return;}
     TX.nearSaid=false;
     for(const L of map.lights){const vx=L.x-car.x,vy=L.y-car.y,ah=vx*f.x+vy*f.y,lat=Math.abs(vx*f.y-vy*f.x),key=L.x+","+L.y;
       if(ah>60&&ah<240&&lat<RW2+15&&TX.lk!==key){TX.lk=key;const opts=[["s",f],["r",rt],["l",{x:-rt.x,y:-rt.y}]].filter(([k,v])=>{const ex=L.x+v.x*420,ey=L.y+v.y*420;return ex>0&&ex<WW&&ey>0&&ey<WW;});
         const dl=Math.hypot(dc.x-L.x,dc.y-L.y)||1;let best=opts[0],bs=-9;opts.forEach(o2=>{const sc=((dc.x-L.x)*o2[1].x+(dc.y-L.y)*o2[1].y)/dl+(o2[0]==="s"?.08:0);if(sc>bs){bs=sc;best=o2;}});
-        if(!best)break;const W2=DIRW[best[0]];TX.cmd={t:W2[0],e:W2[1],en:W2[2],k:best[0],L,h0:null};speakAr(W2[0]);txShow();break;}}
+        if(!best)break;const W2=DIRW[best[0]];TX.cmd={t:W2[0],e:W2[1],en:W2[2],k:best[0],L,h0:null,tr:{s:"istamirr mustaqiman",r:"ʿind al-ishara liff yaminan",l:"ʿind al-ishara liff yasaran"}[best[0]]};speakAr(W2[0]);txShow();break;}}
     /* did he follow it? (checked when he leaves the crossing) */
     const C=TX.cmd;if(C&&C.L){const inX=Math.abs(car.x-C.L.x)<RW2&&Math.abs(car.y-C.L.y)<RW2;if(inX&&C.h0==null)C.h0=car.h;
       if(!inX&&C.h0!=null){let dh=car.h-C.h0;while(dh>Math.PI)dh-=2*Math.PI;while(dh<-Math.PI)dh+=2*Math.PI;const did=dh>.6?"r":dh<-.6?"l":"s";
@@ -510,9 +512,9 @@ function open(o){addCss();
   function emShow(){if(!EM.on){emEl.hidden=true;return;}emEl.hidden=false;const X=`<button id="emX" style="position:absolute;top:6px;left:6px;border:0;border-radius:50%;width:26px;height:26px;background:#fff;box-shadow:0 1px 4px #0003;font:inherit;font-weight:900;cursor:pointer">✕</button>`;
     if(EM.min){emEl.style.padding="4px 6px";emEl.innerHTML=`<button id="emMax" style="border:0;border-radius:10px;padding:6px 10px;font:inherit;font-weight:900;background:#ef9a9a;cursor:pointer">🚨 الطوارئ ▾</button>`;emEl.querySelector("#emMax").onclick=()=>{EM.min=false;emShow();};return;}
     emEl.style.padding="10px 12px 10px 38px";let h="";const V=EM.veh==="fire"?"🚒 سيّارة الإطفاء":"🚑 سيّارة الإسعاف";
-    if(EM.stage==="wait")h=`🚨 <b>مركز الطوارئ</b> · أنقذتَ: ${arN(EM.n)}<div style="font-size:14px;margin-top:4px">📞 انتظر… سيأتي بلاغ بعد قليل<br><small style="color:#795548">Wait for the next emergency call</small></div>`;
-    else if(EM.stage==="go"||EM.stage==="hosp"){h=`📞 <b>بلاغ طوارئ!</b> · ${V}<div style="font-size:18px;margin:6px 0;color:#b71c1c;line-height:1.5">${EM.stage==="hosp"?"🚑 خذ المريض إلى «العيادة» 🏥 بسرعة!":EM.prob}</div>
-      ${EM.stage==="go"?`📍 المكان: <span style="font-size:19px;color:#1a237e">«${EM.dest.ar}»</span>`:""}
+    if(EM.stage==="wait")h=`🚨 <b>مركز الطوارئ</b> · أنقذتَ: ${arN(EM.n)}<div style="font-size:14px;margin-top:4px">📞 انتظر… سيأتي بلاغ بعد قليل${TRL("intazir… sa-ya'ti balagh baʿda qalil")}<small style="color:#795548">Wait for the next emergency call</small></div>`;
+    else if(EM.stage==="go"||EM.stage==="hosp"){h=`📞 <b>بلاغ طوارئ!</b> · ${V}<div style="font-size:18px;margin:6px 0;color:#b71c1c;line-height:1.5">${EM.stage==="hosp"?"🚑 خذ المريض إلى «العيادة» 🏥 بسرعة!":EM.prob}</div>${TRL(EM.stage==="hosp"?"khudh al-marid ila «al-ʿiyada» bi-surʿa!":EM.probTr)}
+      ${EM.stage==="go"?`📍 المكان: <span style="font-size:19px;color:#1a237e">«${EM.dest.ar}»</span>${TRL("al-makan: «"+TRP(EM.dest)+"»")}`:""}
       <div style="height:12px;background:#eee;border-radius:8px;overflow:hidden;margin:6px 0"><div id="emBar" style="height:100%;width:100%;background:#43a047"></div></div><div id="emT" style="font-size:13px"></div>
       ${EM.stage==="go"?`<div style="display:flex;gap:6px;margin-top:4px"><button id="emSpk" style="border:0;border-radius:10px;padding:5px 9px;font:inherit;background:#bbdefb;cursor:pointer">🔊</button><button id="emHint" style="border:0;border-radius:10px;padding:5px 9px;font:inherit;background:${EM.hint?"#e0e0e0":"#ffe082"};cursor:pointer">💡 ${EM.hint?EM.dest.e:"السهم (بلا مكافأة)"}</button></div>`:""}
       <div style="font-size:12px;color:#6d4c41;margin-top:4px">🚦 السيّارات تقف لتفسح لك الطريق</div>
@@ -522,8 +524,8 @@ function open(o){addCss();
     const hi=emEl.querySelector("#emHint");if(hi)hi.onclick=()=>{EM.hint=true;emShow();};}
   function emNew(){const L=TXD().filter(d=>d.k!=="doctor"&&d.k!=="home"&&d.k!=="desert"&&Math.hypot(d.z.x+d.z.w/2-car.x,d.z.y+d.z.h/2-car.y)>350);if(!L.length)return;
     EM.dest=L[Math.floor(Math.random()*L.length)];EM.veh=EM.n%2?"fire":"amb";const a=EM.dest.ar;
-    const P=EM.veh==="fire"?[`🔥 حريق في «${a}»! أسرِع!`,`🔥 دخان كثير يخرج من «${a}»!`]:[`🤕 ولد سقط وجُرحت رجله عند «${a}»`,`🤒 رجل مريض جدّاً في «${a}»`,`👵 جدّة تعبانة عند «${a}»`];
-    EM.prob=P[Math.floor(Math.random()*P.length)];const z=EM.dest.z,dd=Math.hypot(z.x+z.w/2-car.x,z.y+z.h/2-car.y);
+    const ta=TRP(EM.dest),P=EM.veh==="fire"?[[`🔥 حريق في «${a}»! أسرِع!`,`hariq fi «${ta}»! asriʿ!`],[`🔥 دخان كثير يخرج من «${a}»!`,`dukhan kathir yakhruj min «${ta}»!`]]:[[`🤕 ولد سقط وجُرحت رجله عند «${a}»`,`walad saqata wa-juriḥat rijluh ʿind «${ta}»`],[`🤒 رجل مريض جدّاً في «${a}»`,`rajul marid jiddan fi «${ta}»`],[`👵 جدّة تعبانة عند «${a}»`,`jadda taʿbana ʿind «${ta}»`]];
+    const PP=P[Math.floor(Math.random()*P.length)];EM.prob=PP[0];EM.probTr=PP[1];const z=EM.dest.z,dd=Math.hypot(z.x+z.w/2-car.x,z.y+z.h/2-car.y);
     EM.lim=Math.round(Math.max(45,Math.min(140,dd/150+35)));EM.t0=performance.now();EM.stage="go";EM.hint=false;EM.msg="";EM.wrong=null;goal=null;
     [0,.35,.7].forEach(t=>{tone(720,.3,t,"square",.04);tone(960,.3,t+.17,"square",.04);});emShow();setTimeout(()=>speakAr("بلاغ طوارئ! "+EMX(EM.prob)),900);}
   function emTalkDone(k){if(k==="amb"){EM.hosp=map.places.find(p=>p.k==="doctor");if(!EM.hosp){emPay();return;}EM.stage="hosp";EM.t1=performance.now();
@@ -623,37 +625,89 @@ function open(o){addCss();
   const cardCss="position:absolute;top:54px;left:10px;z-index:5;max-width:320px;border-radius:16px;padding:10px 12px 10px 38px;direction:rtl;box-shadow:0 3px 12px #0004;font-weight:800;color:#3e2723;";
   const xBtn=id=>`<button id="${id}" style="position:absolute;top:6px;left:6px;border:0;border-radius:50%;width:26px;height:26px;background:#fff;box-shadow:0 1px 4px #0003;font:inherit;font-weight:900;cursor:pointer">✕</button>`;
 
-  /* 🏁 RACE: a rival car races you to a place the game ANNOUNCES in Arabic. Red lights cost you +5 seconds. */
-  var RC={on:false,stage:"",dest:null,path:null,len:0,prog:0,sp:138,t0:0,reds0:0,cnt:0,min:false,res:null,rx:0,ry:0,rh:0,wins:0};
+  /* 🏁 RACE: race to a place the game ANNOUNCES in Arabic — against the orange car, or against ANOTHER PLAYER (live).
+     The finish line is on the ROAD in front of the place (not its car park), so you don't drive into the place by mistake.
+     Red lights cost you +5 seconds. */
+  var RC={on:false,stage:"",dest:null,fin:null,path:null,len:0,prog:0,sp:138,t0:0,reds0:0,cnt:0,min:false,res:null,rx:0,ry:0,rh:0,wins:0,said:0};
+  var DU=null;   /* a live race with another player: {id, role:"host"|"guest", other, otherName, destK, stage:"inviting"|"ready"|"race"|"done", meRdy, themRdy, myFin, theirFin, d0} */
   var rcEl=document.createElement("div");rcEl.hidden=true;rcEl.style.cssText=cardCss+"background:#f3e5f5;border:3px solid #8e24aa";
-  function rcOff(){RC.on=false;RC.stage="";rcEl.hidden=true;jobBtn("#rdRaceB",false,"#8e24aa","#e1bee7","#fff","#4a148c");}
+  function rcSend(p){try{return window.raceSend&&DU?window.raceSend(Object.assign({id:DU.id,to:DU.other||null},p)):false;}catch(e){return false;}}
+  function rcOff(){if(DU&&DU.stage!=="done")rcSend({t:"quit"});DU=null;RC.on=false;RC.stage="";rcEl.hidden=true;jobBtn("#rdRaceB",false,"#8e24aa","#e1bee7","#fff","#4a148c");}
+  function finOf(d){const dc={x:d.z.x+d.z.w/2,y:d.z.y+d.z.h/2};let best=null,bd=1e9;RD.forEach(r=>{const dv=Math.abs(dc.x-r),dh=Math.abs(dc.y-r);if(dv<bd){bd=dv;best={x:r,y:dc.y};}if(dh<bd){bd=dh;best={x:dc.x,y:r};}});
+    const c={x:Math.max(80,Math.min(WW-80,best.x)),y:Math.max(80,Math.min(WW-80,best.y))};return {x:c.x-RW2,y:c.y-RW2,w:RW2*2,h:RW2*2,cx:c.x,cy:c.y};}
+  const oName=()=>DU?(DU.otherName||"اللاعب"):"المنافس";
   function rcShow(){if(!RC.on){rcEl.hidden=true;return;}rcEl.hidden=false;let h="";
     if(RC.min){rcEl.style.padding="4px 6px";rcEl.innerHTML=`<button id="rcMax" style="border:0;border-radius:10px;padding:6px 10px;font:inherit;font-weight:900;background:#e1bee7;cursor:pointer">🏁 السباق ▾</button>`;rcEl.querySelector("#rcMax").onclick=()=>{RC.min=false;rcShow();};return;}
-    rcEl.style.padding="10px 12px 10px 38px";
-    if(RC.stage==="count")h=`🏁 <b>السباق إلى «${RC.dest.ar}» ${RC.dest.e}</b><div style="font-size:54px;text-align:center;color:#6a1b9a">${["انطلق!","١","٢","٣"][Math.max(0,Math.ceil(RC.cnt))]||"٣"}</div>`;
-    else if(RC.stage==="go"){const me=Math.round((performance.now()-RC.t0)/1000),pen=(reds-RC.reds0)*5;h=`🏁 <b>السباق إلى:</b> <span style="font-size:20px;color:#1a237e">«${RC.dest.ar}»</span>
-      <div style="height:12px;background:#eee;border-radius:8px;overflow:hidden;margin:8px 0 4px;position:relative"><div style="position:absolute;inset:0;width:${Math.round(RC.prog/RC.len*100)}%;background:#ff6f00"></div></div><small>🧡 المنافس: ${arN(Math.round(RC.prog/RC.len*100))}٪</small>
-      <div style="font-size:13px;margin-top:4px">⏱️ ${arN(me)} ث ${pen?`· 🚦 عقوبة +${arN(pen)} ث`:""}</div><div style="font-size:12px;color:#6d4c41">🅿️ قِف في موقف المكان لتفوز · لا تقطع الإشارة الحمراء!</div>`;}
-    else if(RC.stage==="done")h=RC.res;else h=`🏁 <b>السباق</b> · فزتَ: ${arN(RC.wins)}<div style="font-size:14px;margin-top:4px">${map.kind==="world"?"⏳ يبدأ سباق جديد بعد قليل…":"🚗 اخرج إلى الشارع ليبدأ السباق"}</div>`;
-    rcEl.innerHTML=h+xBtn("rcX");rcEl.querySelector("#rcX").onclick=()=>{RC.min=true;rcShow();};}
-  function rcNew(){const L=TXD().filter(d=>Math.hypot(d.z.x+d.z.w/2-car.x,d.z.y+d.z.h/2-car.y)>700);if(!L.length)return;RC.dest=L[Math.floor(Math.random()*L.length)];
-    const dc={x:RC.dest.z.x+RC.dest.z.w/2,y:RC.dest.z.y+RC.dest.z.h/2},near=v=>RD.reduce((a,r)=>Math.abs(r-v)<Math.abs(a-v)?r:a,RD[0]);
-    const rt={x:Math.cos(car.h),y:Math.sin(car.h)},s={x:car.x+rt.x*34,y:car.y+rt.y*34},vx=near(s.x),hy=near(dc.y);
-    RC.path=[s,{x:vx,y:s.y},{x:vx,y:hy},{x:dc.x,y:hy},dc];RC.len=0;for(let i=1;i<RC.path.length;i++)RC.len+=Math.hypot(RC.path[i].x-RC.path[i-1].x,RC.path[i].y-RC.path[i-1].y);
-    RC.prog=0;RC.said=0;RC.rx=s.x;RC.ry=s.y;RC.rh=car.h;RC.stage="count";RC.cnt=3.2;RC.sp=125+Math.min(30,RC.wins*6);rcShow();speakAr(`السباق إلى ${RC.dest.ar}! استعدّ… ثلاثة، اثنان، واحد، انطلق!`);}
+    rcEl.style.padding="10px 12px 10px 38px";const dTr=RC.dest?TRP(RC.dest):"";
+    if(RC.stage==="count")h=`🏁 <b>السباق إلى «${RC.dest.ar}» ${RC.dest.e}</b>${TRL("al-sibaq ila «"+dTr+"»")}${DU?`<div style="font-size:13px">👥 ضدّ: <b>${oName()}</b></div>`:""}<div style="font-size:54px;text-align:center;color:#6a1b9a">${["انطلق!","١","٢","٣"][Math.max(0,Math.ceil(RC.cnt))]||"٣"}</div>`;
+    else if(RC.stage==="go"){const me=Math.round((performance.now()-RC.t0)/1000),pen=(reds-RC.reds0)*5;
+      const op=DU?Math.max(0,Math.min(100,Math.round((1-Math.hypot(RC.rx-RC.fin.cx,RC.ry-RC.fin.cy)/(DU.d0||1))*100))):Math.round(RC.prog/RC.len*100);
+      h=`🏁 <b>السباق إلى:</b> <span style="font-size:20px;color:#1a237e">«${RC.dest.ar}»</span>${TRL("al-sibaq ila: «"+dTr+"»")}
+      <div style="height:12px;background:#eee;border-radius:8px;overflow:hidden;margin:8px 0 4px;position:relative"><div style="position:absolute;inset:0;width:${op}%;background:#ff6f00"></div></div><small>🧡 ${oName()}: ${arN(op)}٪</small>
+      ${DU&&DU.theirFin!=null?`<div style="color:#c62828">⚠️ ${oName()} وصل! أكمل السباق</div>`:""}
+      <div style="font-size:13px;margin-top:4px">⏱️ ${arN(me)} ث ${pen?`· 🚦 عقوبة +${arN(pen)} ث`:""}</div>
+      <div style="font-size:12px;color:#6d4c41">🏁 مُرّ من خطّ النهاية على الشارع أمام المكان · لا تقطع الإشارة الحمراء!</div>${TRL("murr min khatt al-nihaya ʿala al-shariʿ · la taqtaʿ al-ishara al-hamra'!")}`;}
+    else if(RC.stage==="done")h=RC.res;
+    else if(DU&&DU.stage==="inviting")h=`👥 <b>دعوة سباق</b><div style="font-size:14px;margin-top:4px">📨 أرسلتُ الدعوة… ننتظر لاعباً يقبل</div>${TRL("arsaltu al-daʿwa… nantazir laʿiban yaqbal")}<button id="rcCancel" style="margin-top:6px;border:0;border-radius:10px;padding:6px 10px;font:inherit;background:#fff;cursor:pointer">✕ إلغاء</button>`;
+    else if(DU&&DU.stage==="ready")h=`👥 <b>سباق مع ${oName()}</b><div style="font-size:14px;margin-top:4px">${DU.meRdy?"✅ أنت عند خطّ البداية — ننتظر "+oName():"🚗 اركب السيّارة واخرج إلى الشارع"}</div>${TRL(DU.meRdy?"anta ʿind khatt al-bidaya — nantazir":"irkab al-sayyara wa-ukhruj ila al-shariʿ")}`;
+    else h=`🏁 <b>السباق</b> · فزتَ: ${arN(RC.wins)}<div style="font-size:14px;margin-top:4px">${map.kind==="world"?"⏳ يبدأ سباق مع السيّارة البرتقالية بعد قليل…":"🚗 اخرج إلى الشارع ليبدأ السباق"}</div>${TRL(map.kind==="world"?"yabda' sibaq baʿda qalil…":"ukhruj ila al-shariʿ")}
+      <button id="rcDuel" style="margin-top:6px;border:0;border-radius:10px;padding:7px 10px;font:inherit;font-weight:900;background:#ce93d8;cursor:pointer">👥 تسابق مع لاعب آخر<small style="display:block;font-size:11px">Race another player</small></button>`;
+    rcEl.innerHTML=h+xBtn("rcX");rcEl.querySelector("#rcX").onclick=()=>{RC.min=true;rcShow();};
+    const db=rcEl.querySelector("#rcDuel");if(db)db.onclick=duelInvite;const cb=rcEl.querySelector("#rcCancel");if(cb)cb.onclick=()=>{rcSend({t:"quit"});DU=null;RC.stage="wait";RC.wt=8;rcShow();};}
+  function rcStart(d,s){RC.dest=d;RC.fin=finOf(d);const near=v=>RD.reduce((a,r)=>Math.abs(r-v)<Math.abs(a-v)?r:a,RD[0]),fc={x:RC.fin.cx,y:RC.fin.cy};
+    const vx=near(s.x),hy=near(fc.y);RC.path=[s,{x:vx,y:s.y},{x:vx,y:hy},{x:fc.x,y:hy},fc];RC.len=0;for(let i=1;i<RC.path.length;i++)RC.len+=Math.hypot(RC.path[i].x-RC.path[i-1].x,RC.path[i].y-RC.path[i-1].y);
+    RC.prog=0;RC.said=0;RC.rx=s.x;RC.ry=s.y;RC.rh=car.h;RC.stage="count";RC.cnt=3.2;rcShow();speakAr(`السباق إلى ${RC.dest.ar}! استعدّ… ثلاثة، اثنان، واحد، انطلق!`);}
+  function rcNew(){const L=TXD().filter(d=>Math.hypot(d.z.x+d.z.w/2-car.x,d.z.y+d.z.h/2-car.y)>700);if(!L.length)return;
+    const rt={x:Math.cos(car.h),y:Math.sin(car.h)};RC.sp=125+Math.min(30,RC.wins*6);rcStart(L[Math.floor(Math.random()*L.length)],{x:car.x+rt.x*34,y:car.y+rt.y*34});}
+  /* 👥 live race with another player */
+  const START={x:1650,y:1200,h:-Math.PI/2};
+  function duelInvite(){if(!window.raceSend){speakAr("الاتصال غير متاح الآن");return;}const L=TXD().filter(d=>Math.hypot(d.z.x+d.z.w/2-START.x,d.z.y+d.z.h/2-START.y)>800);if(!L.length)return;
+    const d=L[Math.floor(Math.random()*L.length)];DU={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),role:"host",destK:d.k,stage:"inviting"};
+    if(!window.raceSend({t:"inv",id:DU.id,dest:d.k,destAr:d.ar})){DU=null;speakAr("الاتصال غير متاح الآن");return;}tone(800,.1);rcShow();
+    const id=DU.id;setTimeout(()=>{if(DU&&DU.id===id&&DU.stage==="inviting"){DU=null;RC.stage="wait";RC.wt=6;rcShow();}},60000);}
+  function duelJoin(J){jobsOff("rc");RC.on=true;RC.min=false;RC.stage="duel";jobBtn("#rdRaceB",true,"#8e24aa","#e1bee7","#fff","#4a148c");
+    DU={id:J.id,role:"guest",other:J.host,otherName:J.hostName,destK:J.dest,stage:"ready"};rcShow();speakAr("سباق مع "+(J.hostName||"صديقك")+"! اخرج إلى الشارع");}
+  function duelPlace(){const off=DU.role==="host"?-34:34;car={x:START.x,y:START.y+off,h:START.h};speed=0;RC.rx=START.x;RC.ry=START.y-off;RC.rh=START.h;}
+  function duelMaybeGo(){if(DU&&DU.role==="host"&&DU.meRdy&&DU.themRdy&&DU.stage==="ready"){rcSend({t:"go"});duelGo();}}
+  function duelGo(){const d=TXD().find(x=>x.k===DU.destK);if(!d){rcOff();return;}DU.stage="race";RC.dest=d;RC.fin=finOf(d);DU.d0=Math.hypot(START.x-RC.fin.cx,START.y-RC.fin.cy);RC.stage="count";RC.cnt=3.2;rcShow();
+    speakAr(`السباق إلى ${d.ar}! ثلاثة، اثنان، واحد، انطلق!`);}
+  function duelResult(){if(!DU)return;const nm=oName();
+    if(DU.myFin!=null&&(DU.theirFin!=null||DU.waitOver)){const win=DU.theirFin==null||DU.myFin<=DU.theirFin;RC.stage="done";DU.stage="done";
+      if(win){RC.wins++;stars+=6;pts(2);tone(900,.1);tone(1200,.12,.12);tone(1500,.14,.26);speakAr("مبروك! فزتَ على "+nm);}else{stars+=2;tone(400,.2);speakAr(nm+" فاز هذه المرّة! حاول مرّة ثانية");}
+      try{window.__gameEv&&window.__gameEv("race",{win:win?1:0,duel:1});}catch(e){}
+      RC.res=`${win?"🏆 <b>فزتَ على "+nm+"!</b>":"🥈 <b>"+nm+" فاز هذه المرّة</b>"}${TRL(win?"fuzta! mabruk!":"hawil marra thaniya!")}<div style="margin-top:6px">⏱️ وقتك: ${arN(Math.round(DU.myFin))} ث${DU.theirFin!=null?`<br>🧡 ${nm}: ${arN(Math.round(DU.theirFin))} ث`:""}</div><div style="font-size:20px;margin-top:4px">⭐ +${arN(win?6:2)}</div>`;
+      rcEl.style.padding="10px 12px";rcShow();setTimeout(()=>{if(RC.on){DU=null;RC.stage="wait";RC.wt=8;rcShow();}},7000);}
+    else if(DU.myFin!=null){RC.stage="done";RC.res=`🏁 <b>وصلتَ!</b> ⏱️ ${arN(Math.round(DU.myFin))} ث<div style="margin-top:6px">⏳ ننتظر ${nm}…</div>${TRL("wasalta! nantazir…")}`;rcShow();
+      const id=DU.id;setTimeout(()=>{if(DU&&DU.id===id&&DU.theirFin==null){DU.waitOver=true;duelResult();}},45000);}
+    else rcShow();}
+  window.__raceMsg=p=>{if(!el.isConnected||done)return;if(!DU||p.id!==DU.id)return;
+    if(p.t==="acc"&&DU.role==="host"&&DU.stage==="inviting"){DU.other=p.from;DU.otherName=p.name;DU.stage="ready";RC.stage="duel";tone(900,.1);speakAr((p.name||"صديقك")+" قبل السباق!");rcShow();}
+    else if(p.from!==DU.other)return;
+    else if(p.t==="rdy"){DU.themRdy=true;duelMaybeGo();}
+    else if(p.t==="go"&&DU.role==="guest"&&DU.stage==="ready"){duelGo();}
+    else if(p.t==="pos"){RC.rx=p.x;RC.ry=p.y;RC.rh=p.h;}
+    else if(p.t==="fin"){DU.theirFin=p.time;if(DU.myFin==null){speakAr(oName()+" وصل! أسرِع");}duelResult();}
+    else if(p.t==="quit"&&DU.stage!=="done"){speakAr(oName()+" خرج من السباق");DU=null;RC.stage="wait";RC.wt=8;rcShow();}};
+  window.__raceJoinNow=J=>{if(!el.isConnected||done||!FREE)return false;duelJoin(J);return true;};
   function rcTick(dt){if(!RC.on||map.kind!=="world")return;
-    if(RC.stage==="wait"){RC.wt-=dt;if(RC.wt<=0&&phase==="drive")rcNew();return;}
+    if(DU&&DU.stage==="ready"){if(!DU.meRdy&&phase==="drive"){duelPlace();DU.meRdy=true;rcSend({t:"rdy"});rcShow();duelMaybeGo();if(DU.role==="guest")setTimeout(()=>{if(DU&&DU.stage==="ready")rcSend({t:"rdy"});},2500);}if(DU&&DU.meRdy)speed=0;return;}
+    if(DU&&DU.stage==="inviting")return;
+    if(RC.stage==="wait"){RC.wt-=dt;if(RC.wt<=0&&phase==="drive"&&!DU)rcNew();return;}
     if(RC.stage==="count"){speed=0;const c0=Math.ceil(RC.cnt);RC.cnt-=dt;const c1=Math.ceil(RC.cnt);if(c1!==c0){tone(c1<=0?1200:700,.18);rcShow();}if(RC.cnt<=0){RC.stage="go";RC.t0=performance.now();RC.reds0=reds;rcShow();}return;}
-    if(RC.stage!=="go")return;RC.prog=Math.min(RC.len,RC.prog+RC.sp*dt);let d=RC.prog;
-    for(let i=1;i<RC.path.length;i++){const a=RC.path[i-1],b=RC.path[i],sl=Math.hypot(b.x-a.x,b.y-a.y);if(d<=sl||i===RC.path.length-1){const f=sl?Math.min(1,d/sl):1;RC.rx=a.x+(b.x-a.x)*f;RC.ry=a.y+(b.y-a.y)*f;if(sl)RC.rh=Math.atan2(b.x-a.x,-(b.y-a.y));break;}d-=sl;}
+    if(RC.stage!=="go")return;
+    if(DU){RC.st=(RC.st||0)-dt;if(RC.st<=0){RC.st=.12;rcSend({t:"pos",x:Math.round(car.x),y:Math.round(car.y),h:+car.h.toFixed(2)});}}
+    else{RC.prog=Math.min(RC.len,RC.prog+RC.sp*dt);let d=RC.prog;
+      for(let i=1;i<RC.path.length;i++){const a=RC.path[i-1],b=RC.path[i],sl=Math.hypot(b.x-a.x,b.y-a.y);if(d<=sl||i===RC.path.length-1){const f=sl?Math.min(1,d/sl):1;RC.rx=a.x+(b.x-a.x)*f;RC.ry=a.y+(b.y-a.y)*f;if(sl)RC.rh=Math.atan2(b.x-a.x,-(b.y-a.y));break;}d-=sl;}}
     if(Math.floor(performance.now()/500)!==RC.lt){RC.lt=Math.floor(performance.now()/500);rcShow();}
-    const pen=(reds-RC.reds0)*5,myT=(performance.now()-RC.t0)/1000+pen,rvT=RC.len/RC.sp;
-    if(phase==="drive"&&Math.abs(speed)<10&&inR(car,RC.dest.z,25)){const win=myT<rvT;RC.stage="done";
+    const pen=(reds-RC.reds0)*5,myT=(performance.now()-RC.t0)/1000+pen;
+    if(inR(car,RC.fin,4)){
+      if(DU){DU.myFin=myT;rcSend({t:"fin",time:myT});RC.stage="done";duelResult();return;}
+      const rvT=RC.len/RC.sp,win=myT<rvT;RC.stage="done";
       if(win){RC.wins++;stars+=5;pts(2);tone(900,.1);tone(1200,.12,.12);tone(1500,.14,.26);speakAr("مبروك! أنت الفائز في السباق!");try{window.__gameEv&&window.__gameEv("race",{win:1});}catch(e){}}
       else{stars+=1;tone(400,.2);speakAr("المنافس وصل قبلك! حاول مرّة ثانية");try{window.__gameEv&&window.__gameEv("race",{win:0});}catch(e){}}
-      RC.res=`${win?"🏆 <b>فزتَ بالسباق!</b>":"🥈 <b>المنافس وصل أوّلاً</b>"}<div style="margin-top:6px">⏱️ وقتك: ${arN(Math.round(myT))} ث ${pen?`(منها عقوبة ${arN(pen)} ث 🚦)`:""}<br>🧡 المنافس: ${arN(Math.round(rvT))} ث</div><div style="font-size:20px;margin-top:4px">⭐ +${arN(win?5:1)}</div>`;rcEl.style.padding="10px 12px";rcShow();
+      RC.res=`${win?"🏆 <b>فزتَ بالسباق!</b>":"🥈 <b>المنافس وصل أوّلاً</b>"}${TRL(win?"fuzta bil-sibaq! mabruk!":"al-munafis wasala awwalan")}<div style="margin-top:6px">⏱️ وقتك: ${arN(Math.round(myT))} ث ${pen?`(منها عقوبة ${arN(pen)} ث 🚦)`:""}<br>🧡 المنافس: ${arN(Math.round(rvT))} ث</div><div style="font-size:20px;margin-top:4px">⭐ +${arN(win?5:1)}</div>`;rcEl.style.padding="10px 12px";rcShow();
       setTimeout(()=>{if(RC.on){RC.stage="wait";RC.wt=6;rcShow();}},5000);}
-    else if(RC.prog>=RC.len&&!RC.said){RC.said=1;speakAr("المنافس وصل! أسرِع وأكمل السباق");}}
+    else if(!DU&&RC.prog>=RC.len&&!RC.said){RC.said=1;speakAr("المنافس وصل! أسرِع وأكمل السباق");}}
 
   /* 🚌 SCHOOL BUS: READ where each child is waiting, pick them up (say «اصعد/اصعدي يا …»), take them all to school */
   const KIDS=[["سارة","f","Sara"],["خالد","m","Khalid"],["نورة","f","Noura"],["فيصل","m","Faisal"],["ريم","f","Reem"],["عمر","m","Omar"],["لمى","f","Lama"],["يوسف","m","Yousef"],["جود","f","Jood"],["سلمان","m","Salman"]];
@@ -664,8 +718,8 @@ function open(o){addCss();
   function busShow(){if(!BUS.on){busEl.hidden=true;return;}busEl.hidden=false;
     if(BUS.min){busEl.style.padding="4px 6px";busEl.innerHTML=`<button id="buMax" style="border:0;border-radius:10px;padding:6px 10px;font:inherit;font-weight:900;background:#fff59d;cursor:pointer">🚌 الباص ▾</button>`;busEl.querySelector("#buMax").onclick=()=>{BUS.min=false;busShow();};return;}
     busEl.style.padding="10px 12px 10px 38px";let h="";
-    if(BUS.stage==="kids"||BUS.stage==="school")h=`🚌 <b>باص المدرسة</b><div style="line-height:1.9;margin:6px 0;font-size:16px">${BUS.kids.map((k,i)=>`${k.in?"✅":"🚏"} ${arN(i+1)}) <b>${k.ar}</b> ${k.g==="f"?"👧":"👦"} — عند «${k.place.ar}»`).join("<br>")}</div>
-      ${BUS.stage==="school"?`<div style="color:#1b5e20">🏫 الآن: خذ الأولاد إلى «المدرسة»!</div>`:`<button id="buHint" style="border:0;border-radius:10px;padding:5px 9px;font:inherit;background:${BUS.hint?"#e0e0e0":"#ffe082"};cursor:pointer">💡 ${BUS.hint?"السهم يدلّك":"السهم"}</button>`}`;
+    if(BUS.stage==="kids"||BUS.stage==="school")h=`🚌 <b>باص المدرسة</b><div style="line-height:1.9;margin:6px 0;font-size:16px">${BUS.kids.map((k,i)=>`${k.in?"✅":"🚏"} ${arN(i+1)}) <b>${k.ar}</b> ${k.g==="f"?"👧":"👦"} — عند «${k.place.ar}»${TRL(k.en+" — ʿind «"+TRP(k.place)+"»")}`).join("")}</div>
+      ${BUS.stage==="school"?`<div style="color:#1b5e20">🏫 الآن: خذ الأولاد إلى «المدرسة»!</div>${TRL("al-an: khudh al-awlad ila «al-madrasa»!")}`:`<button id="buHint" style="border:0;border-radius:10px;padding:5px 9px;font:inherit;background:${BUS.hint?"#e0e0e0":"#ffe082"};cursor:pointer">💡 ${BUS.hint?"السهم يدلّك":"السهم"}</button>`}`;
     else if(BUS.stage==="done")h=BUS.res;else h=`🚌 <b>باص المدرسة</b><div style="font-size:14px;margin-top:4px">${map.kind==="world"?"⏳ رحلة جديدة بعد قليل…":"🚗 اخرج إلى الشارع لتبدأ"}</div>`;
     busEl.innerHTML=h+xBtn("buX");busEl.querySelector("#buX").onclick=()=>{BUS.min=true;busShow();};const hb=busEl.querySelector("#buHint");if(hb)hb.onclick=()=>{BUS.hint=true;busShow();};}
   function busNew(){const P=TXD().filter(d=>d.k!=="airport"&&d.k!=="metro").sort(()=>Math.random()-.5).slice(0,3),K=KIDS.slice().sort(()=>Math.random()-.5).slice(0,3);if(P.length<3)return;
@@ -700,12 +754,14 @@ function open(o){addCss();
     ["#rdTaxiB","#rdDelB","#rdEmB"].forEach(id=>{const x=el.querySelector(id);if(x){const oc=x.onclick;x.onclick=function(){if(RC.on)rcOff();if(BUS.on)busOff();return oc&&oc.apply(this,arguments);};}});
     const rb=el.querySelector("#rdRaceB");if(rb)rb.onclick=()=>{if(RC.on){rcOff();tone(400,.08);return;}jobsOff("rc");RC.on=true;RC.min=false;RC.stage="wait";RC.wt=2;jobBtn("#rdRaceB",true,"#8e24aa","#e1bee7","#fff","#4a148c");tone(900,.08);rcShow();};
     const bb=el.querySelector("#rdBusB");if(bb)bb.onclick=()=>{if(BUS.on){busOff();tone(400,.08);return;}jobsOff("bus");BUS.on=true;BUS.min=false;BUS.stage="wait";BUS.wt=2;jobBtn("#rdBusB",true,"#f9a825","#fff59d","#3e2723","#5d4037");tone(900,.08);busShow();};
-    const w=el.querySelector(".rdw");[rcEl,busEl,bubEl].forEach(x=>w.appendChild(x));}
+    const w=el.querySelector(".rdw");[rcEl,busEl,bubEl].forEach(x=>w.appendChild(x));
+    if(window.__raceJoin){const J=window.__raceJoin;window.__raceJoin=null;setTimeout(()=>duelJoin(J),300);}}
 
   let deserted=false,campSaid=false,goal=o.goal||null,pickPrev=null,pickMsg="",pickAsked=!!o.goal;
   function freeDests(){const w=world||worldMap(o);return w.places.map(p=>({k:p.k,e:p.e,ar:p.ar,tr:"",z:p.lot})).concat([
     {k:"food",e:"🍚",ar:"مطعم كبسة الخير",z:w.food.order},{k:"wash",e:"🧽",ar:"مغسلة السيّارات",z:w.wash.zone},{k:"school",e:"🏫",ar:"المدرسة",z:w.school.lot},{k:"work",e:"🏢",ar:"العمل",z:w.lot},(()=>{const mv=window.__house&&w.villas?w.villas.find(v=>v.id===window.__house):null;return mv?{k:"home",e:"🏡",ar:"بيتي",z:mv.lot}:{k:"home",e:"🏠",ar:o.homeAr||"البيت",z:w.tunnel};})(),{k:"desert",e:"🏜️",ar:"الصحراء",z:w.desert.camp}]);}
-  const DTR={hotel:"funduq al-riyad",metro:"mitru al-riyad",restaurant:"al-matʿam",souq:"al-subirmarkit",masjid:"al-masjid",doctor:"al-ʿiyada",pharmacy:"al-saydaliyya",barber:"al-hallaq",airport:"al-matar",beach:"al-shati'",park:"al-hadiqa",fuel:"mahattat al-banzin",food:"matʿam kabsat al-khayr",work:"al-ʿamal",home:"al-bayt",desert:"al-sahra'"};
+  const DTR={hotel:"funduq al-riyad",metro:"mitru al-riyad",restaurant:"al-matʿam",souq:"al-subirmarkit",masjid:"al-masjid",doctor:"al-ʿiyada",pharmacy:"al-saydaliyya",barber:"al-hallaq",airport:"al-matar",beach:"al-shati'",park:"al-hadiqa",fuel:"mahattat al-banzin",food:"matʿam kabsat al-khayr",work:"al-ʿamal",home:"al-bayt",desert:"al-sahra'",wash:"maghsalat al-sayyarat",school:"al-madrasa"};
+  const TRP=d=>(d&&(DTR[d.k]||d.tr))||"";const TRL=t=>t?`<div style="font-size:13px;color:#1565c0;direction:ltr;text-align:left;font-weight:700">${t}</div>`:"";
   function openPick(){if(phase==="talk"||phase==="lift"||done)return;if(phase!=="pick"){pickPrev=phase;phase="pick";}speed=0;Object.keys(keys).forEach(k=>keys[k]=0);drawPick();setTimeout(()=>speakAr("إلى أين تريد أن تذهب؟"),200);}
   function closePick(){pickEl.hidden=true;if(phase==="pick")phase=pickPrev||"drive";}
   function setGoal(d){goal=d.k;pickMsg="";tone(900,.08);tone(1200,.1,.1);
@@ -1000,7 +1056,7 @@ function open(o){addCss();
     label("🅿️ موقف العمارة",m.cp.x+m.cp.w/2,m.cp.y+50,16,"#fff","#1565c0");
     if((dir==="in"||SA||walkOut)&&phase!=="drive"){carShape(m.lotMine.x,m.lotMine.y,m.lotMine.h||0,CARC);label("⬇ سيّارتك",m.lotMine.x,m.lotMine.y+44,14,"#3e2723","#ffd54f");}
     m.ai.forEach(a=>{const p=aiPos(a);carShape(p.x,p.y,p.h,a.col,{brake:a.stop,ind:a.ind});});}
-  function target(){if(FREE&&map.kind==="world"&&RC&&RC.on&&RC.stage==="go"){const z=RC.dest.z;return {x:z.x+z.w/2,y:z.y+z.h/2};}if(FREE&&map.kind==="world"&&BUS&&BUS.on){if(BUS.stage==="school"&&map.school){const z=map.school.lot;return {x:z.x+z.w/2,y:z.y+z.h/2};}if(BUS.stage==="kids"){if(!BUS.hint)return null;const k=BUS.kids.find(k=>!k.in);if(k){const z=k.place.z;return {x:z.x+z.w/2,y:z.y+z.h/2};}}return null;}if(FREE&&EM&&EM.on&&map.kind==="world"&&EM.stage){if(EM.stage==="hosp"&&EM.hosp){const z=EM.hosp.lot;return {x:z.x+z.w/2,y:z.y+z.h/2};}if(EM.stage==="go"&&EM.hint){const z=EM.dest.z;return {x:z.x+z.w/2,y:z.y+z.h/2};}return null;}if(FREE&&map.kind==="world"&&window.__houseHunt&&!window.__house&&map.villas&&!TX.inCar){let b=null,bd=1e9;map.villas.filter(v=>v.forSale).forEach(v=>{const d=Math.hypot(v.lot.x+v.lot.w/2-car.x,v.lot.y+v.lot.h/2-car.y);if(d<bd){bd=d;b=v;}});if(b)return {x:b.lot.x+b.lot.w/2,y:b.lot.y+b.lot.h/2};}
+  function target(){if(FREE&&map.kind==="world"&&RC&&RC.on&&RC.stage==="go"&&RC.fin){return {x:RC.fin.cx,y:RC.fin.cy};}if(FREE&&map.kind==="world"&&BUS&&BUS.on){if(BUS.stage==="school"&&map.school){const z=map.school.lot;return {x:z.x+z.w/2,y:z.y+z.h/2};}if(BUS.stage==="kids"){if(!BUS.hint)return null;const k=BUS.kids.find(k=>!k.in);if(k){const z=k.place.z;return {x:z.x+z.w/2,y:z.y+z.h/2};}}return null;}if(FREE&&EM&&EM.on&&map.kind==="world"&&EM.stage){if(EM.stage==="hosp"&&EM.hosp){const z=EM.hosp.lot;return {x:z.x+z.w/2,y:z.y+z.h/2};}if(EM.stage==="go"&&EM.hint){const z=EM.dest.z;return {x:z.x+z.w/2,y:z.y+z.h/2};}return null;}if(FREE&&map.kind==="world"&&window.__houseHunt&&!window.__house&&map.villas&&!TX.inCar){let b=null,bd=1e9;map.villas.filter(v=>v.forSale).forEach(v=>{const d=Math.hypot(v.lot.x+v.lot.w/2-car.x,v.lot.y+v.lot.h/2-car.y);if(d<bd){bd=d;b=v;}});if(b)return {x:b.lot.x+b.lot.w/2,y:b.lot.y+b.lot.h/2};}
     if(FREE&&DL.on&&map.kind==="world"){if(DL.stage==="pick"){const z=map.food.win;return {x:z.x+z.w/2,y:z.y+z.h/2};}if(DL.stage==="go")return DL.hint?{x:DL.dest.z.x+DL.dest.z.w/2,y:DL.dest.z.y+DL.dest.z.h/2}:null;return null;}if(FREE&&TX.on&&map.kind==="world"){if(TX.pass&&!TX.inCar)return {x:TX.pass.x,y:TX.pass.y};if(TX.inCar)return TX.hint?{x:TX.dest.z.x+TX.dest.z.w/2,y:TX.dest.z.y+TX.dest.z.h/2}:null;}if(FREE&&map.kind==="world"&&!(police.active&&!police.done)&&!pending().length){if(!goal)return null;const d=freeDests().find(x=>x.k===goal);if(!d)return null;if(goal==="home"){if(window.__house&&map.villas){const mv=map.villas.find(v=>v.id===window.__house);if(mv)return {x:mv.lot.x+mv.lot.w/2,y:mv.lot.y+mv.lot.h/2};}return {x:map.tunnel.x+30,y:map.tunnel.y+45};}return {x:d.z.x+d.z.w/2,y:d.z.y+d.z.h/2};}if(map.kind==="world"){if(police.active&&!police.done)return {x:police.x,y:police.y};const p=pending()[0];if(p){const z=p.k==="fuel"?map.fuel.zone:(p.stage?map.food.win:map.food.order);return {x:z.x+z.w/2,y:z.y+z.h/2};}}
     if(map.base&&phase==="tolift"&&map.lift)return {x:map.lift.x+20,y:map.lift.y+30};
     if(map.base&&map.target)return {x:map.target.x+26,y:map.target.y+41};
@@ -1177,7 +1233,7 @@ function open(o){addCss();
       if(!U.busL){const bl=label("🚌 باص المدرسة",{bg:"#f9a825",col:"#3e2723",fs:54});bl.position.set(0,40,0);bl.scale.set(70,18,1);me3.add(bl);U.busL=bl;}U.busL.visible=busOn;
       /* 🏁 the rival */
       if(!U.rival){const rv=carMesh("#ff6f00",0,plateOf(777));const rl=label("🧡 المنافس",{bg:"#ff6f00",fs:54});rl.position.set(0,40,0);rl.scale.set(60,16,1);rv.add(rl);rv.visible=false;dyn.add(rv);U.rival=rv;}
-      {const on=!!(RC&&RC.on&&(RC.stage==="count"||RC.stage==="go")&&m.kind==="world");U.rival.visible=on;if(on){U.rival.position.set(RC.rx,0,RC.ry);U.rival.rotation.y=-RC.rh;}}
+      {const on=!!(RC&&RC.on&&(RC.stage==="count"||RC.stage==="go"||(DU&&DU.stage==="ready"&&DU.themRdy))&&m.kind==="world");U.rival.visible=on;if(on){U.rival.position.set(RC.rx,0,RC.ry);U.rival.rotation.y=-RC.rh;}}/* 🏁 the finish line (on the road, in front of the place) */if(!U.finG){const g=new T.Group();for(let i=0;i<4;i++)for(let j=0;j<4;j++){const q=flat(RW2/2,RW2/2,(i+j)%2?"#212121":"#fafafa",-RW2+RW2/4+i*RW2/2,-RW2+RW2/4+j*RW2/2,.95,g);}[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{box(3,60,3,"#fafafa",a*RW2,30,b*RW2,g);const fl=emo("🏁",22);fl.position.set(a*RW2,66,b*RW2);g.add(fl);});const fl2=label("🏁 خطّ النهاية · khatt al-nihaya",{bg:"#6a1b9a",fs:54});fl2.position.set(0,78,0);fl2.scale.set(140,28,1);g.add(fl2);g.visible=false;dyn.add(g);U.finG=g;}{const fon=!!(RC&&RC.on&&RC.fin&&(RC.stage==="count"||RC.stage==="go")&&m.kind==="world");U.finG.visible=fon;if(fon)U.finG.position.set(RC.fin.cx,0,RC.fin.cy);}
       /* 🚌 children waiting at their stops (with their names) */
       if(U.kidsId!==(BUS?BUS.id:0)){(U.kid3||[]).forEach(k=>dyn.remove(k));U.kid3=[];U.kidsId=BUS?BUS.id:0;
         if(BUS&&BUS.kids)BUS.kids.forEach(k=>{const g=new T.Group(),p=personMesh();p.scale.set(.72,.72,.72);g.add(p);const nl=label(`${k.g==="f"?"👧":"👦"} ${k.ar}`,{bg:k.g==="f"?"#ec407a":"#1e88e5",fs:56});nl.position.set(0,46,0);nl.scale.set(56,18,1);g.add(nl);g.userData.k=k;dyn.add(g);U.kid3.push(g);});}
@@ -1186,7 +1242,7 @@ function open(o){addCss();
       /* 🎆 fireworks at night */
       if(m.kind==="world"&&fw3.length){const night=(DN.nt||0)>.55;FW.t-=dt;
         if(night&&FW.t<=0){FW.t=.5+Math.random()*1.1;const f=fw3.find(p=>p.userData.age>=p.userData.life);if(f){const a=Math.random()*Math.PI*2,d=200+Math.random()*450,U2=f.userData;U2.cx=car.x+Math.cos(a)*d;U2.cz=car.y+Math.sin(a)*d;U2.cy=220+Math.random()*170;U2.age=0;U2.sp=70+Math.random()*50;
-          f.material.color.setHSL(Math.random(),1,.6);f.visible=true;try{tone(120+Math.random()*80,.12,.05,"square",.015);}catch(e){}}}
+          f.material.color.setHSL(Math.random(),1,.6);f.visible=true;}}
         fw3.forEach(p=>{const U2=p.userData;if(U2.age>=U2.life){p.visible=false;return;}U2.age+=dt;const a=U2.age,pos=p.geometry.attributes.position.array,D=U2.dirs;
           for(let i=0;i<pos.length;i+=3){pos[i]=U2.cx+D[i]*U2.sp*a;pos[i+1]=U2.cy+D[i+1]*U2.sp*a-18*a*a;pos[i+2]=U2.cz+D[i+2]*U2.sp*a;}p.geometry.attributes.position.needsUpdate=true;p.material.opacity=Math.max(0,1-a/U2.life);});}}
 /* 🦎 a 3D dhub (Uromastyx): flat sandy-yellow body, round head, four splayed legs, a thick spiky tail; plus its burrow */
