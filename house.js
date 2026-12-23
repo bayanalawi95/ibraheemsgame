@@ -25,6 +25,15 @@ function openVilla(){if(!HS()||!window.PLACE3D||!PLACE3D.villa)return;const o=$(
     onDone:function(r){window.__routeX=null;if(r&&r.stars)addStars(r.stars);try{logAct("home",{s:(r&&r.stars)||0});}catch(e){}
       closeGame(false);const h=HS();if(h)setTimeout(()=>startFreeDrive("villa:"+h.id),300);}});}
 
+/* ---------- ☕ guests in the majlis (for everyone: villa or apartment) ---------- */
+function openGuests(){if(!me()||!window.PLACE3D||!PLACE3D.guests)return;const o=$("gameBox");if(GAME)closeGame(false);GAME={kind:"place3d"};window.__routeX="Home/Duyuf";
+  o.innerHTML=`<div class="gcard commcard">${gHead("☕","ضيوف في المجلس","duyuf fil-majlis")}<div id="p3Box"></div></div>`;o.hidden=false;gBind(o);
+  const x=o.querySelector("#gX");if(x){const oc=x.onclick;x.onclick=()=>{window.__routeX=null;oc&&oc();};}
+  try{tone(880,.25);tone(660,.35,.3);}catch(e){}
+  PLACE3D.open({el:$("p3Box"),place:"guests",def:PLACE3D.guests({name:PL_INFO[CUR].name}),g:gen(),name:PL_INFO[CUR].name,nameTr:PL_INFO[CUR].tr,tone,
+    onDone:function(r){window.__routeX=null;if(r&&r.stars)addStars(r.stars);try{logAct("guests",{s:(r&&r.stars)||0});}catch(e){}
+      if(r&&r.done){try{confetti(50);pop("☕",`ضيافة رائعة! الضيوف فرحوا كثيراً 😊 +${ARD((r&&r.stars)||0)} ⭐`);}catch(e){}}closeGame(false);}});}
+
 /* ---------- a small yes/no card ---------- */
 function ask(html,yes,no,onYes){let b=$$("houseAsk");if(!b){b=document.createElement("div");b.id="houseAsk";b.className="overlay";b.style.zIndex=80;document.body.appendChild(b);}
   b.innerHTML=`<div class="homecard" style="max-width:460px;text-align:center">${html}<div class="tog center" style="margin-top:12px"><button class="big huge" id="haYes">${yes}</button><button class="big" id="haNo">${no}</button></div></div>`;b.hidden=false;
@@ -61,12 +70,13 @@ function applyHouse(){if(!me())return;const h=HS();
     card.innerHTML=`<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:center;text-align:center">
       <div style="font-size:6rem;line-height:1;filter:drop-shadow(0 6px 8px #0003)">🏡</div>
       <div><h2 style="margin:4px 0">${P("بيتي","bayti")} — ${h.ar}</h2><div class="hint">${P(`تسكن في بيتك في المدينة · ${ARD(n)} قطعة أثاث معك`,`${n} pieces of furniture`)}</div>
-        <div class="tog" style="margin-top:10px;justify-content:center"><button class="big huge" id="hcIn">🚪 ${P("ادخل بيتك","udkhul baytak")}</button><button class="big" id="hcDrive">🚗 ${P("اخرج بالسيّارة","ukhruj bil-sayyara")}</button><button class="big" id="hcBack">🏢 ${P("انتقل إلى شقّة في العمارة","")}</button></div></div></div>`;
-    card.querySelector("#hcIn").onclick=openVilla;card.querySelector("#hcDrive").onclick=()=>startFreeDrive();card.querySelector("#hcBack").onclick=backToBuilding;}
+        <div class="tog" style="margin-top:10px;justify-content:center"><button class="big huge" id="hcIn">🚪 ${P("ادخل بيتك","udkhul baytak")}</button><button class="big" id="hcDrive">🚗 ${P("اخرج بالسيّارة","ukhruj bil-sayyara")}</button><button class="big" id="hcGuest">🔔 ${P("ضيوف","duyuf")}</button><button class="big" id="hcBack">🏢 ${P("انتقل إلى شقّة في العمارة","")}</button></div></div></div>`;
+    card.querySelector("#hcIn").onclick=openVilla;card.querySelector("#hcDrive").onclick=()=>startFreeDrive();card.querySelector("#hcBack").onclick=backToBuilding;card.querySelector("#hcGuest").onclick=openGuests;}
   else if(card)card.style.display="none";
   const hb=$$("homeB");if(hb&&h)hb.innerHTML="🏡 بيتي";
   const hi=$$("homeInfo");if(hi&&h)hi.innerHTML=P(`🏡 ${h.ar} · بيتك في المدينة`,"bayti");
   let bb=$$("houseB");if(!bb&&hb){hb.insertAdjacentHTML("afterend",`<button id="houseB" class="big advb"></button>`);bb=$$("houseB");bb.onclick=()=>{if(PL[CUR].houseMove)startFreeDrive();else startMove();};}
+  let gb=$$("guestB");const anchor=bb||hb;if(!gb&&anchor){anchor.insertAdjacentHTML("afterend",`<button id="guestB" class="big advb">🔔 ضيوف في المجلس</button>`);gb=$$("guestB");gb.onclick=openGuests;}
   if(bb){bb.style.display=h?"none":"";bb.innerHTML=PL[CUR].houseMove?"🏡 "+P("أكمل الانتقال — قُد إلى بيت «للبيع»",""):"🏡 "+P("بيت في المدينة","bayt fil-madina");}}
 try{const _r=render;render=function(){const x=_r.apply(this,arguments);try{applyHouse();}catch(e){}return x;};}catch(e){}
 /* "🏠 my apartment" opens your villa when you have one */
@@ -75,5 +85,5 @@ setTimeout(()=>{const hb=$$("homeB");if(hb)hb.addEventListener("click",e=>{if(HS
 /* when you live in a house, the game opens it straight away (once per visit) */
 const opened={};setInterval(()=>{if(!me()||!HS()||opened[CUR])return;const lg=$$("login");if(lg&&lg.offsetParent)return;if(typeof GAME!=="undefined"&&GAME)return;opened[CUR]=1;try{applyHouse();}catch(e){}openVilla();},1200);
 setInterval(()=>{try{applyHouse();}catch(e){}},2500);
-window.HOUSE={openVilla,startMove,backToBuilding};
+window.HOUSE={openVilla,startMove,backToBuilding,openGuests};
 })();

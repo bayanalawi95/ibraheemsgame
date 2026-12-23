@@ -31,7 +31,7 @@ function statWok(arw){const d=sday();if(!d)return;d.wok[arw]=(d.wok[arw]||0)+1;d
 const ROUTE_AR={"DriveAnywhere/QiyadaHurra":"🚗 القيادة الحرّة","Work/Amal":"🏢 الذهاب إلى العمل","Taxi/Taksi":"🚕 مشهد التاكسي","Uber/UberAlRiyadh":"🚙 أوبر","Travel/Fanadiq":"🏨 حجز الفندق","Home/HajzShaqqa":"🏠 حجز شقّة",
   "TV/AkhbarWaTaqs":"📺 الأخبار والطقس","Shop/Kashir":"🧾 الكاشير","Shop/Matjari":"🏪 متجري","Phone/Mukalama":"📞 المكالمات","Errands/Mishwar":"🛍️ المشاوير","Report/Taqrir":"📝 تقرير الدرس","Games/Hurub":"🏃 لعبة الهروب","Games/Imsak":"🎯 لعبة الإمساك",
   "Games/Harakat":"🤸 الحركات","Games/Ajala":"🎡 العجلة","Home/Raqam":"🔢 رقم الشقّة","Life/Munasaba":"🎉 مناسبة","Life/WasfatAlJadda":"🍲 وصفة الجدّة","Life/Tawari":"🚨 الطوارئ","Homework/Wajibat":"📚 الواجبات","Home/Shaqqati":"🏠 شقّتي",
-  "Building/Misad":"🛗 المصعد","Building/Ziyara":"🚪 زيارة الجيران","Main/Imara":"🏢 العمارة (اللعبة الرئيسية)","Life/Rukhsa":"🪪 اختبار رخصة القيادة","Words/Kalimat":"📖 كلمات اليوم","Home/Bayti":"🏡 بيتي (الفيلا)","Homework/mission":"🕵️ واجب: مهمّة سرّية","Homework/chat":"📱 واجب: رسائل الشخصيات",
+  "Building/Misad":"🛗 المصعد","Building/Ziyara":"🚪 زيارة الجيران","Main/Imara":"🏢 العمارة (اللعبة الرئيسية)","Life/Rukhsa":"🪪 اختبار رخصة القيادة","Words/Kalimat":"📖 كلمات اليوم","Home/Bayti":"🏡 بيتي (الفيلا)","Home/Duyuf":"☕ الضيوف في المجلس","Homework/mission":"🕵️ واجب: مهمّة سرّية","Homework/chat":"📱 واجب: رسائل الشخصيات",
   "Homework/wgame":"🧩 واجب: ألعاب الكلمات","Homework/bag":"🧳 واجب: القائمة والحقيبة","Homework/quiz":"🧩 واجب: اختبار كلمات","Homework/say":"🎤 واجب: جمل بصوته","Homework/voice":"🎙️ واجب: رسالة صوتية","Homework/hunt":"🔍 واجب: صيد اللوحات","Homework/role":"🎭 واجب: مهمّة تمثيل",
   "Places/Matar":"✈️ المطار","Places/Masjid":"🕌 المسجد","Places/Iyada":"🏥 العيادة","Places/Saydaliyya":"💊 الصيدليّة","Places/Hallaq":"💈 الحلّاق","Places/Matam":"🍽️ المطعم","Places/Souq":"🛒 السوق","Places/Shati":"🏖️ الشاطئ","Places/HadiqatAlMarah":"🌳 حديقة المرح",
   "Places/MetroAlRiyadh":"🚇 المترو","Places/Funduq":"🏨 الفندق","Places/Tayyara":"✈️ الطائرة","Places/SalatAlWusul":"🛬 صالة الوصول","Places/Amal":"🏢 العمل","Places/Mall":"🛍️ المول","Places/Bareed":"📮 البريد","Places/HadiqatAlHayawan":"🦁 حديقة الحيوان","Places/Barr":"🏜️ البرّ","Places/Boulevard":"🎡 البوليفارد"};
@@ -48,7 +48,7 @@ window.__arHeard=alts=>{const d=sday();if(!d||!alts||!alts[0])return;AN(alts[0])
 let SG=null;function sgFlush(){if(!SG)return;const g=SG;SG=null;clearTimeout(g.to);if(g.best<.45)statMiss("say",g.tg);else statOk("say");}
 window.__arScored=(target,sc)=>{const now=Date.now();if(!SG||now-SG.t>1500){sgFlush();SG={t:now,best:sc,tg:target};}else if(sc>SG.best){SG.best=sc;SG.tg=target;}SG.t=now;clearTimeout(SG.to);SG.to=setTimeout(sgFlush,1600);};
 /* 🎮 game events (drive.js / places3d.js) */
-window.__gameEv=(k,d)=>{d=d||{};if(k==="dirwrong")statMiss("dir",d.want||"");else if(k==="dlwrong")statMiss("deliver",d.q||"");else if(k==="taxiwrong")statMiss("taxi",`أراد ${d.want} — ذهب إلى ${d.got}`);else if(k==="redwalk")statMiss("redwalk","");else statOk(k);missionCheck(k,d);};
+window.__gameEv=(k,d)=>{d=d||{};if(k==="dirwrong")statMiss("dir",d.want||"");else if(k==="dlwrong")statMiss("deliver",d.q||"");else if(k==="taxiwrong")statMiss("taxi",`أراد ${d.want} — ذهب إلى ${d.got}`);else if(k==="redwalk")statMiss("redwalk","");else if(k==="radiowrong")statMiss("radio",d.q||"");else statOk(k);missionCheck(k,d);};
 try{const ro=ROADDRIVE.open;ROADDRIVE.open=function(o){const od=o&&o.onDone;if(o)o.onDone=function(r){try{if(r){if(r.reds)statMiss("red","",r.reds);if(r.hits)statMiss("hit","",r.hits);if(r.noSig)statMiss("nosig","",r.noSig);}}catch(e){}return od&&od.apply(this,arguments);};return ro.apply(this,arguments);};}catch(e){}
 try{const _la=logAct;logAct=function(kind,data,k){const r=_la.apply(this,arguments);try{if(!k||k===CUR)missionCheck("log",{kind,data:data||{}});}catch(e){}return r;};}catch(e){}
 try{const _gp=goPlace3D;goPlace3D=function(k){try{missionCheck("visit",{k});}catch(e){}return _gp.apply(this,arguments);};}catch(e){}
@@ -61,7 +61,11 @@ const MSTEPS={cat:{e:"🐱",ar:"انزل من السيّارة وربِّت عل
   camp:{e:"⛺",ar:"اخرج من المدينة إلى الصحراء ووصِّل السيّارة إلى المخيّم",en:"Drive out to the desert camp",ev:"camp"},
   zebra:{e:"🚶",ar:"امشِ على ممرّ المشاة عندما يكون الرجل أخضر",en:"Walk over a zebra crossing on the green man",ev:"zebra"},
   flight:{e:"✈️",ar:"سافر بالطائرة واهبط في مدينة أخرى",en:"Fly the plane and land in another city",ev:"flight"},
-  licence:{e:"🪪",ar:"انجح في اختبار رخصة القيادة",en:"Pass the driving licence test",log:"licence"}};
+  licence:{e:"🪪",ar:"انجح في اختبار رخصة القيادة",en:"Pass the driving licence test",log:"licence"},
+  emerg:{e:"🚑",ar:"اضغط «طوارئ» وأنقذ شخصاً بسيّارة الإسعاف أو الإطفاء",en:"Press Emergency and save someone with the ambulance or fire truck",ev:"emergency"},
+  radio:{e:"📻",ar:"شغّل الراديو في السيّارة وأجب عن سؤال المذيع",en:"Turn on the car radio and answer the presenter's question",ev:"radio"},
+  dhub:{e:"🦎",ar:"اذهب إلى الصحراء، انزل من السيّارة وابحث عن ضَبّ",en:"In the desert, get out of the car and find a dhub lizard",ev:"dhub"},
+  guests:{e:"☕",ar:"استقبل الضيوف في المجلس وقدّم لهم القهوة والتمر",en:"Welcome guests in the majlis and serve coffee and dates",log:"guests"}};
 PLC.forEach(([k,e,a])=>MSTEPS["p_"+k]={e,ar:`اذهب إلى ${a} واركن في موقفه`,en:`Go to the ${k} and park there`,place:k});
 function stepHit(st,kind,d){if(st.ev)return kind===st.ev;if(st.log)return kind==="log"&&d.kind===st.log;
   if(st.place)return (kind==="log"&&d.kind==="drive"&&((d.data||{}).ok||[]).includes(st.place))||(kind==="visit"&&d.k===st.place);return false;}
@@ -206,7 +210,7 @@ function chatNext(st){return ((PL[CUR].hwT||[]).filter(h=>h.to===st).reduce((n,h
 function todayWords(){const W2=(PL.by&&PL.by.dw)||{},ks=Object.keys(W2).filter(k=>k<=DAY()).sort();return ks.length?W2[ks[ks.length-1]]:[];}
 try{const _nd=hwNewDraft;hwNewDraft=function(st){const d=_nd(st);const tw=todayWords();
   Object.assign(d,{useSay:false,useVoice:false,useRole:false,useHunt:false,useQuiz:false,useMission:true,useChat:true,useWg:true,useBag:true,
-    mission:shuffle(["cat","taxi","camp","zebra","p_masjid","p_beach","p_park","p_barber","p_hotel"]).slice(0,4),chat:chatNext(st),wwords:tw.length>=3?wordsToText(tw):d.words,bag:shuffle(Object.keys(BAGS))[0]});return d;};}catch(e){}
+    mission:shuffle(["cat","taxi","camp","zebra","emerg","radio","dhub","guests","p_masjid","p_beach","p_park","p_barber","p_hotel"]).slice(0,4),chat:chatNext(st),wwords:tw.length>=3?wordsToText(tw):d.words,bag:shuffle(Object.keys(BAGS))[0]});return d;};}catch(e){}
 NEWHW_FORM=function(d){const box=(id,on,lab)=>`<label class="sec"><input type="checkbox" id="${id}" ${on?"checked":""} style="width:auto"> ${lab}</label>`;
   return `<div style="background:#f3e5f5;border-radius:14px;padding:6px 10px;margin-top:8px"><b>✨ ${P("واجبات ممتعة (بدون تسجيل صوت)","")}</b>
     ${box("hwUseMission",d.useMission,"🕵️ مهمّة سرّية في المدينة")}<div class="hwtabs">${Object.entries(MSTEPS).map(([k,s])=>`<label style="border:2px solid #cfd8dc;border-radius:10px;padding:4px 8px;background:#fff;cursor:pointer;font-weight:800;font-size:.85rem"><input type="checkbox" data-ms="${k}" ${(d.mission||[]).includes(k)?"checked":""} style="width:auto"> ${s.e} ${esc(s.ar)}</label>`).join("")}</div>
@@ -255,7 +259,7 @@ async function loadRows(){const ids=hwStudents().concat(["by"]);const out={};ids
 async function openReport(){if(!isTeacher())return;RP.st=RP.st||hwStudents()[0];const b=rpBox();b.hidden=false;b.innerHTML=`<div class="homecard"><div class="hint center">⏳ ${P("أجمع التقرير…","")}</div></div>`;RP.rows=await loadRows();drawReport();}
 function closeReport(){rpBox().hidden=true;rpBox().innerHTML="";}
 const MISS={red:["🚦","قطع الإشارة الحمراء بالسيّارة"],hit:["💥","اصطدام بالسيّارة"],nosig:["↪️","لفّ بدون إشارة (الغمّاز)"],redwalk:["🚶","عبر الشارع والرجل أحمر"],taxi:["🚕","أوصل الراكب إلى مكان خطأ"],say:["🗣️","جمل صعب نطقها"],word:["🧩","معاني كلمات أخطأ فيها"],
-  spell:["🔤","تهجئة (ترتيب الحروف)"],sign:["🪧","لوحات الطريق"],chat:["📱","ردود خاطئة في الرسائل"],bag:["🧳","أخذ شيئاً ليس في القائمة"],dir:["🧭","لم يتبع اتجاه الراكب (يمين/يسار)"],deliver:["🍚","أخطأ في قراءة طلب التوصيل"]};
+  spell:["🔤","تهجئة (ترتيب الحروف)"],sign:["🪧","لوحات الطريق"],chat:["📱","ردود خاطئة في الرسائل"],bag:["🧳","أخذ شيئاً ليس في القائمة"],radio:["📻","لم يفهم خبر الراديو"],dir:["🧭","لم يتبع اتجاه الراكب (يمين/يسار)"],deliver:["🍚","أخطأ في قراءة طلب التوصيل"]};
 function rpData(row,date){const d=((row||{}).stat||{})[date]||{t:{},m:[],w:{},ok:{},wok:{}};const tot=Object.values(d.t).reduce((a,b)=>a+b,0);
   const acts=Object.entries(d.t).sort((a,b)=>b[1]-a[1]);const mk={};(d.m||[]).forEach(x=>{const g=mk[x.k]=mk[x.k]||{n:0,ex:{}};g.n+=x.n||1;if(x.x)g.ex[x.x]=(g.ex[x.x]||0)+(x.n||1);});
   const miss=Object.entries(mk).sort((a,b)=>b[1].n-a[1].n);const words=Object.entries(d.w||{}).sort((a,b)=>b[1]-a[1]);return {d,tot,acts,miss,words};}

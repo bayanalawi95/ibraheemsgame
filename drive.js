@@ -125,7 +125,7 @@ function worldMap(o){
   m.lotMine={x:1450+12+3*64+32,y:1660+34,h:0};
   /* ⛽ petrol station and 🍔 drive-thru — places where you stop and TALK */
   m.fuel={x:440,y:950,w:300,h:180,zone:{x:500,y:1030,w:180,h:80},shop:{x:450,y:958,w:70,h:44}};
-  S(m.fuel.shop.x,m.fuel.shop.y,m.fuel.shop.w,m.fuel.shop.h,"fshop");S(560,1000,16,26,"pump");S(630,1000,16,26,"pump");
+  /* ⛽ the petrol station was removed (teacher asked) */
   m.food={x:1400,y:560,w:340,h:330,bld:{x:1510,y:600,w:200,h:170},order:{x:1425,y:770,w:70,h:80},win:{x:1425,y:630,w:70,h:80}};
   S(m.food.bld.x,m.food.bld.y,m.food.bld.w,m.food.bld.h,"food");
   const RES=[{x:420,y:930,w:340,h:220},{x:1380,y:540,w:380,h:370},{x:RD[2]+RW2-10,y:1650-RW2-60,w:WW-RD[2]-RW2+60,h:RW2*2+120}];
@@ -247,7 +247,7 @@ function open(o){addCss();
   let PF=getFloor();
   /* the car-park floor stays the same until YOU change it (on the "your car" card) */
   el.innerHTML=`<div class="rdw"><canvas class="rdgl"></canvas><canvas class="rdhud" width="1100" height="620"></canvas><div class="rdmsg" id="rdMsg"></div><button class="rdboard" id="rdBoard" hidden></button><div class="rdlift" id="rdLift" hidden></div><div class="rdtalk" id="rdTalk" hidden></div><div class="rdtalk" id="rdPick" hidden></div><div class="rdtalk" id="rdHunt" hidden></div><button id="rdOut" hidden style="position:absolute;bottom:10px;right:10px;z-index:4;border:0;border-radius:14px;padding:8px 14px;font:inherit;font-weight:900;background:#fff;box-shadow:0 2px 8px #0004;cursor:pointer">🚶 انزل من السيّارة<small style="display:block;font-size:11px;opacity:.7">Get out (X)</small></button><button id="rdEnter" hidden style="position:absolute;bottom:112px;left:50%;transform:translateX(-50%);z-index:4;border:0;border-radius:14px;padding:10px 18px;font:inherit;font-weight:900;font-size:17px;background:#43a047;color:#fff;box-shadow:0 2px 8px #0004;cursor:pointer"></button><button id="rdPet" hidden style="position:absolute;bottom:60px;left:50%;transform:translateX(-50%);z-index:4;border:0;border-radius:14px;padding:10px 18px;font:inherit;font-weight:900;font-size:17px;background:#ffd54f;box-shadow:0 2px 8px #0004;cursor:pointer">🐱 ربّت على القطّة<small style="display:block;font-size:11px;opacity:.7">Pet the cat (Enter)</small></button><div id="rdPts" style="position:absolute;bottom:124px;left:10px;z-index:4;border-radius:12px;padding:5px 10px;font-weight:900;font-size:15px;background:rgba(255,255,255,.92);box-shadow:0 2px 8px #0004;direction:rtl;pointer-events:none"></div><button id="rdClock" title="+٣ ساعات" style="position:absolute;bottom:78px;left:10px;z-index:4;border:0;border-radius:12px;padding:5px 10px;font:inherit;font-weight:900;font-size:15px;background:rgba(20,30,60,.82);color:#fff;box-shadow:0 2px 8px #0004;cursor:pointer;direction:rtl"></button><button class="rdfullb" id="rdFull" title="شاشة كاملة (F)">⛶ شاشة كاملة<small style="display:block;font-size:10px;opacity:.7">Full screen (F)</small></button><div id="rdHuntL" hidden style="position:absolute;top:8px;left:8px;background:rgba(255,255,255,.93);border-radius:12px;padding:6px 10px;font-weight:800;font-size:13px;line-height:1.55;max-width:46%;direction:rtl;box-shadow:0 2px 8px #0003;z-index:3"></div></div>
-    <div class="rdgear">${FREE?`<button id="rdGoB" class="rdgo">📍 إلى أين؟<small>Where to?</small></button><button id="rdTaxiB" class="rdgo" style="background:#fdd835;color:#3e2723">🚕 تاكسي<small>Taxi driver</small></button><button id="rdDelB" class="rdgo" style="background:#ffcc80;color:#3e2723">🍚 توصيل<small>Deliver kabsa</small></button>`:""}<b>⚙️ ناقل الحركة<br><small>Gear</small></b><button data-gear="P">P<small>وقوف · Park ⌨️P</small></button><button data-gear="R">R<small>رجوع · Reverse ⌨️R</small></button><button data-gear="D">D<small>قيادة · Drive ⌨️D</small></button></div>
+    <div class="rdgear">${FREE?`<button id="rdGoB" class="rdgo">📍 إلى أين؟<small>Where to?</small></button><button id="rdTaxiB" class="rdgo" style="background:#fdd835;color:#3e2723">🚕 تاكسي<small>Taxi driver</small></button><button id="rdDelB" class="rdgo" style="background:#ffcc80;color:#3e2723">🍚 توصيل<small>Deliver kabsa</small></button><button id="rdEmB" class="rdgo" style="background:#ef9a9a!important;color:#b71c1c!important">🚑 طوارئ<small>Emergency</small></button><button id="rdRadB" class="rdgo" style="background:#b3e5fc!important;color:#01579b!important">📻 راديو<small>Radio</small></button>`:""}<b>⚙️ ناقل الحركة<br><small>Gear</small></b><button data-gear="P">P<small>وقوف · Park ⌨️P</small></button><button data-gear="R">R<small>رجوع · Reverse ⌨️R</small></button><button data-gear="D">D<small>قيادة · Drive ⌨️D</small></button></div>
     <div class="rdcol"><button id="rdPlateB" style="width:auto;padding:0 10px;border-radius:10px;font:inherit;font-weight:900;background:#fff;border:2px solid #263238;cursor:pointer">🚘 لوحتي</button><div id="rdPlateEd" hidden style="flex-basis:100%;background:#fff;border:2px solid #263238;border-radius:12px;padding:8px;margin:4px 0;direction:rtl"></div>🎨 لون سيّارتك:${CAR_COLS.map(c=>colLocked(c)?`<button disabled title="🔒 ${c[1]} — ${c[2]} أختام في جوازك" style="background:${c[0]};opacity:.35;cursor:not-allowed">🔒</button>`:`<button data-col="${c[0]}" title="${c[1]}" style="background:${c[0]}"></button>`).join("")}</div>
     <div class="rdctl"><button class="ind" data-k="il">⬅️💡<small>إشارة يسار Q</small></button><button data-k="l">↩️<small>يسار ⬅️</small></button><button class="brk" data-k="b">🛑<small>فرامل S ⬇️</small></button><button class="gas" data-k="g">⬆️<small>سِر W ⬆️</small></button><button data-k="r">↪️<small>يمين ➡️</small></button><button class="ind" data-k="ir">💡➡️<small>إشارة يمين E</small></button></div>
     <div class="rdkeys">⌨️ <b>P</b> وقوف · <b>R</b> رجوع · <b>D</b> قيادة · ⬆️ أو W سِر · ⬇️ أو S فرامل · ⬅️➡️ لفّ المقود · Q / E الإشارات</div>`;
@@ -311,7 +311,7 @@ function open(o){addCss();
   /* ======================= 🎤 talking adventures: police check, petrol station, drive-thru ======================= */
   const GN=(m,f)=>o.g==="f"?f:m;
   const destAr=dir==="in"?"البيت":(o.destAr||"العمل"),destTr=dir==="in"?"al-bayt":(o.destTr||"al-ʿamal");
-  const STOPS=[];if(!FREE){const r=Math.random();if(r<.42)STOPS.push({k:"fuel"});else if(r<.84)STOPS.push({k:"food",stage:0});else STOPS.push({k:"fuel"},{k:"food",stage:0});}
+  const STOPS=[];if(!FREE){if(Math.random()<.6)STOPS.push({k:"food",stage:0});}   /* no petrol stops any more */
   const pending=()=>STOPS.filter(x=>!x.done);
   let fuel=FREE?(typeof window.__fuel==="number"?window.__fuel:.85):STOPS.some(x=>x.k==="fuel")?.14:.85,spoken=0,distW=0,talk=null,foodOrder=[];
   const police={on:!FREE&&Math.random()<(dir==="out"?.85:.6),   /* no police check in free drive (teacher asked) */
@@ -319,6 +319,17 @@ function open(o){addCss();
   const PRAISE=[["ممتاز! 🎉","Excellent!"],["صوتك رائع! 💪","Great voice!"],["أحسنت! ⭐","Well done!"],["واضح جداً! 👏","Very clear!"],["يا بطل! 🦸","Hero!"]];
   const L3=(a,t,e,x)=>({ar:a,tr:t,en:e,alt:x||[]});
   function script(kind){
+    if(kind==="fire")return {title:"🚒 الإطفاء — Fire rescue",e:"😰",who:"صاحب المكان",steps:[
+      {npc:L3("الحمد لله أنّكم وصلتم! النار في المطبخ! 🔥","al-hamdu lillah annakum wasaltum! al-nar fil-matbakh!","Thank God you're here! The fire is in the kitchen!"),opts:[L3("لا تخف، نحن هنا لنساعدك!","la takhaf, nahnu huna li-nusaʿidak!","Don't worry, we're here to help you!"),L3("ابتعدْ عن النار من فضلك!","ibtaʿid ʿan al-nar min fadlak!","Please move away from the fire!")]},
+      {npc:L3("هل تستطيعون إطفاء النار؟","hal tastatiʿun itfa' al-nar?","Can you put the fire out?"),opts:[L3("نعم! سأطفئ النار بالماء الآن 💦","naʿam! sa-utfi' al-nar bil-ma' al-an!","Yes! I'll put the fire out with water now!",["سأطفئ النار بالماء","سأطفئ النار"])]},
+      {npc:L3("انطفأت النار! شكراً جزيلاً يا بطل 🙏","intafa'at al-nar! shukran jazilan ya batal!","The fire is out! Thank you so much, hero!"),opts:[L3("العفو! انتبه في المرّة القادمة.","al-ʿafw! intabih fil-marra al-qadima.","You're welcome! Be careful next time."),L3("لا شكر على واجب.","la shukr ʿala wajib.","Just doing my job.")]}]};
+    if(kind==="amb")return {title:"🚑 الإسعاف — Ambulance",e:"🤕",who:"المريض",steps:[
+      {npc:L3("آه… أنا تعبان جدّاً، رجلي تؤلمني! 😣","ah… ana taʿban jiddan, rijli tu'limuni!","Ow… I feel very bad, my leg hurts!"),opts:[L3("لا تخف، أنا مسعف وسأساعدك.","la takhaf, ana musʿif wa-sa-usaʿiduk.","Don't worry, I'm a paramedic and I'll help you.",["لا تخف انا مسعف","لا تخف سأساعدك"])]},
+      {npc:L3("أين سنذهب الآن؟","ayna sa-nadhhab al-an?","Where are we going now?"),opts:[L3("سنذهب إلى العيادة بسرعة.","sa-nadhhab ila al-ʿiyada bi-surʿa.","We'll go to the clinic quickly.")]},
+      {npc:L3("شكراً لك، أنت لطيف جدّاً.","shukran lak, anta latif jiddan.","Thank you, you're very kind."),opts:[L3("سلامتك! الله يشفيك.","salamtak! allah yashfik.","Get well soon!")]}]};
+    if(kind==="hosp")return {title:"🏥 العيادة — Clinic",e:"🧑‍⚕️",who:"الطبيب",steps:[
+      {npc:L3("أهلاً! ماذا حدث للمريض؟","ahlan! madha hadatha lil-marid?","Hello! What happened to the patient?"),opts:[L3("سقط وجُرحت رجله.","saqata wa-juriḥat rijluh.","He fell and hurt his leg."),L3("هو مريض ويحتاج مساعدة.","huwa marid wa-yahtaj musaʿada.","He's ill and needs help.")]},
+      {npc:L3("شكراً لك! سنعالجه الآن. أنت مسعف ممتاز! 👏","shukran lak! sa-nuʿalijuh al-an. anta musʿif mumtaz!","Thank you! We'll treat him now. You're an excellent paramedic!"),opts:[L3("شكراً يا دكتور!","shukran ya duktur!","Thanks, doctor!")]}]};
     if(kind==="police")return {title:"🚨 نقطة تفتيش — Police check",e:"👮",who:"الشرطي",steps:[
       {npc:L3("السلام عليكم. رخصتك من فضلك.","al-salamu ʿalaykum. rukhsatuk min fadlak.","Hello. Your licence, please."),opts:[L3(GN("وعليكم السلام. تفضّل الرخصة.","وعليكم السلام. تفضّل الرخصة."),"wa ʿalaykum al-salam. tafaddal al-rukhsa.","Peace be upon you. Here's my licence.")]},
       {npc:L3(`إلى أين ${GN("أنتَ ذاهب","أنتِ ذاهبة")}؟`,`ila ayna ${GN("anta dhahib","anti dhahiba")}?`,"Where are you going?"),opts:[L3(`أنا ${GN("ذاهب","ذاهبة")} إلى ${destAr}.`,`ana ${GN("dhahib","dhahiba")} ila ${destTr}.`,`I'm going to ${dir==="in"?"home":o.destEn||"work"}.`)]},
@@ -368,13 +379,13 @@ function open(o){addCss();
     if(byVoice){spoken++;stars++;try{window.onArSpoke&&window.onArSpoke();}catch(e){}const p=PRAISE[(t.i+spoken)%PRAISE.length];t.msg=`${p[0]} <small>${p[1]}${t.heard?" · «"+t.heard+"»":""}</small>`;tone(900,.08);tone(1200,.1,.1);}else t.msg="👍";
     t.state="good";drawTalk();
     setTimeout(()=>{if(talk!==t)return;t.i++;if(t.i<t.steps.length){stepEnter();return;}endTalk();},byVoice?1300:600);}
-  function endTalk(){const k=talk.kind;talk=null;talkEl.hidden=true;phase="drive";tone(600,.08);tone(900,.1,.1);
+  function endTalk(){const k=talk.kind;talk=null;talkEl.hidden=true;phase="drive";tone(600,.08);tone(900,.1,.1);if(k==="fire"||k==="amb"||k==="hosp"){emTalkDone(k);return;}
     if(k==="police"){police.done=true;police.active=false;say("👮 شكراً! تابع رحلتك 🚗","Thanks! Carry on",3000);}
     else if(k==="fuel"){if(goal==="fuel")goal=null;const f=STOPS.find(x=>x.k==="fuel"&&!x.done);if(f)f.done=true;say("⛽ الخزّان مليان! تابع رحلتك","Tank full — carry on",3000);}
     else if(k==="order"){const f=STOPS.find(x=>x.k==="food"&&!x.done);if(f)f.stage=1;say("🪟 قُد إلى النافذة لتأخذ طلبك (اتبع السهم)","Drive to the window to collect your order",4000);}
     else if(k==="window"){if(goal==="food")goal=null;const f=STOPS.find(x=>x.k==="food"&&!x.done);if(f)f.done=true;say(`😋 ${foodOrder.join("")} بالعافية! تابع رحلتك`,"Enjoy your meal! Carry on",3500);}}
   function adventureTick(dt){if(map.kind!=="world"||phase!=="drive")return;
-    distW+=Math.abs(speed)*dt;if(FREE&&map.kind==="world"){fuel=Math.max(0,fuel-Math.abs(speed)*dt*.0000045);window.__fuel=fuel;if(fuel<=.005)speed=Math.max(-35,Math.min(35,speed));}else if(pending().some(x=>x.k==="fuel"))fuel=Math.max(.05,fuel-Math.abs(speed)*dt*.000012);
+    distW+=Math.abs(speed)*dt;fuel=1;
     /* the police stop you once on a trip, on the road ahead of you, in your lane */
     if(police.on&&!police.done){
       if(!police.active){if(distW>700&&Math.abs(speed)>60){const fx=Math.sin(car.h),fy=-Math.cos(car.h);let ax=null,r=0;
@@ -473,9 +484,124 @@ function open(o){addCss();
     const C=TX.cmd;if(C&&C.L){const inX=Math.abs(car.x-C.L.x)<RW2&&Math.abs(car.y-C.L.y)<RW2;if(inX&&C.h0==null)C.h0=car.h;
       if(!inX&&C.h0!=null){let dh=car.h-C.h0;while(dh>Math.PI)dh-=2*Math.PI;while(dh<-Math.PI)dh+=2*Math.PI;const did=dh>.6?"r":dh<-.6?"l":"s";
         if(did===C.k){stars++;pts(1);tone(1000,.06);}else{tone(300,.12);speakAr("أوه، ليس هذا الطريق! لا بأس");try{window.__gameEv&&window.__gameEv("dirwrong",{want:C.t});}catch(e){}}TX.cmd=Object.assign({},C,{L:null});}}}
+  /* 🚑🚒 EMERGENCY (free drive): a call comes in — LISTEN / READ the address, drive there fast with the siren on,
+     help the person (speak!), and (ambulance) take the patient to the clinic. Other cars stop to let you pass. */
+  var EM={on:false,stage:"",veh:null,dest:null,t0:0,lim:0,hint:false,n:0,min:false,msg:"",sirT:0,hosp:null,prob:"",wrong:null,wt:0};
+  var emEl=document.createElement("div");emEl.hidden=true;emEl.style.cssText="position:absolute;top:54px;left:10px;z-index:5;max-width:320px;background:#ffebee;border:3px solid #e53935;border-radius:16px;padding:10px 12px 10px 38px;direction:rtl;box-shadow:0 3px 12px #0004;font-weight:800;color:#3e2723";
+  const EMX=t=>String(t).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,"");
+  function emBtn(on){const b=el.querySelector("#rdEmB");if(b)b.style.setProperty("background",on?"#e53935":"#ef9a9a","important");if(b)b.style.setProperty("color",on?"#fff":"#b71c1c","important");}
+  function emOff(){EM.on=false;EM.stage="";EM.veh=null;emShow();emBtn(false);}
+  function emShow(){if(!EM.on){emEl.hidden=true;return;}emEl.hidden=false;const X=`<button id="emX" style="position:absolute;top:6px;left:6px;border:0;border-radius:50%;width:26px;height:26px;background:#fff;box-shadow:0 1px 4px #0003;font:inherit;font-weight:900;cursor:pointer">✕</button>`;
+    if(EM.min){emEl.style.padding="4px 6px";emEl.innerHTML=`<button id="emMax" style="border:0;border-radius:10px;padding:6px 10px;font:inherit;font-weight:900;background:#ef9a9a;cursor:pointer">🚨 الطوارئ ▾</button>`;emEl.querySelector("#emMax").onclick=()=>{EM.min=false;emShow();};return;}
+    emEl.style.padding="10px 12px 10px 38px";let h="";const V=EM.veh==="fire"?"🚒 سيّارة الإطفاء":"🚑 سيّارة الإسعاف";
+    if(EM.stage==="wait")h=`🚨 <b>مركز الطوارئ</b> · أنقذتَ: ${arN(EM.n)}<div style="font-size:14px;margin-top:4px">📞 انتظر… سيأتي بلاغ بعد قليل<br><small style="color:#795548">Wait for the next emergency call</small></div>`;
+    else if(EM.stage==="go"||EM.stage==="hosp"){h=`📞 <b>بلاغ طوارئ!</b> · ${V}<div style="font-size:18px;margin:6px 0;color:#b71c1c;line-height:1.5">${EM.stage==="hosp"?"🚑 خذ المريض إلى «العيادة» 🏥 بسرعة!":EM.prob}</div>
+      ${EM.stage==="go"?`📍 المكان: <span style="font-size:19px;color:#1a237e">«${EM.dest.ar}»</span>`:""}
+      <div style="height:12px;background:#eee;border-radius:8px;overflow:hidden;margin:6px 0"><div id="emBar" style="height:100%;width:100%;background:#43a047"></div></div><div id="emT" style="font-size:13px"></div>
+      ${EM.stage==="go"?`<div style="display:flex;gap:6px;margin-top:4px"><button id="emSpk" style="border:0;border-radius:10px;padding:5px 9px;font:inherit;background:#bbdefb;cursor:pointer">🔊</button><button id="emHint" style="border:0;border-radius:10px;padding:5px 9px;font:inherit;background:${EM.hint?"#e0e0e0":"#ffe082"};cursor:pointer">💡 ${EM.hint?EM.dest.e:"السهم (بلا مكافأة)"}</button></div>`:""}
+      <div style="font-size:12px;color:#6d4c41;margin-top:4px">🚦 السيّارات تقف لتفسح لك الطريق</div>
+      ${EM.msg?`<div style="margin-top:6px;color:#c62828">${EM.msg}</div>`:""}`;}
+    emEl.innerHTML=h+X;emEl.querySelector("#emX").onclick=()=>{EM.min=true;emShow();};
+    const sp=emEl.querySelector("#emSpk");if(sp)sp.onclick=()=>speakAr(EMX(EM.prob)+" المكان: "+EM.dest.ar);
+    const hi=emEl.querySelector("#emHint");if(hi)hi.onclick=()=>{EM.hint=true;emShow();};}
+  function emNew(){const L=TXD().filter(d=>d.k!=="doctor"&&d.k!=="home"&&d.k!=="desert"&&Math.hypot(d.z.x+d.z.w/2-car.x,d.z.y+d.z.h/2-car.y)>350);if(!L.length)return;
+    EM.dest=L[Math.floor(Math.random()*L.length)];EM.veh=EM.n%2?"fire":"amb";const a=EM.dest.ar;
+    const P=EM.veh==="fire"?[`🔥 حريق في «${a}»! أسرِع!`,`🔥 دخان كثير يخرج من «${a}»!`]:[`🤕 ولد سقط وجُرحت رجله عند «${a}»`,`🤒 رجل مريض جدّاً في «${a}»`,`👵 جدّة تعبانة عند «${a}»`];
+    EM.prob=P[Math.floor(Math.random()*P.length)];const z=EM.dest.z,dd=Math.hypot(z.x+z.w/2-car.x,z.y+z.h/2-car.y);
+    EM.lim=Math.round(Math.max(45,Math.min(140,dd/150+35)));EM.t0=performance.now();EM.stage="go";EM.hint=false;EM.msg="";EM.wrong=null;goal=null;
+    [0,.35,.7].forEach(t=>{tone(720,.3,t,"square",.04);tone(960,.3,t+.17,"square",.04);});emShow();setTimeout(()=>speakAr("بلاغ طوارئ! "+EMX(EM.prob)),900);}
+  function emTalkDone(k){if(k==="amb"){EM.hosp=map.places.find(p=>p.k==="doctor");if(!EM.hosp){emPay();return;}EM.stage="hosp";EM.t1=performance.now();
+      const z=EM.hosp.lot,dd=Math.hypot(z.x+z.w/2-car.x,z.y+z.h/2-car.y);EM.lim2=Math.round(Math.max(40,Math.min(120,dd/150+30)));EM.msg="";emShow();speakAr("المريض في السيّارة. خذه إلى العيادة بسرعة!");return;}
+    emPay();}
+  function emPay(){const left=EM.stage==="hosp"?EM.lim2-(performance.now()-EM.t1)/1000:EM.lim-(performance.now()-EM.t0)/1000,late=left<0,base=late?2:4,tip=late||EM.hint?0:3;
+    stars+=base+tip;EM.n++;pts(3);try{window.__gameEv&&window.__gameEv("emergency",{veh:EM.veh,late});}catch(e){}
+    tone(900,.1);tone(1200,.12,.12);tone(1500,.14,.26);const fire=EM.veh==="fire";speakAr(fire?"أحسنت يا بطل! أطفأتَ الحريق":"أحسنت! أنقذتَ المريض، أنت مسعف ممتاز");
+    EM.stage="done";emEl.style.padding="10px 12px";emEl.innerHTML=`${fire?"🚒💦 أطفأتَ الحريق!":"🚑❤️ أنقذتَ المريض!"} ${late?"(تأخّرتَ قليلاً)":"⚡ بسرعة!"}<div style="font-size:20px;margin-top:4px">⭐ +${arN(base)} ${tip?`🎁 مكافأة +${arN(tip)}⭐`:""}</div>`;
+    setTimeout(()=>{if(EM.on){EM.stage="wait";EM.wt=7;emShow();}},3800);}
+  function emCheck(dt){if(!EM.on||map.kind!=="world")return;
+    if(EM.stage==="wait"){EM.wt-=dt;if(EM.wt<=0)emNew();return;}
+    if(EM.stage==="go"||EM.stage==="hosp"){const lim=EM.stage==="hosp"?EM.lim2:EM.lim,sec=(performance.now()-(EM.stage==="hosp"?EM.t1:EM.t0))/1000,left=Math.max(0,lim-sec),bar=emEl.querySelector("#emBar"),tt=emEl.querySelector("#emT");
+      if(bar){bar.style.width=(left/lim*100)+"%";bar.style.background=left<15?"#e53935":left<35?"#fb8c00":"#43a047";}if(tt)tt.textContent=left>0?`⏱️ باقي ${arN(Math.ceil(left))} ثانية`:"⏱️ انتهى الوقت! أسرِع!";
+      EM.sirT-=dt;if(EM.sirT<=0&&Math.abs(speed)>5){EM.sirT=.62;EM.sw=!EM.sw;tone(EM.sw?960:720,.3,0,"square",.022);}}
+    if(phase!=="drive"||Math.abs(speed)>=8)return;
+    if(EM.stage==="go"){const d=TXD().find(d=>inR(car,d.z,25));if(d){if(d.k===EM.dest.k)startTalk(EM.veh==="fire"?"fire":"amb");
+        else if(EM.wrong!==d.k){EM.wrong=d.k;tone(300,.15);EM.msg=`📍 هذا ${d.ar}! البلاغ: «${EM.dest.ar}»`;emShow();speakAr("ليس هذا المكان");}}}
+    else if(EM.stage==="hosp"&&EM.hosp&&inR(car,EM.hosp.lot,20))startTalk("hosp");}
+  function emBind(){const b=el.querySelector("#rdEmB");if(!b)return;
+    b.onclick=()=>{if(EM.on){emOff();tone(400,.08);return;}EM.on=true;EM.min=false;emBtn(true);tone(900,.08);
+      if(TX.on){TX.on=false;TX.pass=null;TX.inCar=false;txShow();const tb2=el.querySelector("#rdTaxiB");if(tb2)tb2.style.background="#fdd835";}
+      if(DL.on){DL.on=false;DL.stage="";dlShow();const db=el.querySelector("#rdDelB");if(db)db.style.background="#ffcc80";}
+      EM.stage="wait";EM.wt=map.kind==="world"?2:4;emShow();speakAr("أنت الآن في فريق الطوارئ! انتظر البلاغ");};
+    ["#rdTaxiB","#rdDelB"].forEach(id=>{const x=el.querySelector(id);if(x){const oc=x.onclick;x.onclick=function(){if(EM.on)emOff();return oc&&oc.apply(this,arguments);};}});
+    const rb=el.querySelector("#rdRadB");if(rb)rb.onclick=()=>{RAD.on=!RAD.on;rb.style.setProperty("background",RAD.on?"#0288d1":"#b3e5fc","important");rb.style.setProperty("color",RAD.on?"#fff":"#01579b","important");tone(RAD.on?900:400,.08);
+      if(RAD.on){RAD.t=1.5;RAD.last=null;radShow();}else{radEl.hidden=true;try{speechSynthesis.cancel();}catch(e){}}};}
+
+  /* 🌪️🌧️ WEATHER (free drive): sunny → sandstorm or rain → sunny. The radio warns you first. Fog + lights + slow down. */
+  var WX={k:"sun",vis:"sun",amt:0,tgt:0,next:100+Math.random()*60,warn:false,nk:null};
+  var wxEl=document.createElement("div");wxEl.className="rdwx";
+  if(!document.getElementById("rdwxCss")){const st=document.createElement("style");st.id="rdwxCss";st.textContent=`.rdwx{position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0}
+.rdwx.dust{background:radial-gradient(ellipse at center,rgba(222,184,120,.25),rgba(190,140,70,.62)),repeating-linear-gradient(100deg,rgba(255,230,180,0) 0 18px,rgba(255,230,180,.22) 18px 22px);background-size:100% 100%,300px 300px;animation:rdwxd 1.1s linear infinite}
+@keyframes rdwxd{to{background-position:0 0,-300px 40px}}
+.rdwx.rain{background:linear-gradient(rgba(40,60,90,.22),rgba(40,60,90,.22)),repeating-linear-gradient(105deg,rgba(200,220,255,0) 0 14px,rgba(210,228,255,.5) 14px 15px);background-size:100% 100%,60px 60px;animation:rdwxr .3s linear infinite}
+@keyframes rdwxr{to{background-position:0 0,-16px 60px}}`;document.head.appendChild(st);}
+  function wxIcon(){return WX&&WX.vis!=="sun"&&WX.amt>.3?(WX.vis==="rain"?"🌧️ ":"🌪️ "):"";}
+  const WXT={dust:["تنبيه من الأرصاد: عاصفة رملية قادمة بعد قليل! شغّلوا الأنوار وخفّفوا السرعة.","Weather alert: a sandstorm is coming! Lights on, slow down."],
+    rain:["تنبيه من الأرصاد: أمطار قادمة بعد قليل! الطريق سيكون زَلِقاً، قُودوا ببطء.","Weather alert: rain is coming! The road will be slippery."],
+    sun:["خبر جميل: الجوّ سيصبح صحواً ومشمساً بعد قليل ☀️","Good news: it will be clear and sunny soon."]};
+  function wxTick(dt){if(!map||map.kind!=="world")return;WX.next-=dt;
+    if(!WX.warn&&WX.next<18){WX.warn=true;WX.nk=WX.k==="sun"?(Math.random()<.5?"dust":"rain"):"sun";radioSay(WXT[WX.nk][0],WXT[WX.nk][1],{q:"📻 ماذا قال المذيع عن الطقس؟",ans:WX.nk},true);}
+    if(WX.next<=0){WX.k=WX.nk||"sun";WX.warn=false;WX.next=WX.k==="sun"?140+Math.random()*100:75+Math.random()*45;if(WX.k!=="sun"){WX.vis=WX.k;tone(220,.6,0,"sawtooth",.02);}}
+    WX.tgt=WX.k==="sun"?0:1;const sp=dt*.13;WX.amt+=Math.max(-sp,Math.min(sp,WX.tgt-WX.amt));if(WX.amt<.01&&WX.k==="sun")WX.vis="sun";
+    wxEl.className="rdwx "+(WX.vis==="sun"?"":WX.vis);wxEl.style.opacity=String(WX.amt);
+    if(RAD.on&&phase!=="talk"){RAD.t-=dt;if(RAD.t<=0){RAD.t=40+Math.random()*15;radioNext();}}}
+
+  /* 📻 RADIO «راديو الرياض»: short Arabic news — weather, traffic, the time, fun facts — sometimes with a quick question */
+  var RAD={on:false,t:2,i:0,last:null};
+  var radEl=document.createElement("div");radEl.hidden=true;radEl.style.cssText="position:absolute;top:54px;right:10px;z-index:5;max-width:290px;background:#e1f5fe;border:3px solid #0288d1;border-radius:16px;padding:10px 12px;direction:rtl;box-shadow:0 3px 12px #0004;font-weight:800;color:#01579b";
+  function radShow(){if(!RAD.on){radEl.hidden=true;return;}radEl.hidden=false;const R=RAD.last;
+    radEl.innerHTML=`<div style="display:flex;align-items:center;gap:6px"><b style="flex:1">📻 راديو الرياض <small style="opacity:.7">FM ٩٩</small></b><button id="radRe" style="border:0;border-radius:10px;padding:3px 8px;font:inherit;background:#fff;cursor:pointer">🔊</button><button id="radMin" style="border:0;border-radius:50%;width:24px;height:24px;background:#fff;font:inherit;cursor:pointer">✕</button></div>
+      ${R?`<div style="font-size:17px;margin:6px 0;line-height:1.55;color:#0d47a1">${R.ar}</div><small style="color:#546e7a">${R.en}</small>
+      ${R.q&&!R.done?`<div style="margin-top:6px;color:#3e2723">${R.q.q}</div><div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px">${R.q.ch.map(c=>`<button data-rq="${c[0]}" style="flex:1;border:0;border-radius:10px;padding:6px 4px;font:inherit;font-size:14px;font-weight:900;background:#fff;cursor:pointer">${c[1]}</button>`).join("")}</div>`:""}
+      ${R.done?`<div style="margin-top:6px;color:#2e7d32">${R.done}</div>`:""}`:`<div style="font-size:14px;margin-top:6px">🎵 … استمع إلى الأخبار بعد قليل</div>`}`;
+    radEl.querySelector("#radRe").onclick=()=>{if(RAD.last)speakAr(RAD.last.ar);};radEl.querySelector("#radMin").onclick=()=>{const rb=el.querySelector("#rdRadB");if(rb)rb.click();else{RAD.on=false;radEl.hidden=true;}};
+    radEl.querySelectorAll("[data-rq]").forEach(b=>b.onclick=()=>{const R2=RAD.last;if(!R2||R2.done)return;if(b.dataset.rq===R2.q.ans){stars++;pts(1);tone(1000,.08);tone(1300,.1,.1);R2.done="✅ صحيح! أحسنت الاستماع ⭐";try{window.__gameEv&&window.__gameEv("radio");}catch(e){}}
+      else{tone(260,.18);R2.done=`❌ لا — اسمع مرّة ثانية 🔊`;try{window.__gameEv&&window.__gameEv("radiowrong",{q:R2.ar});}catch(e){}setTimeout(()=>{if(RAD.last===R2){R2.done=null;radShow();}},1800);}radShow();});}
+  const WXQ=[["sun","☀️ مشمس"],["dust","🌪️ عاصفة رملية"],["rain","🌧️ مطر"]];
+  function radioSay(ar,en,q,force){if(!RAD.on&&!force)return;let Q=null;
+    if(q&&q.ans&&WXQ.some(w=>w[0]===q.ans))Q={q:q.q,ans:q.ans,ch:WXQ.slice().sort(()=>Math.random()-.5)};else if(q&&q.ch)Q=q;
+    RAD.last={ar,en,q:Q,done:null};if(!RAD.on)return;radShow();if(phase!=="talk"){tone(660,.06);tone(880,.08,.08);setTimeout(()=>speakAr(ar),350);}}
+  function radioNext(){const k=RAD.i++%5,pl=(map.places||[]).filter(p=>p.k!=="desert");
+    if(k===0){const W={sun:["الطقس الآن في الرياض: الجوّ مشمس وحارّ، ودرجة الحرارة خمس وثلاثون درجة.","Riyadh weather: sunny and hot, 35 degrees."],dust:["الطقس الآن: عاصفة رملية! الرؤية ضعيفة. شغّلوا الأنوار وخفّفوا السرعة.","Weather now: sandstorm! Low visibility."],rain:["الطقس الآن: المطر ينزل في الرياض! الطريق زَلِق، قُودوا ببطء.","Weather now: it's raining! Slippery roads."]}[WX.k];radioSay(W[0],W[1],{q:"📻 كيف الطقس الآن؟",ans:WX.k});}
+    else if(k===1&&pl.length>=3){const s=pl.slice().sort(()=>Math.random()-.5).slice(0,3),p=s[0];radioSay(`أخبار المرور: يوجد زحام قرب ${p.ar}. خذوا طريقاً آخر.`,`Traffic: there's a jam near the ${p.k}.`,{q:"📻 أين الزحام؟",ans:p.k,ch:s.map(x=>[x.k,x.e+" "+x.ar]).sort(()=>Math.random()-.5)});}
+    else if(k===2){const hr=window.__gameHour||12,H=Math.floor(hr),h12=((H+11)%12)+1,pm=H>=12;radioSay(`الساعة الآن ${arN(h12)} ${pm?"مساءً":"صباحاً"}. أنتم تستمعون إلى راديو الرياض.`,`It's ${h12} ${pm?"pm":"am"}. You're listening to Radio Riyadh.`,{q:"📻 هل الوقت صباحاً أم مساءً؟",ans:pm?"pm":"am",ch:[["am","🌅 صباحاً"],["pm","🌇 مساءً"]]});}
+    else{const F=[["هل تعلم؟ برج المملكة من أطول الأبراج في الرياض.","Did you know? Kingdom Tower is one of the tallest towers in Riyadh."],["هل تعلم؟ الجمل يستطيع أن يمشي أيّاماً بدون ماء.","Did you know? A camel can walk for days without water."],
+        ["تذكير: اربطوا حزام الأمان دائماً.","Reminder: always wear your seatbelt."],["تذكير: عند الإشارة الحمراء نقف، وعند الخضراء نمشي.","Reminder: stop at red, go at green."],["هل تعلم؟ الضبّ يعيش في الصحراء ويحفر جُحراً تحت الرمل.","Did you know? The dhub lizard lives in the desert in a burrow."],
+        ["هل تعلم؟ مترو الرياض فيه ستّة خطوط بألوان مختلفة.","Did you know? Riyadh Metro has six coloured lines."]];const f=F[(RAD.i*7)%F.length];radioSay(f[0],f[1],null);}}
+
+  /* 🦎 DHUB (Uromastyx) lizards in the desert: they sun themselves near their burrows; a car scares them back in.
+     Get out and walk up QUIETLY to find one → learn the word + a fact ⭐ */
+  var dhubs=[];const dhSeen=new Set();
+  var dhEl=document.createElement("div");dhEl.hidden=true;dhEl.style.cssText="position:absolute;top:54px;left:50%;transform:translateX(-50%);z-index:6;max-width:330px;background:#fff8e1;border:3px solid #f9a825;border-radius:16px;padding:10px 14px;direction:rtl;box-shadow:0 3px 12px #0004;font-weight:800;color:#3e2723;text-align:center";
+  const DHF=[["🦎 هذا ضَبّ! يعيش في الصحراء، ويحفر جُحراً تحت الرمل.","This is a dhub (spiny-tailed lizard). It lives in a burrow."],["🦎 الضَّبّ يحبّ الشمس! يجلس عليها ليصبح دافئاً ☀️","Dhubs love lying in the sun to warm up."],
+    ["🦎 الضَّبّ يأكل النباتات والأزهار 🌼","Dhubs eat plants and flowers."],["🦎 ذيل الضَّبّ فيه أشواك! يحمي به نفسه.","Its tail is spiky — it uses it to protect itself."],["🦎 عندما يخاف الضَّبّ يركض بسرعة إلى جُحره!","When it's scared, it runs into its burrow!"]];
+  function dhubSpot(){for(let k=0;k<40;k++){const a=Math.random()*Math.PI*2,d=250+Math.random()*450,x=car.x+Math.cos(a)*d,y=car.y+Math.sin(a)*d;if(outTown(x,y,90)&&!duneHit(x,y,26))return {x,y};}return null;}
+  function dhubTick(dt){if(!map||map.kind!=="world"||!map.desert)return;const me=inCar()?car:man;
+    if(!dhubs.length){const D=map.desert;for(let k=0;k<9;k++){const x=D.camp.x-350+((k*211)%800),y=D.road.y+(k%2?1:-1)*(120+(k*131)%420);dhubs.push({id:k,x,y,bx:x+20,by:y+12,h:k*1.7,st:"bask",t:2+k%4,hid:0,bob:0});}}
+    const out=outTown(me.x,me.y,-150);
+    dhubs.forEach(d=>{if(out&&Math.hypot(d.bx-me.x,d.by-me.y)>1500){const p=dhubSpot();if(p){d.x=p.x;d.y=p.y;d.bx=p.x+18;d.by=p.y+10;d.st="bask";d.hid=0;}}
+      const dc=Math.hypot(d.x-car.x,d.y-car.y),dm=Math.hypot(d.x-man.x,d.y-man.y),walking=!inCar();
+      if(d.st==="hide"){d.hid-=dt;if(d.hid<=0&&dc>160&&(!walking||dm>90)){d.st="bask";d.t=3;d.x=d.bx;d.y=d.by;}return;}
+      if(walking&&dm<70&&!dhSeen.has(d.id)&&d.st!=="run"){dhSeen.add(d.id);const f=DHF[dhSeen.size%DHF.length];stars++;tone(800,.08);tone(1100,.1,.1);tone(1400,.12,.22);
+        dhEl.hidden=false;dhEl.innerHTML=`<div style="font-size:42px;line-height:1">🦎</div><div style="font-size:24px;color:#e65100">ضَبّ</div><div style="font-size:15px;margin:4px 0">${f[0]}</div><small style="color:#795548">${f[1]}</small><div style="margin-top:4px">⭐ +١ · ${arN(dhSeen.size)} 🦎</div>`;
+        speakAr(f[0]);try{window.__gameEv&&window.__gameEv("dhub");}catch(e){}clearTimeout(dhEl._t);dhEl._t=setTimeout(()=>{dhEl.hidden=true;},6000);d.st="bask";d.t=2.5;}
+      if(dc<120&&Math.abs(speed)>5||walking&&dm<32){d.st="run";}
+      if(d.st==="run"){const ang=Math.atan2(d.bx-d.x,-(d.by-d.y));d.h=ang;const dd=Math.hypot(d.bx-d.x,d.by-d.y),st=Math.min(dd,95*dt);d.x+=Math.sin(ang)*st;d.y-=Math.cos(ang)*st;d.bob+=dt*30;if(dd<3){d.st="hide";d.hid=6+Math.random()*4;}return;}
+      d.t-=dt;if(d.t<0){d.t=2+Math.random()*4;if(d.st==="bask"&&Math.random()<.55){d.st="walk";d.h=Math.random()*Math.PI*2;}else d.st="bask";}
+      if(d.st==="walk"){const nx=d.x+Math.sin(d.h)*14*dt,ny=d.y-Math.cos(d.h)*14*dt;if(Math.hypot(nx-d.bx,ny-d.by)>70||duneHit(nx,ny,10)){d.h+=Math.PI*.8;return;}d.x=nx;d.y=ny;d.bob+=dt*10;}else d.bob+=dt*2;});}
+
   let deserted=false,campSaid=false,goal=o.goal||null,pickPrev=null,pickMsg="",pickAsked=!!o.goal;
   function freeDests(){const w=world||worldMap(o);return w.places.map(p=>({k:p.k,e:p.e,ar:p.ar,tr:"",z:p.lot})).concat([
-    {k:"fuel",e:"⛽",ar:"محطة البنزين",z:w.fuel.zone},{k:"food",e:"🍚",ar:"مطعم كبسة الخير",z:w.food.order},{k:"work",e:"🏢",ar:"العمل",z:w.lot},(()=>{const mv=window.__house&&w.villas?w.villas.find(v=>v.id===window.__house):null;return mv?{k:"home",e:"🏡",ar:"بيتي",z:mv.lot}:{k:"home",e:"🏠",ar:o.homeAr||"البيت",z:w.tunnel};})(),{k:"desert",e:"🏜️",ar:"الصحراء",z:w.desert.camp}]);}
+    {k:"food",e:"🍚",ar:"مطعم كبسة الخير",z:w.food.order},{k:"work",e:"🏢",ar:"العمل",z:w.lot},(()=>{const mv=window.__house&&w.villas?w.villas.find(v=>v.id===window.__house):null;return mv?{k:"home",e:"🏡",ar:"بيتي",z:mv.lot}:{k:"home",e:"🏠",ar:o.homeAr||"البيت",z:w.tunnel};})(),{k:"desert",e:"🏜️",ar:"الصحراء",z:w.desert.camp}]);}
   const DTR={hotel:"funduq al-riyad",metro:"mitru al-riyad",restaurant:"al-matʿam",souq:"al-subirmarkit",masjid:"al-masjid",doctor:"al-ʿiyada",pharmacy:"al-saydaliyya",barber:"al-hallaq",airport:"al-matar",beach:"al-shati'",park:"al-hadiqa",fuel:"mahattat al-banzin",food:"matʿam kabsat al-khayr",work:"al-ʿamal",home:"al-bayt",desert:"al-sahra'"};
   function openPick(){if(phase==="talk"||phase==="lift"||done)return;if(phase!=="pick"){pickPrev=phase;phase="pick";}speed=0;Object.keys(keys).forEach(k=>keys[k]=0);drawPick();setTimeout(()=>speakAr("إلى أين تريد أن تذهب؟"),200);}
   function closePick(){pickEl.hidden=true;if(phase==="pick")phase=pickPrev||"drive";}
@@ -496,12 +622,13 @@ function open(o){addCss();
         for(const d of L){const ws=norm(d.ar).split(" ").map(strip).filter(w=>w.length>1);if(ws.length&&ws.every(w=>H.split(/[ |]+/).some(h=>wMatch(h,w)))){found=d;break;}}
         if(found){spoken++;try{window.onArSpoke&&window.onArSpoke();}catch(e){}stars++;setGoal(found);say(`✅ ممتاز! هيّا إلى ${found.ar} ${found.e}`,"Great! Let's go!",3500);}
         else{pickMsg=(alts&&alts[0])?`👂 سمعتُ: «${alts[0]}» — قُل اسم مكان من القائمة 🙂`:"👂 لم أسمعك — تكلّم بصوت أعلى 🙂";drawPick();}});};}
-  if(FREE){const gb=el.querySelector("#rdGoB");if(gb)gb.onclick=openPick;el.querySelector(".rdw").appendChild(txEl);el.querySelector(".rdw").appendChild(dlEl);
+  if(FREE){const gb=el.querySelector("#rdGoB");if(gb)gb.onclick=openPick;el.querySelector(".rdw").appendChild(txEl);el.querySelector(".rdw").appendChild(dlEl);["emEl","radEl","wxEl","dhEl"].forEach(n=>{});el.querySelector(".rdw").appendChild(emEl);el.querySelector(".rdw").appendChild(radEl);el.querySelector(".rdw").appendChild(wxEl);el.querySelector(".rdw").appendChild(dhEl);
     const dbb=el.querySelector("#rdDelB");if(dbb)dbb.onclick=()=>{DL.on=!DL.on;dbb.style.background=DL.on?"#fb8c00":"#ffcc80";tone(DL.on?900:400,.08);
       if(DL.on){if(TX.on){TX.on=false;TX.pass=null;TX.inCar=false;txShow();const tb2=el.querySelector("#rdTaxiB");if(tb2)tb2.style.background="#fdd835";}DL.stage="pick";DL.min=false;dlShow();}else{DL.stage="";dlShow();}};
     const tb=el.querySelector("#rdTaxiB");if(tb)tb.onclick=()=>{TX.on=!TX.on;tb.style.background=TX.on?"#ff8f00":"#fdd835";tone(TX.on?900:400,.08);
       if(TX.on&&DL.on){DL.on=false;DL.stage="";dlShow();const db=el.querySelector("#rdDelB");if(db)db.style.background="#ffcc80";}
-      if(TX.on){if(map.kind!=="world"){say("🚕 اخرج من الموقف أوّلاً ثمّ ابدأ","Drive out of the car park first");}say("🚕 أنت سائق تاكسي! اتبع السهم الأصفر إلى الراكب 🙋","You're a taxi driver! Follow the arrow to the passenger",4000);txSpawn();}else{TX.pass=null;TX.inCar=false;txShow();}};}
+      if(TX.on){if(map.kind!=="world"){say("🚕 اخرج من الموقف أوّلاً ثمّ ابدأ","Drive out of the car park first");}say("🚕 أنت سائق تاكسي! اتبع السهم الأصفر إلى الراكب 🙋","You're a taxi driver! Follow the arrow to the passenger",4000);txSpawn();}else{TX.pass=null;TX.inCar=false;txShow();}};
+    emBind();}
 
   /* ---------- boarding ---------- */
   let bstep=0;const BSTEPS=[["🚗 اركب السيّارة","Get in the car (Enter)"],["🔒 اربط حزام الأمان","Fasten your seatbelt"],["🔑 شغّل السيّارة","Start the car"]];
@@ -587,7 +714,7 @@ function open(o){addCss();
   /* ---------- update ---------- */
   function update(dt){
     if(world)world.lights.forEach(L=>{L.t=(L.t+dt)%LCYC;});
-    if(world)aiUpdate(dt);try{camelUpdate(dt);}catch(e){}
+    if(world)aiUpdate(dt);try{camelUpdate(dt);}catch(e){}if(FREE){try{dhubTick(dt);wxTick(dt);}catch(e){}}
     if(hitCool>0)hitCool-=dt;if(bump>0)bump-=dt;
     if(phase==="lift"||phase==="board"||phase==="talk"||phase==="pick"){return;}
     const steer=(keys.r?1:0)-(keys.l?1:0);
@@ -596,8 +723,8 @@ function open(o){addCss();
       const L=map.lift;if(L&&Math.hypot(man.x-(L.x+L.w/2),man.y-(L.y+L.h/2))<55)baseLift();return;}
     if(phase==="walk"&&walkOut&&map.kind==="world"){const zb=(L)=>[{x:L.x-RW2,y:L.y-RW2-22,w:RW2*2,h:20},{x:L.x-RW2,y:L.y+RW2+2,w:RW2*2,h:20},{x:L.x-RW2-22,y:L.y-RW2,w:20,h:RW2*2},{x:L.x+RW2+2,y:L.y-RW2,w:20,h:RW2*2}];
       let inZ=null;map.lights.forEach((L,li)=>zb(L).forEach((z,zi)=>{if(man.x>z.x&&man.x<z.x+z.w&&man.y>z.y&&man.y<z.y+z.h)inZ={L,key:li+"_"+zi};}));
-      if(inZ&&inZ.key!==walkZone){const ps=pedState(inZ.L);if(ps==="g"){stars++;pts(1);}
-        else{reds++;pts(-3);}}
+      if(inZ&&inZ.key!==walkZone){const ps=pedState(inZ.L);if(ps==="g"){stars++;pts(1);try{window.__gameEv&&window.__gameEv("zebra");}catch(_){}}
+        else{reds++;pts(-3);try{window.__gameEv&&window.__gameEv("redwalk");}catch(_){}}}
       walkZone=inZ?inZ.key:null;
       if(!inZ){let near2=false;map.lights.forEach(L=>{if(Math.abs(man.x-L.x)<RW2+40&&Math.abs(man.y-L.y)<RW2+40&&pedState(L)!=="g")near2=true;});if(near2&&!walkWaitSaid){walkWaitSaid=true;}if(!near2)walkWaitSaid=false;}}
     if(phase==="walk"){man.h+=steer*2.6*dt;const v=keys.g?95:keys.b?-50:0;const nx=man.x+Math.sin(man.h)*v*dt,ny=man.y-Math.cos(man.h)*v*dt;
@@ -633,8 +760,8 @@ function open(o){addCss();
       if(dir==="out"){if(deckF===1){loadWorld("out");speed=0;if(FREE&&!pickAsked){pickAsked=true;setTimeout(openPick,600);}say("🚧 هذا حاجز الموقف — قف قليلاً ليُفتح","The car-park barrier — stop so it opens",3500);}else loadDeck(deckF-1,"ramp");}
       else loadDeck(deckF+1,"ramp");}
     if(dir==="in"&&map.kind==="world"&&car.x<140&&inR(car,map.tunnel)){if(pending().length){car.x=200;speed=0;say(`✋ أوّلاً: ${pending()[0].k==="fuel"?"⛽ عبّئ البنزين":"🍚 خذ طلبك من مطعم كبسة الخير"} — اتبع السهم`,"First finish your stop — follow the arrow",3500);}else loadDeck(1,"drive");}
-    if(FREE){try{txDirs();dlCheck();}catch(e){}
-      if(map.kind==="world"&&fuel<.2&&!STOPS.some(x=>x.k==="fuel"&&!x.done)){STOPS.push({k:"fuel"});tone(400,.2);tone(300,.2,.25);speakAr("البنزين قليل! اذهب إلى محطّة البنزين");}}
+    if(FREE){try{txDirs();dlCheck();emCheck(dt);}catch(e){}
+      }
     if(FREE){if(TX.on&&!TX.pass&&!TX.inCar&&map.kind==="world"&&!TX.wait){TX.wait=1;setTimeout(()=>{TX.wait=0;if(!TX.pass&&!TX.inCar)txSpawn();},3600);}txCheck();}
     /* 🏜️ the desert: say hello once, and a star for reaching the camp */
     if(map.kind==="world"&&map.desert){const D=map.desert;if(outTown(car.x,car.y,20)&&!deserted){deserted=true;try{window.__gameEv&&window.__gameEv("desert");}catch(_){}tone(700,.1);tone(900,.12,.12);say("🏜️ أنت في الصحراء! انتبه للكثبان والجِمال 🐪","You're in the desert — watch out for dunes and camels!",4500);speakAr("أنت في الصحراء");}
@@ -665,7 +792,7 @@ function open(o){addCss();
     if(!a.arc)RD.forEach(c=>{const stopAt=c-a.d*(RW2+18),dist=(stopAt-a.p)*a.d;if(dist>-RW2&&dist<220){const L=m.lights.find(L=>(a.ax==="h"?L.x===c&&L.y===a.road:L.y===c&&L.x===a.road));if(!L)return;const sg=-a.d;
         if(a.tc!==c){a.tc=c;const opt=["s","r","l"].filter(k=>canGo(L,a.ax,sg,k,1));a.turn=opt.indexOf("s")>=0&&Math.random()<.55?"s":opt[Math.floor(Math.random()*opt.length)]||"s";}
         if(dist>0&&dist<30){const st=a.turn==="l"?leftState(L):sigState(L,a.ax,a.turn==="r"?"r":"s",sg);if(st!=="g")go=false;}}});
-    if(map===world&&phase==="drive"){const ap=aiPos(a),fx=Math.sin(ap.h),fy=-Math.cos(ap.h),dx=car.x-ap.x,dy=car.y-ap.y,ahead=dx*fx+dy*fy,side=Math.abs(dx*fy-dy*fx);if(ahead>0&&ahead<75&&side<26)go=false;}
+    if(map===world&&phase==="drive"){const ap=aiPos(a),fx=Math.sin(ap.h),fy=-Math.cos(ap.h),dx=car.x-ap.x,dy=car.y-ap.y,ahead=dx*fx+dy*fy,side=Math.abs(dx*fy-dy*fx);if(ahead>0&&ahead<75&&side<26)go=false;if(EM&&EM.on&&(EM.stage==="go"||EM.stage==="hosp")&&Math.hypot(dx,dy)<210)go=false;}
     if(go){
       if(a.arc){const A=a.arc;A.t+=a.sp*.8*dt/A.len;if(A.t>=1){a.ax=A.a2;a.road=A.c;a.d=A.s2;a.p=A.pex;a.arc=null;a.tc=null;a.turn=null;}}
       else{const old=a.p;a.p+=a.d*a.sp*dt;
@@ -713,7 +840,7 @@ function open(o){addCss();
   function drawWorld(m){if(m.desert){const me=inCar()?car:man;g.fillStyle="#e9c98b";g.fillRect(me.x-3000,me.y-3000,6000,6000);
       const ci=Math.floor(me.x/DCELL),cj=Math.floor(me.y/DCELL);g.fillStyle="#dcb46f";for(let i=ci-6;i<=ci+6;i++)for(let j=cj-6;j<=cj+6;j++){const d=duneCell(i,j);if(d){g.beginPath();g.ellipse(d.x,d.y,d.rx,d.ry,0,0,7);g.fill();}}}
     g.fillStyle="#7cb342";g.fillRect(-40,-40,m.W+80,m.H+80);
-    if(m.desert){const D=m.desert;camels.forEach(c=>emoji("🐪",c.x,c.y,42));g.fillStyle="#a1887f";g.fillRect(D.road.x0,D.road.y-45,D.road.x1-D.road.x0,90);RD.forEach(q=>{g.fillRect(-1540,q-RW2,1540,RW2*2);g.fillRect(WW,q-RW2,1540,RW2*2);g.fillRect(q-RW2,-1540,RW2*2,1540);g.fillRect(q-RW2,WW,RW2*2,1540);});g.fillStyle="#d7b479";g.fillRect(D.camp.x,D.camp.y,D.camp.w,D.camp.h);label("🏜️ مخيّم الصحراء",D.camp.x+D.camp.w/2,D.camp.y+D.camp.h/2,18,"#fff","#8d6e63");}
+    if(m.desert){const D=m.desert;camels.forEach(c=>emoji("🐪",c.x,c.y,42));(dhubs||[]).forEach(d=>{if(d.st!=="hide")emoji("🦎",d.x,d.y,20);});g.fillStyle="#a1887f";g.fillRect(D.road.x0,D.road.y-45,D.road.x1-D.road.x0,90);RD.forEach(q=>{g.fillRect(-1540,q-RW2,1540,RW2*2);g.fillRect(WW,q-RW2,1540,RW2*2);g.fillRect(q-RW2,-1540,RW2*2,1540);g.fillRect(q-RW2,WW,RW2*2,1540);});g.fillStyle="#d7b479";g.fillRect(D.camp.x,D.camp.y,D.camp.w,D.camp.h);label("🏜️ مخيّم الصحراء",D.camp.x+D.camp.w/2,D.camp.y+D.camp.h/2,18,"#fff","#8d6e63");}
     g.fillStyle="#689f38";for(let x=0;x<m.W;x+=120)for(let y=(x/120)%2*60;y<m.H;y+=120)g.fillRect(x,y,60,60);
     g.fillStyle="#546e7a";RD.forEach(r=>{g.fillRect(0,r-RW2,m.W,RW2*2);g.fillRect(r-RW2,0,RW2*2,m.H);});
     g.strokeStyle="#fff";g.lineWidth=3;g.setLineDash([26,22]);RD.forEach(r=>{g.beginPath();g.moveTo(0,r);g.lineTo(m.W,r);g.stroke();g.beginPath();g.moveTo(r,0);g.lineTo(r,m.H);g.stroke();});g.setLineDash([]);
@@ -735,8 +862,8 @@ function open(o){addCss();
       label(`🅿️ ${p.e} موقف ${p.ar}`,L.x+L.w/2,L.y+L.h-22,15,"#fff",FREE?"#0d47a1":"#455a64cc");});
     /* ⛽ petrol station */
     const F=m.fuel,pulse=.5+.5*Math.sin(performance.now()/250),fp=pending().some(x=>x.k==="fuel");
-    g.fillStyle="#78909c";g.fillRect(F.x,F.y,F.w,F.h+60);g.fillStyle="#ffffff22";g.fillRect(F.x+60,F.y+20,230,110);
-    g.strokeStyle=fp?`rgba(255,214,0,${.5+pulse*.5})`:"#ffd60066";g.lineWidth=4;g.setLineDash([12,8]);g.strokeRect(F.zone.x,F.zone.y,F.zone.w,F.zone.h);g.setLineDash([]);
+    
+    
     label("⛽ محطة البنزين",F.x+F.w/2+30,F.y+18,17,"#fff","#c62828");if(fp)label("قِف هنا 🎤",F.zone.x+F.zone.w/2,F.zone.y+F.zone.h/2,15,"#3e2723","#ffd600");
     /* 🍔 drive-thru */
     const D=m.food,fd=pending().find(x=>x.k==="food");g.fillStyle="#78909c";g.fillRect(1412,560,96,340);g.fillStyle="#fff";for(let y=575;y<890;y+=40)g.fillRect(1458,y,4,20);
@@ -770,7 +897,7 @@ function open(o){addCss();
     label("🅿️ موقف العمارة",m.cp.x+m.cp.w/2,m.cp.y+50,16,"#fff","#1565c0");
     if((dir==="in"||SA||walkOut)&&phase!=="drive"){carShape(m.lotMine.x,m.lotMine.y,m.lotMine.h||0,CARC);label("⬇ سيّارتك",m.lotMine.x,m.lotMine.y+44,14,"#3e2723","#ffd54f");}
     m.ai.forEach(a=>{const p=aiPos(a);carShape(p.x,p.y,p.h,a.col,{brake:a.stop,ind:a.ind});});}
-  function target(){if(FREE&&map.kind==="world"&&window.__houseHunt&&!window.__house&&map.villas&&!TX.inCar){let b=null,bd=1e9;map.villas.filter(v=>v.forSale).forEach(v=>{const d=Math.hypot(v.lot.x+v.lot.w/2-car.x,v.lot.y+v.lot.h/2-car.y);if(d<bd){bd=d;b=v;}});if(b)return {x:b.lot.x+b.lot.w/2,y:b.lot.y+b.lot.h/2};}
+  function target(){if(FREE&&EM&&EM.on&&map.kind==="world"&&EM.stage){if(EM.stage==="hosp"&&EM.hosp){const z=EM.hosp.lot;return {x:z.x+z.w/2,y:z.y+z.h/2};}if(EM.stage==="go"&&EM.hint){const z=EM.dest.z;return {x:z.x+z.w/2,y:z.y+z.h/2};}return null;}if(FREE&&map.kind==="world"&&window.__houseHunt&&!window.__house&&map.villas&&!TX.inCar){let b=null,bd=1e9;map.villas.filter(v=>v.forSale).forEach(v=>{const d=Math.hypot(v.lot.x+v.lot.w/2-car.x,v.lot.y+v.lot.h/2-car.y);if(d<bd){bd=d;b=v;}});if(b)return {x:b.lot.x+b.lot.w/2,y:b.lot.y+b.lot.h/2};}
     if(FREE&&DL.on&&map.kind==="world"){if(DL.stage==="pick"){const z=map.food.win;return {x:z.x+z.w/2,y:z.y+z.h/2};}if(DL.stage==="go")return DL.hint?{x:DL.dest.z.x+DL.dest.z.w/2,y:DL.dest.z.y+DL.dest.z.h/2}:null;return null;}if(FREE&&TX.on&&map.kind==="world"){if(TX.pass&&!TX.inCar)return {x:TX.pass.x,y:TX.pass.y};if(TX.inCar)return TX.hint?{x:TX.dest.z.x+TX.dest.z.w/2,y:TX.dest.z.y+TX.dest.z.h/2}:null;}if(FREE&&map.kind==="world"&&!(police.active&&!police.done)&&!pending().length){if(!goal)return null;const d=freeDests().find(x=>x.k===goal);if(!d)return null;if(goal==="home"){if(window.__house&&map.villas){const mv=map.villas.find(v=>v.id===window.__house);if(mv)return {x:mv.lot.x+mv.lot.w/2,y:mv.lot.y+mv.lot.h/2};}return {x:map.tunnel.x+30,y:map.tunnel.y+45};}return {x:d.z.x+d.z.w/2,y:d.z.y+d.z.h/2};}if(map.kind==="world"){if(police.active&&!police.done)return {x:police.x,y:police.y};const p=pending()[0];if(p){const z=p.k==="fuel"?map.fuel.zone:(p.stage?map.food.win:map.food.order);return {x:z.x+z.w/2,y:z.y+z.h/2};}}
     if(map.base&&phase==="tolift"&&map.lift)return {x:map.lift.x+20,y:map.lift.y+30};
     if(map.base&&map.target)return {x:map.target.x+26,y:map.target.y+41};
@@ -827,7 +954,7 @@ function open(o){addCss();
     /* HUD */
     if(phase==="drive"){g.fillStyle="#000a";g.fillRect(10,H-74,150,62);g.fillStyle="#fff";g.font="900 24px monospace";g.textAlign="left";g.textBaseline="alphabetic";g.fillText(String(kmh()).padStart(2," ")+" km/h",18,H-44);
       g.font="900 18px monospace";["P","R","D"].forEach((c,i)=>{g.fillStyle=gear===c?(c==="P"?"#ff5252":c==="R"?"#ffab40":"#69f0ae"):"#78909c";g.fillText(c,20+i*24,H-20);});g.font="700 13px sans-serif";g.fillStyle="#fff";g.fillText(`⭐${stars} 🎤${spoken}`,92,H-20);
-      if(FREE||STOPS.some(x=>x.k==="fuel")){g.fillStyle="#000a";g.fillRect(10,10,130,30);g.font="16px sans-serif";g.textAlign="left";g.fillText("⛽",16,31);g.fillStyle="#455a64";g.fillRect(42,18,90,14);g.fillStyle=fuel<.25?"#ff1744":fuel<.5?"#ffab00":"#00e676";g.fillRect(42,18,90*fuel,14);}}
+      if(false){g.fillStyle="#000a";g.fillRect(10,10,130,30);g.font="16px sans-serif";g.textAlign="left";g.fillText("⛽",16,31);g.fillStyle="#455a64";g.fillRect(42,18,90,14);g.fillStyle=fuel<.25?"#ff1744":fuel<.5?"#ffab00":"#00e676";g.fillRect(42,18,90*fuel,14);}}
     if(map.kind==="deck"){g.fillStyle="#1565c0";g.fillRect(W-110,H-74,100,62);g.fillStyle="#fff";g.font="900 28px sans-serif";g.textAlign="center";g.fillText(map.base?"B1":`P${map.f}`,W-60,H-38);g.font="700 12px sans-serif";g.fillText("car park floor",W-60,H-20);}
     else{/* mini map */const s=120/WW,mx=W-132,my=H-132;g.fillStyle="#33691ecc";g.fillRect(mx,my,120,120);g.fillStyle="#90a4ae";RD.forEach(r=>{g.fillRect(mx,my+r*s-3,120,6);g.fillRect(mx+r*s-3,my,6,120);});
       g.fillStyle="#42a5f5";g.fillRect(mx+map.cp.x*s,my+map.cp.y*s,map.cp.w*s,map.cp.h*s);g.fillStyle="#ffa726";g.fillRect(mx+map.dest.x*s,my+map.dest.y*s,map.dest.w*s,(map.lot.y+map.lot.h-map.dest.y)*s);
@@ -891,16 +1018,16 @@ function open(o){addCss();
     DN.pool.visible=DN.beam.visible=false;
     {const N=700,P=new Float32Array(N*3);for(let i=0;i<N;i++){const a=Math.random()*Math.PI*2,e=Math.random()*1.3+.12,r=2600;P[i*3]=Math.cos(a)*Math.cos(e)*r;P[i*3+1]=Math.sin(e)*r;P[i*3+2]=Math.sin(a)*Math.cos(e)*r;}
       const gG=new T.BufferGeometry();gG.setAttribute("position",new T.BufferAttribute(P,3));DN.stars=new T.Points(gG,new T.PointsMaterial({color:"#ffffff",size:2.2,sizeAttenuation:false,fog:false,transparent:true,opacity:0}));DN.stars.visible=false;scene.add(DN.stars);}
-    const C_DAY=new T.Color("#9ddcff"),C_NIGHT=new T.Color("#0b1433"),C_DUSK=new T.Color("#ff9a5c"),C_TMP=new T.Color();
+    const C_DAY=new T.Color("#9ddcff"),C_NIGHT=new T.Color("#0b1433"),C_DUSK=new T.Color("#ff9a5c"),C_TMP=new T.Color(),C_DUST=new T.Color("#c9a26b"),C_RAIN=new T.Color("#5f6f80");
     const sstep=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t);};
     function dayNight(m,me){if(m.kind!=="world"){DN.stars.visible=false;DN.pool.visible=DN.beam.visible=false;hemi.intensity=1.05;sun.intensity=.9;return;}
       const now=performance.now(),dt=DN.last?Math.min(1,(now-DN.last)/1000):0;DN.last=now;window.__gameHour=(gameHour()+dt/30)%24;const hr=window.__gameHour;   /* 1 game hour = 30 seconds */
       const f=sstep(5,7,hr)*(1-sstep(17.5,19.5,hr)),nt=1-f,dusk=Math.max(0,1-Math.abs(hr-6.2)/1.3)+Math.max(0,1-Math.abs(hr-18.4)/1.3);
-      C_TMP.copy(C_NIGHT).lerp(C_DAY,f).lerp(C_DUSK,Math.min(.55,dusk*.55));if(scene.background&&scene.background.isColor)scene.background.copy(C_TMP);if(scene.fog)scene.fog.color.copy(C_TMP);
+      C_TMP.copy(C_NIGHT).lerp(C_DAY,f).lerp(C_DUSK,Math.min(.55,dusk*.55));if(scene.background&&scene.background.isColor)scene.background.copy(C_TMP);if(scene.fog)scene.fog.color.copy(C_TMP);if(WX&&WX.amt>.01&&WX.vis!=="sun"){C_TMP.lerp(WX.vis==="rain"?C_RAIN:C_DUST,Math.min(.85,WX.amt*.85));if(scene.background&&scene.background.isColor)scene.background.copy(C_TMP);if(scene.fog){scene.fog.color.copy(C_TMP);scene.fog.near=700-620*WX.amt;scene.fog.far=2300-(WX.vis==="rain"?1500:1900)*WX.amt;}}else if(scene.fog&&scene.fog.near!==700){scene.fog.near=700;scene.fog.far=2300;}
       hemi.intensity=.2+.85*f;sun.intensity=.05+.85*f;sun.color.setRGB(1,1-.25*dusk,1-.45*dusk);const sa=(hr-6)/12*Math.PI;sun.position.set(Math.cos(sa)*900,Math.max(80,Math.sin(sa)*900),300);
       DN.pool.visible=nt>.05;DN.pool.opacity=.55*nt;DN.beam.visible=nt>.1;DN.beam.opacity=.55*nt;if(DN.bulb)DN.bulb.color.set(nt>.35?"#fff59d":"#e0e0e0");head.color.set(nt>.35?"#ffffff":"#fff59d");
-      DN.stars.visible=nt>.3;DN.stars.material.opacity=Math.min(1,(nt-.3)*2);DN.stars.position.copy(cam.position);
-      const hm=Math.floor(hr*60);if(hm!==DN.hm&&clockEl){DN.hm=hm;const H=Math.floor(hr),M=Math.floor((hr-H)*60),h12=((H+11)%12)+1;const ph=dusk>.4?(H<12?["🌅","شروق · Sunrise"]:["🌇","غروب · Sunset"]):f>.5?["☀️","نهار · Day"]:["🌙","ليل · Night"];clockEl.innerHTML=`${ph[0]} ${h12}:${String(M).padStart(2,"0")} ${H<12?"ص":"م"}<small style="display:block;font-size:10px;opacity:.7">${ph[1]}</small>`;}}
+      if(WX&&WX.amt>.3){DN.beam.visible=true;DN.beam.opacity=Math.max(DN.beam.opacity,.5*WX.amt);hemi.intensity*=1-.3*WX.amt;sun.intensity*=1-.6*WX.amt;}DN.stars.visible=nt>.3&&!(WX&&WX.amt>.3);DN.stars.material.opacity=Math.min(1,(nt-.3)*2);DN.stars.position.copy(cam.position);
+      const hm=Math.floor(hr*60);if(hm!==DN.hm&&clockEl){DN.hm=hm;const H=Math.floor(hr),M=Math.floor((hr-H)*60),h12=((H+11)%12)+1;const ph=dusk>.4?(H<12?["🌅","شروق · Sunrise"]:["🌇","غروب · Sunset"]):f>.5?["☀️","نهار · Day"]:["🌙","ليل · Night"];clockEl.innerHTML=`${wxIcon()}${ph[0]} ${h12}:${String(M).padStart(2,"0")} ${H<12?"ص":"م"}<small style="display:block;font-size:10px;opacity:.7">${ph[1]}</small>`;}}
     /* 🚘 number plate texture (cached): Arabic numbers + letters on top, English below, a blue KSA strip on the right */
     const PTX={};let plSeed=1;
     function plateTex(p){const k=p.n+p.l.join();if(PTX[k])return PTX[k];return PTX[k]=ctex(256,104,(x,w,h)=>{x.fillStyle="#fff";x.fillRect(0,0,w,h);x.strokeStyle="#111";x.lineWidth=6;x.strokeRect(3,3,w-6,h-6);
@@ -915,6 +1042,19 @@ function open(o){addCss();
       gr.userData.brake=[box(6,3,.6,new T.MeshBasicMaterial({color:"#7f0000"}),-8,9,24.2,gr),box(6,3,.6,new T.MeshBasicMaterial({color:"#7f0000"}),8,9,24.2,gr)];
       gr.userData.ind=[box(4,4,4,new T.MeshBasicMaterial({color:"#5d4037"}),-13,10,-22,gr),box(4,4,4,new T.MeshBasicMaterial({color:"#5d4037"}),13,10,-22,gr),box(4,4,4,new T.MeshBasicMaterial({color:"#5d4037"}),-13,10,22,gr),box(4,4,4,new T.MeshBasicMaterial({color:"#5d4037"}),13,10,22,gr)];
       return gr;}
+    /* 🦎 a 3D dhub (Uromastyx): flat sandy-yellow body, round head, four splayed legs, a thick spiky tail; plus its burrow */
+    const dhC=mat("#d4a84f"),dhD=mat("#8d6e3f"),dhY=mat("#e9c46a");
+    function dhubMesh(){const gr=new T.Group(),body=new T.Mesh(new T.SphereGeometry(1,14,10),dhY);body.scale.set(4.6,2.4,8);body.position.set(0,3,0);gr.add(body);
+      const back=new T.Mesh(new T.SphereGeometry(1,12,8),dhC);back.scale.set(3.6,1.4,6.4);back.position.set(0,4.6,.4);gr.add(back);
+      const head=new T.Group();head.position.set(0,4.2,-8.2);gr.add(head);const hd=new T.Mesh(new T.SphereGeometry(1,12,10),dhY);hd.scale.set(2.8,2.2,3.4);head.add(hd);
+      [-1.5,1.5].forEach(x=>{const e=new T.Mesh(new T.SphereGeometry(.45,8,6),mat("#212121"));e.position.set(x,.8,-2.2);head.add(e);});
+      const tail=new T.Group();tail.position.set(0,3,7);gr.add(tail);for(let i=0;i<5;i++){const s=new T.Mesh(new T.SphereGeometry(1,10,8),i%2?dhC:dhD);const r=2.3-i*.38;s.scale.set(r,r*.8,2.2);s.position.set(0,0,i*3.2);tail.add(s);
+        const sp=new T.Mesh(new T.ConeGeometry(.6,1.6,6),dhD);sp.position.set(0,r*.75,i*3.2);tail.add(sp);}
+      const legs=[[-4.2,-4.5],[4.2,-4.5],[-4.2,4.5],[4.2,4.5]].map(([x,z])=>{const g=new T.Group();g.position.set(x,2.2,z);box(4,1.6,1.8,dhC,x<0?-1.8:1.8,-.6,0,g);gr.add(g);return g;});
+      gr.userData={legs,tail,head};
+      const hole=new T.Group();const mound=new T.Mesh(new T.SphereGeometry(1,16,8,0,Math.PI*2,0,Math.PI/2),mat("#d9b26f"));mound.scale.set(14,4,11);hole.add(mound);
+      const pit=new T.Mesh(new T.CircleGeometry(4.5,16),new T.MeshBasicMaterial({color:"#3e2723"}));pit.rotation.x=-Math.PI/2;pit.position.set(0,4.1,-2);hole.add(pit);gr.userData.hole=hole;
+      gr.scale.set(1.25,1.25,1.25);return gr;}
     /* 🐪 a 3D camel: body, hump, long neck, head, four legs that swing when it walks */
     const DUNE_G=new T.SphereGeometry(1,22,12,0,Math.PI*2,0,Math.PI/2),DUNE_M=mat("#e2bd78");
     const camC=mat("#c69c6d"),camD=mat("#a47b4f");
@@ -956,10 +1096,10 @@ function open(o){addCss();
       /* ⬅️ the LEFT signal: its own box on its own (lower, shorter) arm, over the left lane */
       if(has.l){box(12,3,3,poleM,-7,47,0,gr);head(1,-17,47,0,[["left",6]],"side");}
       gr.userData.lamps=lamps;return gr;}
-    let stat=new T.Group(),dyn=new T.Group();scene.add(stat,dyn);let builtFor=null,mine=null,me3=null,man3=null,aiM=[],lightM=[],pedM=[],stopM=[],zoneM={},police3=null,gateP=null,target3=null,metro3=null,peds=[],taxiM=null,sand3=null,duneM=new Map(),camel3=[];
+    let stat=new T.Group(),dyn=new T.Group();scene.add(stat,dyn);let builtFor=null,mine=null,me3=null,man3=null,aiM=[],lightM=[],pedM=[],stopM=[],zoneM={},police3=null,gateP=null,target3=null,metro3=null,peds=[],taxiM=null,sand3=null,duneM=new Map(),camel3=[],dhub3=[];
     function clear(gr){while(gr.children.length){const c=gr.children.pop();c.traverse&&c.traverse(o=>{if(o.material&&o.material.map&&!Object.values(TXC).includes(o.material.map))o.material.map.dispose();});}}
-    function build(m){clear(stat);clear(dyn);peds=[];aiM=[];lightM=[];pedM=[];stopM=[];zoneM={};police3=null;gateP=null;target3=null;metro3=null;taxiM=null;sand3=null;duneM=new Map();camel3=[];
-      me3=carMesh(CARC,1,getPlate());dyn.add(me3);man3=personMesh();dyn.add(man3);mine=carMesh(CARC,1,getPlate());dyn.add(mine);onPlate=()=>{const t=plateTex(getPlate());[me3,mine].forEach(c=>c&&c.userData.plates.forEach(pm=>pm.material.map=t));};
+    function build(m){clear(stat);clear(dyn);peds=[];aiM=[];lightM=[];pedM=[];stopM=[];zoneM={};police3=null;gateP=null;target3=null;metro3=null;taxiM=null;sand3=null;duneM=new Map();camel3=[];dhub3=[];
+      me3=carMesh(CARC,1,getPlate());dyn.add(me3);{const bar=new T.Group(),rr=box(9,3.5,5,new T.MeshBasicMaterial({color:"#ff1744"}),-5,23.5,2,bar),bb=box(9,3.5,5,new T.MeshBasicMaterial({color:"#2962ff"}),5,23.5,2,bar);bar.userData={rr,bb};bar.visible=false;me3.add(bar);me3.userData.emBar=bar;const f1=emo("🔥",70),f2=emo("🆘",54);f1.visible=f2.visible=false;dyn.add(f1);dyn.add(f2);me3.userData.emF=[f1,f2];}man3=personMesh();dyn.add(man3);mine=carMesh(CARC,1,getPlate());dyn.add(mine);onPlate=()=>{const t=plateTex(getPlate());[me3,mine].forEach(c=>c&&c.userData.plates.forEach(pm=>pm.material.map=t));};
       if(m.kind==="deck"){scene.background=new T.Color("#263238");scene.fog=new T.Fog("#263238",500,1300);
         {const r=m.ramp;if(r&&r.dy<0){/* floor with a hole where the ramp goes DOWN */flat(r.x,m.H,"#616161",r.x/2,m.H/2,0);flat(m.W-r.x-r.w,m.H,"#616161",(r.x+r.w+m.W)/2,m.H/2,0);flat(r.w,r.y,"#616161",r.x+r.w/2,r.y/2,0);flat(r.w,m.H-r.y-r.h,"#616161",r.x+r.w/2,(r.y+r.h+m.H)/2,0);
           box(r.w,40,4,"#37474f",r.x+r.w/2,-20,r.y);box(r.w,40,4,"#37474f",r.x+r.w/2,-20,r.y+r.h);box(4,40,r.h,"#263238",r.x+r.w,-20,r.y+r.h/2);flat(r.w,r.h,"#212121",r.x+r.w/2,r.y+r.h/2,-40);}
@@ -1075,8 +1215,7 @@ function open(o){addCss();
           if(GD){for(let i=0;i<5;i++){const g2=walker(i+40);dyn.add(g2);peds.push({g:g2,ring:i,cx:GD.x+GD.w/2,cz:GD.y+GD.h/2,R:40+(i%3)*14,sp:.25+(i%2)*.1});}}}
         const lt=m.lot;flat(lt.w,lt.h,"#78909c",lt.x+lt.w/2,lt.y+lt.h/2,.5);for(let i=0;i<=6;i++)flat(3,80,"#ffffff",lt.x+12+i*64,lt.y+50,.6);
         const ll=label("🅿️ اركن هنا وضع الناقل على P",{bg:"#0d47a1",fs:46});ll.position.set(lt.x+lt.w/2,40,lt.y+lt.h-40);ll.scale.set(150,38,1);stat.add(ll);
-        const F=m.fuel;flat(F.w,F.h+60,"#78909c",F.x+F.w/2,F.y+(F.h+60)/2,.5);box(240,4,120,"#eeeeee",F.x+F.w/2+30,58,F.y+70);[[F.x+90,F.y+20],[F.x+290,F.y+20],[F.x+90,F.y+120],[F.x+290,F.y+120]].forEach(([x,z])=>box(5,56,5,"#bdbdbd",x,28,z));
-        const fl=label("⛽ محطة البنزين",{bg:"#c62828",fs:52});fl.position.set(F.x+F.w/2+30,80,F.y+70);fl.scale.set(150,38,1);stat.add(fl);
+        const F=m.fuel;
         flat(96,340,"#78909c",1460,730,.5);
         zoneM.fuel=flat(F.zone.w,F.zone.h,new T.MeshBasicMaterial({color:"#ffd600",transparent:true,opacity:.45}),F.zone.x+F.zone.w/2,F.zone.y+F.zone.h/2,.9);
         zoneM.order=flat(m.food.order.w,m.food.order.h,new T.MeshBasicMaterial({color:"#ffd600",transparent:true,opacity:.45}),m.food.order.x+35,m.food.order.y+40,.9);
@@ -1158,7 +1297,7 @@ function open(o){addCss();
       const t=performance.now(),blink=Math.floor(t/350)%2===0;
       /* player */
       try{outUI();}catch(e){}me3.visible=inCar();man3.visible=!inCar()&&phase!=="lift";
-      if(me3.visible){setCar(me3,car.x,car.y,car.h);if(m.kind==="deck"&&m.ramp&&inR(car,m.ramp)){const pr=Math.max(0,Math.min(1,(car.x-m.ramp.x)/m.ramp.w));me3.position.y=(m.ramp.dy||0)*pr;}else if(m.kind==="world"&&m.tunnel&&inR(car,m.tunnel)){const x1=m.tunnel.x+m.tunnel.w;me3.position.y=24*Math.max(0,Math.min(1,(x1-car.x)/(x1-135)));}else me3.position.y=0;me3.userData.brake.forEach(b=>b.material.color.set(keys.b||gear==="P"?"#ff1744":gear==="R"?"#ffffff":"#7f0000"));
+      if(me3.visible){setCar(me3,car.x,car.y,car.h);if(m.kind==="deck"&&m.ramp&&inR(car,m.ramp)){const pr=Math.max(0,Math.min(1,(car.x-m.ramp.x)/m.ramp.w));me3.position.y=(m.ramp.dy||0)*pr;}else if(m.kind==="world"&&m.tunnel&&inR(car,m.tunnel)){const x1=m.tunnel.x+m.tunnel.w;me3.position.y=24*Math.max(0,Math.min(1,(x1-car.x)/(x1-135)));}else me3.position.y=0;me3.userData.brake.forEach(b=>b.material.color.set(keys.b||gear==="P"?"#ff1744":gear==="R"?"#ffffff":"#7f0000"));{const eb=me3.userData.emBar,on=!!(EM&&EM.on&&EM.veh);if(eb){eb.visible=on;if(on){const ph=Math.floor(performance.now()/170)%2;eb.userData.rr.material.color.set(ph?"#ff1744":"#4a0000");eb.userData.bb.material.color.set(ph?"#0d1b4a":"#2962ff");}}const bc=me3.userData.body;if(bc){if(on){if(bc.__c0==null)bc.__c0=bc.color.getHex();bc.color.set(EM.veh==="fire"?"#c62828":"#fafafa");}else if(bc.__c0!=null){bc.color.setHex(bc.__c0);bc.__c0=null;}}const F=me3.userData.emF;if(F){const sh=on&&EM.stage==="go"&&EM.dest&&m.kind==="world";F[0].visible=!!(sh&&EM.veh==="fire");F[1].visible=!!(sh&&EM.veh!=="fire");if(sh){const z=EM.dest.z,fz=F[EM.veh==="fire"?0:1];fz.position.set(z.x+z.w/2,62+6*Math.sin(performance.now()/150),z.y+z.h/2);}}}
         me3.userData.ind.forEach((b,i)=>{const side=i%2?1:-1;b.material.color.set(ind===side&&blink?"#ffab00":"#5d4037");});}
       if(man3.visible){man3.position.set(man.x,0,man.y);man3.rotation.y=-man.h;}
       const mc=!inCar()?(m.kind==="deck"?m.mine:(dir==="in"||SA||walkOut?m.lotMine:null)):null;mine.visible=!!mc;if(mc)setCar(mine,mc.x,mc.y,mc.h||0);
@@ -1196,7 +1335,7 @@ function open(o){addCss();
         if(outTown(me.x,me.y,-(RR+1)*DCELL))for(let i=ci-RR;i<=ci+RR;i++)for(let j=cj-RR;j<=cj+RR;j++){const key=i+","+j;keep.add(key);if(duneM.has(key))continue;const d=duneCell(i,j);let mm=null;
           if(d){mm=new T.Mesh(DUNE_G,DUNE_M);mm.scale.set(d.rx*1.15,d.r*.5,d.ry*1.15);mm.position.set(d.x,-.3,d.y);dyn.add(mm);}duneM.set(key,mm);}
         duneM.forEach((mm,key)=>{if(!keep.has(key)){if(mm)dyn.remove(mm);duneM.delete(key);}});
-        while(camel3.length<camels.length){const c3=camelMesh();dyn.add(c3);camel3.push(c3);}
+        while(camel3.length<camels.length){const c3=camelMesh();dyn.add(c3);camel3.push(c3);}while(dhub3.length<(dhubs||[]).length){const d3=dhubMesh();dyn.add(d3);dyn.add(d3.userData.hole);dhub3.push(d3);}(dhubs||[]).forEach((d,k)=>{const d3=dhub3[k];d3.userData.hole.position.set(d.bx,.6,d.by);d3.visible=d.st!=="hide";d3.position.set(d.x,0,d.y);d3.rotation.y=-d.h;const sw=d.st==="bask"?0:Math.sin(d.bob)*.6;d3.userData.legs.forEach((lg,q)=>lg.rotation.y=(q===0||q===3)?sw:-sw);d3.userData.tail.rotation.y=Math.sin(d.bob*.7)*.35;d3.userData.head.position.y=4.2+(d.st==="bask"?Math.max(0,Math.sin(t/260+k*2))*1.2:0);});
         camels.forEach((c,k)=>{const c3=camel3[k];c3.position.set(c.x,0,c.y);c3.rotation.y=-c.h;const sw=c.rest>0?0:Math.sin(c.walk*2.2)*.42;c3.userData.legs.forEach((lg,q)=>lg.rotation.x=(q===0||q===3)?sw:-sw);c3.userData.neck.rotation.x=c.rest>0?.35+Math.sin(t/600+k)*.1:Math.sin(c.walk*2.2)*.06;});}
       if(taxiM){taxiM.visible=!!(TX.pass&&!TX.inCar&&m.kind==="world");if(taxiM.visible){taxiM.position.set(TX.pass.x,0,TX.pass.y);taxiM.rotation.y=Math.atan2(car.x-TX.pass.x,car.y-TX.pass.y);}}
       const tg=phase==="drive"?target():null;target3.visible=!!tg;if(tg){target3.position.set(tg.x,1,tg.y);target3.userData.arw.position.y=46+Math.sin(t/200)*6;target3.rotation.y=t/700;}
