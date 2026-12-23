@@ -85,5 +85,20 @@ setTimeout(()=>{const hb=$$("homeB");if(hb)hb.addEventListener("click",e=>{if(HS
 /* when you live in a house, the game opens it straight away (once per visit) */
 const opened={};setInterval(()=>{if(!me()||!HS()||opened[CUR])return;const lg=$$("login");if(lg&&lg.offsetParent)return;if(typeof GAME!=="undefined"&&GAME)return;opened[CUR]=1;try{applyHouse();}catch(e){}openVilla();},1200);
 setInterval(()=>{try{applyHouse();}catch(e){}},2500);
+/* ---------- 🏁 live race between two players: invitations + positions over Supabase broadcast ---------- */
+let RCH=null;
+function raceCh(){if(RCH)return RCH;try{if(typeof SB==="undefined"||!SB)return null;RCH=SB.channel("tower-race",{config:{broadcast:{self:false}}}).on("broadcast",{event:"race"},({payload:p})=>{try{onRace(p);}catch(e){}}).subscribe();}catch(e){RCH=null;}return RCH;}
+setInterval(raceCh,1500);
+window.raceSend=p=>{const c=raceCh();if(!c||!me())return false;try{c.send({type:"broadcast",event:"race",payload:Object.assign({from:CUR,name:(PL_INFO[CUR]||{}).name||""},p)}).catch(()=>{});}catch(e){return false;}return true;};
+function onRace(p){if(!p||!me()||p.from===CUR)return;if(p.to&&p.to!==CUR)return;
+  if(p.t==="inv"){showRaceInvite(p);return;}
+  if(window.__raceMsg)window.__raceMsg(p);}
+function showRaceInvite(p){const J={id:p.id,host:p.from,hostName:p.name,dest:p.dest};
+  ask(`<div style="font-size:3rem">🏁🏎️</div><h2>${P(`${p.name||"صديقك"} يدعوك إلى سباق!`,"yadʿuka ila sibaq!")}</h2><div class="hint">${P(`السباق إلى «${p.destAr||""}» — مَن يصل أوّلاً؟`,"")}</div><small>${p.name||""} wants to race you! First to the finish line wins.</small>`,
+    "✅ "+P("أقبل السباق!","aqbal"),P("لا، شكراً","la, shukran"),()=>{window.raceSend({t:"acc",id:J.id,to:J.host});
+      if(window.__raceJoinNow&&document.querySelector("#rdRaceB")&&window.__raceJoinNow(J))return;window.__raceJoin=J;startFreeDrive();});
+  try{tone(700,.15);tone(900,.15,.18);tone(1200,.2,.36);}catch(e){}
+  setTimeout(()=>{const b=$$("houseAsk");if(b&&!b.hidden&&b.innerHTML.indexOf("🏁")>=0)b.hidden=true;},45000);}
+
 window.HOUSE={openVilla,startMove,backToBuilding,openGuests};
 })();
