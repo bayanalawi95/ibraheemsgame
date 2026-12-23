@@ -38,7 +38,7 @@ const css=`.cpk{background:#eceff1;border-radius:14px;padding:8px 10px;margin:8p
 .rdw{position:relative;max-width:min(1180px,98vw,112vh);margin:6px auto}.rdw .rdmsg{display:none!important}.gcard:has(#rdBox) .csay{display:none!important}.rdw.rdfull{position:fixed;left:0;top:0;width:100vw;height:100vh;max-width:none;margin:0;z-index:2147483000;background:#000}.rdw.rdfull .rdhud{width:100%;height:100%;border-radius:0}.rdw.rdfull .rdgl{border-radius:0}.rdw:fullscreen{width:100vw;height:100vh;max-width:none;margin:0;background:#000}.rdfullb{position:absolute;bottom:72px;right:10px;z-index:4;border:0;border-radius:12px;padding:7px 12px;font:inherit;font-weight:900;font-size:14px;background:rgba(255,255,255,.92);box-shadow:0 2px 8px #0004;cursor:pointer}.rdw.rdfull .rdfullb{background:#ffd600}.rdw canvas.rdhud{position:relative;z-index:1;width:100%;display:block;border-radius:16px;background:#7cb342;touch-action:none}.rdw.r3 canvas.rdhud{background:transparent}.rdw canvas.rdgl{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:16px;display:none}.rdw.r3 canvas.rdgl{display:block}
 .rdmsg,.rdboard,.rdlift,.rdtalk{z-index:3}
 .rdmsg{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#263238e6;color:#fff;border-radius:12px;padding:6px 14px;font-weight:800;text-align:center;max-width:70%;pointer-events:none;font-size:16px;line-height:1.45;z-index:3}.rdmsg small{display:block;color:#b2dfdb;font-weight:600;font-size:12px}
-.rdgear{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:6px;direction:ltr}.rdgear b{font-size:13px;color:#455a64;margin-right:4px}
+.rdgear{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-top:6px;direction:ltr}.rdgear b{font-size:13px;color:#455a64;margin-right:4px}
 .rdgear button{border:0;border-radius:12px;min-width:68px;padding:8px 6px;font-size:24px;font-weight:900;background:#eceff1;color:#90a4ae;box-shadow:0 2px 5px #0003;cursor:pointer}.rdgear button small{display:block;font-size:11px;font-weight:700}
 .rdgear button.on[data-gear="P"]{background:#c62828;color:#fff}.rdgear button.on[data-gear="R"]{background:#ef6c00;color:#fff}.rdgear button.on[data-gear="D"]{background:#2e7d32;color:#fff}
 .rdctl{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:6px;direction:ltr}.rdctl button{border:0;border-radius:12px;padding:12px 4px;font-size:20px;font-weight:900;background:#fff;box-shadow:0 2px 5px #0003;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -54,7 +54,7 @@ const css=`.cpk{background:#eceff1;border-radius:14px;padding:8px 10px;margin:8p
 .rlok{color:#2e7d32}.rlbad{color:#c62828}
 .rdw [hidden],.rdlift[hidden],.rdboard[hidden]{display:none!important}
 .rdcol{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:6px;font-weight:800;font-size:13px;color:#455a64}.rdcol button{width:26px;height:26px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #90a4ae;cursor:pointer;padding:0}.rdcol button.on{box-shadow:0 0 0 3px #ff9800;transform:scale(1.15)}#rdPlateB,#rdPlateEd button{height:auto!important;min-height:30px;border-radius:10px!important;box-shadow:none}
-.rdgo{background:#ffd600!important;color:#3e2723!important;min-width:110px!important;font-size:18px!important}
+.rdgo{background:#ffd600!important;color:#3e2723!important;min-width:92px!important;font-size:16px!important}
 .pkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin:8px 0}.pkgrid button{border:2px solid #e0e0e0;background:#fff;border-radius:14px;padding:8px 4px;cursor:pointer;font:inherit;font-weight:900;font-size:15px}.pkgrid button span{display:block;font-size:30px}.pkgrid button small{display:block;color:#78909c;font-size:11px;font-weight:700}.pkgrid button.on{border-color:#ff9800;background:#fff3e0}
 .rdtalk{position:absolute;inset:0;border-radius:16px;background:#000a;display:flex;align-items:center;justify-content:center;z-index:4;padding:4px}
 .tkbox{background:#fff;border-radius:14px;width:min(580px,98%);padding:6px 10px;box-shadow:0 6px 20px #0008;max-height:96%;overflow:auto}
@@ -125,7 +125,8 @@ function worldMap(o){
   m.lotMine={x:1450+12+3*64+32,y:1660+34,h:0};
   /* ⛽ petrol station and 🍔 drive-thru — places where you stop and TALK */
   m.fuel={x:440,y:950,w:300,h:180,zone:{x:500,y:1030,w:180,h:80},shop:{x:450,y:958,w:70,h:44}};
-  /* ⛽ the petrol station was removed (teacher asked) */
+  /* ⛽ the petrol station was removed (teacher asked) — 🧽 a car wash and 🏫 a school are there now */
+  m.wash={zone:{x:460,y:1045,w:110,h:80},bld:{x:460,y:960,w:110,h:78}};S(460,960,110,78,"washb");m.school={lot:{x:610,y:1045,w:120,h:80},bld:{x:600,y:955,w:140,h:84}};S(600,955,140,84,"schoolb");
   m.food={x:1400,y:560,w:340,h:330,bld:{x:1510,y:600,w:200,h:170},order:{x:1425,y:770,w:70,h:80},win:{x:1425,y:630,w:70,h:80}};
   S(m.food.bld.x,m.food.bld.y,m.food.bld.w,m.food.bld.h,"food");
   const RES=[{x:420,y:930,w:340,h:220},{x:1380,y:540,w:380,h:370},{x:RD[2]+RW2-10,y:1650-RW2-60,w:WW-RD[2]-RW2+60,h:RW2*2+120}];
@@ -247,7 +248,7 @@ function open(o){addCss();
   let PF=getFloor();
   /* the car-park floor stays the same until YOU change it (on the "your car" card) */
   el.innerHTML=`<div class="rdw"><canvas class="rdgl"></canvas><canvas class="rdhud" width="1100" height="620"></canvas><div class="rdmsg" id="rdMsg"></div><button class="rdboard" id="rdBoard" hidden></button><div class="rdlift" id="rdLift" hidden></div><div class="rdtalk" id="rdTalk" hidden></div><div class="rdtalk" id="rdPick" hidden></div><div class="rdtalk" id="rdHunt" hidden></div><button id="rdOut" hidden style="position:absolute;bottom:10px;right:10px;z-index:4;border:0;border-radius:14px;padding:8px 14px;font:inherit;font-weight:900;background:#fff;box-shadow:0 2px 8px #0004;cursor:pointer">🚶 انزل من السيّارة<small style="display:block;font-size:11px;opacity:.7">Get out (X)</small></button><button id="rdEnter" hidden style="position:absolute;bottom:112px;left:50%;transform:translateX(-50%);z-index:4;border:0;border-radius:14px;padding:10px 18px;font:inherit;font-weight:900;font-size:17px;background:#43a047;color:#fff;box-shadow:0 2px 8px #0004;cursor:pointer"></button><button id="rdPet" hidden style="position:absolute;bottom:60px;left:50%;transform:translateX(-50%);z-index:4;border:0;border-radius:14px;padding:10px 18px;font:inherit;font-weight:900;font-size:17px;background:#ffd54f;box-shadow:0 2px 8px #0004;cursor:pointer">🐱 ربّت على القطّة<small style="display:block;font-size:11px;opacity:.7">Pet the cat (Enter)</small></button><div id="rdPts" style="position:absolute;bottom:124px;left:10px;z-index:4;border-radius:12px;padding:5px 10px;font-weight:900;font-size:15px;background:rgba(255,255,255,.92);box-shadow:0 2px 8px #0004;direction:rtl;pointer-events:none"></div><button id="rdClock" title="+٣ ساعات" style="position:absolute;bottom:78px;left:10px;z-index:4;border:0;border-radius:12px;padding:5px 10px;font:inherit;font-weight:900;font-size:15px;background:rgba(20,30,60,.82);color:#fff;box-shadow:0 2px 8px #0004;cursor:pointer;direction:rtl"></button><button class="rdfullb" id="rdFull" title="شاشة كاملة (F)">⛶ شاشة كاملة<small style="display:block;font-size:10px;opacity:.7">Full screen (F)</small></button><div id="rdHuntL" hidden style="position:absolute;top:8px;left:8px;background:rgba(255,255,255,.93);border-radius:12px;padding:6px 10px;font-weight:800;font-size:13px;line-height:1.55;max-width:46%;direction:rtl;box-shadow:0 2px 8px #0003;z-index:3"></div></div>
-    <div class="rdgear">${FREE?`<button id="rdGoB" class="rdgo">📍 إلى أين؟<small>Where to?</small></button><button id="rdTaxiB" class="rdgo" style="background:#fdd835;color:#3e2723">🚕 تاكسي<small>Taxi driver</small></button><button id="rdDelB" class="rdgo" style="background:#ffcc80;color:#3e2723">🍚 توصيل<small>Deliver kabsa</small></button><button id="rdEmB" class="rdgo" style="background:#ef9a9a!important;color:#b71c1c!important">🚑 طوارئ<small>Emergency</small></button><button id="rdRadB" class="rdgo" style="background:#b3e5fc!important;color:#01579b!important">📻 راديو<small>Radio</small></button>`:""}<b>⚙️ ناقل الحركة<br><small>Gear</small></b><button data-gear="P">P<small>وقوف · Park ⌨️P</small></button><button data-gear="R">R<small>رجوع · Reverse ⌨️R</small></button><button data-gear="D">D<small>قيادة · Drive ⌨️D</small></button></div>
+    <div class="rdgear">${FREE?`<button id="rdGoB" class="rdgo">📍 إلى أين؟<small>Where to?</small></button><button id="rdTaxiB" class="rdgo" style="background:#fdd835;color:#3e2723">🚕 تاكسي<small>Taxi driver</small></button><button id="rdDelB" class="rdgo" style="background:#ffcc80;color:#3e2723">🍚 توصيل<small>Deliver kabsa</small></button><button id="rdEmB" class="rdgo" style="background:#ef9a9a!important;color:#b71c1c!important">🚑 طوارئ<small>Emergency</small></button><button id="rdRadB" class="rdgo" style="background:#b3e5fc!important;color:#01579b!important">📻 راديو<small>Radio</small></button><button id="rdRaceB" class="rdgo" style="background:#e1bee7!important;color:#4a148c!important">🏁 سباق<small>Race</small></button><button id="rdBusB" class="rdgo" style="background:#fff59d!important;color:#5d4037!important">🚌 باص<small>School bus</small></button>`:""}<b>⚙️ ناقل الحركة<br><small>Gear</small></b><button data-gear="P">P<small>وقوف · Park ⌨️P</small></button><button data-gear="R">R<small>رجوع · Reverse ⌨️R</small></button><button data-gear="D">D<small>قيادة · Drive ⌨️D</small></button></div>
     <div class="rdcol"><button id="rdPlateB" style="width:auto;padding:0 10px;border-radius:10px;font:inherit;font-weight:900;background:#fff;border:2px solid #263238;cursor:pointer">🚘 لوحتي</button><div id="rdPlateEd" hidden style="flex-basis:100%;background:#fff;border:2px solid #263238;border-radius:12px;padding:8px;margin:4px 0;direction:rtl"></div>🎨 لون سيّارتك:${CAR_COLS.map(c=>colLocked(c)?`<button disabled title="🔒 ${c[1]} — ${c[2]} أختام في جوازك" style="background:${c[0]};opacity:.35;cursor:not-allowed">🔒</button>`:`<button data-col="${c[0]}" title="${c[1]}" style="background:${c[0]}"></button>`).join("")}</div>
     <div class="rdctl"><button class="ind" data-k="il">⬅️💡<small>إشارة يسار Q</small></button><button data-k="l">↩️<small>يسار ⬅️</small></button><button class="brk" data-k="b">🛑<small>فرامل S ⬇️</small></button><button class="gas" data-k="g">⬆️<small>سِر W ⬆️</small></button><button data-k="r">↪️<small>يمين ➡️</small></button><button class="ind" data-k="ir">💡➡️<small>إشارة يمين E</small></button></div>
     <div class="rdkeys">⌨️ <b>P</b> وقوف · <b>R</b> رجوع · <b>D</b> قيادة · ⬆️ أو W سِر · ⬇️ أو S فرامل · ⬅️➡️ لفّ المقود · Q / E الإشارات</div>`;
@@ -319,6 +320,21 @@ function open(o){addCss();
   const PRAISE=[["ممتاز! 🎉","Excellent!"],["صوتك رائع! 💪","Great voice!"],["أحسنت! ⭐","Well done!"],["واضح جداً! 👏","Very clear!"],["يا بطل! 🦸","Hero!"]];
   const L3=(a,t,e,x)=>({ar:a,tr:t,en:e,alt:x||[]});
   function script(kind){
+    if(kind==="bus"){const K=BUS.cur||{ar:"سارة",g:"f",en:"Sara"},F=K.g==="f",prev=BUS.kids.filter(k=>k.in).slice(-1)[0];
+      return {title:"🚌 باص المدرسة — School bus",e:F?"👧":"👦",who:K.ar,steps:[
+      {npc:L3(`صباح الخير! أنا ${K.ar} 👋`,`sabah al-khayr! ana ${K.en}`,`Good morning! I'm ${K.en}.`),opts:[L3(`صباح النور يا ${K.ar}! ${F?"اصعدي":"اصعد"} إلى الباص.`,`sabah al-nur ya ${K.en}! ${F?"isʿadi":"isʿad"} ila al-bas.`,`Good morning, ${K.en}! Get on the bus.`,[`${F?"اصعدي":"اصعد"} يا ${K.ar}`,`${F?"اصعدي":"اصعد"} الى الباص`])]},
+      prev?{npc:L3("أين أجلس؟","ayna ajlis?","Where do I sit?"),opts:[L3(`${F?"اجلسي":"اجلس"} بجانب ${prev.ar}.`,`${F?"ijlisi":"ijlis"} bi-janib ${prev.en}.`,`Sit next to ${prev.en}.`)]}
+          :{npc:L3("هل نحن ذاهبون إلى المدرسة الآن؟","hal nahnu dhahibun ila al-madrasa al-an?","Are we going to school now?"),opts:[L3("نعم، سنذهب إلى المدرسة. اربط الحزام!","naʿam, sa-nadhhab ila al-madrasa. irbit al-hizam!","Yes, we're going to school. Buckle up!",["سنذهب الى المدرسة"])]}]};}
+    if(kind==="busend")return {title:"🏫 المدرسة — School",e:"🧒",who:"الأولاد",steps:[
+      {npc:L3("وصلنا إلى المدرسة! 🏫","wasalna ila al-madrasa!","We've arrived at school!"),opts:[L3("انزلوا يا أولاد، مع السلامة!","inzilu ya awlad, maʿa al-salama!","Off you get, kids — goodbye!",["انزلوا يا اولاد"])]},
+      {npc:L3("شكراً يا كابتن! 😊","shukran ya kabtin!","Thanks, captain!"),opts:[L3("بالتوفيق في المدرسة!","bil-tawfiq fil-madrasa!","Good luck at school!"),L3("ادرسوا جيّداً!","udrusu jayyidan!","Study well!")]}]};
+    if(kind==="wash")return {title:"🧽 مغسلة السيّارات — Car wash",e:"🧑‍🔧",who:"العامل",steps:[
+      {npc:L3("أهلاً بك في مغسلة النجمة! 🧽 كيف أساعدك؟","ahlan bika fi maghsalat al-najma! kayfa usaʿiduk?","Welcome to the Star car wash! How can I help?"),opts:[L3("أريد غسيل السيّارة من فضلك.","uridu ghasil al-sayyara min fadlak.","I'd like a car wash, please.",["اريد غسيل السيارة"])]},
+      {enter:()=>washBubbles(),npc:L3("تفضّل! السيّارة نظيفة ولامعة ✨ هل تريد جنوطاً جديدة؟ ما لونها؟","tafaddal! al-sayyara nazifa wa lamiʿa. hal turid junutan jadida? ma lawnuha?","Done — your car is clean and shiny! Want new rims? What colour?"),
+        opts:[L3("جنوط ذهبيّة من فضلك.","junut dhahabiyya min fadlak.","Gold rims, please."),L3("جنوط سوداء من فضلك.","junut sawda' min fadlak.","Black rims, please."),L3("جنوط فضّيّة من فضلك.","junut fiddiyya min fadlak.","Silver rims, please.")],pick:["rim:gold","rim:black","rim:silver"]},
+      {npc:L3("هل تريد جناحاً خلفيّاً (سبويلر)؟","hal turid janahan khalfiyyan?","Do you want a rear spoiler?"),opts:[L3("نعم، أريد جناحاً.","naʿam, uridu janahan.","Yes, I want a spoiler."),L3("لا، شكراً.","la, shukran.","No, thanks.")],pick:["sp:1","sp:0"]},
+      {npc:L3("وإضاءة نيون تحت السيّارة؟ 💡","wa idaʾat niyun taht al-sayyara?","And neon lights under the car?"),opts:[L3("نيون أزرق من فضلك.","niyun azraq min fadlak.","Blue neon, please."),L3("نيون أخضر من فضلك.","niyun akhdar min fadlak.","Green neon, please."),L3("نيون أحمر من فضلك.","niyun ahmar min fadlak.","Red neon, please."),L3("لا، شكراً.","la, shukran.","No, thanks.")],pick:["neon:#2979ff","neon:#00e676","neon:#ff1744","neon:"]},
+      {npc:L3("ممتاز! سيّارتك الآن رائعة 😎 المجموع ثلاثون ريالاً.","mumtaz! sayyaratuk al-an raʾiʿa. al-majmuʿ thalathun riyalan.","Excellent! Your car looks awesome. That's 30 riyals."),opts:[L3("تفضّل، شكراً جزيلاً!","tafaddal, shukran jazilan!","Here you go, thanks a lot!")]}]};
     if(kind==="fire")return {title:"🚒 الإطفاء — Fire rescue",e:"😰",who:"صاحب المكان",steps:[
       {npc:L3("الحمد لله أنّكم وصلتم! النار في المطبخ! 🔥","al-hamdu lillah annakum wasaltum! al-nar fil-matbakh!","Thank God you're here! The fire is in the kitchen!"),opts:[L3("لا تخف، نحن هنا لنساعدك!","la takhaf, nahnu huna li-nusaʿidak!","Don't worry, we're here to help you!"),L3("ابتعدْ عن النار من فضلك!","ibtaʿid ʿan al-nar min fadlak!","Please move away from the fire!")]},
       {npc:L3("هل تستطيعون إطفاء النار؟","hal tastatiʿun itfa' al-nar?","Can you put the fire out?"),opts:[L3("نعم! سأطفئ النار بالماء الآن 💦","naʿam! sa-utfi' al-nar bil-ma' al-an!","Yes! I'll put the fire out with water now!",["سأطفئ النار بالماء","سأطفئ النار"])]},
@@ -379,7 +395,7 @@ function open(o){addCss();
     if(byVoice){spoken++;stars++;try{window.onArSpoke&&window.onArSpoke();}catch(e){}const p=PRAISE[(t.i+spoken)%PRAISE.length];t.msg=`${p[0]} <small>${p[1]}${t.heard?" · «"+t.heard+"»":""}</small>`;tone(900,.08);tone(1200,.1,.1);}else t.msg="👍";
     t.state="good";drawTalk();
     setTimeout(()=>{if(talk!==t)return;t.i++;if(t.i<t.steps.length){stepEnter();return;}endTalk();},byVoice?1300:600);}
-  function endTalk(){const k=talk.kind;talk=null;talkEl.hidden=true;phase="drive";tone(600,.08);tone(900,.1,.1);if(k==="fire"||k==="amb"||k==="hosp"){emTalkDone(k);return;}
+  function endTalk(){const k=talk.kind;talk=null;talkEl.hidden=true;phase="drive";tone(600,.08);tone(900,.1,.1);if(k==="fire"||k==="amb"||k==="hosp"){emTalkDone(k);return;}if(k==="bus"||k==="busend"){busTalkDone(k);return;}if(k==="wash"){washTalkDone();return;}
     if(k==="police"){police.done=true;police.active=false;say("👮 شكراً! تابع رحلتك 🚗","Thanks! Carry on",3000);}
     else if(k==="fuel"){if(goal==="fuel")goal=null;const f=STOPS.find(x=>x.k==="fuel"&&!x.done);if(f)f.done=true;say("⛽ الخزّان مليان! تابع رحلتك","Tank full — carry on",3000);}
     else if(k==="order"){const f=STOPS.find(x=>x.k==="food"&&!x.done);if(f)f.stage=1;say("🪟 قُد إلى النافذة لتأخذ طلبك (اتبع السهم)","Drive to the window to collect your order",4000);}
@@ -405,7 +421,7 @@ function open(o){addCss();
   const TX={on:false,pass:null,dest:null,inCar:false,t0:0,wrong:null,n:0,hint:false,drop:null,last:null};
   const txEl=document.createElement("div");txEl.hidden=true;txEl.style.cssText="position:absolute;top:54px;left:10px;z-index:5;max-width:300px;background:#fffde7;border:3px solid #fbc02d;border-radius:16px;padding:10px 12px;direction:rtl;box-shadow:0 3px 12px #0004;font-weight:800;color:#3e2723";
   const TXP=[d=>`خذني إلى ${d.ar} من فضلك`,d=>`أريد أن أذهب إلى ${d.ar}`,d=>`إلى ${d.ar} لو سمحت`,d=>`السلام عليكم! أوصلني إلى ${d.ar} من فضلك`];
-  const TXD=()=>freeDests().filter(d=>["home","work","fuel","desert"].indexOf(d.k)<0);
+  const TXD=()=>freeDests().filter(d=>["home","work","fuel","desert","wash","school"].indexOf(d.k)<0);
   const txX=`<button id="txX" title="إغلاق" style="position:absolute;top:6px;left:6px;border:0;border-radius:50%;width:26px;height:26px;background:#fff;box-shadow:0 1px 4px #0003;font:inherit;font-weight:900;cursor:pointer">✕</button>`;
   function txWire(){const x=txEl.querySelector("#txX");if(x)x.onclick=()=>{TX.min=true;tone(500,.05);txShow();};const mx=txEl.querySelector("#txMax");if(mx)mx.onclick=()=>{TX.min=false;tone(800,.05);txShow();};}
   function txShow(){if(!TX.on){txEl.hidden=true;return;}txEl.hidden=false;txEl.style.position="absolute";
@@ -599,9 +615,96 @@ function open(o){addCss();
       d.t-=dt;if(d.t<0){d.t=2+Math.random()*4;if(d.st==="bask"&&Math.random()<.55){d.st="walk";d.h=Math.random()*Math.PI*2;}else d.st="bask";}
       if(d.st==="walk"){const nx=d.x+Math.sin(d.h)*14*dt,ny=d.y-Math.cos(d.h)*14*dt;if(Math.hypot(nx-d.bx,ny-d.by)>70||duneHit(nx,ny,10)){d.h+=Math.PI*.8;return;}d.x=nx;d.y=ny;d.bob+=dt*10;}else d.bob+=dt*2;});}
 
+  /* ======= shared: turn the other free-drive jobs off when one starts ======= */
+  function jobsOff(keep){if(keep!=="tx"&&TX.on){TX.on=false;TX.pass=null;TX.inCar=false;txShow();const b=el.querySelector("#rdTaxiB");if(b)b.style.background="#fdd835";}
+    if(keep!=="dl"&&DL.on){DL.on=false;DL.stage="";dlShow();const b=el.querySelector("#rdDelB");if(b)b.style.background="#ffcc80";}
+    if(keep!=="em"&&EM.on)emOff();if(keep!=="rc"&&RC.on)rcOff();if(keep!=="bus"&&BUS.on)busOff();}
+  function jobBtn(id,on,c1,c2,f1,f2){const b=el.querySelector(id);if(!b)return;b.style.setProperty("background",on?c1:c2,"important");b.style.setProperty("color",on?f1:f2,"important");}
+  const cardCss="position:absolute;top:54px;left:10px;z-index:5;max-width:320px;border-radius:16px;padding:10px 12px 10px 38px;direction:rtl;box-shadow:0 3px 12px #0004;font-weight:800;color:#3e2723;";
+  const xBtn=id=>`<button id="${id}" style="position:absolute;top:6px;left:6px;border:0;border-radius:50%;width:26px;height:26px;background:#fff;box-shadow:0 1px 4px #0003;font:inherit;font-weight:900;cursor:pointer">✕</button>`;
+
+  /* 🏁 RACE: a rival car races you to a place the game ANNOUNCES in Arabic. Red lights cost you +5 seconds. */
+  var RC={on:false,stage:"",dest:null,path:null,len:0,prog:0,sp:138,t0:0,reds0:0,cnt:0,min:false,res:null,rx:0,ry:0,rh:0,wins:0};
+  var rcEl=document.createElement("div");rcEl.hidden=true;rcEl.style.cssText=cardCss+"background:#f3e5f5;border:3px solid #8e24aa";
+  function rcOff(){RC.on=false;RC.stage="";rcEl.hidden=true;jobBtn("#rdRaceB",false,"#8e24aa","#e1bee7","#fff","#4a148c");}
+  function rcShow(){if(!RC.on){rcEl.hidden=true;return;}rcEl.hidden=false;let h="";
+    if(RC.min){rcEl.style.padding="4px 6px";rcEl.innerHTML=`<button id="rcMax" style="border:0;border-radius:10px;padding:6px 10px;font:inherit;font-weight:900;background:#e1bee7;cursor:pointer">🏁 السباق ▾</button>`;rcEl.querySelector("#rcMax").onclick=()=>{RC.min=false;rcShow();};return;}
+    rcEl.style.padding="10px 12px 10px 38px";
+    if(RC.stage==="count")h=`🏁 <b>السباق إلى «${RC.dest.ar}» ${RC.dest.e}</b><div style="font-size:54px;text-align:center;color:#6a1b9a">${["انطلق!","١","٢","٣"][Math.max(0,Math.ceil(RC.cnt))]||"٣"}</div>`;
+    else if(RC.stage==="go"){const me=Math.round((performance.now()-RC.t0)/1000),pen=(reds-RC.reds0)*5;h=`🏁 <b>السباق إلى:</b> <span style="font-size:20px;color:#1a237e">«${RC.dest.ar}»</span>
+      <div style="height:12px;background:#eee;border-radius:8px;overflow:hidden;margin:8px 0 4px;position:relative"><div style="position:absolute;inset:0;width:${Math.round(RC.prog/RC.len*100)}%;background:#ff6f00"></div></div><small>🧡 المنافس: ${arN(Math.round(RC.prog/RC.len*100))}٪</small>
+      <div style="font-size:13px;margin-top:4px">⏱️ ${arN(me)} ث ${pen?`· 🚦 عقوبة +${arN(pen)} ث`:""}</div><div style="font-size:12px;color:#6d4c41">🅿️ قِف في موقف المكان لتفوز · لا تقطع الإشارة الحمراء!</div>`;}
+    else if(RC.stage==="done")h=RC.res;else h=`🏁 <b>السباق</b> · فزتَ: ${arN(RC.wins)}<div style="font-size:14px;margin-top:4px">${map.kind==="world"?"⏳ يبدأ سباق جديد بعد قليل…":"🚗 اخرج إلى الشارع ليبدأ السباق"}</div>`;
+    rcEl.innerHTML=h+xBtn("rcX");rcEl.querySelector("#rcX").onclick=()=>{RC.min=true;rcShow();};}
+  function rcNew(){const L=TXD().filter(d=>Math.hypot(d.z.x+d.z.w/2-car.x,d.z.y+d.z.h/2-car.y)>700);if(!L.length)return;RC.dest=L[Math.floor(Math.random()*L.length)];
+    const dc={x:RC.dest.z.x+RC.dest.z.w/2,y:RC.dest.z.y+RC.dest.z.h/2},near=v=>RD.reduce((a,r)=>Math.abs(r-v)<Math.abs(a-v)?r:a,RD[0]);
+    const rt={x:Math.cos(car.h),y:Math.sin(car.h)},s={x:car.x+rt.x*34,y:car.y+rt.y*34},vx=near(s.x),hy=near(dc.y);
+    RC.path=[s,{x:vx,y:s.y},{x:vx,y:hy},{x:dc.x,y:hy},dc];RC.len=0;for(let i=1;i<RC.path.length;i++)RC.len+=Math.hypot(RC.path[i].x-RC.path[i-1].x,RC.path[i].y-RC.path[i-1].y);
+    RC.prog=0;RC.said=0;RC.rx=s.x;RC.ry=s.y;RC.rh=car.h;RC.stage="count";RC.cnt=3.2;RC.sp=125+Math.min(30,RC.wins*6);rcShow();speakAr(`السباق إلى ${RC.dest.ar}! استعدّ… ثلاثة، اثنان، واحد، انطلق!`);}
+  function rcTick(dt){if(!RC.on||map.kind!=="world")return;
+    if(RC.stage==="wait"){RC.wt-=dt;if(RC.wt<=0&&phase==="drive")rcNew();return;}
+    if(RC.stage==="count"){speed=0;const c0=Math.ceil(RC.cnt);RC.cnt-=dt;const c1=Math.ceil(RC.cnt);if(c1!==c0){tone(c1<=0?1200:700,.18);rcShow();}if(RC.cnt<=0){RC.stage="go";RC.t0=performance.now();RC.reds0=reds;rcShow();}return;}
+    if(RC.stage!=="go")return;RC.prog=Math.min(RC.len,RC.prog+RC.sp*dt);let d=RC.prog;
+    for(let i=1;i<RC.path.length;i++){const a=RC.path[i-1],b=RC.path[i],sl=Math.hypot(b.x-a.x,b.y-a.y);if(d<=sl||i===RC.path.length-1){const f=sl?Math.min(1,d/sl):1;RC.rx=a.x+(b.x-a.x)*f;RC.ry=a.y+(b.y-a.y)*f;if(sl)RC.rh=Math.atan2(b.x-a.x,-(b.y-a.y));break;}d-=sl;}
+    if(Math.floor(performance.now()/500)!==RC.lt){RC.lt=Math.floor(performance.now()/500);rcShow();}
+    const pen=(reds-RC.reds0)*5,myT=(performance.now()-RC.t0)/1000+pen,rvT=RC.len/RC.sp;
+    if(phase==="drive"&&Math.abs(speed)<10&&inR(car,RC.dest.z,25)){const win=myT<rvT;RC.stage="done";
+      if(win){RC.wins++;stars+=5;pts(2);tone(900,.1);tone(1200,.12,.12);tone(1500,.14,.26);speakAr("مبروك! أنت الفائز في السباق!");try{window.__gameEv&&window.__gameEv("race",{win:1});}catch(e){}}
+      else{stars+=1;tone(400,.2);speakAr("المنافس وصل قبلك! حاول مرّة ثانية");try{window.__gameEv&&window.__gameEv("race",{win:0});}catch(e){}}
+      RC.res=`${win?"🏆 <b>فزتَ بالسباق!</b>":"🥈 <b>المنافس وصل أوّلاً</b>"}<div style="margin-top:6px">⏱️ وقتك: ${arN(Math.round(myT))} ث ${pen?`(منها عقوبة ${arN(pen)} ث 🚦)`:""}<br>🧡 المنافس: ${arN(Math.round(rvT))} ث</div><div style="font-size:20px;margin-top:4px">⭐ +${arN(win?5:1)}</div>`;rcEl.style.padding="10px 12px";rcShow();
+      setTimeout(()=>{if(RC.on){RC.stage="wait";RC.wt=6;rcShow();}},5000);}
+    else if(RC.prog>=RC.len&&!RC.said){RC.said=1;speakAr("المنافس وصل! أسرِع وأكمل السباق");}}
+
+  /* 🚌 SCHOOL BUS: READ where each child is waiting, pick them up (say «اصعد/اصعدي يا …»), take them all to school */
+  const KIDS=[["سارة","f","Sara"],["خالد","m","Khalid"],["نورة","f","Noura"],["فيصل","m","Faisal"],["ريم","f","Reem"],["عمر","m","Omar"],["لمى","f","Lama"],["يوسف","m","Yousef"],["جود","f","Jood"],["سلمان","m","Salman"]];
+  var BUS={on:false,stage:"",kids:[],cur:null,hint:false,min:false,id:0,n:0};
+  var busEl=document.createElement("div");busEl.hidden=true;busEl.style.cssText=cardCss+"background:#fffde7;border:3px solid #f9a825";
+  function busOff(){BUS.on=false;BUS.stage="";busEl.hidden=true;jobBtn("#rdBusB",false,"#f9a825","#fff59d","#3e2723","#5d4037");}
+  function busZone(k){return k.place.z;}
+  function busShow(){if(!BUS.on){busEl.hidden=true;return;}busEl.hidden=false;
+    if(BUS.min){busEl.style.padding="4px 6px";busEl.innerHTML=`<button id="buMax" style="border:0;border-radius:10px;padding:6px 10px;font:inherit;font-weight:900;background:#fff59d;cursor:pointer">🚌 الباص ▾</button>`;busEl.querySelector("#buMax").onclick=()=>{BUS.min=false;busShow();};return;}
+    busEl.style.padding="10px 12px 10px 38px";let h="";
+    if(BUS.stage==="kids"||BUS.stage==="school")h=`🚌 <b>باص المدرسة</b><div style="line-height:1.9;margin:6px 0;font-size:16px">${BUS.kids.map((k,i)=>`${k.in?"✅":"🚏"} ${arN(i+1)}) <b>${k.ar}</b> ${k.g==="f"?"👧":"👦"} — عند «${k.place.ar}»`).join("<br>")}</div>
+      ${BUS.stage==="school"?`<div style="color:#1b5e20">🏫 الآن: خذ الأولاد إلى «المدرسة»!</div>`:`<button id="buHint" style="border:0;border-radius:10px;padding:5px 9px;font:inherit;background:${BUS.hint?"#e0e0e0":"#ffe082"};cursor:pointer">💡 ${BUS.hint?"السهم يدلّك":"السهم"}</button>`}`;
+    else if(BUS.stage==="done")h=BUS.res;else h=`🚌 <b>باص المدرسة</b><div style="font-size:14px;margin-top:4px">${map.kind==="world"?"⏳ رحلة جديدة بعد قليل…":"🚗 اخرج إلى الشارع لتبدأ"}</div>`;
+    busEl.innerHTML=h+xBtn("buX");busEl.querySelector("#buX").onclick=()=>{BUS.min=true;busShow();};const hb=busEl.querySelector("#buHint");if(hb)hb.onclick=()=>{BUS.hint=true;busShow();};}
+  function busNew(){const P=TXD().filter(d=>d.k!=="airport"&&d.k!=="metro").sort(()=>Math.random()-.5).slice(0,3),K=KIDS.slice().sort(()=>Math.random()-.5).slice(0,3);if(P.length<3)return;
+    BUS.kids=K.map((k,i)=>({ar:k[0],g:k[1],en:k[2],place:P[i],in:false}));BUS.stage="kids";BUS.hint=false;BUS.id++;busShow();
+    speakAr(`صباح الخير يا كابتن! خذ ${BUS.kids.map(k=>k.ar).join(" و")} إلى المدرسة`);}
+  function busTick(dt){if(!BUS.on||map.kind!=="world")return;
+    if(BUS.stage==="wait"){BUS.wt-=dt;if(BUS.wt<=0&&phase==="drive")busNew();return;}
+    if(phase!=="drive"||Math.abs(speed)>=8)return;
+    if(BUS.stage==="kids"){const k=BUS.kids.find(k=>!k.in&&inR(car,busZone(k),25));if(k){BUS.cur=k;startTalk("bus");}}
+    else if(BUS.stage==="school"&&map.school&&inR(car,map.school.lot,25))startTalk("busend");}
+  function busTalkDone(kind){if(kind==="bus"){BUS.cur.in=true;stars++;tone(900,.08);if(BUS.kids.every(k=>k.in)){BUS.stage="school";speakAr("كلّ الأولاد في الباص. هيّا إلى المدرسة!");}busShow();return;}
+    BUS.n++;stars+=5;pts(3);try{window.__gameEv&&window.__gameEv("bus");}catch(e){}tone(900,.1);tone(1200,.12,.12);tone(1500,.14,.26);
+    BUS.stage="done";BUS.res=`🏫 <b>أوصلتَ الأولاد إلى المدرسة!</b><div style="font-size:20px;margin-top:6px">⭐ +${arN(5)} · رحلات: ${arN(BUS.n)}</div>`;busEl.style.padding="10px 12px";busShow();
+    BUS.kids.forEach(k=>k.in=false);BUS.kids=[];setTimeout(()=>{if(BUS.on){BUS.stage="wait";BUS.wt=7;busShow();}},4000);}
+
+  /* 🧽 CAR WASH + 🛠️ TUNING SHOP (where the petrol station used to be): talk to the worker, choose rims, a spoiler and neon lights */
+  const MODK="rdMods:"+(o.name||"");var MODS=(()=>{try{return JSON.parse(localStorage.getItem(MODK)||"{}")||{};}catch(e){return {};}})();
+  function saveMods(){try{localStorage.setItem(MODK,JSON.stringify(MODS));}catch(e){}}
+  var WASH={done:false,bub:0};
+  var bubEl=document.createElement("div");bubEl.style.cssText="position:absolute;inset:0;pointer-events:none;z-index:3;display:none;font-size:46px;overflow:hidden";
+  function washBubbles(){bubEl.style.display="block";bubEl.innerHTML=Array.from({length:26},(_,i)=>`<span style="position:absolute;left:${(i*37)%100}%;top:${100+(i*13)%30}%;animation:rdbub ${2+(i%5)*.4}s ease-out ${(i%7)*.15}s forwards">${["🫧","🧼","💦","✨"][i%4]}</span>`).join("");
+    if(!document.getElementById("rdbubCss")){const st=document.createElement("style");st.id="rdbubCss";st.textContent="@keyframes rdbub{to{transform:translateY(-130vh) rotate(40deg);opacity:0}}";document.head.appendChild(st);}
+    tone(500,.5,0,"sine",.05);tone(650,.5,.3,"sine",.05);setTimeout(()=>{bubEl.style.display="none";bubEl.innerHTML="";},4200);}
+  function washTick(){if(!FREE||map.kind!=="world"||!map.wash)return;const inZ=inR(car,map.wash.zone,15);if(!inZ){WASH.done=false;return;}
+    if(!WASH.done&&phase==="drive"&&Math.abs(speed)<10){WASH.done=true;foodOrder=[];startTalk("wash");}}
+  function washTalkDone(){foodOrder.forEach(p=>{if(typeof p!=="string")return;const [k,v]=p.split(":");if(k==="rim")MODS.rim=v;if(k==="sp")MODS.sp=v==="1";if(k==="neon")MODS.neon=v||null;});foodOrder=[];saveMods();stars+=2;
+    try{window.__gameEv&&window.__gameEv("wash");}catch(e){}tone(900,.1);tone(1200,.12,.12);speakAr("سيّارتك الآن نظيفة وجميلة! مع السلامة");}
+
+  /* 🎆🌙 NIGHT & EID: lanterns and «عيد مبارك» arches on the streets; fireworks in the sky at night */
+  var FW={t:2};
+  function jobsBind(){
+    ["#rdTaxiB","#rdDelB","#rdEmB"].forEach(id=>{const x=el.querySelector(id);if(x){const oc=x.onclick;x.onclick=function(){if(RC.on)rcOff();if(BUS.on)busOff();return oc&&oc.apply(this,arguments);};}});
+    const rb=el.querySelector("#rdRaceB");if(rb)rb.onclick=()=>{if(RC.on){rcOff();tone(400,.08);return;}jobsOff("rc");RC.on=true;RC.min=false;RC.stage="wait";RC.wt=2;jobBtn("#rdRaceB",true,"#8e24aa","#e1bee7","#fff","#4a148c");tone(900,.08);rcShow();};
+    const bb=el.querySelector("#rdBusB");if(bb)bb.onclick=()=>{if(BUS.on){busOff();tone(400,.08);return;}jobsOff("bus");BUS.on=true;BUS.min=false;BUS.stage="wait";BUS.wt=2;jobBtn("#rdBusB",true,"#f9a825","#fff59d","#3e2723","#5d4037");tone(900,.08);busShow();};
+    const w=el.querySelector(".rdw");[rcEl,busEl,bubEl].forEach(x=>w.appendChild(x));}
+
   let deserted=false,campSaid=false,goal=o.goal||null,pickPrev=null,pickMsg="",pickAsked=!!o.goal;
   function freeDests(){const w=world||worldMap(o);return w.places.map(p=>({k:p.k,e:p.e,ar:p.ar,tr:"",z:p.lot})).concat([
-    {k:"food",e:"🍚",ar:"مطعم كبسة الخير",z:w.food.order},{k:"work",e:"🏢",ar:"العمل",z:w.lot},(()=>{const mv=window.__house&&w.villas?w.villas.find(v=>v.id===window.__house):null;return mv?{k:"home",e:"🏡",ar:"بيتي",z:mv.lot}:{k:"home",e:"🏠",ar:o.homeAr||"البيت",z:w.tunnel};})(),{k:"desert",e:"🏜️",ar:"الصحراء",z:w.desert.camp}]);}
+    {k:"food",e:"🍚",ar:"مطعم كبسة الخير",z:w.food.order},{k:"wash",e:"🧽",ar:"مغسلة السيّارات",z:w.wash.zone},{k:"school",e:"🏫",ar:"المدرسة",z:w.school.lot},{k:"work",e:"🏢",ar:"العمل",z:w.lot},(()=>{const mv=window.__house&&w.villas?w.villas.find(v=>v.id===window.__house):null;return mv?{k:"home",e:"🏡",ar:"بيتي",z:mv.lot}:{k:"home",e:"🏠",ar:o.homeAr||"البيت",z:w.tunnel};})(),{k:"desert",e:"🏜️",ar:"الصحراء",z:w.desert.camp}]);}
   const DTR={hotel:"funduq al-riyad",metro:"mitru al-riyad",restaurant:"al-matʿam",souq:"al-subirmarkit",masjid:"al-masjid",doctor:"al-ʿiyada",pharmacy:"al-saydaliyya",barber:"al-hallaq",airport:"al-matar",beach:"al-shati'",park:"al-hadiqa",fuel:"mahattat al-banzin",food:"matʿam kabsat al-khayr",work:"al-ʿamal",home:"al-bayt",desert:"al-sahra'"};
   function openPick(){if(phase==="talk"||phase==="lift"||done)return;if(phase!=="pick"){pickPrev=phase;phase="pick";}speed=0;Object.keys(keys).forEach(k=>keys[k]=0);drawPick();setTimeout(()=>speakAr("إلى أين تريد أن تذهب؟"),200);}
   function closePick(){pickEl.hidden=true;if(phase==="pick")phase=pickPrev||"drive";}
@@ -628,7 +731,7 @@ function open(o){addCss();
     const tb=el.querySelector("#rdTaxiB");if(tb)tb.onclick=()=>{TX.on=!TX.on;tb.style.background=TX.on?"#ff8f00":"#fdd835";tone(TX.on?900:400,.08);
       if(TX.on&&DL.on){DL.on=false;DL.stage="";dlShow();const db=el.querySelector("#rdDelB");if(db)db.style.background="#ffcc80";}
       if(TX.on){if(map.kind!=="world"){say("🚕 اخرج من الموقف أوّلاً ثمّ ابدأ","Drive out of the car park first");}say("🚕 أنت سائق تاكسي! اتبع السهم الأصفر إلى الراكب 🙋","You're a taxi driver! Follow the arrow to the passenger",4000);txSpawn();}else{TX.pass=null;TX.inCar=false;txShow();}};
-    emBind();}
+    emBind();jobsBind();}
 
   /* ---------- boarding ---------- */
   let bstep=0;const BSTEPS=[["🚗 اركب السيّارة","Get in the car (Enter)"],["🔒 اربط حزام الأمان","Fasten your seatbelt"],["🔑 شغّل السيّارة","Start the car"]];
@@ -760,7 +863,7 @@ function open(o){addCss();
       if(dir==="out"){if(deckF===1){loadWorld("out");speed=0;if(FREE&&!pickAsked){pickAsked=true;setTimeout(openPick,600);}say("🚧 هذا حاجز الموقف — قف قليلاً ليُفتح","The car-park barrier — stop so it opens",3500);}else loadDeck(deckF-1,"ramp");}
       else loadDeck(deckF+1,"ramp");}
     if(dir==="in"&&map.kind==="world"&&car.x<140&&inR(car,map.tunnel)){if(pending().length){car.x=200;speed=0;say(`✋ أوّلاً: ${pending()[0].k==="fuel"?"⛽ عبّئ البنزين":"🍚 خذ طلبك من مطعم كبسة الخير"} — اتبع السهم`,"First finish your stop — follow the arrow",3500);}else loadDeck(1,"drive");}
-    if(FREE){try{txDirs();dlCheck();emCheck(dt);}catch(e){}
+    if(FREE){try{txDirs();dlCheck();emCheck(dt);rcTick(dt);busTick(dt);washTick();}catch(e){}
       }
     if(FREE){if(TX.on&&!TX.pass&&!TX.inCar&&map.kind==="world"&&!TX.wait){TX.wait=1;setTimeout(()=>{TX.wait=0;if(!TX.pass&&!TX.inCar)txSpawn();},3600);}txCheck();}
     /* 🏜️ the desert: say hello once, and a star for reaching the camp */
@@ -897,7 +1000,7 @@ function open(o){addCss();
     label("🅿️ موقف العمارة",m.cp.x+m.cp.w/2,m.cp.y+50,16,"#fff","#1565c0");
     if((dir==="in"||SA||walkOut)&&phase!=="drive"){carShape(m.lotMine.x,m.lotMine.y,m.lotMine.h||0,CARC);label("⬇ سيّارتك",m.lotMine.x,m.lotMine.y+44,14,"#3e2723","#ffd54f");}
     m.ai.forEach(a=>{const p=aiPos(a);carShape(p.x,p.y,p.h,a.col,{brake:a.stop,ind:a.ind});});}
-  function target(){if(FREE&&EM&&EM.on&&map.kind==="world"&&EM.stage){if(EM.stage==="hosp"&&EM.hosp){const z=EM.hosp.lot;return {x:z.x+z.w/2,y:z.y+z.h/2};}if(EM.stage==="go"&&EM.hint){const z=EM.dest.z;return {x:z.x+z.w/2,y:z.y+z.h/2};}return null;}if(FREE&&map.kind==="world"&&window.__houseHunt&&!window.__house&&map.villas&&!TX.inCar){let b=null,bd=1e9;map.villas.filter(v=>v.forSale).forEach(v=>{const d=Math.hypot(v.lot.x+v.lot.w/2-car.x,v.lot.y+v.lot.h/2-car.y);if(d<bd){bd=d;b=v;}});if(b)return {x:b.lot.x+b.lot.w/2,y:b.lot.y+b.lot.h/2};}
+  function target(){if(FREE&&map.kind==="world"&&RC&&RC.on&&RC.stage==="go"){const z=RC.dest.z;return {x:z.x+z.w/2,y:z.y+z.h/2};}if(FREE&&map.kind==="world"&&BUS&&BUS.on){if(BUS.stage==="school"&&map.school){const z=map.school.lot;return {x:z.x+z.w/2,y:z.y+z.h/2};}if(BUS.stage==="kids"){if(!BUS.hint)return null;const k=BUS.kids.find(k=>!k.in);if(k){const z=k.place.z;return {x:z.x+z.w/2,y:z.y+z.h/2};}}return null;}if(FREE&&EM&&EM.on&&map.kind==="world"&&EM.stage){if(EM.stage==="hosp"&&EM.hosp){const z=EM.hosp.lot;return {x:z.x+z.w/2,y:z.y+z.h/2};}if(EM.stage==="go"&&EM.hint){const z=EM.dest.z;return {x:z.x+z.w/2,y:z.y+z.h/2};}return null;}if(FREE&&map.kind==="world"&&window.__houseHunt&&!window.__house&&map.villas&&!TX.inCar){let b=null,bd=1e9;map.villas.filter(v=>v.forSale).forEach(v=>{const d=Math.hypot(v.lot.x+v.lot.w/2-car.x,v.lot.y+v.lot.h/2-car.y);if(d<bd){bd=d;b=v;}});if(b)return {x:b.lot.x+b.lot.w/2,y:b.lot.y+b.lot.h/2};}
     if(FREE&&DL.on&&map.kind==="world"){if(DL.stage==="pick"){const z=map.food.win;return {x:z.x+z.w/2,y:z.y+z.h/2};}if(DL.stage==="go")return DL.hint?{x:DL.dest.z.x+DL.dest.z.w/2,y:DL.dest.z.y+DL.dest.z.h/2}:null;return null;}if(FREE&&TX.on&&map.kind==="world"){if(TX.pass&&!TX.inCar)return {x:TX.pass.x,y:TX.pass.y};if(TX.inCar)return TX.hint?{x:TX.dest.z.x+TX.dest.z.w/2,y:TX.dest.z.y+TX.dest.z.h/2}:null;}if(FREE&&map.kind==="world"&&!(police.active&&!police.done)&&!pending().length){if(!goal)return null;const d=freeDests().find(x=>x.k===goal);if(!d)return null;if(goal==="home"){if(window.__house&&map.villas){const mv=map.villas.find(v=>v.id===window.__house);if(mv)return {x:mv.lot.x+mv.lot.w/2,y:mv.lot.y+mv.lot.h/2};}return {x:map.tunnel.x+30,y:map.tunnel.y+45};}return {x:d.z.x+d.z.w/2,y:d.z.y+d.z.h/2};}if(map.kind==="world"){if(police.active&&!police.done)return {x:police.x,y:police.y};const p=pending()[0];if(p){const z=p.k==="fuel"?map.fuel.zone:(p.stage?map.food.win:map.food.order);return {x:z.x+z.w/2,y:z.y+z.h/2};}}
     if(map.base&&phase==="tolift"&&map.lift)return {x:map.lift.x+20,y:map.lift.y+30};
     if(map.base&&map.target)return {x:map.target.x+26,y:map.target.y+41};
@@ -1023,7 +1126,7 @@ function open(o){addCss();
     function dayNight(m,me){if(m.kind!=="world"){DN.stars.visible=false;DN.pool.visible=DN.beam.visible=false;hemi.intensity=1.05;sun.intensity=.9;return;}
       const now=performance.now(),dt=DN.last?Math.min(1,(now-DN.last)/1000):0;DN.last=now;window.__gameHour=(gameHour()+dt/30)%24;const hr=window.__gameHour;   /* 1 game hour = 30 seconds */
       const f=sstep(5,7,hr)*(1-sstep(17.5,19.5,hr)),nt=1-f,dusk=Math.max(0,1-Math.abs(hr-6.2)/1.3)+Math.max(0,1-Math.abs(hr-18.4)/1.3);
-      C_TMP.copy(C_NIGHT).lerp(C_DAY,f).lerp(C_DUSK,Math.min(.55,dusk*.55));if(scene.background&&scene.background.isColor)scene.background.copy(C_TMP);if(scene.fog)scene.fog.color.copy(C_TMP);if(WX&&WX.amt>.01&&WX.vis!=="sun"){C_TMP.lerp(WX.vis==="rain"?C_RAIN:C_DUST,Math.min(.85,WX.amt*.85));if(scene.background&&scene.background.isColor)scene.background.copy(C_TMP);if(scene.fog){scene.fog.color.copy(C_TMP);scene.fog.near=700-620*WX.amt;scene.fog.far=2300-(WX.vis==="rain"?1500:1900)*WX.amt;}}else if(scene.fog&&scene.fog.near!==700){scene.fog.near=700;scene.fog.far=2300;}
+      DN.nt=nt;C_TMP.copy(C_NIGHT).lerp(C_DAY,f).lerp(C_DUSK,Math.min(.55,dusk*.55));if(scene.background&&scene.background.isColor)scene.background.copy(C_TMP);if(scene.fog)scene.fog.color.copy(C_TMP);if(WX&&WX.amt>.01&&WX.vis!=="sun"){C_TMP.lerp(WX.vis==="rain"?C_RAIN:C_DUST,Math.min(.85,WX.amt*.85));if(scene.background&&scene.background.isColor)scene.background.copy(C_TMP);if(scene.fog){scene.fog.color.copy(C_TMP);scene.fog.near=700-620*WX.amt;scene.fog.far=2300-(WX.vis==="rain"?1500:1900)*WX.amt;}}else if(scene.fog&&scene.fog.near!==700){scene.fog.near=700;scene.fog.far=2300;}
       hemi.intensity=.2+.85*f;sun.intensity=.05+.85*f;sun.color.setRGB(1,1-.25*dusk,1-.45*dusk);const sa=(hr-6)/12*Math.PI;sun.position.set(Math.cos(sa)*900,Math.max(80,Math.sin(sa)*900),300);
       DN.pool.visible=nt>.05;DN.pool.opacity=.55*nt;DN.beam.visible=nt>.1;DN.beam.opacity=.55*nt;if(DN.bulb)DN.bulb.color.set(nt>.35?"#fff59d":"#e0e0e0");head.color.set(nt>.35?"#ffffff":"#fff59d");
       if(WX&&WX.amt>.3){DN.beam.visible=true;DN.beam.opacity=Math.max(DN.beam.opacity,.5*WX.amt);hemi.intensity*=1-.3*WX.amt;sun.intensity*=1-.6*WX.amt;}DN.stars.visible=nt>.3&&!(WX&&WX.amt>.3);DN.stars.material.opacity=Math.min(1,(nt-.3)*2);DN.stars.position.copy(cam.position);
@@ -1042,7 +1145,51 @@ function open(o){addCss();
       gr.userData.brake=[box(6,3,.6,new T.MeshBasicMaterial({color:"#7f0000"}),-8,9,24.2,gr),box(6,3,.6,new T.MeshBasicMaterial({color:"#7f0000"}),8,9,24.2,gr)];
       gr.userData.ind=[box(4,4,4,new T.MeshBasicMaterial({color:"#5d4037"}),-13,10,-22,gr),box(4,4,4,new T.MeshBasicMaterial({color:"#5d4037"}),13,10,-22,gr),box(4,4,4,new T.MeshBasicMaterial({color:"#5d4037"}),-13,10,22,gr),box(4,4,4,new T.MeshBasicMaterial({color:"#5d4037"}),13,10,22,gr)];
       return gr;}
-    /* 🦎 a 3D dhub (Uromastyx): flat sandy-yellow body, round head, four splayed legs, a thick spiky tail; plus its burrow */
+    /* ===== 3D extras: 🧽 car wash · 🏫 school · 🌙 Eid lanterns & arches · 🎆 fireworks · 🏁 rival · 🚌 children · 🛠️ your car mods ===== */
+    let fw3=[],fwLast=0;
+    function extrasBuild(m){fw3=[];if(m.kind!=="world")return;
+      if(m.wash){const W=m.wash,B=W.bld,Z=W.zone;flat(Z.w+20,Z.h+10,"#90a4ae",Z.x+Z.w/2,Z.y+Z.h/2,.45);box(B.w+8,5,B.h+8,"#1565c0",B.x+B.w/2,37,B.y+B.h/2);
+        const wl=label("🧽 مغسلة السيّارات · 🛠️ تعديل",{bg:"#0277bd",fs:50});wl.position.set(B.x+B.w/2,62,B.y+B.h/2);wl.scale.set(150,30,1);stat.add(wl);
+        const zf=flat(Z.w,Z.h,new T.MeshBasicMaterial({color:"#4fc3f7",transparent:true,opacity:.45}),Z.x+Z.w/2,Z.y+Z.h/2,.9);zf.userData.wash=1;fw3.zone=zf;
+        [0,1,2].forEach(i=>{const b=emo(["🫧","🧼","🫧"][i],26);b.position.set(B.x+25+i*30,48,B.y+B.h+2);stat.add(b);});}
+      if(m.school){const S2=m.school,B=S2.bld,L=S2.lot;flat(L.w+10,L.h+10,"#bcaaa4",L.x+L.w/2,L.y+L.h/2,.45);
+        const sl=label("🏫 المدرسة",{bg:"#e65100",fs:58});sl.position.set(B.x+B.w/2,70,B.y+B.h/2);sl.scale.set(110,30,1);stat.add(sl);
+        box(2,70,2,"#9e9e9e",B.x+8,35,B.y+B.h+8);const fl=emo("🇸🇦",22);fl.position.set(B.x+20,64,B.y+B.h+8);stat.add(fl);
+        [0,1,2,3].forEach(i=>{const w=box(16,10,.6,"#4fc3f7",B.x+22+i*30,30,B.y+B.h+.6);});}
+      /* 🏮 lanterns along the streets + 🌙 «عيد مبارك» arches */
+      RD.forEach(r=>{for(let a=150;a<WW;a+=300){if(RD.some(c=>Math.abs(a-c)<RW2+40))continue;[[a,r-RW2-10],[r+RW2+10,a]].forEach(([x,z],q)=>{box(2,40,2,"#5d4037",x,20,z);const ln=emo(q?"🏮":"🌙",18);ln.position.set(x,46,z);stat.add(ln);});}});
+      [["h",1200,760],["v",1200,760],["h",300,1650],["v",300,1650]].forEach(([ax,r,a])=>{const p1=ax==="h"?[a,r-RW2-4]:[r-RW2-4,a],p2=ax==="h"?[a,r+RW2+4]:[r+RW2+4,a];
+        [p1,p2].forEach(([x,z])=>box(5,74,5,"#ffd54f",x,37,z));const mx=(p1[0]+p2[0])/2,mz=(p1[1]+p2[1])/2;box(ax==="h"?5:RW2*2+8,5,ax==="h"?RW2*2+8:5,"#ffd54f",mx,74,mz);
+        const al=label("🌙 عيد مبارك · Eid Mubarak ✨",{bg:"#4a148c",fs:54});al.position.set(mx,84,mz);al.scale.set(160,30,1);stat.add(al);
+        for(let k=-2;k<=2;k++){const st=emo(["⭐","🌟","✨"][(k+3)%3],14);st.position.set(mx+(ax==="h"?0:k*26),66,mz+(ax==="h"?k*26:0));stat.add(st);}});
+      /* 🎆 a small pool of firework bursts */
+      for(let k=0;k<7;k++){const N=70,g=new T.BufferGeometry(),pos=new Float32Array(N*3),dirs=new Float32Array(N*3);for(let i=0;i<N;i++){const u=Math.random()*2-1,th=Math.random()*Math.PI*2,s=Math.sqrt(1-u*u);dirs[i*3]=s*Math.cos(th);dirs[i*3+1]=u;dirs[i*3+2]=s*Math.sin(th);}
+        g.setAttribute("position",new T.BufferAttribute(pos,3));const pm=new T.Points(g,new T.PointsMaterial({color:"#ffffff",size:3.2,sizeAttenuation:false,transparent:true,opacity:0,depthWrite:false,fog:false}));pm.visible=false;pm.frustumCulled=false;pm.userData={dirs,age:9,life:2.2,cx:0,cy:0,cz:0,sp:90};dyn.add(pm);fw3.push(pm);}}
+    function extras3(m,t){const dt=fwLast?Math.min(.1,(t-fwLast)/1000):0;fwLast=t;if(!me3)return;const U=me3.userData;
+      /* 🛠️ mods on your own car */
+      if(!U.mods){const g=new T.Group();me3.add(g);const rimM=new T.MeshBasicMaterial({color:"#cfd8dc"});const rims=[[-13.2,-15],[13.2,-15],[-13.2,15],[13.2,15]].map(([x,z])=>{const r=new T.Mesh(new T.CylinderGeometry(3,3,.8,12),rimM);r.rotation.z=Math.PI/2;r.position.set(x+(x<0?-.6:.6),5,z);g.add(r);return r;});
+        const sp=new T.Group();box(24,1.6,6,"#212121",0,25,21,sp);box(1.6,5,1.6,"#212121",-8,22.5,21,sp);box(1.6,5,1.6,"#212121",8,22.5,21,sp);g.add(sp);
+        const ne=new T.Mesh(PLN,new T.MeshBasicMaterial({color:"#2979ff",transparent:true,opacity:.55,depthWrite:false}));ne.scale.set(36,60,1);ne.rotation.x=-Math.PI/2;ne.position.set(0,.7,0);g.add(ne);U.mods={rimM,rims,sp,ne};}
+      {const M=U.mods,R={gold:"#ffc107",black:"#212121",silver:"#cfd8dc"};M.rims.forEach(r=>r.visible=!!(MODS&&MODS.rim));if(MODS&&MODS.rim)M.rimM.color.set(R[MODS.rim]||"#cfd8dc");M.sp.visible=!!(MODS&&MODS.sp);
+        M.ne.visible=!!(MODS&&MODS.neon)&&m.kind!=="deck";if(M.ne.visible){M.ne.material.color.set(MODS.neon);M.ne.material.opacity=.35+.25*Math.sin(t/300);}}
+      /* 🚌 the school-bus look */
+      const busOn=!!(BUS&&BUS.on)&&!(EM&&EM.on);const bc=U.body;if(bc){if(busOn){if(bc.__c0==null)bc.__c0=bc.color.getHex();bc.color.set("#fbc02d");}else if(!(EM&&EM.on)&&bc.__c0!=null){bc.color.setHex(bc.__c0);bc.__c0=null;}}
+      if(!U.busL){const bl=label("🚌 باص المدرسة",{bg:"#f9a825",col:"#3e2723",fs:54});bl.position.set(0,40,0);bl.scale.set(70,18,1);me3.add(bl);U.busL=bl;}U.busL.visible=busOn;
+      /* 🏁 the rival */
+      if(!U.rival){const rv=carMesh("#ff6f00",0,plateOf(777));const rl=label("🧡 المنافس",{bg:"#ff6f00",fs:54});rl.position.set(0,40,0);rl.scale.set(60,16,1);rv.add(rl);rv.visible=false;dyn.add(rv);U.rival=rv;}
+      {const on=!!(RC&&RC.on&&(RC.stage==="count"||RC.stage==="go")&&m.kind==="world");U.rival.visible=on;if(on){U.rival.position.set(RC.rx,0,RC.ry);U.rival.rotation.y=-RC.rh;}}
+      /* 🚌 children waiting at their stops (with their names) */
+      if(U.kidsId!==(BUS?BUS.id:0)){(U.kid3||[]).forEach(k=>dyn.remove(k));U.kid3=[];U.kidsId=BUS?BUS.id:0;
+        if(BUS&&BUS.kids)BUS.kids.forEach(k=>{const g=new T.Group(),p=personMesh();p.scale.set(.72,.72,.72);g.add(p);const nl=label(`${k.g==="f"?"👧":"👦"} ${k.ar}`,{bg:k.g==="f"?"#ec407a":"#1e88e5",fs:56});nl.position.set(0,46,0);nl.scale.set(56,18,1);g.add(nl);g.userData.k=k;dyn.add(g);U.kid3.push(g);});}
+      (U.kid3||[]).forEach((g,i)=>{const k=g.userData.k,z=k.place.z;g.visible=!!(BUS&&BUS.on&&BUS.stage==="kids"&&!k.in&&m.kind==="world");if(g.visible){g.position.set(z.x+z.w/2+(i-1)*10,0,z.y+z.h/2);g.rotation.y=t/900+i;g.children[1].position.y=46+Math.sin(t/220+i)*2;}});
+      if(fw3.zone)fw3.zone.material.opacity=.3+.2*Math.sin(t/250);
+      /* 🎆 fireworks at night */
+      if(m.kind==="world"&&fw3.length){const night=(DN.nt||0)>.55;FW.t-=dt;
+        if(night&&FW.t<=0){FW.t=.5+Math.random()*1.1;const f=fw3.find(p=>p.userData.age>=p.userData.life);if(f){const a=Math.random()*Math.PI*2,d=200+Math.random()*450,U2=f.userData;U2.cx=car.x+Math.cos(a)*d;U2.cz=car.y+Math.sin(a)*d;U2.cy=220+Math.random()*170;U2.age=0;U2.sp=70+Math.random()*50;
+          f.material.color.setHSL(Math.random(),1,.6);f.visible=true;try{tone(120+Math.random()*80,.12,.05,"square",.015);}catch(e){}}}
+        fw3.forEach(p=>{const U2=p.userData;if(U2.age>=U2.life){p.visible=false;return;}U2.age+=dt;const a=U2.age,pos=p.geometry.attributes.position.array,D=U2.dirs;
+          for(let i=0;i<pos.length;i+=3){pos[i]=U2.cx+D[i]*U2.sp*a;pos[i+1]=U2.cy+D[i+1]*U2.sp*a-18*a*a;pos[i+2]=U2.cz+D[i+2]*U2.sp*a;}p.geometry.attributes.position.needsUpdate=true;p.material.opacity=Math.max(0,1-a/U2.life);});}}
+/* 🦎 a 3D dhub (Uromastyx): flat sandy-yellow body, round head, four splayed legs, a thick spiky tail; plus its burrow */
     const dhC=mat("#d4a84f"),dhD=mat("#8d6e3f"),dhY=mat("#e9c46a");
     function dhubMesh(){const gr=new T.Group(),body=new T.Mesh(new T.SphereGeometry(1,14,10),dhY);body.scale.set(4.6,2.4,8);body.position.set(0,3,0);gr.add(body);
       const back=new T.Mesh(new T.SphereGeometry(1,12,8),dhC);back.scale.set(3.6,1.4,6.4);back.position.set(0,4.6,.4);gr.add(back);
@@ -1234,7 +1381,7 @@ function open(o){addCss();
           const sg=label("🅿️ ⬆ مدخل الموقف · ⬇ المخرج",{bg:"#1565c0",fs:54});sg.position.set(x0+20,62,cz);sg.scale.set(150,28,1);stat.add(sg);}
         gateP=new T.Group();gateP.position.set(m.gate.x+4,12+24*Math.max(0,(m.tunnel.x+m.tunnel.w-m.gate.x-4)/(m.tunnel.x+m.tunnel.w-135)),m.gate.y);stat.add(gateP);const arm=new T.Group();gateP.add(arm);
         for(let k=0;k<9;k++)box(6,5,10,k%2?"#ffffff":"#e53935",0,0,5+k*10,arm);box(10,24,10,"#37474f",m.gate.x+4,12,m.gate.y-6);
-        const H2={bld:s=>45+((s.x*7+s.y*3)%55),cp:()=>70,dest:()=>85,fshop:()=>32,pump:()=>24,food:()=>48,fence:()=>12};
+        const H2={bld:s=>45+((s.x*7+s.y*3)%55),cp:()=>70,dest:()=>85,fshop:()=>32,washb:()=>34,schoolb:()=>46,pump:()=>24,food:()=>48,fence:()=>12};
         (m.villas||[]).forEach(v=>{const P=v.plot,B=v.bld,mine=window.__house===v.id,sale=v.forSale&&!window.__house,wallC=mat("#e6d5b8"),capC=mat("#bcaaa4");
             flat(P.w-6,P.h-6,"#d7ccc8",P.x+P.w/2,P.y+P.h/2,.34);flat(v.lot.w,v.lot.h,"#9e9e9e",v.lot.x+v.lot.w/2,v.lot.y+v.lot.h/2,.38);
             m.solids.filter(q=>q.k==="vwall"&&q.vid===v.id).forEach(q=>{box(q.w,14,q.h,wallC,q.x+q.w/2,7,q.y+q.h/2);box(q.w+1,2,q.h+1,capC,q.x+q.w/2,15,q.y+q.h/2);});
@@ -1270,7 +1417,7 @@ function open(o){addCss();
           if(s.k==="tree"){const tr=new T.Mesh(new T.CylinderGeometry(3,4,18,8),mat("#6d4c41"));tr.position.set(cx,9,cz);stat.add(tr);const fo=new T.Mesh(new T.SphereGeometry(16,12,10),mat("#2e7d32"));fo.position.set(cx,30,cz);stat.add(fo);return;}
           if(s.k==="car"){const c=carMesh(s.col,0,s.plate||plateOf(Math.round(s.x*7+s.y*13)));c.position.set(cx,0,cz);stat.add(c);return;}
           if(s.k==="hedge"||s.k==="fence")return;
-          const hgt=(H2[s.k]||(()=>30))(s),col=s.k==="bld"?s.col:s.k==="cp"?"#90a4ae":s.k==="dest"?"#fff3e0":s.k==="fshop"?"#ffebee":s.k==="pump"?"#d32f2f":s.k==="food"?"#fff8e1":s.k==="fence"?"#5d4037":"#9e9e9e";
+          const hgt=(H2[s.k]||(()=>30))(s),col=s.k==="bld"?s.col:s.k==="cp"?"#90a4ae":s.k==="dest"?"#fff3e0":s.k==="fshop"?"#ffebee":s.k==="pump"?"#d32f2f":s.k==="food"?"#fff8e1":s.k==="fence"?"#5d4037":s.k==="washb"?"#81d4fa":s.k==="schoolb"?"#ffcc80":"#9e9e9e";
           box(s.w,hgt,s.h,col,cx,hgt/2,cz);if(s.k!=="fence"&&s.k!=="pump")box(s.w+2,3,s.h+2,"#00000033"===col?"#455a64":"#cfd8dc",cx,hgt+1.5,cz);
           if(s.k==="bld"&&s.e){const e=emo(s.e,50);e.position.set(cx,hgt+30,cz);stat.add(e);}
           if(s.k==="dest"){const e=emo(m.dest.e,90);e.position.set(cx,hgt+55,cz);stat.add(e);if(m.dest.ar){const l=label(m.dest.ar,{bg:"#bf360c",fs:60});l.position.set(cx,hgt+20,cz);l.scale.set(150,38,1);stat.add(l);}}
@@ -1289,15 +1436,15 @@ function open(o){addCss();
         police3=new T.Group();const pc=carMesh("#eceff1");pc.userData.isP=1;police3.add(pc);const siren=box(14,4,6,new T.MeshBasicMaterial({color:"#2962ff"}),0,24,2,pc);pc.userData.siren=siren;
         const off=emo("👮",44);off.position.set(0,26,0);police3.add(off);police3.userData={pc,off,cones:[0,1,2].map(()=>{const c=new T.Mesh(new T.ConeGeometry(5,14,10),mat("#ff6d00"));police3.add(c);return c;})};dyn.add(police3);}
       target3=new T.Group();const ring=new T.Mesh(new T.TorusGeometry(26,3,8,30),new T.MeshBasicMaterial({color:"#ffd600"}));ring.rotation.x=Math.PI/2;target3.add(ring);const arw=new T.Mesh(new T.ConeGeometry(10,22,4),new T.MeshBasicMaterial({color:"#ffd600"}));arw.rotation.x=Math.PI;arw.position.y=46;target3.add(arw);target3.userData.arw=arw;dyn.add(target3);
-      builtFor=m;camSnap=true;}
+      try{extrasBuild(m);}catch(e){console.warn("extrasBuild",e);}builtFor=m;camSnap=true;}
     const setCar=(gr,x,y,h)=>{gr.position.set(x,0,y);gr.rotation.y=-h;};
     let camSnap=true;const cp=new T.Vector3(),lk=new T.Vector3();
     function draw(me){const m=map;if(builtFor!==m||(m.kind==="deck"&&builtFor.f!==m.f))build(m);
       const cw=glc.clientWidth|0,ch=glc.clientHeight|0;if(cw&&ch&&(glc.width!==Math.round(cw*ren.getPixelRatio())||glc.height!==Math.round(ch*ren.getPixelRatio()))){ren.setSize(cw,ch,false);cam.aspect=cw/ch;cam.updateProjectionMatrix();}try{dayNight(m,me);}catch(e){}
       const t=performance.now(),blink=Math.floor(t/350)%2===0;
       /* player */
-      try{outUI();}catch(e){}me3.visible=inCar();man3.visible=!inCar()&&phase!=="lift";
-      if(me3.visible){setCar(me3,car.x,car.y,car.h);if(m.kind==="deck"&&m.ramp&&inR(car,m.ramp)){const pr=Math.max(0,Math.min(1,(car.x-m.ramp.x)/m.ramp.w));me3.position.y=(m.ramp.dy||0)*pr;}else if(m.kind==="world"&&m.tunnel&&inR(car,m.tunnel)){const x1=m.tunnel.x+m.tunnel.w;me3.position.y=24*Math.max(0,Math.min(1,(x1-car.x)/(x1-135)));}else me3.position.y=0;me3.userData.brake.forEach(b=>b.material.color.set(keys.b||gear==="P"?"#ff1744":gear==="R"?"#ffffff":"#7f0000"));{const eb=me3.userData.emBar,on=!!(EM&&EM.on&&EM.veh);if(eb){eb.visible=on;if(on){const ph=Math.floor(performance.now()/170)%2;eb.userData.rr.material.color.set(ph?"#ff1744":"#4a0000");eb.userData.bb.material.color.set(ph?"#0d1b4a":"#2962ff");}}const bc=me3.userData.body;if(bc){if(on){if(bc.__c0==null)bc.__c0=bc.color.getHex();bc.color.set(EM.veh==="fire"?"#c62828":"#fafafa");}else if(bc.__c0!=null){bc.color.setHex(bc.__c0);bc.__c0=null;}}const F=me3.userData.emF;if(F){const sh=on&&EM.stage==="go"&&EM.dest&&m.kind==="world";F[0].visible=!!(sh&&EM.veh==="fire");F[1].visible=!!(sh&&EM.veh!=="fire");if(sh){const z=EM.dest.z,fz=F[EM.veh==="fire"?0:1];fz.position.set(z.x+z.w/2,62+6*Math.sin(performance.now()/150),z.y+z.h/2);}}}
+      try{outUI();}catch(e){}me3.visible=inCar();man3.visible=!inCar()&&phase!=="lift";try{extras3(m,t);}catch(e){}
+      if(me3.visible){setCar(me3,car.x,car.y,car.h);if(m.kind==="deck"&&m.ramp&&inR(car,m.ramp)){const pr=Math.max(0,Math.min(1,(car.x-m.ramp.x)/m.ramp.w));me3.position.y=(m.ramp.dy||0)*pr;}else if(m.kind==="world"&&m.tunnel&&inR(car,m.tunnel)){const x1=m.tunnel.x+m.tunnel.w;me3.position.y=24*Math.max(0,Math.min(1,(x1-car.x)/(x1-135)));}else me3.position.y=0;me3.userData.brake.forEach(b=>b.material.color.set(keys.b||gear==="P"?"#ff1744":gear==="R"?"#ffffff":"#7f0000"));{const eb=me3.userData.emBar,on=!!(EM&&EM.on&&EM.veh);if(eb){eb.visible=on;if(on){const ph=Math.floor(performance.now()/170)%2;eb.userData.rr.material.color.set(ph?"#ff1744":"#4a0000");eb.userData.bb.material.color.set(ph?"#0d1b4a":"#2962ff");}}const bc=me3.userData.body;if(bc){if(on){if(bc.__c0==null)bc.__c0=bc.color.getHex();bc.color.set(EM.veh==="fire"?"#c62828":"#fafafa");}else if(bc.__c0!=null&&!(BUS&&BUS.on)){bc.color.setHex(bc.__c0);bc.__c0=null;}}const F=me3.userData.emF;if(F){const sh=on&&EM.stage==="go"&&EM.dest&&m.kind==="world";F[0].visible=!!(sh&&EM.veh==="fire");F[1].visible=!!(sh&&EM.veh!=="fire");if(sh){const z=EM.dest.z,fz=F[EM.veh==="fire"?0:1];fz.position.set(z.x+z.w/2,62+6*Math.sin(performance.now()/150),z.y+z.h/2);}}}
         me3.userData.ind.forEach((b,i)=>{const side=i%2?1:-1;b.material.color.set(ind===side&&blink?"#ffab00":"#5d4037");});}
       if(man3.visible){man3.position.set(man.x,0,man.y);man3.rotation.y=-man.h;}
       const mc=!inCar()?(m.kind==="deck"?m.mine:(dir==="in"||SA||walkOut?m.lotMine:null)):null;mine.visible=!!mc;if(mc)setCar(mine,mc.x,mc.y,mc.h||0);
