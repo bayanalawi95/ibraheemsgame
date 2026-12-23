@@ -125,7 +125,7 @@ function worldMap(o){
   m.lotMine={x:1450+12+3*64+32,y:1660+34,h:0};
   /* ⛽ petrol station and 🍔 drive-thru — places where you stop and TALK */
   m.fuel={x:440,y:950,w:300,h:180,zone:{x:500,y:1030,w:180,h:80},shop:{x:450,y:958,w:70,h:44}};
-  S(m.fuel.shop.x,m.fuel.shop.y,m.fuel.shop.w,m.fuel.shop.h,"fshop");S(560,1000,16,26,"pump");S(630,1000,16,26,"pump");
+  /* ⛽ the petrol station was removed (teacher asked) */
   m.food={x:1400,y:560,w:340,h:330,bld:{x:1510,y:600,w:200,h:170},order:{x:1425,y:770,w:70,h:80},win:{x:1425,y:630,w:70,h:80}};
   S(m.food.bld.x,m.food.bld.y,m.food.bld.w,m.food.bld.h,"food");
   const RES=[{x:420,y:930,w:340,h:220},{x:1380,y:540,w:380,h:370},{x:RD[2]+RW2-10,y:1650-RW2-60,w:WW-RD[2]-RW2+60,h:RW2*2+120}];
@@ -311,7 +311,7 @@ function open(o){addCss();
   /* ======================= 🎤 talking adventures: police check, petrol station, drive-thru ======================= */
   const GN=(m,f)=>o.g==="f"?f:m;
   const destAr=dir==="in"?"البيت":(o.destAr||"العمل"),destTr=dir==="in"?"al-bayt":(o.destTr||"al-ʿamal");
-  const STOPS=[];if(!FREE){const r=Math.random();if(r<.42)STOPS.push({k:"fuel"});else if(r<.84)STOPS.push({k:"food",stage:0});else STOPS.push({k:"fuel"},{k:"food",stage:0});}
+  const STOPS=[];if(!FREE){if(Math.random()<.6)STOPS.push({k:"food",stage:0});}   /* no petrol stops any more */
   const pending=()=>STOPS.filter(x=>!x.done);
   let fuel=FREE?(typeof window.__fuel==="number"?window.__fuel:.85):STOPS.some(x=>x.k==="fuel")?.14:.85,spoken=0,distW=0,talk=null,foodOrder=[];
   const police={on:!FREE&&Math.random()<(dir==="out"?.85:.6),   /* no police check in free drive (teacher asked) */
@@ -385,7 +385,7 @@ function open(o){addCss();
     else if(k==="order"){const f=STOPS.find(x=>x.k==="food"&&!x.done);if(f)f.stage=1;say("🪟 قُد إلى النافذة لتأخذ طلبك (اتبع السهم)","Drive to the window to collect your order",4000);}
     else if(k==="window"){if(goal==="food")goal=null;const f=STOPS.find(x=>x.k==="food"&&!x.done);if(f)f.done=true;say(`😋 ${foodOrder.join("")} بالعافية! تابع رحلتك`,"Enjoy your meal! Carry on",3500);}}
   function adventureTick(dt){if(map.kind!=="world"||phase!=="drive")return;
-    distW+=Math.abs(speed)*dt;if(FREE&&map.kind==="world"){fuel=Math.max(0,fuel-Math.abs(speed)*dt*.0000045);window.__fuel=fuel;if(fuel<=.005)speed=Math.max(-35,Math.min(35,speed));}else if(pending().some(x=>x.k==="fuel"))fuel=Math.max(.05,fuel-Math.abs(speed)*dt*.000012);
+    distW+=Math.abs(speed)*dt;fuel=1;
     /* the police stop you once on a trip, on the road ahead of you, in your lane */
     if(police.on&&!police.done){
       if(!police.active){if(distW>700&&Math.abs(speed)>60){const fx=Math.sin(car.h),fy=-Math.cos(car.h);let ax=null,r=0;
@@ -601,7 +601,7 @@ function open(o){addCss();
 
   let deserted=false,campSaid=false,goal=o.goal||null,pickPrev=null,pickMsg="",pickAsked=!!o.goal;
   function freeDests(){const w=world||worldMap(o);return w.places.map(p=>({k:p.k,e:p.e,ar:p.ar,tr:"",z:p.lot})).concat([
-    {k:"fuel",e:"⛽",ar:"محطة البنزين",z:w.fuel.zone},{k:"food",e:"🍚",ar:"مطعم كبسة الخير",z:w.food.order},{k:"work",e:"🏢",ar:"العمل",z:w.lot},(()=>{const mv=window.__house&&w.villas?w.villas.find(v=>v.id===window.__house):null;return mv?{k:"home",e:"🏡",ar:"بيتي",z:mv.lot}:{k:"home",e:"🏠",ar:o.homeAr||"البيت",z:w.tunnel};})(),{k:"desert",e:"🏜️",ar:"الصحراء",z:w.desert.camp}]);}
+    {k:"food",e:"🍚",ar:"مطعم كبسة الخير",z:w.food.order},{k:"work",e:"🏢",ar:"العمل",z:w.lot},(()=>{const mv=window.__house&&w.villas?w.villas.find(v=>v.id===window.__house):null;return mv?{k:"home",e:"🏡",ar:"بيتي",z:mv.lot}:{k:"home",e:"🏠",ar:o.homeAr||"البيت",z:w.tunnel};})(),{k:"desert",e:"🏜️",ar:"الصحراء",z:w.desert.camp}]);}
   const DTR={hotel:"funduq al-riyad",metro:"mitru al-riyad",restaurant:"al-matʿam",souq:"al-subirmarkit",masjid:"al-masjid",doctor:"al-ʿiyada",pharmacy:"al-saydaliyya",barber:"al-hallaq",airport:"al-matar",beach:"al-shati'",park:"al-hadiqa",fuel:"mahattat al-banzin",food:"matʿam kabsat al-khayr",work:"al-ʿamal",home:"al-bayt",desert:"al-sahra'"};
   function openPick(){if(phase==="talk"||phase==="lift"||done)return;if(phase!=="pick"){pickPrev=phase;phase="pick";}speed=0;Object.keys(keys).forEach(k=>keys[k]=0);drawPick();setTimeout(()=>speakAr("إلى أين تريد أن تذهب؟"),200);}
   function closePick(){pickEl.hidden=true;if(phase==="pick")phase=pickPrev||"drive";}
@@ -761,7 +761,7 @@ function open(o){addCss();
       else loadDeck(deckF+1,"ramp");}
     if(dir==="in"&&map.kind==="world"&&car.x<140&&inR(car,map.tunnel)){if(pending().length){car.x=200;speed=0;say(`✋ أوّلاً: ${pending()[0].k==="fuel"?"⛽ عبّئ البنزين":"🍚 خذ طلبك من مطعم كبسة الخير"} — اتبع السهم`,"First finish your stop — follow the arrow",3500);}else loadDeck(1,"drive");}
     if(FREE){try{txDirs();dlCheck();emCheck(dt);}catch(e){}
-      if(map.kind==="world"&&fuel<.2&&!STOPS.some(x=>x.k==="fuel"&&!x.done)){STOPS.push({k:"fuel"});tone(400,.2);tone(300,.2,.25);speakAr("البنزين قليل! اذهب إلى محطّة البنزين");}}
+      }
     if(FREE){if(TX.on&&!TX.pass&&!TX.inCar&&map.kind==="world"&&!TX.wait){TX.wait=1;setTimeout(()=>{TX.wait=0;if(!TX.pass&&!TX.inCar)txSpawn();},3600);}txCheck();}
     /* 🏜️ the desert: say hello once, and a star for reaching the camp */
     if(map.kind==="world"&&map.desert){const D=map.desert;if(outTown(car.x,car.y,20)&&!deserted){deserted=true;try{window.__gameEv&&window.__gameEv("desert");}catch(_){}tone(700,.1);tone(900,.12,.12);say("🏜️ أنت في الصحراء! انتبه للكثبان والجِمال 🐪","You're in the desert — watch out for dunes and camels!",4500);speakAr("أنت في الصحراء");}
@@ -862,8 +862,8 @@ function open(o){addCss();
       label(`🅿️ ${p.e} موقف ${p.ar}`,L.x+L.w/2,L.y+L.h-22,15,"#fff",FREE?"#0d47a1":"#455a64cc");});
     /* ⛽ petrol station */
     const F=m.fuel,pulse=.5+.5*Math.sin(performance.now()/250),fp=pending().some(x=>x.k==="fuel");
-    g.fillStyle="#78909c";g.fillRect(F.x,F.y,F.w,F.h+60);g.fillStyle="#ffffff22";g.fillRect(F.x+60,F.y+20,230,110);
-    g.strokeStyle=fp?`rgba(255,214,0,${.5+pulse*.5})`:"#ffd60066";g.lineWidth=4;g.setLineDash([12,8]);g.strokeRect(F.zone.x,F.zone.y,F.zone.w,F.zone.h);g.setLineDash([]);
+    
+    
     label("⛽ محطة البنزين",F.x+F.w/2+30,F.y+18,17,"#fff","#c62828");if(fp)label("قِف هنا 🎤",F.zone.x+F.zone.w/2,F.zone.y+F.zone.h/2,15,"#3e2723","#ffd600");
     /* 🍔 drive-thru */
     const D=m.food,fd=pending().find(x=>x.k==="food");g.fillStyle="#78909c";g.fillRect(1412,560,96,340);g.fillStyle="#fff";for(let y=575;y<890;y+=40)g.fillRect(1458,y,4,20);
@@ -954,7 +954,7 @@ function open(o){addCss();
     /* HUD */
     if(phase==="drive"){g.fillStyle="#000a";g.fillRect(10,H-74,150,62);g.fillStyle="#fff";g.font="900 24px monospace";g.textAlign="left";g.textBaseline="alphabetic";g.fillText(String(kmh()).padStart(2," ")+" km/h",18,H-44);
       g.font="900 18px monospace";["P","R","D"].forEach((c,i)=>{g.fillStyle=gear===c?(c==="P"?"#ff5252":c==="R"?"#ffab40":"#69f0ae"):"#78909c";g.fillText(c,20+i*24,H-20);});g.font="700 13px sans-serif";g.fillStyle="#fff";g.fillText(`⭐${stars} 🎤${spoken}`,92,H-20);
-      if(FREE||STOPS.some(x=>x.k==="fuel")){g.fillStyle="#000a";g.fillRect(10,10,130,30);g.font="16px sans-serif";g.textAlign="left";g.fillText("⛽",16,31);g.fillStyle="#455a64";g.fillRect(42,18,90,14);g.fillStyle=fuel<.25?"#ff1744":fuel<.5?"#ffab00":"#00e676";g.fillRect(42,18,90*fuel,14);}}
+      if(false){g.fillStyle="#000a";g.fillRect(10,10,130,30);g.font="16px sans-serif";g.textAlign="left";g.fillText("⛽",16,31);g.fillStyle="#455a64";g.fillRect(42,18,90,14);g.fillStyle=fuel<.25?"#ff1744":fuel<.5?"#ffab00":"#00e676";g.fillRect(42,18,90*fuel,14);}}
     if(map.kind==="deck"){g.fillStyle="#1565c0";g.fillRect(W-110,H-74,100,62);g.fillStyle="#fff";g.font="900 28px sans-serif";g.textAlign="center";g.fillText(map.base?"B1":`P${map.f}`,W-60,H-38);g.font="700 12px sans-serif";g.fillText("car park floor",W-60,H-20);}
     else{/* mini map */const s=120/WW,mx=W-132,my=H-132;g.fillStyle="#33691ecc";g.fillRect(mx,my,120,120);g.fillStyle="#90a4ae";RD.forEach(r=>{g.fillRect(mx,my+r*s-3,120,6);g.fillRect(mx+r*s-3,my,6,120);});
       g.fillStyle="#42a5f5";g.fillRect(mx+map.cp.x*s,my+map.cp.y*s,map.cp.w*s,map.cp.h*s);g.fillStyle="#ffa726";g.fillRect(mx+map.dest.x*s,my+map.dest.y*s,map.dest.w*s,(map.lot.y+map.lot.h-map.dest.y)*s);
@@ -1215,8 +1215,7 @@ function open(o){addCss();
           if(GD){for(let i=0;i<5;i++){const g2=walker(i+40);dyn.add(g2);peds.push({g:g2,ring:i,cx:GD.x+GD.w/2,cz:GD.y+GD.h/2,R:40+(i%3)*14,sp:.25+(i%2)*.1});}}}
         const lt=m.lot;flat(lt.w,lt.h,"#78909c",lt.x+lt.w/2,lt.y+lt.h/2,.5);for(let i=0;i<=6;i++)flat(3,80,"#ffffff",lt.x+12+i*64,lt.y+50,.6);
         const ll=label("🅿️ اركن هنا وضع الناقل على P",{bg:"#0d47a1",fs:46});ll.position.set(lt.x+lt.w/2,40,lt.y+lt.h-40);ll.scale.set(150,38,1);stat.add(ll);
-        const F=m.fuel;flat(F.w,F.h+60,"#78909c",F.x+F.w/2,F.y+(F.h+60)/2,.5);box(240,4,120,"#eeeeee",F.x+F.w/2+30,58,F.y+70);[[F.x+90,F.y+20],[F.x+290,F.y+20],[F.x+90,F.y+120],[F.x+290,F.y+120]].forEach(([x,z])=>box(5,56,5,"#bdbdbd",x,28,z));
-        const fl=label("⛽ محطة البنزين",{bg:"#c62828",fs:52});fl.position.set(F.x+F.w/2+30,80,F.y+70);fl.scale.set(150,38,1);stat.add(fl);
+        const F=m.fuel;
         flat(96,340,"#78909c",1460,730,.5);
         zoneM.fuel=flat(F.zone.w,F.zone.h,new T.MeshBasicMaterial({color:"#ffd600",transparent:true,opacity:.45}),F.zone.x+F.zone.w/2,F.zone.y+F.zone.h/2,.9);
         zoneM.order=flat(m.food.order.w,m.food.order.h,new T.MeshBasicMaterial({color:"#ffd600",transparent:true,opacity:.45}),m.food.order.x+35,m.food.order.y+40,.9);

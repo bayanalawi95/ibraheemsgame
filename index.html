@@ -5479,7 +5479,7 @@ const hwSpeak=t=>{try{window.ARSPEAK&&ARSPEAK.speakAr(t);}catch(e){}};
 /* role-play missions that already exist in the game; done = the game logs one of these activity kinds */
 var HW_ROLES={
   visit:{e:"🏢",ar:"زُر جاراً: كلّم المحاسب، اركب المصعد واطرق الباب الصحيح",en:"Visit a neighbour",keys:["visit","delivery"],go:()=>{newRound(false);render();}},
-  work:{e:"🚗",ar:"اذهب إلى العمل بالسيّارة (شرطة، بنزين، درايف ثرو)",en:"Drive to work",keys:["work"],go:()=>startWork()},
+  work:{e:"🚗",ar:"اذهب إلى العمل بالسيّارة (شرطة، درايف ثرو)",en:"Drive to work",keys:["work"],go:()=>startWork()},
   souq:{e:"🛒",ar:"تسوّق في سوبرماركت العمارة وادفع للكاشيرة",en:"Go shopping",keys:["souq"],go:()=>startSouq()},
   doctor:{e:"👨‍⚕️",ar:"اذهب إلى الطبيب وصِف ما يؤلمك",en:"See the doctor",keys:["doctor"],go:()=>scDoctor()},
   pharmacy:{e:"💊",ar:"اشترِ الدواء من الصيدليّة",en:"Pharmacy",keys:["pharmacy"],go:()=>scPharmacy()},
@@ -5503,7 +5503,7 @@ const HW_Q=[["ماذا فعلتَ اليوم؟","madha faʿalta al-yawm?","What 
 const HW_WORDS=[["🛏️","سرير","bed"],["🍳","موقد","stove"],["🧊","ثلّاجة","fridge"],["🛁","حوض الاستحمام","bathtub"],["🚽","مرحاض","toilet"],["🪞","مرآة","mirror"],["🧼","صابون","soap"],["🚪","باب","door"],["🪟","نافذة","window"],["🛗","مصعد","lift"],["🚗","سيّارة","car"],["⛽","محطة البنزين","petrol station"],["👮","شرطي","police officer"],["🚦","إشارة المرور","traffic light"],["🍎","تفّاح","apples"],["🥛","حليب","milk"],["🍞","خبز","bread"],["🍌","موز","bananas"],["🧃","عصير","juice"],["🍔","برجر","burger"],["🕌","مسجد","mosque"],["🏥","مستشفى","hospital"],["📱","جوّال","phone"],["🧸","دبدوب","teddy bear"]];
 const hwPick=(a,n)=>shuffle(a.slice()).slice(0,n);
 /* 🔍 the sign hunt: signs/places in free drive the student must find and read aloud */
-const HW_HUNT=[["restaurant","🍽️","المطعم"],["souq","🛒","السوبرماركت"],["masjid","🕌","المسجد"],["doctor","🏥","العيادة"],["pharmacy","💊","الصيدليّة"],["barber","💈","الحلّاق"],["airport","✈️","المطار"],["beach","🏖️","الشاطئ"],["park","🌳","الحديقة"],["metro","🚇","مترو الرياض"],["hotel","🏨","فندق الرياض"],["fuel","⛽","محطة البنزين"],["food","🍚","مطعم كبسة الخير"],["garden","🌳","حديقة الحيّ"]].map(([k,e,ar])=>({k,e,ar}));
+const HW_HUNT=[["restaurant","🍽️","المطعم"],["souq","🛒","السوبرماركت"],["masjid","🕌","المسجد"],["doctor","🏥","العيادة"],["pharmacy","💊","الصيدليّة"],["barber","💈","الحلّاق"],["airport","✈️","المطار"],["beach","🏖️","الشاطئ"],["park","🌳","الحديقة"],["metro","🚇","مترو الرياض"],["hotel","🏨","فندق الرياض"],["food","🍚","مطعم كبسة الخير"],["garden","🌳","حديقة الحيّ"]].map(([k,e,ar])=>({k,e,ar}));
 /* the game's suggestion, from what the student played in the last week */
 function hwSuggest(st){
   const log=(PL[st].log||[]).filter(x=>Date.now()-x.t<7*864e5),kinds=[...new Set(log.map(x=>x.k).reverse())];
