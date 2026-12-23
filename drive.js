@@ -567,7 +567,7 @@ function open(o){addCss();
     rain:["تنبيه من الأرصاد: أمطار قادمة بعد قليل! الطريق سيكون زَلِقاً، قُودوا ببطء.","Weather alert: rain is coming! The road will be slippery."],
     sun:["خبر جميل: الجوّ سيصبح صحواً ومشمساً بعد قليل ☀️","Good news: it will be clear and sunny soon."]};
   function wxTick(dt){if(!map||map.kind!=="world")return;WX.next-=dt;
-    if(!WX.warn&&WX.next<18){WX.warn=true;WX.nk=WX.k==="sun"?(Math.random()<.5?"dust":"rain"):"sun";radioSay(WXT[WX.nk][0],WXT[WX.nk][1],{q:"📻 ماذا قال المذيع عن الطقس؟",ans:WX.nk},true);}
+    if(!WX.warn&&WX.next<18){WX.warn=true;WX.nk=WX.k==="sun"?"rain":"sun";   /* no sandstorm any more (teacher asked) */radioSay(WXT[WX.nk][0],WXT[WX.nk][1],{q:"📻 ماذا قال المذيع عن الطقس؟",ans:WX.nk},true);}
     if(WX.next<=0){WX.k=WX.nk||"sun";WX.warn=false;WX.next=WX.k==="sun"?140+Math.random()*100:75+Math.random()*45;if(WX.k!=="sun"){WX.vis=WX.k;tone(220,.6,0,"sawtooth",.02);}}
     WX.tgt=WX.k==="sun"?0:1;const sp=dt*.13;WX.amt+=Math.max(-sp,Math.min(sp,WX.tgt-WX.amt));if(WX.amt<.01&&WX.k==="sun")WX.vis="sun";
     wxEl.className="rdwx "+(WX.vis==="sun"?"":WX.vis);wxEl.style.opacity=String(WX.amt);
