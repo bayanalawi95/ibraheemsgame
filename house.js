@@ -122,7 +122,7 @@ function kidPanel(){const me0=PL[CUR],b=swapBox();me0.kidHw=me0.kidHw||[];me0.ki
   if(!SW.draft)SW.draft={title:"",qs:[{q:"",a:""},{q:"",a:""},{q:"",a:""}]};
   const tabs=[["hw","✍️ واجب جديد"],["words","📖 كلمات"],["ans","📬 إجابات "+nm(SWT)]].map(([k,t])=>`<button class="big${SW.tab===k?" huge":""}" data-swt="${k}">${t}</button>`).join("");
   let h="";
-  if(SW.tab==="hw"){const D=SW.draft;h=`<div class="hint">${P(`اكتب واجباً لـ${nm(SWT)}: سؤال وجوابه الصحيح`,"uktub wajiban")}</div>
+  if(SW.tab==="hw"){const D=SW.draft;h=`<div class="tog center"><button class="big huge" id="swFull">📚 ${P(`كلّ خيارات الواجب — مثل ${nm(SWT)}`,"kull khiyarat al-wajib")}</button></div><div class="hint" style="text-align:center">${P("أو اكتب أسئلة بسيطة هنا 👇","")}</div><div class="hint">${P(`اكتب واجباً لـ${nm(SWT)}: سؤال وجوابه الصحيح`,"uktub wajiban")}</div>
       <input id="swTitle" placeholder="عنوان الواجب (مثلاً: أسئلة عن الطعام)" value="${escS(D.title)}" style="width:100%;font:inherit;padding:8px;border-radius:10px;border:2px solid #ce93d8;margin:6px 0;direction:rtl">
       ${D.qs.map((x,i)=>`<div style="background:#f3e5f5;border-radius:12px;padding:6px;margin:5px 0"><b>${i+1})</b> <input data-swq="${i}" placeholder="السؤال" value="${escS(x.q)}" style="width:62%;font:inherit;padding:6px;border-radius:8px;border:1px solid #ce93d8;direction:rtl"> <input data-swa="${i}" placeholder="الجواب الصحيح" value="${escS(x.a)}" style="width:30%;font:inherit;padding:6px;border-radius:8px;border:1px solid #ce93d8;direction:rtl"></div>`).join("")}
       <div class="tog center"><button class="big" id="swAddQ">➕ سؤال</button><button class="big huge" id="swSend">📨 ${P(`أرسل الواجب لـ${nm(SWT)}`,"arsil")}</button></div>`;}
@@ -138,6 +138,7 @@ function kidPanel(){const me0=PL[CUR],b=swapBox();me0.kidHw=me0.kidHw||[];me0.ki
     <div class="tog center" style="flex-wrap:wrap">${tabs}</div>${h}
     <div class="tog center" style="margin-top:10px"><button class="big" id="swEnd">🔚 ${P("أنهِ تبديل الأدوار","")}</button></div></div>`;
   b.querySelector("#swX").onclick=()=>{b.hidden=true;b.style.display="none";};b.querySelectorAll("[data-swt]").forEach(x=>x.onclick=()=>{SW.tab=x.dataset.swt;kidPanel();});
+  const fu=b.querySelector("#swFull");if(fu)fu.onclick=()=>{b.hidden=true;b.style.display="none";try{openHWSwap("t");}catch(e){pop("⚠️","حاول مرّة أخرى");}};
   b.querySelector("#swEnd").onclick=()=>{me0.swap=me0.swap||{};me0.swap.end=Date.now();saveHome();b.hidden=true;b.style.display="none";pop("🔄","رجعتَ طالباً. شكراً يا أستاذ! 😊");applySwap();};
   const D=SW.draft,keep=()=>{const t=b.querySelector("#swTitle");if(t)D.title=t.value;b.querySelectorAll("[data-swq]").forEach(i=>D.qs[+i.dataset.swq].q=i.value);b.querySelectorAll("[data-swa]").forEach(i=>D.qs[+i.dataset.swa].a=i.value);};
   const aq=b.querySelector("#swAddQ");if(aq)aq.onclick=()=>{keep();if(D.qs.length<8)D.qs.push({q:"",a:""});kidPanel();};
@@ -156,23 +157,32 @@ function tchPanel(){const me0=PL[CUR],b=swapBox();me0.kidAns=me0.kidAns||{};let 
       ${an?"":`<div class="tog center"><button class="big huge" data-swsub="${key}">📨 أرسلي الحلّ</button></div>`}</div>`;});
     const W=P0.kidWords||[];if(W.length)h+=`<div style="background:#fff8e1;border-radius:12px;padding:8px;margin:6px 0"><b>📖 كلمات من المعلّم ${nm(s)}</b>${W.slice().reverse().map(w=>`<div>📖 <b>${escS(w.ar)}</b> · <i>${escS(w.tr)}</i> · ${escS(w.en)}</div>`).join("")}</div>`;
     if(swapOn(s))h+=`<div class="tog center"><button class="big" data-swend="${s}">🔚 أنهِي تبديل الأدوار مع ${nm(s)}</button></div>`;});
-  b.innerHTML=`<div class="homecard" style="max-width:560px;max-height:86vh;overflow:auto"><div class="homehead"><h2>📚 ${P("واجبي من المعلّم","")}</h2><button class="x" id="swX">✕</button></div>${h||`<div class="hint">لا يوجد واجب بعد</div>`}</div>`;
+  const full=studs().filter(s=>((PL[s]||{}).hwT||[]).some(x=>x.to===SWT)).map(s=>{const n=(me0.hw||[]).filter(x=>x.from===s&&!x.sub).length;return `<button class="big huge" data-swfull="${s}">📚 ${P(`الواجب الكامل من المعلّم ${nm(s)}`,"")}${n?` <b class="hwn">${ARD(n)}</b>`:""}</button>`;}).join("");
+  b.innerHTML=`<div class="homecard" style="max-width:560px;max-height:86vh;overflow:auto"><div class="homehead"><h2>📚 ${P("واجبي من المعلّم","")}</h2><button class="x" id="swX">✕</button></div>${full?`<div class="tog center" style="flex-wrap:wrap">${full}</div>`:""}${h||(full?"":`<div class="hint">لا يوجد واجب بعد</div>`)}</div>`;
+  b.querySelectorAll("[data-swfull]").forEach(x=>x.onclick=()=>{b.hidden=true;b.style.display="none";try{swHwSync();openHWSwap("s",x.dataset.swfull);}catch(e){}});
   b.querySelector("#swX").onclick=()=>{b.hidden=true;b.style.display="none";};
   b.querySelectorAll("[data-swsub]").forEach(x=>x.onclick=()=>{const key=x.dataset.swsub;const ans=[...b.querySelectorAll(`[data-swans^="${key}:"]`)].map(i=>i.value.trim().slice(0,200));me0.kidAns[key]={ans,ts:Date.now()};saveHome();try{yay();}catch(e){}pop("📨","أرسلتِ الحلّ للمعلّم!");tchPanel();});
   b.querySelectorAll("[data-swend]").forEach(x=>x.onclick=()=>{me0.swapEnd=me0.swapEnd||{};me0.swapEnd[x.dataset.swend]=Date.now();saveHome();pop("🔄","انتهى تبديل الأدوار");tchPanel();applySwap();});}
 /* ----- the button on the main screen ----- */
 function applySwap(){if(!me())return;let sb=$$("swapB");const anchor=$$("guestB")||$$("houseB")||$$("homeB");if(!sb&&anchor){anchor.insertAdjacentHTML("afterend",`<button id="swapB" class="big advb"></button>`);sb=$$("swapB");sb.onclick=swapClick;}if(!sb)return;
-  if(isTch()){const me0=PL[CUR];me0.kidAns=me0.kidAns||{};let n=0,any=false;studs().forEach(s=>{const L=(PL[s]||{}).kidHw||[];if(L.length||((PL[s]||{}).kidWords||[]).length||swapOn(s))any=true;n+=L.filter(hw=>!me0.kidAns[s+":"+hw.id]).length;});
+  if(isTch()){const me0=PL[CUR];me0.kidAns=me0.kidAns||{};let n=0,any=false;studs().forEach(s=>{const L=(PL[s]||{}).kidHw||[];if(L.length||((PL[s]||{}).kidWords||[]).length||swapOn(s))any=true;n+=L.filter(hw=>!me0.kidAns[s+":"+hw.id]).length;if(((PL[s]||{}).hwT||[]).some(x=>x.to===SWT))any=true;});n+=(me0.hw||[]).filter(x=>!x.sub&&x.from&&x.from!==SWT).length;
     sb.style.display=any?"":"none";sb.innerHTML=`📚 ${P("واجب من المعلّم","")}${n?` <b class="hwn">${ARD(n)}</b>`:""}`;return;}
-  sb.style.display="";const on=swapOn(CUR),pend=swapPending(CUR);const T=PL[SWT]||{},A=T.kidAns||{};const n=((PL[CUR].kidHw)||[]).filter(hw=>A[CUR+":"+hw.id]&&!hw.grade).length;
+  sb.style.display="";const on=swapOn(CUR),pend=swapPending(CUR);const T=PL[SWT]||{},A=T.kidAns||{};const n=((PL[CUR].kidHw)||[]).filter(hw=>A[CUR+":"+hw.id]&&!hw.grade).length+((PL[CUR].hwT)||[]).filter(x=>x.to===SWT&&x.sub&&!x.grade).length;
   sb.innerHTML=on?`👨‍🏫 ${P("لوحة المعلّم","")}${n?` <b class="hwn">${ARD(n)}</b>`:""}`:pend?`⏳ ${P(`ننتظر موافقة ${nm(SWT)}…`,"")}`:`🔄 ${P("بدّل الأدوار — أنا المعلّم!","baddil al-adwar")}`;}
 function swapClick(){if(isTch()){tchPanel();return;}
   if(swapOn(CUR)){kidPanel();return;}if(swapPending(CUR)){pop("⏳",`ننتظر أن توافق ${nm(SWT)}…`);return;}
   ask(`<div style="font-size:3rem">🧑‍🎓 ⇄ 👨‍🏫</div><h2>${P("تريد أن تكون المعلّم؟","turid an takun al-muʿallim?")}</h2><div class="hint">${P(`ستكتب واجباً وكلمات لـ${nm(SWT)}، وتصحّح لها! سنرسل لها طلباً لتوافق.`,"")}</div><small>You'll write homework and words for ${PL_INFO[SWT].tr}, and mark her answers. She has to accept first.</small>`,
     "✅ "+P("نعم، أرسل الطلب","naʿam"),P("لا","la"),()=>{PL[CUR].swap={req:Date.now()};saveHome();pop("📨",`أرسلتُ الطلب لـ${nm(SWT)} — انتظر موافقتها ⏳`);applySwap();});}
 /* ----- notices: the teacher accepts; new homework; answers; marks ----- */
+/* full homework in a swap: the student-teacher's save holds it (PL[s].hwT, to:"by"); Bayan's save holds her answers (PL.by.hw) */
+function swHwSync(){const me0=PL[CUR];if(!me0)return;let ch=false;
+  if(isTch()){const L=me0.hw=me0.hw||[];studs().forEach(s=>((PL[s]||{}).hwT||[]).filter(h=>h&&h.to===SWT&&h.id).forEach(h=>{let x=L.find(y=>y.id===h.id);
+      if(!x){x=Object.assign(JSON.parse(JSON.stringify(h)),{ans:{},sub:null,grade:null});L.push(x);if(L.length>20)L.splice(0,L.length-20);ch=true;}
+      if(h.grade&&!x.grade){x.grade={stars:+h.grade.stars||0,note:String(h.grade.note||"").slice(0,400),ts:Date.now()};ch=true;}}));}
+  else{const B=(PL[SWT]||{}).hw||[];(me0.hwT||[]).filter(h=>h.to===SWT).forEach(h=>{const a=B.find(y=>y.id===h.id);if(a&&a.sub&&!h.sub){h.ans=a.ans||{};h.sub=a.sub;ch=true;pop("📚",`${nm(SWT)} سلّمت الواجب! افتح «👨‍🏫 لوحة المعلّم» ← «📚 كلّ خيارات الواجب»`);}});}
+  if(ch){saveHome();try{if(typeof HWV!=="undefined"&&HWV.open)hwDraw();}catch(e){}}}
 const swSeen={};
-setInterval(()=>{if(!me())return;try{applySwap();}catch(e){}const me0=PL[CUR];
+setInterval(()=>{if(!me())return;try{swHwSync();}catch(e){}try{applySwap();}catch(e){}const me0=PL[CUR];
   if(isTch()){studs().forEach(s=>{const q=PL[s]&&PL[s].swap;if(swapPending(s)&&!swSeen["r"+s+q.req]&&!($$("houseAsk")&&!$$("houseAsk").hidden)){swSeen["r"+s+q.req]=1;try{tone(700,.15);tone(900,.15,.18);}catch(e){}
         ask(`<div style="font-size:3rem">🔄 👨‍🏫</div><h2>${nm(s)} يريد أن يكون المعلّم!</h2><div class="hint">سيضيف لكِ واجباً وكلمات فقط، ويصحّح إجاباتك. لا يستطيع تعديل أيّ شيء آخر في اللعبة.</div><small>${PL_INFO[s].tr} wants to swap roles (homework + words only).</small>`,
           "✅ أقبل","لا، ليس الآن",()=>{me0.swapAcc=me0.swapAcc||{};me0.swapAcc[s]=q.req;saveHome();pop("🔄",`${nm(s)} الآن هو المعلّم 👨‍🏫`);applySwap();});

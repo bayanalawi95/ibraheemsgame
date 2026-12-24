@@ -229,11 +229,11 @@ NEWHW_TASKS=function(d,tasks){
 /* ============================ 📖 WORDS OF THE DAY ============================ */
 let DW={open:false,date:DAY(),play:false,msg:"",data:null};
 const dwBox=()=>{let b=$$("dwBox");if(!b){b=document.createElement("div");b.id="dwBox";b.className="overlay";b.hidden=true;b.style.zIndex=75;document.body.appendChild(b);}return b;};
-async function teacherRow(){if(!SB)return PL.by||{};try{const r=await SB.from("tower_players").select("data").eq("id","by").maybeSingle();if(r&&r.data&&r.data.data){if(isTeacher())return PL.by;return r.data.data;}}catch(e){}return PL.by||{};}
+async function teacherRow(){if(!SB)return PL.by||{};try{const r=await SB.from("tower_players").select("data").eq("id","by").maybeSingle();if(r&&r.data&&r.data.data){if((CUR==="by"))return PL.by;return r.data.data;}}catch(e){}return PL.by||{};}
 async function openWords(){DW.open=true;DW.play=false;DW.msg="";window.__routeX="Words/Kalimat";const b=dwBox();b.hidden=false;b.innerHTML=`<div class="homecard"><div class="hint center">⏳</div></div>`;
-  const row=await teacherRow();DW.data=row.dw||{};if(!isTeacher()){const ks=Object.keys(DW.data).filter(k=>k<=DAY()).sort();DW.date=ks.length?ks[ks.length-1]:DAY();}else DW.date=DW.date||DAY();drawWords();}
+  const row=await teacherRow();DW.data=row.dw||{};if(!(CUR==="by")){const ks=Object.keys(DW.data).filter(k=>k<=DAY()).sort();DW.date=ks.length?ks[ks.length-1]:DAY();}else DW.date=DW.date||DAY();drawWords();}
 function closeWords(){DW.open=false;window.__routeX=null;dwBox().hidden=true;dwBox().innerHTML="";}
-function drawWords(){const b=dwBox(),T=isTeacher(),L=(DW.data||{})[DW.date]||[],days=Object.keys(DW.data||{}).sort().reverse().slice(0,10);
+function drawWords(){const b=dwBox(),T=(CUR==="by"),L=(DW.data||{})[DW.date]||[],days=Object.keys(DW.data||{}).sort().reverse().slice(0,10);
   let h=`<div class="homecard" style="max-width:640px"><div class="homehead"><h2>📖 ${P("كلمات اليوم","kalimat al-yawm")}</h2><button id="dwX">✕</button></div>`;
   if(DW.play){h+=`<div class="tog"><button id="dwBack">→ ${P("الكلمات","al-kalimat")}</button></div><div id="dwGame" style="text-align:center"></div></div>`;b.innerHTML=h;
     b.querySelector("#dwX").onclick=closeWords;b.querySelector("#dwBack").onclick=()=>{DW.play=false;drawWords();};
@@ -256,7 +256,7 @@ function drawWords(){const b=dwBox(),T=isTeacher(),L=(DW.data||{})[DW.date]||[],
 let RP={st:null,date:DAY(),rows:null};
 const rpBox=()=>{let b=$$("rpBox");if(!b){b=document.createElement("div");b.id="rpBox";b.className="overlay";b.hidden=true;b.style.zIndex=76;document.body.appendChild(b);}return b;};
 async function loadRows(){const ids=hwStudents().concat(["by"]);const out={};ids.forEach(k=>out[k]=PL[k]);if(SB){try{const r=await SB.from("tower_players").select("id,data").in("id",ids);(r.data||[]).forEach(x=>{if(x.data&&x.id!==CUR)out[x.id]=x.data;});}catch(e){}}return out;}
-async function openReport(){if(!isTeacher())return;RP.st=RP.st||hwStudents()[0];const b=rpBox();b.hidden=false;b.innerHTML=`<div class="homecard"><div class="hint center">⏳ ${P("أجمع التقرير…","")}</div></div>`;RP.rows=await loadRows();drawReport();}
+async function openReport(){if(!(CUR==="by"))return;RP.st=RP.st||hwStudents()[0];const b=rpBox();b.hidden=false;b.innerHTML=`<div class="homecard"><div class="hint center">⏳ ${P("أجمع التقرير…","")}</div></div>`;RP.rows=await loadRows();drawReport();}
 function closeReport(){rpBox().hidden=true;rpBox().innerHTML="";}
 const MISS={red:["🚦","قطع الإشارة الحمراء بالسيّارة"],hit:["💥","اصطدام بالسيّارة"],nosig:["↪️","لفّ بدون إشارة (الغمّاز)"],redwalk:["🚶","عبر الشارع والرجل أحمر"],taxi:["🚕","أوصل الراكب إلى مكان خطأ"],say:["🗣️","جمل صعب نطقها"],word:["🧩","معاني كلمات أخطأ فيها"],
   spell:["🔤","تهجئة (ترتيب الحروف)"],sign:["🪧","لوحات الطريق"],chat:["📱","ردود خاطئة في الرسائل"],bag:["🧳","أخذ شيئاً ليس في القائمة"],radio:["📻","لم يفهم خبر الراديو"],dir:["🧭","لم يتبع اتجاه الراكب (يمين/يسار)"],deliver:["🍚","أخطأ في قراءة طلب التوصيل"]};
@@ -302,9 +302,9 @@ if(!$$("rpCss")){const c=document.createElement("style");c.id="rpCss";c.textCont
 function addButtons(){const a=$$("hwB")||$$("advB");if(!a)return;
   if(!$$("dwB")){a.insertAdjacentHTML("afterend",`<button id="dwB" class="big advb">📖 ${P("كلمات اليوم","kalimat al-yawm")}</button>`);$$("dwB").onclick=openWords;}
   let r=$$("rpB");if(!r){$$("dwB").insertAdjacentHTML("afterend",`<button id="rpB" class="big advb" hidden>📊 ${P("تقرير الدرس","taqrir al-dars")}</button>`);r=$$("rpB");r.onclick=openReport;}
-  r.hidden=!(me()&&isTeacher());}
+  r.hidden=!(me()&&(CUR==="by"));}
 setInterval(addButtons,1500);setTimeout(addButtons,400);
-setInterval(()=>{if(!me()||!isTeacher())return;const n=RNOW();if(["Mon","Tue","Wed","Thu"].indexOf(n.wd)<0)return;const mm=n.h*60+n.m;if(mm<11*60+20||mm>12*60)return;
+setInterval(()=>{if(!me()||!(CUR==="by"))return;const n=RNOW();if(["Mon","Tue","Wed","Thu"].indexOf(n.wd)<0)return;const mm=n.h*60+n.m;if(mm<11*60+20||mm>12*60)return;
   const k="rpShown_"+DAY();try{if(localStorage.getItem(k))return;localStorage.setItem(k,"1");}catch(e){}RP.date=DAY();openReport();},30000);
 /* 🅿️ the drive needs your apartment number (your car is parked in your apartment's bay) */
 /* 🪪 driver points (0–100), shown on the licence */
