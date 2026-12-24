@@ -70,7 +70,7 @@ function applyHouse(){if(!me())return;const h=HS();
     card.innerHTML=`<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:center;text-align:center">
       <div style="font-size:6rem;line-height:1;filter:drop-shadow(0 6px 8px #0003)">🏡</div>
       <div><h2 style="margin:4px 0">${P("بيتي","bayti")} — ${h.ar}</h2><div class="hint">${P(`تسكن في بيتك في المدينة · ${ARD(n)} قطعة أثاث معك`,`${n} pieces of furniture`)}</div>
-        <div class="tog" style="margin-top:10px;justify-content:center"><button class="big huge" id="hcIn">🚪 ${P("ادخل بيتك","udkhul baytak")}</button><button class="big" id="hcDrive">🚗 ${P("اخرج بالسيّارة","ukhruj bil-sayyara")}</button><button class="big" id="hcGuest">🔔 ${P("ضيوف","duyuf")}</button><button class="big" id="hcBack">🏢 ${P("انتقل إلى شقّة في العمارة","")}</button></div></div></div>`;
+        <div class="tog" style="margin-top:10px;justify-content:center"><button class="big huge" id="hcIn">🚪 ${P("ادخل بيتك","udkhul baytak")}</button><button class="big" id="hcDrive">🚗 ${P("اخرج بالسيّارة","ukhruj bil-sayyara")}</button><button class="big" id="hcSwap" onclick="HOUSE.swapClick()">🔄 ${P("تبديل الأدوار","")}</button><button class="big" id="hcGuest">🔔 ${P("ضيوف","duyuf")}</button><button class="big" id="hcBack">🏢 ${P("انتقل إلى شقّة في العمارة","")}</button></div></div></div>`;
     card.querySelector("#hcIn").onclick=openVilla;card.querySelector("#hcDrive").onclick=()=>startFreeDrive();card.querySelector("#hcBack").onclick=backToBuilding;card.querySelector("#hcGuest").onclick=openGuests;}
   else if(card)card.style.display="none";
   const hb=$$("homeB");if(hb&&h)hb.innerHTML="🏡 بيتي";
@@ -111,7 +111,11 @@ function swapOn(s){const q=PL[s]&&PL[s].swap,T=PL[SWT]||{};if(!q||!q.req)return 
   if(q.end&&q.end>=q.req)return false;if(T.swapEnd&&T.swapEnd[s]>=q.req)return false;return true;}
 function swapPending(s){const q=PL[s]&&PL[s].swap,T=PL[SWT]||{};return !!(q&&q.req&&!(q.end>=q.req)&&!(T.swapAcc&&T.swapAcc[s]===q.req)&&!(T.swapDec&&T.swapDec[s]===q.req)&&Date.now()-q.req<DAY1);}
 const studs=()=>PLK.filter(k=>k!==SWT);
-function swapBox(){let b=$$("swapBox");if(!b){b=document.createElement("div");b.id="swapBox";b.className="overlay";b.style.zIndex=75;document.body.appendChild(b);}b.hidden=false;return b;}
+function swapBox(){/* on top of everything; closes any open game (the villa/3D places catch the keyboard) */
+  try{if(typeof GAME!=="undefined"&&GAME)closeGame(false);}catch(e){}try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}
+  let b=$$("swapBox");if(!b){b=document.createElement("div");b.id="swapBox";b.className="overlay";b.style.zIndex=9990;
+    ["keydown","keyup","keypress"].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation()));document.body.appendChild(b);}
+  b.style.zIndex=9990;b.hidden=false;b.style.display="flex";if(b.parentNode!==document.body||b!==document.body.lastElementChild)document.body.appendChild(b);return b;}
 const SW={tab:"hw",draft:null};
 /* ----- student side: the teacher panel ----- */
 function kidPanel(){const me0=PL[CUR],b=swapBox();me0.kidHw=me0.kidHw||[];me0.kidWords=me0.kidWords||[];const T=PL[SWT]||{},A=T.kidAns||{};
@@ -133,8 +137,8 @@ function kidPanel(){const me0=PL[CUR],b=swapBox();me0.kidHw=me0.kidHw||[];me0.ki
   b.innerHTML=`<div class="homecard" style="max-width:560px;max-height:86vh;overflow:auto"><div class="homehead"><h2>👨‍🏫 ${P(`المعلّم ${nm(CUR)}`,"al-muʿallim")}</h2><button class="x" id="swX">✕</button></div>
     <div class="tog center" style="flex-wrap:wrap">${tabs}</div>${h}
     <div class="tog center" style="margin-top:10px"><button class="big" id="swEnd">🔚 ${P("أنهِ تبديل الأدوار","")}</button></div></div>`;
-  b.querySelector("#swX").onclick=()=>{b.hidden=true;};b.querySelectorAll("[data-swt]").forEach(x=>x.onclick=()=>{SW.tab=x.dataset.swt;kidPanel();});
-  b.querySelector("#swEnd").onclick=()=>{me0.swap=me0.swap||{};me0.swap.end=Date.now();saveHome();b.hidden=true;pop("🔄","رجعتَ طالباً. شكراً يا أستاذ! 😊");applySwap();};
+  b.querySelector("#swX").onclick=()=>{b.hidden=true;b.style.display="none";};b.querySelectorAll("[data-swt]").forEach(x=>x.onclick=()=>{SW.tab=x.dataset.swt;kidPanel();});
+  b.querySelector("#swEnd").onclick=()=>{me0.swap=me0.swap||{};me0.swap.end=Date.now();saveHome();b.hidden=true;b.style.display="none";pop("🔄","رجعتَ طالباً. شكراً يا أستاذ! 😊");applySwap();};
   const D=SW.draft,keep=()=>{const t=b.querySelector("#swTitle");if(t)D.title=t.value;b.querySelectorAll("[data-swq]").forEach(i=>D.qs[+i.dataset.swq].q=i.value);b.querySelectorAll("[data-swa]").forEach(i=>D.qs[+i.dataset.swa].a=i.value);};
   const aq=b.querySelector("#swAddQ");if(aq)aq.onclick=()=>{keep();if(D.qs.length<8)D.qs.push({q:"",a:""});kidPanel();};
   const sd=b.querySelector("#swSend");if(sd)sd.onclick=()=>{keep();const qs=D.qs.map(x=>({q:x.q.trim().slice(0,200),a:x.a.trim().slice(0,120)})).filter(x=>x.q);if(!qs.length){pop("✍️","اكتب سؤالاً واحداً على الأقلّ");return;}
@@ -153,7 +157,7 @@ function tchPanel(){const me0=PL[CUR],b=swapBox();me0.kidAns=me0.kidAns||{};let 
     const W=P0.kidWords||[];if(W.length)h+=`<div style="background:#fff8e1;border-radius:12px;padding:8px;margin:6px 0"><b>📖 كلمات من المعلّم ${nm(s)}</b>${W.slice().reverse().map(w=>`<div>📖 <b>${escS(w.ar)}</b> · <i>${escS(w.tr)}</i> · ${escS(w.en)}</div>`).join("")}</div>`;
     if(swapOn(s))h+=`<div class="tog center"><button class="big" data-swend="${s}">🔚 أنهِي تبديل الأدوار مع ${nm(s)}</button></div>`;});
   b.innerHTML=`<div class="homecard" style="max-width:560px;max-height:86vh;overflow:auto"><div class="homehead"><h2>📚 ${P("واجبي من المعلّم","")}</h2><button class="x" id="swX">✕</button></div>${h||`<div class="hint">لا يوجد واجب بعد</div>`}</div>`;
-  b.querySelector("#swX").onclick=()=>{b.hidden=true;};
+  b.querySelector("#swX").onclick=()=>{b.hidden=true;b.style.display="none";};
   b.querySelectorAll("[data-swsub]").forEach(x=>x.onclick=()=>{const key=x.dataset.swsub;const ans=[...b.querySelectorAll(`[data-swans^="${key}:"]`)].map(i=>i.value.trim().slice(0,200));me0.kidAns[key]={ans,ts:Date.now()};saveHome();try{yay();}catch(e){}pop("📨","أرسلتِ الحلّ للمعلّم!");tchPanel();});
   b.querySelectorAll("[data-swend]").forEach(x=>x.onclick=()=>{me0.swapEnd=me0.swapEnd||{};me0.swapEnd[x.dataset.swend]=Date.now();saveHome();pop("🔄","انتهى تبديل الأدوار");tchPanel();applySwap();});}
 /* ----- the button on the main screen ----- */
