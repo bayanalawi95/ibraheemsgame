@@ -6165,7 +6165,7 @@ function lkNext(){const now=Date.now()+3*3600e3;for(let i=0;i<8;i++){const d=new
 let LKHW=false;
 function lkHwOpen(){return (typeof HWV==="object"&&HWV.open)||!$("gameBox").hidden||!!GAME;}
 function lkStudentOpen(){try{const o=((PL.by&&PL.by.lkOpen)||{})[CUR];if(!o)return false;if(o.always)return true;return !!(o.until&&Date.now()<o.until);}catch(e){return false;}}
-function lkTick(){let o=$("lkFx");const locked=!lkTeacherDev()&&!lkOpenNow()&&!lkStudentOpen();
+function lkTick(){let o=$("lkFx");const locked=CUR!=="by"&&!lkTeacherDev()&&!lkOpenNow()&&!lkStudentOpen();/* the teacher (Bayan) is NEVER locked, on any device */
   if(!locked){if(o)o.remove();LKHW=false;return;}
   if(LKHW){if(lkHwOpen()){if(o)o.hidden=true;return;}LKHW=false;}
   if(!o){if(typeof closeHW==="function"&&HWV&&HWV.open)closeHW();if(GAME)try{closeGame(false);}catch(e){}try{$("gameBox").hidden=true;}catch(e){}
