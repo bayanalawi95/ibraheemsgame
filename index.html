@@ -5525,7 +5525,7 @@ function hwProcess(){let ch=false,news=[];const me=PL[CUR];me.hwSeen=me.hwSeen||
     if(tag==="g"&&!isTeacher()){const h=(me.hw||[]).find(x=>x.id===d.id);if(h&&!h.grade){h.grade={stars:+d.stars||0,note:String(d.note||"").slice(0,400),ts:Date.now()};if(h.grade.stars)addStars(h.grade.stars);news.push("g");}}});
   if(me.hwSeen.length>200)me.hwSeen=me.hwSeen.slice(-200);
   if(ch){saveHome();hwBadge();
-    if(news.includes("h"))pop("📚","واجب جديد من بيان! اضغط «📚 واجبي»");
+    /* (the «new homework from Bayan» pop-up was removed — teacher asked) */
     else if(news.includes("g"))pop("⭐","بيان صحّحت واجبك! افتح «📚 واجبي»");
     else{const a=news.find(x=>x.startsWith("a:"));if(a)pop("📚",`${PL_INFO[a.slice(2)].name} سلّم الواجب! افتح «📚 الواجبات»`);}
     if(HWV.open)hwDraw();}}
@@ -6034,7 +6034,7 @@ function hwRowSync(){const me=PL[CUR];if(!me)return;let ch=false,news=[];
       T.filter(h=>h.to===st).forEach(h=>{const a=L.find(y=>y.id===h.id);if(a&&a.sub&&!h.sub){h.ans=a.ans||{};h.sub=a.sub;ch=true;news.push("a:"+st);}});
       const R=me.reports=me.reports||[];((PL[st]&&PL[st].rptSent)||[]).forEach(r=>{if(r&&r.rate&&!R.some(x=>x.id===r.id)){R.push(Object.assign(JSON.parse(JSON.stringify(r)),{from:st,seen:false}));if(R.length>40)R.splice(0,R.length-40);ch=true;news.push("r");}});});}
   if(ch){saveHome();hwBadge();
-    if(news.includes("h"))pop("📚","واجب جديد من بيان! اضغط «📚 واجبي»");else if(news.includes("g"))pop("⭐","بيان صحّحت واجبك! افتح «📚 واجبي»");
+    if(news.includes("g"))pop("⭐","بيان صحّحت واجبك! افتح «📚 واجبي»");
     else if(news.includes("r"))pop("📝","وصلكِ تقرير درس جديد! افتحي «📚 الواجبات»");else{const a=news.find(x=>x.startsWith("a:"));if(a)pop("📚",`${PL_INFO[a.slice(2)].name} سلّم الواجب! افتح «📚 الواجبات»`);}
     if(HWV.open)hwDraw();}}
 var _renderHWS=render;render=function(){const r=_renderHWS.apply(this,arguments);if(Date.now()-_hwRowT>1500){_hwRowT=Date.now();try{hwRowSync();}catch(e){console.warn(e);}}return r;};
