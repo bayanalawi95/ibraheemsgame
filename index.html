@@ -5526,6 +5526,7 @@ function hwProcess(){let ch=false,news=[];const me=PL[CUR];me.hwSeen=me.hwSeen||
   if(me.hwSeen.length>200)me.hwSeen=me.hwSeen.slice(-200);
   if(ch){saveHome();hwBadge();
     /* (the «new homework from Bayan» pop-up was removed — teacher asked) */
+    if(news.includes("h")){}
     else if(news.includes("g"))pop("⭐","بيان صحّحت واجبك! افتح «📚 واجبي»");
     else{const a=news.find(x=>x.startsWith("a:"));if(a)pop("📚",`${PL_INFO[a.slice(2)].name} سلّم الواجب! افتح «📚 الواجبات»`);}
     if(HWV.open)hwDraw();}}
