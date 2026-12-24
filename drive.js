@@ -200,6 +200,9 @@ function pedState(L){const c=L.t%LCYC;return c>=50&&c<58?"g":"r";}
 function pedLamp(L){const c=L.t%LCYC;if(c>=53&&c<58&&(c-53)%1>=.5)return "";return pedState(L);}
 const AP={A:{s:[0,14,16],r:[0,6,8]},B:{s:[8,22,24],r:[16,22,24]}};   /* [green from, amber from, red from] */
 function apState(L,ax,sg,kind){const c=L.t%LCYC,e=c-(ax==="v"?0:25);if(e<0||e>=25)return "r";const T=AP[sg<0?"A":"B"][kind==="r"?"r":"s"];return e>=T[0]&&e<T[1]?"g":e>=T[1]&&e<T[2]?"a":"r";}
+/* ⏱️ seconds left in the current colour (for the countdown display) */
+function apRemain(L,ax,sg,kind){const c=L.t%LCYC,off=ax==="v"?0:25,T=AP[sg<0?"A":"B"][kind==="r"?"r":"s"],e=c-off,st=apState(L,ax,sg,kind);
+  if(st==="g")return T[1]-e;if(st==="a")return T[2]-e;const g0=(off+T[0])%LCYC;return ((g0-c)%LCYC+LCYC)%LCYC;}
 function apLamp(L,ax,sg,kind){const st=apState(L,ax,sg,kind);if(st!=="g")return st;const e=L.t%LCYC-(ax==="v"?0:25),end=AP[sg<0?"A":"B"][kind==="r"?"r":"s"][1];if(e>=end-5&&e<end&&(e-(end-5))%1>=.5)return "";return "g";}
 /* 🚧 blocked roads: the road ends past the outer crossings (dead end at the town edge) — nothing comes OUT of a blocked road
    and you can't go INTO it, so: no signal head for a blocked road, and no arrow pointing into a blocked road.
@@ -1300,7 +1303,12 @@ function open(o){addCss();
       /* ⬆️➡️ on the long top arm, out over the road */
       const BX=kinds.length===2?40:34;if(kinds.length)head(kinds.length,BX,94,72,kinds);else box(BX+2,3.2,3.2,poleM,BX/2,72,0,gr);
       /* ⬅️ the LEFT signal: its own box on its own (lower, shorter) arm, over the left lane */
-      if(has.l){box(12,3,3,poleM,-7,47,0,gr);head(1,-17,47,0,[["left",6]],"side");}
+      /* ⏱️ the COUNTDOWN display on the arm, between the pole and the signal box */
+      if(kinds.length){const cv=document.createElement("canvas");cv.width=cv.height=64;const tx=new T.CanvasTexture(cv);
+        box(2.4,6,2.4,poleM,15,75,0,gr);box(18,18,6,boxM,15,87,0,gr);const sc=new T.Mesh(new T.PlaneGeometry(15,15),new T.MeshBasicMaterial({map:tx}));sc.position.set(15,87,3.1);gr.add(sc);
+        gr.userData.cd={cv,ctx:cv.getContext("2d"),tx,key:"",kind:has.s?"s":"r"};}
+      /* ⬅️ the LEFT signal on its OWN short pole, to the left of the tall pole */
+      if(has.l){box(3.4,42,3.4,poleM,-26,21,0,gr);box(6,2,6,poleM,-26,1,0,gr);box(5,2.4,5,poleM,-26,42.5,0,gr);head(1,-26,63,0,[["left",6]],"side");}
       gr.userData.lamps=lamps;return gr;}
     let stat=new T.Group(),dyn=new T.Group();scene.add(stat,dyn);let builtFor=null,mine=null,me3=null,man3=null,aiM=[],lightM=[],pedM=[],stopM=[],zoneM={},police3=null,gateP=null,target3=null,metro3=null,peds=[],taxiM=null,sand3=null,duneM=new Map(),camel3=[],dhub3=[];
     function clear(gr){while(gr.children.length){const c=gr.children.pop();c.traverse&&c.traverse(o=>{if(o.material&&o.material.map&&!Object.values(TXC).includes(o.material.map))o.material.map.dispose();});}}
@@ -1526,7 +1534,12 @@ function open(o){addCss();
         m.ai.forEach((a,i)=>{const p=aiPos(a);setCar(aiM[i],p.x,p.y,p.h);aiM[i].userData.brake.forEach(b=>b.material.color.set(a.stop?"#ff1744":"#7f0000"));aiM[i].userData.ind.forEach((b,k)=>{const side=k%2?1:-1;b.material.color.set(a.ind===side&&Math.floor(performance.now()/350)%2===0?"#ffab00":"#5d4037");});});
         const fx=Math.sin(me.h),fy=-Math.cos(me.h),ax=Math.abs(fx)>Math.abs(fy)?"h":"v",sg=ax==="h"?(fx>0?-1:1):(fy<0?1:-1);
         m.lights.forEach((L,i)=>{const pl=pedLamp(L);(pedM[i]||[]).forEach(sc=>{const k=pl===""?"off":pl;if(sc.userData.k!==k){sc.userData.k=k;if(sc.geometry.type==="SphereGeometry"){sc.material.color.set(k==="g"?"#00e676":k==="r"?"#ff1744":"#333333");}else{sc.material.map=pedTex(k);sc.material.needsUpdate=true;}}});});
-        m.lights.forEach((L,i)=>{lightM[i].forEach(H=>{const st=lightLamp(L,H.ax,H.sg),sr=lampOf(L,H.ax,"r",H.sg),sl=leftLamp(L,H.ax,H.sg);H.lm.userData.lamps.forEach((lp,k)=>{if(!lp)return;const want=k<3?st:k<6?sr:sl,ki=k%3,on=want===["r","a","g"][ki];lp.material.color.set(on?["#ff1744","#ffab00","#00e676"][ki]:["#3a1414","#3a2c08","#0f2e1c"][ki]);lp.scale.setScalar(on?1.12:1);});});
+        m.lights.forEach((L,i)=>{lightM[i].forEach(H=>{const st=lightLamp(L,H.ax,H.sg),sr=lampOf(L,H.ax,"r",H.sg),sl=leftLamp(L,H.ax,H.sg);H.lm.userData.lamps.forEach((lp,k)=>{if(!lp)return;const want=k<3?st:k<6?sr:sl,ki=k%3,on=want===["r","a","g"][ki];lp.material.color.set(on?["#ff1744","#ffab00","#00e676"][ki]:["#3a1414","#3a2c08","#0f2e1c"][ki]);lp.scale.setScalar(on?1.12:1);});
+          const cd=H.lm.userData.cd;if(cd){const st=sigState(L,H.ax,cd.kind,H.sg),rem=apRemain(L,H.ax,H.sg,cd.kind),col=st==="g"?"#00e676":st==="a"?"#ffab00":"#ff1744";
+            const show=(st==="r"&&rem<=10)||(st==="g"&&rem<=5),txt=show?String(Math.max(1,Math.ceil(rem))):(Math.floor(L.t)%2?"L":"R"),key=st+txt;
+            if(key!==cd.key){cd.key=key;const g=cd.ctx;g.fillStyle="#0b0b0b";g.fillRect(0,0,64,64);g.fillStyle=col;g.shadowColor=col;g.shadowBlur=8;
+              if(show){g.font="bold 40px monospace";g.textAlign="center";g.textBaseline="middle";g.fillText(txt,32,34);}else{g.fillRect(txt==="R"?38:10,29,16,6);}
+              g.shadowBlur=0;cd.tx.needsUpdate=true;}}});
           const sl=stopM[i];if(ax==="v"){sl.scale.set(RW2,6,1);sl.position.set(sg>0?L.x-RW2/2:L.x+RW2/2,.8,L.y+sg*(RW2+4));}else{sl.scale.set(6,RW2,1);sl.position.set(L.x+sg*(RW2+4),.8,sg<0?L.y-RW2/2:L.y+RW2/2);}});
         const pend=pending();zoneM.fuel.visible=pend.some(x=>x.k==="fuel");const fd=pend.find(x=>x.k==="food");zoneM.order.visible=!!(fd&&!fd.stage);zoneM.win.visible=!!(fd&&fd.stage);
         [zoneM.fuel,zoneM.order,zoneM.win].forEach(z=>z.material.opacity=.3+.25*Math.sin(t/250));
