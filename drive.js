@@ -284,8 +284,11 @@ function open(o){addCss();
   const kmh=()=>Math.round(Math.abs(speed)/280*80);
   const inR=(p,r,pad)=>p.x>r.x-(pad||0)&&p.x<r.x+r.w+(pad||0)&&p.y>r.y-(pad||0)&&p.y<r.y+r.h+(pad||0);
   function setGearUI(){el.querySelectorAll("[data-gear]").forEach(b=>b.classList.toggle("on",b.dataset.gear===gear));}
-  function setGear(gr){if(phase!=="drive"){say("🚗 اركب السيّارة وشغّلها أوّلاً","Get in and start the car first");return;}if(gr===gear)return;
-    if(Math.abs(speed)>12){say("✋ توقّف أوّلاً (S) ثمّ غيّر الناقل","Stop first (brake), then change gear");tone(300,.12);return;}
+  function setGear(gr){/* responds on the FIRST press: closes the «where to?» list, finishes getting in, and stops the car if it is moving */
+    if(phase==="pick")closePick();
+    if(phase==="walk"||phase==="board"){const mc=myCarPos();if(phase==="board"||(mc&&Math.hypot(man.x-mc.x,man.y-mc.y)<=85)){pickAsked=true;let g=0;while(phase!=="drive"&&g++<8)boardNext();}}
+    if(phase!=="drive"){say("🚗 اركب السيّارة وشغّلها أوّلاً","Get in and start the car first");tone(300,.12);return;}
+    if(gr===gear){setGearUI();return;}
     gear=gr;speed=0;setGearUI();tone(gr==="P"?400:gr==="R"?600:800,.06);tone(200,.05,.06,"square",.05);
     if(gr==="P")say("🅿️ P — وضع الوقوف: السيّارة لا تتحرّك","P — Park: the car will not move");
     else if(gr==="R")say("↩️ R — رجوع: السهم ⬆️ يرجع بالسيّارة للخلف","R — Reverse: the ⬆️ arrow drives backwards");
@@ -308,7 +311,7 @@ function open(o){addCss();
   el.querySelectorAll(".rdctl button").forEach(b=>{const k=b.dataset.k;
     if(k==="g"||k==="b"||k==="l"||k==="r"){const on=e=>{e.preventDefault();keys[k]=1;b.classList.add("down");},off=()=>{keys[k]=0;b.classList.remove("down");};b.addEventListener("pointerdown",on);b.addEventListener("pointerup",off);b.addEventListener("pointerleave",off);b.addEventListener("pointercancel",off);}
     else b.onclick=()=>{if(k==="il")setInd(-1);if(k==="ir")setInd(1);};});
-  el.querySelectorAll("[data-gear]").forEach(b=>b.onclick=()=>setGear(b.dataset.gear));
+  el.querySelectorAll("[data-gear]").forEach(b=>{b.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();setGear(b.dataset.gear);});b.style.touchAction="manipulation";});
   /* ======================= 🎤 talking adventures: police check, petrol station, drive-thru ======================= */
   const GN=(m,f)=>o.g==="f"?f:m;
   const destAr=dir==="in"?"البيت":(o.destAr||"العمل"),destTr=dir==="in"?"al-bayt":(o.destTr||"al-ʿamal");
