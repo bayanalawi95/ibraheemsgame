@@ -650,7 +650,7 @@ function open(o){addCss();
   function finOf(d){const dc={x:d.z.x+d.z.w/2,y:d.z.y+d.z.h/2};let best=null,bd=1e9;RD.forEach(r=>{const dv=Math.abs(dc.x-r),dh=Math.abs(dc.y-r);if(dv<bd){bd=dv;best={x:r,y:dc.y};}if(dh<bd){bd=dh;best={x:dc.x,y:r};}});
     const c={x:Math.max(80,Math.min(WW-80,best.x)),y:Math.max(80,Math.min(WW-80,best.y))};return {x:c.x-RW2,y:c.y-RW2,w:RW2*2,h:RW2*2,cx:c.x,cy:c.y};}
   const oName=()=>DU?(DU.otherName||"اللاعب"):"المنافس";
-  function rcShow(){if(!RC.on){rcEl.hidden=true;return;}rcEl.hidden=false;let h="";
+  function rcShow(){if(!RC.on){rcEl.hidden=true;return;}/* during the race: no card (teacher asked) */if(RC.stage==="go"){rcEl.hidden=true;return;}rcEl.hidden=false;let h="";
     if(RC.min){rcEl.style.padding="4px 6px";rcEl.innerHTML=`<button id="rcMax" style="border:0;border-radius:10px;padding:6px 10px;font:inherit;font-weight:900;background:#e1bee7;cursor:pointer">🏁 السباق ▾</button>`;rcEl.querySelector("#rcMax").onclick=()=>{RC.min=false;rcShow();};return;}
     rcEl.style.padding="10px 12px 10px 38px";const dTr=RC.dest?TRP(RC.dest):"";
     if(RC.stage==="count")h=`🏁 <b>السباق إلى «${RC.dest.ar}» ${RC.dest.e}</b>${TRL("al-sibaq ila «"+dTr+"»")}${DU?`<div style="font-size:13px">👥 ضدّ: <b>${oName()}</b></div>`:""}<div style="font-size:54px;text-align:center;color:#6a1b9a">${["انطلق!","١","٢","٣"][Math.max(0,Math.ceil(RC.cnt))]||"٣"}</div>`;
