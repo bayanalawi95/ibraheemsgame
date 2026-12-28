@@ -116,11 +116,12 @@ function swapBox(){/* on top of everything; closes any open game (the villa/3D p
   let b=$$("swapBox");if(!b){b=document.createElement("div");b.id="swapBox";b.className="overlay";b.style.zIndex=9990;
     ["keydown","keyup","keypress"].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation()));document.body.appendChild(b);}
   b.style.zIndex=9990;b.hidden=false;b.style.display="flex";if(b.parentNode!==document.body||b!==document.body.lastElementChild)document.body.appendChild(b);return b;}
-const SW={tab:"hw",draft:null};
+const SW={tab:"ans",draft:null};
 /* ----- student side: the teacher panel ----- */
 function kidPanel(){const me0=PL[CUR],b=swapBox();me0.kidHw=me0.kidHw||[];me0.kidWords=me0.kidWords||[];const T=PL[SWT]||{},A=T.kidAns||{};
   if(!SW.draft)SW.draft={title:"",qs:[{q:"",a:""},{q:"",a:""},{q:"",a:""}]};
-  const tabs=[["hw","✍️ واجب جديد"],["words","📖 كلمات"],["ans","📬 إجابات "+nm(SWT)]].map(([k,t])=>`<button class="big${SW.tab===k?" huge":""}" data-swt="${k}">${t}</button>`).join("");
+  if(SW.tab!=="ans")SW.tab="ans";
+  const tabs=`<button class="big huge" id="swFull">📚 ${P(`واجب جديد لـ${nm(SWT)}`,"wajib jadid")}</button><button class="big huge" id="swWords">📖 ${P("كلمات اليوم","kalimat al-yawm")}</button>`+[["ans","📬 إجابات "+nm(SWT)]].map(([k,t])=>`<button class="big${SW.tab===k?" huge":""}" data-swt="${k}">${t}</button>`).join("");
   let h="";
   if(SW.tab==="hw"){const D=SW.draft;h=`<div class="tog center"><button class="big huge" id="swFull">📚 ${P(`كلّ خيارات الواجب — مثل ${nm(SWT)}`,"kull khiyarat al-wajib")}</button></div><div class="hint" style="text-align:center">${P("أو اكتب أسئلة بسيطة هنا 👇","")}</div><div class="hint">${P(`اكتب واجباً لـ${nm(SWT)}: سؤال وجوابه الصحيح`,"uktub wajiban")}</div>
       <input id="swTitle" placeholder="عنوان الواجب (مثلاً: أسئلة عن الطعام)" value="${escS(D.title)}" style="width:100%;font:inherit;padding:8px;border-radius:10px;border:2px solid #ce93d8;margin:6px 0;direction:rtl">
@@ -129,15 +130,16 @@ function kidPanel(){const me0=PL[CUR],b=swapBox();me0.kidHw=me0.kidHw||[];me0.ki
   else if(SW.tab==="words"){h=`<div class="hint">${P(`أضف كلمات لـ${nm(SWT)}`,"adif kalimat")}</div>
       <div style="display:flex;gap:4px;flex-wrap:wrap;margin:6px 0"><input id="swWa" placeholder="الكلمة بالعربي" style="flex:1;min-width:110px;font:inherit;padding:6px;border-radius:8px;border:1px solid #ce93d8;direction:rtl"><input id="swWt" placeholder="transliteration" style="flex:1;min-width:100px;font:inherit;padding:6px;border-radius:8px;border:1px solid #ce93d8"><input id="swWe" placeholder="English" style="flex:1;min-width:90px;font:inherit;padding:6px;border-radius:8px;border:1px solid #ce93d8"><button class="big" id="swWadd">➕</button></div>
       <div style="line-height:2">${me0.kidWords.slice().reverse().map((w,i)=>`<div style="background:#f3e5f5;border-radius:10px;padding:2px 8px;margin:3px 0">📖 <b>${escS(w.ar)}</b> · <i>${escS(w.tr)}</i> · ${escS(w.en)} <button data-swwd="${me0.kidWords.length-1-i}" style="border:0;background:none;cursor:pointer">✕</button></div>`).join("")||"—"}</div>`;}
-  else{h=me0.kidHw.slice().reverse().map(hw=>{const an=A[CUR+":"+hw.id];const g=hw.grade;
+  else{h=`<div class="hint" style="text-align:center">${P(`📚 الواجبات الكاملة وتصحيحها داخل «واجب جديد لـ${nm(SWT)}»`,"")}</div>`+me0.kidHw.slice().reverse().map(hw=>{const an=A[CUR+":"+hw.id];const g=hw.grade;
       return `<div style="background:#f3e5f5;border-radius:12px;padding:8px;margin:6px 0"><b>📚 ${escS(hw.title||"واجب")}</b> ${an?(g?"⭐ صحّحته":"📬 حلّته "+nm(SWT)):"⏳ لم تحلّه بعد"}
         ${an?hw.qs.map((x,i)=>`<div style="margin:4px 0">${i+1}) ${escS(x.q)}<br>✍️ <b>${escS((an.ans||[])[i]||"")}</b> ${x.a?`<small style="color:#6a1b9a">(الصحيح: ${escS(x.a)})</small>`:""}
           ${g?(g.marks[i]?"✅":"❌"):`<button data-swm="${hw.id}:${i}:1" class="big" style="padding:2px 8px">✅</button><button data-swm="${hw.id}:${i}:0" class="big" style="padding:2px 8px">❌</button> <span id="swmk_${hw.id}_${i}"></span>`}</div>`).join("")
-          +(g?`<div>⭐ ${"⭐".repeat(g.stars)} ${escS(g.note||"")}</div>`:`<div class="tog center"><button class="big" data-sws="${hw.id}:1">⭐</button><button class="big" data-sws="${hw.id}:2">⭐⭐</button><button class="big" data-sws="${hw.id}:3">⭐⭐⭐</button></div>`):""}</div>`;}).join("")||`<div class="hint">لم ترسل واجباً بعد</div>`;}
+          +(g?`<div>⭐ ${"⭐".repeat(g.stars)} ${escS(g.note||"")}</div>`:`<div class="tog center"><button class="big" data-sws="${hw.id}:1">⭐</button><button class="big" data-sws="${hw.id}:2">⭐⭐</button><button class="big" data-sws="${hw.id}:3">⭐⭐⭐</button></div>`):""}</div>`;}).join("")||"";}
   b.innerHTML=`<div class="homecard" style="max-width:560px;max-height:86vh;overflow:auto"><div class="homehead"><h2>👨‍🏫 ${P(`المعلّم ${nm(CUR)}`,"al-muʿallim")}</h2><button class="x" id="swX">✕</button></div>
     <div class="tog center" style="flex-wrap:wrap">${tabs}</div>${h}
     <div class="tog center" style="margin-top:10px"><button class="big" id="swEnd">🔚 ${P("أنهِ تبديل الأدوار","")}</button></div></div>`;
   b.querySelector("#swX").onclick=()=>{b.hidden=true;b.style.display="none";};b.querySelectorAll("[data-swt]").forEach(x=>x.onclick=()=>{SW.tab=x.dataset.swt;kidPanel();});
+  const wb=b.querySelector("#swWords");if(wb)wb.onclick=()=>{b.hidden=true;b.style.display="none";try{openWords(CUR);}catch(e){pop("⚠️","حاول مرّة أخرى");}};
   const fu=b.querySelector("#swFull");if(fu)fu.onclick=()=>{b.hidden=true;b.style.display="none";try{openHWSwap("t");}catch(e){pop("⚠️","حاول مرّة أخرى");}};
   b.querySelector("#swEnd").onclick=()=>{me0.swap=me0.swap||{};me0.swap.end=Date.now();saveHome();b.hidden=true;b.style.display="none";pop("🔄","رجعتَ طالباً. شكراً يا أستاذ! 😊");applySwap();};
   const D=SW.draft,keep=()=>{const t=b.querySelector("#swTitle");if(t)D.title=t.value;b.querySelectorAll("[data-swq]").forEach(i=>D.qs[+i.dataset.swq].q=i.value);b.querySelectorAll("[data-swa]").forEach(i=>D.qs[+i.dataset.swa].a=i.value);};
@@ -157,15 +159,17 @@ function tchPanel(){const me0=PL[CUR],b=swapBox();me0.kidAns=me0.kidAns||{};let 
       ${an?"":`<div class="tog center"><button class="big huge" data-swsub="${key}">📨 أرسلي الحلّ</button></div>`}</div>`;});
     const W=P0.kidWords||[];if(W.length)h+=`<div style="background:#fff8e1;border-radius:12px;padding:8px;margin:6px 0"><b>📖 كلمات من المعلّم ${nm(s)}</b>${W.slice().reverse().map(w=>`<div>📖 <b>${escS(w.ar)}</b> · <i>${escS(w.tr)}</i> · ${escS(w.en)}</div>`).join("")}</div>`;
     if(swapOn(s))h+=`<div class="tog center"><button class="big" data-swend="${s}">🔚 أنهِي تبديل الأدوار مع ${nm(s)}</button></div>`;});
-  const full=studs().filter(s=>((PL[s]||{}).hwT||[]).some(x=>x.to===SWT)).map(s=>{const n=(me0.hw||[]).filter(x=>x.from===s&&!x.sub).length;return `<button class="big huge" data-swfull="${s}">📚 ${P(`الواجب الكامل من المعلّم ${nm(s)}`,"")}${n?` <b class="hwn">${ARD(n)}</b>`:""}</button>`;}).join("");
+  const wds=studs().filter(s=>Object.keys((PL[s]||{}).dw||{}).length).map(s=>`<button class="big huge" data-swdw="${s}">📖 ${P(`كلمات اليوم من المعلّم ${nm(s)}`,"")}</button>`).join("");
+  const full=wds+studs().filter(s=>((PL[s]||{}).hwT||[]).some(x=>x.to===SWT)).map(s=>{const n=(me0.hw||[]).filter(x=>x.from===s&&!x.sub).length;return `<button class="big huge" data-swfull="${s}">📚 ${P(`الواجب الكامل من المعلّم ${nm(s)}`,"")}${n?` <b class="hwn">${ARD(n)}</b>`:""}</button>`;}).join("");
   b.innerHTML=`<div class="homecard" style="max-width:560px;max-height:86vh;overflow:auto"><div class="homehead"><h2>📚 ${P("واجبي من المعلّم","")}</h2><button class="x" id="swX">✕</button></div>${full?`<div class="tog center" style="flex-wrap:wrap">${full}</div>`:""}${h||(full?"":`<div class="hint">لا يوجد واجب بعد</div>`)}</div>`;
+  b.querySelectorAll("[data-swdw]").forEach(x=>x.onclick=()=>{b.hidden=true;b.style.display="none";try{openWords(x.dataset.swdw);}catch(e){}});
   b.querySelectorAll("[data-swfull]").forEach(x=>x.onclick=()=>{b.hidden=true;b.style.display="none";try{swHwSync();openHWSwap("s",x.dataset.swfull);}catch(e){}});
   b.querySelector("#swX").onclick=()=>{b.hidden=true;b.style.display="none";};
   b.querySelectorAll("[data-swsub]").forEach(x=>x.onclick=()=>{const key=x.dataset.swsub;const ans=[...b.querySelectorAll(`[data-swans^="${key}:"]`)].map(i=>i.value.trim().slice(0,200));me0.kidAns[key]={ans,ts:Date.now()};saveHome();try{yay();}catch(e){}pop("📨","أرسلتِ الحلّ للمعلّم!");tchPanel();});
   b.querySelectorAll("[data-swend]").forEach(x=>x.onclick=()=>{me0.swapEnd=me0.swapEnd||{};me0.swapEnd[x.dataset.swend]=Date.now();saveHome();pop("🔄","انتهى تبديل الأدوار");tchPanel();applySwap();});}
 /* ----- the button on the main screen ----- */
 function applySwap(){if(!me())return;let sb=$$("swapB");const anchor=$$("guestB")||$$("houseB")||$$("homeB");if(!sb&&anchor){anchor.insertAdjacentHTML("afterend",`<button id="swapB" class="big advb"></button>`);sb=$$("swapB");sb.onclick=swapClick;}if(!sb)return;
-  if(isTch()){const me0=PL[CUR];me0.kidAns=me0.kidAns||{};let n=0,any=false;studs().forEach(s=>{const L=(PL[s]||{}).kidHw||[];if(L.length||((PL[s]||{}).kidWords||[]).length||swapOn(s))any=true;n+=L.filter(hw=>!me0.kidAns[s+":"+hw.id]).length;if(((PL[s]||{}).hwT||[]).some(x=>x.to===SWT))any=true;});n+=(me0.hw||[]).filter(x=>!x.sub&&x.from&&x.from!==SWT).length;
+  if(isTch()){const me0=PL[CUR];me0.kidAns=me0.kidAns||{};let n=0,any=false;studs().forEach(s=>{const L=(PL[s]||{}).kidHw||[];if(L.length||((PL[s]||{}).kidWords||[]).length||swapOn(s))any=true;n+=L.filter(hw=>!me0.kidAns[s+":"+hw.id]).length;if(((PL[s]||{}).hwT||[]).some(x=>x.to===SWT)||Object.keys((PL[s]||{}).dw||{}).length)any=true;});n+=(me0.hw||[]).filter(x=>!x.sub&&x.from&&x.from!==SWT).length;
     sb.style.display=any?"":"none";sb.innerHTML=`📚 ${P("واجب من المعلّم","")}${n?` <b class="hwn">${ARD(n)}</b>`:""}`;return;}
   sb.style.display="";const on=swapOn(CUR),pend=swapPending(CUR);const T=PL[SWT]||{},A=T.kidAns||{};const n=((PL[CUR].kidHw)||[]).filter(hw=>A[CUR+":"+hw.id]&&!hw.grade).length+((PL[CUR].hwT)||[]).filter(x=>x.to===SWT&&x.sub&&!x.grade).length;
   sb.innerHTML=on?`👨‍🏫 ${P("لوحة المعلّم","")}${n?` <b class="hwn">${ARD(n)}</b>`:""}`:pend?`⏳ ${P(`ننتظر موافقة ${nm(SWT)}…`,"")}`:`🔄 ${P("بدّل الأدوار — أنا المعلّم!","baddil al-adwar")}`;}
@@ -195,3 +199,6 @@ setInterval(()=>{if(!me())return;try{swHwSync();}catch(e){}try{applySwap();}catc
 
 window.HOUSE={openVilla,startMove,backToBuilding,openGuests,swapClick};
 })();
+/* 🔕 homework notices never pop up for the students — teacher asked; the 📚 button badge still shows the count */
+(function(){const o=window.pop;if(typeof o!=="function")return;const keep=/سلّمتَ الواجب|أرسلتَ الواجب|أُرسل الواجب|أرسلتَ التصحيح/;
+  window.pop=function(a,b){try{if(CUR!=="by"&&/واجب|wajib/.test(String(b))&&!keep.test(String(b)))return;}catch(e){}return o.apply(this,arguments);};})();
