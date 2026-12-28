@@ -229,28 +229,28 @@ NEWHW_TASKS=function(d,tasks){
 /* ============================ 📖 WORDS OF THE DAY ============================ */
 let DW={open:false,date:DAY(),play:false,msg:"",data:null};
 const dwBox=()=>{let b=$$("dwBox");if(!b){b=document.createElement("div");b.id="dwBox";b.className="overlay";b.hidden=true;b.style.zIndex=75;document.body.appendChild(b);}return b;};
-async function teacherRow(){if(!SB)return PL.by||{};try{const r=await SB.from("tower_players").select("data").eq("id","by").maybeSingle();if(r&&r.data&&r.data.data){if((CUR==="by"))return PL.by;return r.data.data;}}catch(e){}return PL.by||{};}
-async function openWords(){DW.open=true;DW.play=false;DW.msg="";window.__routeX="Words/Kalimat";const b=dwBox();b.hidden=false;b.innerHTML=`<div class="homecard"><div class="hint center">⏳</div></div>`;
-  const row=await teacherRow();DW.data=row.dw||{};if(!(CUR==="by")){const ks=Object.keys(DW.data).filter(k=>k<=DAY()).sort();DW.date=ks.length?ks[ks.length-1]:DAY();}else DW.date=DW.date||DAY();drawWords();}
+async function teacherRow(id){id=id||"by";if(!SB)return PL[id]||{};try{const r=await SB.from("tower_players").select("data").eq("id",id).maybeSingle();if(r&&r.data&&r.data.data){if(CUR===id)return PL[id];return r.data.data;}}catch(e){}return PL[id]||{};}
+async function openWords(own){DW.own=typeof own==="string"&&own?own:"by";DW.open=true;DW.play=false;DW.msg="";window.__routeX="Words/Kalimat";const b=dwBox();b.hidden=false;b.innerHTML=`<div class="homecard"><div class="hint center">⏳</div></div>`;
+  const row=await teacherRow(DW.own);DW.data=row.dw||{};if(!(CUR===DW.own)){const ks=Object.keys(DW.data).filter(k=>k<=DAY()).sort();DW.date=ks.length?ks[ks.length-1]:DAY();}else DW.date=DW.date||DAY();drawWords();}
 function closeWords(){DW.open=false;window.__routeX=null;dwBox().hidden=true;dwBox().innerHTML="";}
-function drawWords(){const b=dwBox(),T=(CUR==="by"),L=(DW.data||{})[DW.date]||[],days=Object.keys(DW.data||{}).sort().reverse().slice(0,10);
+function drawWords(){const b=dwBox(),T=(CUR===(DW.own||"by")),F=CUR==="by",OWN=(PL_INFO[DW.own||"by"]||{}).name||"بيان",L=(DW.data||{})[DW.date]||[],days=Object.keys(DW.data||{}).sort().reverse().slice(0,10);
   let h=`<div class="homecard" style="max-width:640px"><div class="homehead"><h2>📖 ${P("كلمات اليوم","kalimat al-yawm")}</h2><button id="dwX">✕</button></div>`;
   if(DW.play){h+=`<div class="tog"><button id="dwBack">→ ${P("الكلمات","al-kalimat")}</button></div><div id="dwGame" style="text-align:center"></div></div>`;b.innerHTML=h;
     b.querySelector("#dwX").onclick=closeWords;b.querySelector("#dwBack").onclick=()=>{DW.play=false;drawWords();};
     wgMount(b.querySelector("#dwGame"),L,{},null,()=>{try{addStars(2);yay();confetti(40);}catch(e){}});return;}
   h+=`<div class="hwtabs">${days.map(d=>`<button data-dd="${d}" class="${d===DW.date?"on":""}">${esc(dayAr(d))}</button>`).join("")}${T&&!days.includes(DAY())?`<button data-dd="${DAY()}" class="${DW.date===DAY()?"on":""}">➕ ${P("اليوم","al-yawm")}</button>`:""}</div>`;
-  if(T){h+=`<div class="hwed"><div class="hint">✍️ ${P("اكتبي كلمة في كلّ سطر:","")} <b dir="ltr">🍎 تفّاح | tuffah | apples</b> <small>(${P("الرمز اختياري","")})</small></div>
-      <textarea id="dwTxt" style="min-height:160px">${esc(wordsToText(L))}</textarea><div class="tog center"><button class="big huge" id="dwSave">💾 ${P("احفظي كلمات","")} ${esc(dayAr(DW.date))}</button></div>${DW.msg?`<div class="alert">${DW.msg}</div>`:""}</div>`;}
+  if(T){h+=`<div class="hwed"><div class="hint">✍️ ${P(F?"اكتبي كلمة في كلّ سطر:":"اكتب كلمة في كلّ سطر:","")} <b dir="ltr">🍎 تفّاح | tuffah | apples</b> <small>(${P("الرمز اختياري","")})</small></div>
+      <textarea id="dwTxt" style="min-height:160px">${esc(wordsToText(L))}</textarea><div class="tog center"><button class="big huge" id="dwSave">💾 ${P(F?"احفظي كلمات":"احفظ كلمات","")} ${esc(dayAr(DW.date))}</button></div>${DW.msg?`<div class="alert">${DW.msg}</div>`:""}</div>`;}
   if(L.length)h+=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:10px">${L.map(w=>`<div style="background:#fff;border:3px solid #ffe082;border-radius:16px;padding:10px;text-align:center">
       ${w.e?`<div style="font-size:2.4rem">${w.e}</div>`:""}<div style="font-size:1.7rem;font-weight:900;color:#1a237e">${esc(w.ar)}</div>${w.tr?`<div style="color:#6d4c41;font-style:italic" dir="ltr">${esc(w.tr)}</div>`:""}<div style="color:#37474f;font-weight:700" dir="ltr">${esc(w.en||"")}</div>
       <button data-spk="${esc(w.ar)}" style="border:0;border-radius:10px;padding:5px 12px;margin-top:4px;cursor:pointer;background:#e3f2fd">🔊</button></div>`).join("")}</div>
       ${L.length>=3?`<div class="tog center" style="margin-top:10px"><button class="big huge" id="dwPlay">🎮 ${P("العب بكلمات اليوم","ilʿab bi-kalimat al-yawm")}</button></div>`:""}`;
-  else h+=`<div class="hint center" style="margin-top:12px">${T?P("لا توجد كلمات لهذا اليوم بعد.",""):P("لم تُضِف بيان كلمات اليوم بعد 🙂","")}</div>`;
+  else h+=`<div class="hint center" style="margin-top:12px">${T?P("لا توجد كلمات لهذا اليوم بعد.",""):P(`لا توجد كلمات من ${OWN} بعد 🙂`,"")}</div>`;
   b.innerHTML=h+`</div>`;b.querySelector("#dwX").onclick=closeWords;
   b.querySelectorAll("[data-dd]").forEach(x=>x.onclick=()=>{DW.date=x.dataset.dd;DW.msg="";drawWords();});b.querySelectorAll("[data-spk]").forEach(x=>x.onclick=()=>say(x.dataset.spk));
   const pl=b.querySelector("#dwPlay");if(pl)pl.onclick=()=>{DW.play=true;drawWords();};
-  const sv=b.querySelector("#dwSave");if(sv)sv.onclick=()=>{const w=wordsFromText(b.querySelector("#dwTxt").value).slice(0,20);PL.by.dw=PL.by.dw||{};if(w.length)PL.by.dw[DW.date]=w;else delete PL.by.dw[DW.date];
-    const ks=Object.keys(PL.by.dw).sort();while(ks.length>40)delete PL.by.dw[ks.shift()];DW.data=PL.by.dw;try{saveHome();}catch(e){}DW.msg=`✅ ${P("حُفظت","")} ${ar(w.length)} ${P("كلمات — سيراها الطلّاب الآن 📖","")}`;try{yay();}catch(e){}drawWords();};}
+  const sv=b.querySelector("#dwSave");if(sv)sv.onclick=()=>{const w=wordsFromText(b.querySelector("#dwTxt").value).slice(0,20);const ME=PL[CUR];ME.dw=ME.dw||{};if(w.length)ME.dw[DW.date]=w;else delete ME.dw[DW.date];
+    const ks=Object.keys(ME.dw).sort();while(ks.length>40)delete ME.dw[ks.shift()];DW.data=ME.dw;try{saveHome();}catch(e){}DW.msg=`✅ ${P("حُفظت","")} ${ar(w.length)} ${P(F?"كلمات — سيراها الطلّاب الآن 📖":"كلمات — ستراها "+((PL_INFO.by||{}).name||"بيان")+" الآن 📖","")}`;try{yay();}catch(e){}drawWords();};}
 
 /* ============================ 📊 LESSON REPORT ============================ */
 let RP={st:null,date:DAY(),rows:null};
@@ -300,7 +300,7 @@ if(!$$("rpCss")){const c=document.createElement("style");c.id="rpCss";c.textCont
 
 /* buttons (📖 for everyone, 📊 for the teacher) + open the report by itself at the end of the lesson (Mon–Thu 11:20) */
 function addButtons(){const a=$$("hwB")||$$("advB");if(!a)return;
-  if(!$$("dwB")){a.insertAdjacentHTML("afterend",`<button id="dwB" class="big advb">📖 ${P("كلمات اليوم","kalimat al-yawm")}</button>`);$$("dwB").onclick=openWords;}
+  if(!$$("dwB")){a.insertAdjacentHTML("afterend",`<button id="dwB" class="big advb">📖 ${P("كلمات اليوم","kalimat al-yawm")}</button>`);$$("dwB").onclick=()=>openWords;}
   let r=$$("rpB");if(!r){$$("dwB").insertAdjacentHTML("afterend",`<button id="rpB" class="big advb" hidden>📊 ${P("تقرير الدرس","taqrir al-dars")}</button>`);r=$$("rpB");r.onclick=openReport;}
   r.hidden=!(me()&&(CUR==="by"));}
 setInterval(addButtons,1500);setTimeout(addButtons,400);
