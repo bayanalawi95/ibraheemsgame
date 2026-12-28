@@ -438,6 +438,9 @@ function open(o){addCss();if(o.place==="airport"){TRIP_DEST=rndDest([TRIP_DEST])
   let done=false,T=null,fi=0,P={x:0,z:0,yaw:0},keys={},goalI=0,stars=0,spoken=0,talk=null,mode="walk",msgT=0,inLiftShown=false,near=null,bag=[],order={},sitDone=false,objDone={},talked={};
   let CUT=null,CLO=null,ADDR=null;const ctx={cut:()=>CUT,clo:()=>CLO,addr:()=>ADDR,goal:()=>goalI,name:o.name,nameTr:o.nameTr,place,hotel:P0.hotel,bag:()=>bag,menu:shuffle(RICE.slice()).slice(0,3),order};
   CHATS_NOW=null;let TK=TALKS(G,ctx);const goals=P0.goals;
+  /* 👥 going together: see your friend walking in the same place */
+  const PEER={p:null,last:0,st:0,m:null,lb:null,said:0};window.__p3Msg=p=>{const W=window.__WITH;if(done||!W||p.from!==W.other)return;PEER.p=p;PEER.last=performance.now();};
+
   /* the supermarket sells only things you need at home — 4 random sections, 6 random items each, different every visit */
   if(place==="souq"&&window.HOME_NEEDS){SHOP=shuffle(HOME_NEEDS.sections.slice()).slice(0,4).map(sc=>[sc[0]+" "+sc[1],shuffle(sc[3].slice()).slice(0,6).map(it=>{PRICE[it[1]]=it[4];return [it[0],it[1]];})]);}
   function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -960,6 +963,10 @@ function open(o){addCss();if(o.place==="airport"){TRIP_DEST=rndDest([TRIP_DEST])
     R.cam.position.set(P.x,(mode==="sit"?1.12:mode==="fly"?1.25:1.6)+Math.sin(bob)*.03+shk+fxY,P.z+fxZ);R.cam.rotation.y=P.yaw;R.cam.rotation.x=mode==="fly"?.02:-.05;R.cam.rotation.z=mode==="fly"&&FL?FL.bank*.12:0;
     R.npcs.forEach((nn,i)=>{const dx=P.x-nn.x,dz=P.z-nn.z,d=Math.hypot(dx,dz);if(d<7){const want=Math.atan2(-dx,-dz);let df=want-nn.s.rotation.y;while(df>Math.PI)df-=2*Math.PI;while(df<-Math.PI)df+=2*Math.PI;nn.s.rotation.y+=df*Math.min(1,dt*4);}
       nn.s.position.y=(nn.sit?-.42:0)+Math.sin(now/700+i)*.01;const A2=nn.s.userData.arms;if(A2){const tk=(talk&&talk.id===nn.id)||(STG&&stgTalk>now&&i===0);A2[1].rotation.x=tk?Math.sin(now/180)*.5-.3:Math.sin(now/900+i)*.06;A2[0].rotation.x=-Math.sin(now/900+i)*.06;}});
+        try{const W=window.__WITH;if(W&&!STG&&window.raceSend){PEER.st-=dt;if(PEER.st<=0){PEER.st=.15;window.raceSend({t:"p3",to:W.other,id:W.id,place,fi,x:+P.x.toFixed(2),z:+P.z.toFixed(2),yaw:+P.yaw.toFixed(2)});}}
+      const q=PEER.p,vis=!!(W&&q&&q.place===place&&q.fi===fi&&now-PEER.last<4000);
+      if(vis&&!PEER.m){PEER.m=human(W.other==="by"?"🧕":"👦");R.scene.add(PEER.m);PEER.lb=sprite(textTex("👥 "+(W.otherName||""),"#5e35b1dd"),1.9,.3);R.scene.add(PEER.lb);}
+      if(PEER.m){PEER.m.visible=vis;PEER.lb.visible=vis;if(vis){PEER.m.position.set(q.x,0,q.z);PEER.m.rotation.y=q.yaw;PEER.lb.position.set(q.x,2.05,q.z);if(!PEER.said){PEER.said=1;say(`👥 ${W.otherName||""} هنا معك!`,"Your friend is here!",3500);}}}}catch(e){}
     if(performance.now()>msgT)msgEl.hidden=true;R.ren.render(R.scene,R.cam);requestAnimationFrame(loop);}
   function finish(nx){if(done)return;cleanup();const next=typeof nx==="string"?nx:null;setTimeout(()=>o.onDone&&o.onDone({place,stars,spoken,next,bought:place==="souq"&&goalI>=goals.length?bag.map(x=>({e:x.e,ar:x.ar,q:x.q})):[],done:goalI>=goals.length}),200);}
   /* 📢 airport announcements (chime + voice) */
