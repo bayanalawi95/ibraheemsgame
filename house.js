@@ -92,7 +92,18 @@ setInterval(raceCh,1500);
 window.raceSend=p=>{const c=raceCh();if(!c||!me())return false;try{c.send({type:"broadcast",event:"race",payload:Object.assign({from:CUR,name:(PL_INFO[CUR]||{}).name||""},p)}).catch(()=>{});}catch(e){return false;}return true;};
 function onRace(p){if(!p||!me()||p.from===CUR)return;if(p.to&&p.to!==CUR)return;
   if(p.t==="inv"){showRaceInvite(p);return;}
+  if(p.t==="winv"){showWithInvite(p);return;}
+  if(p.t==="p3"){if(window.__p3Msg)window.__p3Msg(p);return;}
+  if(p.t==="wacc"||p.t==="wpos"||p.t==="warr"||p.t==="wquit"){if(p.t==="wquit"&&window.__WITH&&window.__WITH.id===p.id)window.__WITH=null;if(window.__withMsg)window.__withMsg(p);return;}
   if(window.__raceMsg)window.__raceMsg(p);}
+/* 👥 a friend asks you to go somewhere together */
+function showWithInvite(p){const J={id:p.id,host:p.from,hostName:p.name,dest:p.dest};
+  ask(`<div style="font-size:3rem">👥🚗</div><h2>${P(`${p.name||"صديقك"} يريد أن تذهبا معاً!`,"yurid an tadh-haba maʿan!")}</h2><div class="hint">${P(`إلى «${p.destAr||""}» ${p.destE||""}`,"")}</div><small>${p.name||""} wants to go there with you. You will see each other on the way and inside.</small>`,
+    "✅ "+P("نعم، هيّا!","naʿam, hayya!"),P("لا، شكراً","la, shukran"),()=>{window.raceSend({t:"wacc",id:J.id,to:J.host});
+      if(window.__withJoinNow&&document.querySelector("#rdWithB")&&window.__withJoinNow(J))return;window.__withJoin=J;startFreeDrive();});
+  try{tone(700,.15);tone(1000,.15,.18);}catch(e){}
+  setTimeout(()=>{const b=$$("houseAsk");if(b&&!b.hidden&&b.innerHTML.indexOf("👥🚗")>=0)b.hidden=true;},60000);}
+
 function showRaceInvite(p){const J={id:p.id,host:p.from,hostName:p.name,dest:p.dest};
   ask(`<div style="font-size:3rem">🏁🏎️</div><h2>${P(`${p.name||"صديقك"} يدعوك إلى سباق!`,"yadʿuka ila sibaq!")}</h2><div class="hint">${P(`السباق إلى «${p.destAr||""}» — مَن يصل أوّلاً؟`,"")}</div><small>${p.name||""} wants to race you! First to the finish line wins.</small>`,
     "✅ "+P("أقبل السباق!","aqbal"),P("لا، شكراً","la, shukran"),()=>{window.raceSend({t:"acc",id:J.id,to:J.host});
