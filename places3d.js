@@ -1002,7 +1002,7 @@ function VILLA(o){o=o||{};const nm=o.name||"",it=(o.items||[]).slice(0,40),ARD2=
     ["pat","rug",7,-5,6,6,1,1,.02],["dec","tvw",7,-9.6,0],["emo","🎮",7,-7.4,.7,.9],["dec","sofa",7,-4,Math.PI,"#1565c0"],["emo","⚽",9.8,-2.2,.7],["emo","🧸",4.3,-2.2,.8],
     ["emo","🛁",10.6,6.5,1.2],["emo","🪞",8.2,8.9,.9,1.4],["dec","plant",-11.2,9.2,0],["dec","chand",0,4,0]];
   shelf(4.6,-8.9,share(it,2,4),0,f1);shelf(9.4,-8.9,share(it,3,4),0,f1);shelf(-1.5,7.6,share(it,4,4),0,f1);shelf(2.5,7.6,share(it,5,4),0,f1);
-  const f2=[["box",9,-7.5,3,3,2.6,"#eceff1"],["emo","📡",-9.5,-8,1.6],["emo","🌴",-10.5,8,3.4],["emo","🌴",10.5,8,3.4],["dec","plant",-3,8.6,0],["dec","plant",3,8.6,0],["chairs",0,2,4,Math.PI],["box",0,0,3,1.6,.75,"#8d6e63"],["emo","🫖",0,0,.6,1.0],
+  const f2=[["box",9,-7.5,3,3,2.6,"#eceff1"],["emo","📡",-9.5,-8,1.6],["emo","🌴",10.5,8,3.4],["dec","plant",-3,8.6,0],["dec","plant",3,8.6,0],["chairs",0,2,4,Math.PI],["box",0,0,3,1.6,.75,"#8d6e63"],["emo","🫖",0,0,.6,1.0],
     ["obj","roofv","🌇",0,-8.2,1.2,"منظر المدينة"],["sign","🌇 السطح",0,-9.7,0,2.4,"#5d4037"]];
   share(it,6,8).forEach((e,i)=>f2.push(["emo",e,-8+i*2.2,5.5,.9]));
   return {name:"🏡 بيتي — "+nm,floors:[
@@ -1010,7 +1010,7 @@ function VILLA(o){o=o||{};const nm=o.name||"",it=(o.items||[]).slice(0,40),ARD2=
         npcs:o.family===false?[]:[{id:"mum",e:"🧕",name:"أمّي",x:5.6,z:-6.6},{id:"dad",e:"🧔",name:"أبي",x:-7,z:-7.6,sit:1}]},
       {name:"الدور الأوّل",w:24,d:20,floor:"#8d6e63",wall:"#ede7f6",rooms:[{x:-7,z:-5,w:9,d:9,door:"s",label:"🛏️ غرفتي"},{x:7,z:-5,w:9,d:9,door:"s",label:"🎮 غرفة الألعاب"},{x:9.6,z:6.2,w:4.6,d:5.4,door:"w",label:"🛁 الحمّام"},STAIRS(-10.6,7.4,"e")],props:f1},
       {name:"السطح",w:24,d:20,out:1,floor:"#bcaaa4",rooms:[STAIRS(-10.6,7.4,"e")],props:f2}],
-    goals:[["npc","mum","سلّم على أمّك في المطبخ 👋"],["obj","fridge","خذ عصيراً من الثلّاجة 🧊"],["obj","mybed","اصعد إلى غرفتك واسترح على سريرك 🛏️"],["obj","roofv","اصعد إلى السطح وشاهد المدينة 🌇"]]};}
+    goals:[["obj","fridge","خذ عصيراً من الثلّاجة 🧊"],["obj","mybed","اصعد إلى غرفتك واسترح على سريرك 🛏️"],["obj","roofv","اصعد إلى السطح وشاهد المدينة 🌇"]]};}
 /* ☕ GUESTS IN THE MAJLIS: the doorbell rings — welcome the guests, pour Saudi coffee, serve dates, chat, say goodbye (all spoken) */
 function GUESTS(o){o=o||{};const nm=o.name||"";
   const P=[["pat","marble",0,0,22,18,6,5],["pat","rug",-1,-1,12,9,1,1,.02],["dec","chand",-1,-1,0],
