@@ -139,7 +139,7 @@ function kidPanel(){const me0=PL[CUR],b=swapBox();me0.kidHw=me0.kidHw||[];me0.ki
     <div class="tog center" style="flex-wrap:wrap">${tabs}</div>${h}
     <div class="tog center" style="margin-top:10px"><button class="big" id="swEnd">🔚 ${P("أنهِ تبديل الأدوار","")}</button></div></div>`;
   b.querySelector("#swX").onclick=()=>{b.hidden=true;b.style.display="none";};b.querySelectorAll("[data-swt]").forEach(x=>x.onclick=()=>{SW.tab=x.dataset.swt;kidPanel();});
-  const wb=b.querySelector("#swWords");if(wb)wb.onclick=()=>{b.hidden=true;b.style.display="none";try{openWords(CUR);}catch(e){pop("⚠️","حاول مرّة أخرى");}};
+  const wb=b.querySelector("#swWords");if(wb)wb.onclick=()=>{b.hidden=true;b.style.display="none";try{LESSON.openWords(CUR);}catch(e){pop("⚠️","حاول مرّة أخرى");}};
   const fu=b.querySelector("#swFull");if(fu)fu.onclick=()=>{b.hidden=true;b.style.display="none";try{openHWSwap("t");}catch(e){pop("⚠️","حاول مرّة أخرى");}};
   b.querySelector("#swEnd").onclick=()=>{me0.swap=me0.swap||{};me0.swap.end=Date.now();saveHome();b.hidden=true;b.style.display="none";pop("🔄","رجعتَ طالباً. شكراً يا أستاذ! 😊");applySwap();};
   const D=SW.draft,keep=()=>{const t=b.querySelector("#swTitle");if(t)D.title=t.value;b.querySelectorAll("[data-swq]").forEach(i=>D.qs[+i.dataset.swq].q=i.value);b.querySelectorAll("[data-swa]").forEach(i=>D.qs[+i.dataset.swa].a=i.value);};
@@ -162,7 +162,7 @@ function tchPanel(){const me0=PL[CUR],b=swapBox();me0.kidAns=me0.kidAns||{};let 
   const wds=studs().filter(s=>Object.keys((PL[s]||{}).dw||{}).length).map(s=>`<button class="big huge" data-swdw="${s}">📖 ${P(`كلمات اليوم من المعلّم ${nm(s)}`,"")}</button>`).join("");
   const full=wds+studs().filter(s=>((PL[s]||{}).hwT||[]).some(x=>x.to===SWT)).map(s=>{const n=(me0.hw||[]).filter(x=>x.from===s&&!x.sub).length;return `<button class="big huge" data-swfull="${s}">📚 ${P(`الواجب الكامل من المعلّم ${nm(s)}`,"")}${n?` <b class="hwn">${ARD(n)}</b>`:""}</button>`;}).join("");
   b.innerHTML=`<div class="homecard" style="max-width:560px;max-height:86vh;overflow:auto"><div class="homehead"><h2>📚 ${P("واجبي من المعلّم","")}</h2><button class="x" id="swX">✕</button></div>${full?`<div class="tog center" style="flex-wrap:wrap">${full}</div>`:""}${h||(full?"":`<div class="hint">لا يوجد واجب بعد</div>`)}</div>`;
-  b.querySelectorAll("[data-swdw]").forEach(x=>x.onclick=()=>{b.hidden=true;b.style.display="none";try{openWords(x.dataset.swdw);}catch(e){}});
+  b.querySelectorAll("[data-swdw]").forEach(x=>x.onclick=()=>{b.hidden=true;b.style.display="none";try{LESSON.openWords(x.dataset.swdw);}catch(e){}});
   b.querySelectorAll("[data-swfull]").forEach(x=>x.onclick=()=>{b.hidden=true;b.style.display="none";try{swHwSync();openHWSwap("s",x.dataset.swfull);}catch(e){}});
   b.querySelector("#swX").onclick=()=>{b.hidden=true;b.style.display="none";};
   b.querySelectorAll("[data-swsub]").forEach(x=>x.onclick=()=>{const key=x.dataset.swsub;const ans=[...b.querySelectorAll(`[data-swans^="${key}:"]`)].map(i=>i.value.trim().slice(0,200));me0.kidAns[key]={ans,ts:Date.now()};saveHome();try{yay();}catch(e){}pop("📨","أرسلتِ الحلّ للمعلّم!");tchPanel();});
