@@ -6035,9 +6035,13 @@ var _hwTB=hwTeacherBind;hwTeacherBind=function(o){const on=(id,f)=>{const e=o.qu
 let _hwRowT=0;
 function hwRowSync(){const me=PL[CUR];if(!me)return;let ch=false,news=[];
   if(!isTeacher()){const TK=HWAS==="s"&&HWAS_T?HWAS_T:HW_TEACHER,T=(PL[TK]&&PL[TK].hwT)||[];const L=me.hw=me.hw||[];
-    T.filter(h=>h&&h.to===CUR&&h.id).forEach(h=>{let x=L.find(y=>y.id===h.id);
-      if(!x){x=Object.assign(JSON.parse(JSON.stringify(h)),{ans:{},sub:null,grade:null});L.push(x);if(L.length>12)L.splice(0,L.length-12);ch=true;news.push("h");}
-      if(h.grade&&!x.grade){x.grade={stars:+h.grade.stars||0,note:String(h.grade.note||"").slice(0,400),ts:Date.now()};if(x.grade.stars)addStars(x.grade.stars);ch=true;news.push("g");}});}
+    /* only the newest 12 from the teacher (the student keeps 12) — more than 12 used to make old ones come back as NEW and add their stars again and again */
+    const mine=T.filter(h=>h&&h.to===CUR&&h.id).slice(-12);
+    mine.forEach(h=>{let x=L.find(y=>y.id===h.id);
+      if(!x){x=Object.assign(JSON.parse(JSON.stringify(h)),{ans:h.sub?JSON.parse(JSON.stringify(h.ans||{})):{},sub:h.sub||null,grade:h.grade?{stars:+h.grade.stars||0,note:String(h.grade.note||"").slice(0,400),ts:h.grade.ts||Date.now()}:null});if(h.grade)x.seenGrade=true;L.push(x);ch=true;if(!h.sub)news.push("h");return;}
+      if(h.sub&&!x.sub){x.ans=JSON.parse(JSON.stringify(h.ans||x.ans||{}));x.sub=h.sub;ch=true;}
+      if(h.grade&&!x.grade){x.grade={stars:+h.grade.stars||0,note:String(h.grade.note||"").slice(0,400),ts:Date.now()};if(x.grade.stars)addStars(x.grade.stars);ch=true;news.push("g");}});
+    if(L.length>12){const ids=new Set(mine.map(h=>h.id)),rest=L.filter(x=>!ids.has(x.id));me.hw=rest.slice(Math.max(0,rest.length-Math.max(0,12-ids.size))).concat(L.filter(x=>ids.has(x.id)));ch=true;}}
   else{const T=me.hwT||[];hwStudents().forEach(st=>{const L=(PL[st]&&PL[st].hw)||[];
       T.filter(h=>h.to===st).forEach(h=>{const a=L.find(y=>y.id===h.id);if(a&&a.sub&&!h.sub){h.ans=a.ans||{};h.sub=a.sub;ch=true;news.push("a:"+st);}});
       const R=me.reports=me.reports||[];((PL[st]&&PL[st].rptSent)||[]).forEach(r=>{if(r&&r.rate&&!R.some(x=>x.id===r.id)){R.push(Object.assign(JSON.parse(JSON.stringify(r)),{from:st,seen:false}));if(R.length>40)R.splice(0,R.length-40);ch=true;news.push("r");}});});}

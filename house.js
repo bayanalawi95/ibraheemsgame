@@ -191,7 +191,7 @@ function swapClick(){if(isTch()){tchPanel();return;}
 /* ----- notices: the teacher accepts; new homework; answers; marks ----- */
 /* full homework in a swap: the student-teacher's save holds it (PL[s].hwT, to:"by"); Bayan's save holds her answers (PL.by.hw) */
 function swHwSync(){const me0=PL[CUR];if(!me0)return;let ch=false;
-  if(isTch()){const L=me0.hw=me0.hw||[];studs().forEach(s=>((PL[s]||{}).hwT||[]).filter(h=>h&&h.to===SWT&&h.id).forEach(h=>{let x=L.find(y=>y.id===h.id);
+  if(isTch()){const L=me0.hw=me0.hw||[];studs().forEach(s=>((PL[s]||{}).hwT||[]).filter(h=>h&&h.to===SWT&&h.id).slice(-20).forEach(h=>{let x=L.find(y=>y.id===h.id);
       if(!x){x=Object.assign(JSON.parse(JSON.stringify(h)),{ans:{},sub:null,grade:null});L.push(x);if(L.length>20)L.splice(0,L.length-20);ch=true;}
       if(h.grade&&!x.grade){x.grade={stars:+h.grade.stars||0,note:String(h.grade.note||"").slice(0,400),ts:Date.now()};ch=true;}}));}
   else{const B=(PL[SWT]||{}).hw||[];(me0.hwT||[]).filter(h=>h.to===SWT).forEach(h=>{const a=B.find(y=>y.id===h.id);if(a&&a.sub&&!h.sub){h.ans=a.ans||{};h.sub=a.sub;ch=true;pop("📚",`${nm(SWT)} سلّمت الواجب! افتح «👨‍🏫 لوحة المعلّم» ← «📚 كلّ خيارات الواجب»`);}});}
