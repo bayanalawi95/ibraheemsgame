@@ -300,7 +300,7 @@ if(!$$("rpCss")){const c=document.createElement("style");c.id="rpCss";c.textCont
 
 /* buttons (📖 for everyone, 📊 for the teacher) + open the report by itself at the end of the lesson (Mon–Thu 11:20) */
 function addButtons(){const a=$$("hwB")||$$("advB");if(!a)return;
-  if(!$$("dwB")){a.insertAdjacentHTML("afterend",`<button id="dwB" class="big advb">📖 ${P("كلمات اليوم","kalimat al-yawm")}</button>`);$$("dwB").onclick=()=>openWords;}
+  if(!$$("dwB")){a.insertAdjacentHTML("afterend",`<button id="dwB" class="big advb">📖 ${P("كلمات اليوم","kalimat al-yawm")}</button>`);$$("dwB").onclick=()=>openWords();}
   let r=$$("rpB");if(!r){$$("dwB").insertAdjacentHTML("afterend",`<button id="rpB" class="big advb" hidden>📊 ${P("تقرير الدرس","taqrir al-dars")}</button>`);r=$$("rpB");r.onclick=openReport;}
   r.hidden=!(me()&&(CUR==="by"));}
 setInterval(addButtons,1500);setTimeout(addButtons,400);
