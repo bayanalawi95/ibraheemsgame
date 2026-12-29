@@ -1109,7 +1109,7 @@ function open(o){addCss();
       if(sg*speed<-40)speed+=sg*200*dt;}
     if(offRoad&&!grassSaid&&Math.abs(speed)>60){grassSaid=true;say("🌱 أنت تقود خارج الطريق — هذا مسموح، لكنّ السيّارة أبطأ","Off-road driving is allowed — but it's slower");}
     if(!offRoad)grassSaid=false;
-    car.h+=steer*dt*Math.max(-1,Math.min(1,speed/110))*(Math.abs(speed)>250?1.9:2.3);   // a little gentler at top speed so it stays easy to steer
+    car.h+=steer*dt*Math.max(-1,Math.min(1,speed/(Math.abs(speed)<120?55:110)))*(Math.abs(speed)>250?1.9:2.3);/* 🔄 slow = a much tighter turn, so U-turns fit on the road */   // a little gentler at top speed so it stays easy to steer
     const nx=car.x+Math.sin(car.h)*speed*dt,ny=car.y-Math.cos(car.h)*speed*dt;
     let blocked=false;if(!hitAt(nx,car.y,14))car.x=nx;else blocked=true;if(!hitAt(car.x,ny,14))car.y=ny;else blocked=true;
     if(map.kind==="world")map.ai.forEach(a=>{const ap=aiPos(a);if(Math.hypot(ap.x-car.x,ap.y-car.y)<34){blocked=true;const dx=car.x-ap.x,dy=car.y-ap.y,d=Math.hypot(dx,dy)||1;car.x+=dx/d*4;car.y+=dy/d*4;}});
