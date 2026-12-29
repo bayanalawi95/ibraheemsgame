@@ -845,7 +845,7 @@ function open(o){addCss();
     if(k-1>CH.lk&&k>=2){CH.lk=k-1;const a=CH.path[k-2],b=CH.path[k-1],c=CH.path[k];if(a&&b&&c){const u={x:b.x-a.x,y:b.y-a.y},v={x:c.x-b.x,y:c.y-b.y},cr=u.x*v.y-u.y*v.x;
       if(cr>0){CH.say="انعطفت يميناً! ➡️";CH.sayTr="inʿatafat yaminan!";}else if(cr<0){CH.say="انعطفت يساراً! ⬅️";CH.sayTr="inʿatafat yasaran!";}else{CH.say="تسير مستقيماً ⬆️";CH.sayTr="tasir mustaqiman";}
       try{speakAr("السيّارة الحمراء "+CH.say.replace(/[➡️⬅️⬆️!]/g,""));}catch(e){}chShow();}}
-    const dist=Math.hypot(car.x-CH.x,car.y-CH.y);CH.lost=dist>450;
+    const dist=Math.hypot(car.x-CH.x,car.y-CH.y);CH.lost=dist>700;
     if(phase==="drive"&&dist<55){chEnd(true);return;}
     if((performance.now()-CH.t0)/1000>=CH.tl){chEnd(false);return;}
     CH.ut-=dt;if(CH.ut<=0){CH.ut=.5;chShow();}}
