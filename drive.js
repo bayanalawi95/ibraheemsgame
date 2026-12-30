@@ -958,7 +958,9 @@ function open(o){addCss();
     if(kmh()>35){speed*=.45;tone(110,.14);tone(80,.16,.1);try{speakAr("مطبّ! خفِّف السرعة");}catch(e){}}else tone(220,.06);}
   /* 🏎️ RACE TRACK: drive to the desert circuit, 3 laps against the blue car, ⚡ nitro pads on the straights. Laps are called in Arabic. */
   var nitroT=0;
-  var TR={on:false,stage:"",lap:0,cp:0,t0:0,lt0:0,laps:[],ad:0,asp:290,cnt:0,ax:0,ay:0,ah:0,wins:0,best:0,res:"",min:false,ut:0,said:""};
+  /* 🏁 4 racers with you on the grid */
+  const TRN=[["فهد","#e53935"],["نورة","#fdd835"],["سالم","#43a047"],["ريم","#8e24aa"]],TRK_ORD=["الأوّل","الثاني","الثالث","الرابع","الخامس"],TRK_ORDT=["al-awwal","al-thani","al-thalith","al-rabiʿ","al-khamis"];
+  var TR={racers:[],on:false,stage:"",lap:0,cp:0,t0:0,lt0:0,laps:[],ad:0,asp:290,cnt:0,ax:0,ay:0,ah:0,wins:0,best:0,res:"",min:false,ut:0,said:""};
   var trEl=document.createElement("div");trEl.hidden=true;trEl.style.cssText=cardCss+"background:#e1f5fe;border:3px solid #0277bd";
   const TRP_=(()=>{const P=[],add=(x,y)=>P.push({x,y});const {C1,C2,CY,R}=TRK;for(let x=3050;x>C1;x-=25)add(x,CY+R);for(let a=Math.PI/2;a<=Math.PI*1.5+1e-6;a+=Math.PI/30)add(C1+R*Math.cos(a),CY+R*Math.sin(a));
     for(let x=C1+25;x<C2;x+=25)add(x,CY-R);for(let a=-Math.PI/2;a<=Math.PI/2+1e-6;a+=Math.PI/30)add(C2+R*Math.cos(a),CY+R*Math.sin(a));for(let x=C2-25;x>3050;x-=25)add(x,CY+R);
@@ -975,28 +977,28 @@ function open(o){addCss();
     trEl.style.padding="8px 12px 8px 38px";let h="";
     if(TR.stage==="goto")h=`🏎️ <b>حلبة السباق في الصحراء!</b>${TRL("halbat al-sibaq fi al-sahra'!")}<div style="font-size:14px;margin-top:4px">🚗 اتبع السهم إلى خطّ البداية 🏁 ثم قِف</div>${TR.best?`<div style="font-size:13px">⭐ أفضل لفّة: ${arN(TR.best.toFixed(1))} ث</div>`:""}`;
     else if(TR.stage==="count")h=`<b style="font-size:20px;color:#01579b">🏁 ${["انطلق!","١","٢","٣"][Math.max(0,Math.ceil(TR.cnt))]||"٣"}</b> <span style="font-size:13px">٣ لفّات · ⚡ نيترو على الطريق المستقيم</span>`;
-    else if(TR.stage==="race"){const t=(performance.now()-TR.lt0)/1000,me=TR.lap*TRP_.len+trS(),pos=me>=TR.ad?"🥇 أنت الأوّل":"🥈 أنت الثاني";
+    else if(TR.stage==="race"){const t=(performance.now()-TR.lt0)/1000,me=TR.lap*TRP_.len+trS(),rk=1+TR.racers.filter(r=>r.d>me).length,pos=`${["🥇","🥈","🥉","4️⃣","5️⃣"][rk-1]} أنت ${TRK_ORD[rk-1]}`;
       h=`🏎️ <b>اللفّة ${ORD[Math.min(2,TR.lap)]}</b> <span style="font-size:13px">(${arN(Math.min(3,TR.lap+1))}/٣)</span> · ⏱️ ${arN(t.toFixed(1))}<div style="font-size:14px">${pos}${performance.now()<nitroT?" · ⚡ نيترو!":""}</div>${TR.said?`<div style="font-size:13px;color:#01579b">${TR.said}</div>`:""}`;}
     else if(TR.stage==="done")h=TR.res;
     trEl.innerHTML=h+xBtn("trX");trEl.querySelector("#trX").onclick=()=>{TR.min=true;trShow();};}
   function trS(){let bi=0,bd=1e12;for(let i=0;i<TRP_.length;i++){const p=TRP_[i],d=(p.x-car.x)**2+(p.y-car.y)**2;if(d<bd){bd=d;bi=i;}}return TRP_[bi].s;}
-  function trStart(){car={x:TSTART.x,y:TSTART.y+28,h:TSTART.h};speed=0;gear="D";try{setGearUI();}catch(e){}TR.ad=0;const a=trAt(0);TR.ax=a.x;TR.ay=a.y-28;TR.ah=a.h;TR.lap=0;TR.cp=0;TR.laps=[];TR.said="";
-    TR.asp=285+Math.min(45,TR.wins*12);TR.stage="count";TR.cnt=3.2;trShow();speakAr("استعدّ! ثلاث لفّات. ثلاثة، اثنان، واحد، انطلق!");}
+  function trStart(){car={x:TSTART.x,y:TSTART.y+28,h:TSTART.h};speed=0;gear="D";try{setGearUI();}catch(e){}TR.ad=0;TR.racers=TRN.map((n,k)=>{const r={name:n[0],col:n[1],d:-60-k*55,off:k%2?28:-28,sp:0,base:0,x:0,y:0,h:0};return r;});TR.lap=0;TR.cp=0;TR.laps=[];TR.said="";
+    TR.asp=285+Math.min(45,TR.wins*12);TR.racers.forEach((r,k)=>{r.base=TR.asp-40+k*22+Math.random()*16;r.sp=r.base;const a=trAt(r.d);r.h=a.h;r.x=a.x+Math.cos(a.h)*r.off;r.y=a.y+Math.sin(a.h)*r.off;});TR.stage="count";TR.cnt=3.2;trShow();speakAr("استعدّ! ثلاث لفّات. ثلاثة، اثنان، واحد، انطلق!");}
   function trTick(dt){if(!TR.on||map.kind!=="world")return;
     if(TR.stage==="goto"){if(Math.hypot(car.x-TSTART.x,car.y-TSTART.y)<130&&Math.abs(speed)<25&&phase==="drive")trStart();return;}
     if(TR.stage==="count"){speed=0;const c0=Math.ceil(TR.cnt);TR.cnt-=dt;if(Math.ceil(TR.cnt)!==c0){tone(Math.ceil(TR.cnt)<=0?1200:700,.18);trShow();}if(TR.cnt<=0){TR.stage="race";TR.t0=TR.lt0=performance.now();trShow();}return;}
     if(TR.stage!=="race")return;
-    TR.ad+=TR.asp*dt*(1-.12*Math.abs(Math.sin(TR.ah*2)));const a=trAt(TR.ad);TR.ax=a.x;TR.ay=a.y-((Math.abs(a.h)>2||Math.abs(a.h)<1)?0:0);TR.ah=a.h;
+    TR.racers.forEach(r=>{if(Math.random()<dt*.5)r.sp=r.base*(.9+Math.random()*.2);r.d+=r.sp*dt;const a=trAt(r.d);r.h=a.h;r.x=a.x+Math.cos(a.h)*r.off;r.y=a.y+Math.sin(a.h)*r.off;});TR.ad=Math.max(...TR.racers.map(r=>r.d));
     if(TPADS.some(p=>Math.abs(car.x-p.x)<38&&Math.abs(car.y-p.y)<60)&&performance.now()>nitroT-1500){nitroT=performance.now()+1800;tone(500,.08);tone(900,.12,.08);try{speakAr("نيترو!");}catch(e){}}
     if(performance.now()<nitroT&&gear==="D"&&keys.g)speed=Math.min(480,speed+420*dt);
     const C=TCP[TR.cp];if(Math.hypot(car.x-C.x,car.y-C.y)<150){TR.cp++;if(TR.cp>=TCP.length){TR.cp=0;const lt=(performance.now()-TR.lt0)/1000;TR.laps.push(lt);TR.lt0=performance.now();TR.lap++;
         if(!TR.best||lt<TR.best){TR.best=lt;try{localStorage.setItem("rdBestLap:"+(o.name||""),String(lt.toFixed(2)));}catch(e){}}
         if(TR.lap>=3){trEnd();return;}TR.said=`⏱️ اللفّة ${ORD[TR.lap-1]}: ${arN(lt.toFixed(1))} ث`;tone(900,.12);speakAr(TR.lap===2?"اللفّة الأخيرة! أسرِع!":"اللفّة الثانية!");}}
     TR.ut-=dt;if(TR.ut<=0){TR.ut=.3;trShow();}}
-  function trEnd(){const total=TR.laps.reduce((a,b)=>a+b,0),win=TR.ad<3*TRP_.len;TR.stage="done";
-    if(win){TR.wins++;stars+=8;pts(2);tone(900,.1);tone(1200,.12,.12);tone(1500,.14,.26);speakAr("مبروك! أنت الأوّل! بطل الحلبة!");}else{stars+=3;tone(500,.2);speakAr("أحسنت! أنت الثاني. حاول مرّة ثانية لتكون الأوّل");}
+  function trEnd(){const total=TR.laps.reduce((a,b)=>a+b,0),rk=1+TR.racers.filter(r=>r.d>=3*TRP_.len).length,win=rk===1,prize=[8,5,3,2,2][rk-1];TR.stage="done";
+    stars+=prize;if(win){TR.wins++;pts(2);tone(900,.1);tone(1200,.12,.12);tone(1500,.14,.26);speakAr("مبروك! أنت الأوّل! بطل الحلبة!");}else{pts(rk<=3?1:0);tone(rk<=3?800:500,.2);speakAr(`أحسنت! أنت ${TRK_ORD[rk-1]}. حاول مرّة ثانية لتكون الأوّل`);}
     try{window.__gameEv&&window.__gameEv("track",{win:win?1:0,t:Math.round(total)});}catch(e){}
-    TR.res=`${win?"🏆 <b>أنت الأوّل! بطل الحلبة!</b>":"🥈 <b>أنت الثاني!</b>"}${TRL(win?"anta al-awwal! batal al-halba!":"anta al-thani!")}<div style="margin-top:4px;font-size:14px">${TR.laps.map((t,i)=>`لفّة ${arN(i+1)}: ${arN(t.toFixed(1))} ث`).join(" · ")}</div><div style="font-size:13px">⭐ أفضل لفّة: ${arN(TR.best.toFixed(1))} ث</div><div style="font-size:20px;margin-top:4px">⭐ +${arN(win?8:3)}</div>`;trShow();
+    TR.res=`${win?"🏆 <b>أنت الأوّل! بطل الحلبة!</b>":`${["🥇","🥈","🥉","4️⃣","5️⃣"][rk-1]} <b>أنت ${TRK_ORD[rk-1]}!</b>`}${TRL(win?"anta al-awwal! batal al-halba!":"anta "+TRK_ORDT[rk-1]+"!")}<div style="margin-top:4px;font-size:14px">${TR.laps.map((t,i)=>`لفّة ${arN(i+1)}: ${arN(t.toFixed(1))} ث`).join(" · ")}</div><div style="font-size:13px">⭐ أفضل لفّة: ${arN(TR.best.toFixed(1))} ث</div><div style="font-size:20px;margin-top:4px">⭐ +${arN(prize)}</div>`;trShow();
     setTimeout(()=>{if(TR.on&&TR.stage==="done"){TR.stage="goto";trShow();}},7000);}
 
   /* ⚠️ FLASHING AMBER: only SOME signals (the 4 middle-edge crossings), at random times, blink amber for a while */
@@ -1531,8 +1533,9 @@ function open(o){addCss();
       if(!U.rival){const rv=carMesh("#ff6f00",0,plateOf(777));const rl=label("🧡 المنافس",{bg:"#ff6f00",fs:54});rl.position.set(0,40,0);rl.scale.set(60,16,1);rv.add(rl);rv.visible=false;dyn.add(rv);U.rival=rv;}
       {const on=!!(RC&&RC.on&&(RC.stage==="count"||RC.stage==="go"||(DU&&DU.stage==="ready"&&DU.themRdy))&&m.kind==="world");U.rival.visible=on;if(on){U.rival.position.set(RC.rx,0,RC.ry);U.rival.rotation.y=-RC.rh;}}
       /* 🏎️ the blue car on the race track */
-      try{const ton=!!(TR&&TR.on&&(TR.stage==="race"||TR.stage==="count")&&m.kind==="world");if(ton&&!U.trc){U.trc=carMesh("#1e88e5",0,plateOf(321));const l4=label("🤖 المنافس",{bg:"#1e88e5",fs:54});l4.position.set(0,40,0);l4.scale.set(60,16,1);U.trc.add(l4);dyn.add(U.trc);}
-        if(U.trc){U.trc.visible=ton;if(ton){U.trc.position.set(TR.ax,0,TR.ay);U.trc.rotation.y=-TR.ah;}}}catch(e){}
+      try{const ton=!!(TR&&TR.on&&(TR.stage==="race"||TR.stage==="count"||TR.stage==="done")&&m.kind==="world");U.trcs=U.trcs||[];
+        if(ton)TR.racers.forEach((r,k)=>{if(!U.trcs[k]){const cm=carMesh(r.col,0,plateOf(300+k));const l4=label("🏎️ "+r.name,{bg:r.col,fs:54});l4.position.set(0,40,0);l4.scale.set(60,16,1);cm.add(l4);dyn.add(cm);U.trcs[k]=cm;}});
+        U.trcs.forEach((cm,k)=>{const r=TR.racers[k];cm.visible=ton&&!!r;if(ton&&r){cm.position.set(r.x,0,r.y);cm.rotation.y=-r.h;}});}catch(e){}
       /* 🚓 the red car you are chasing */
       try{const con=!!(CH&&CH.on&&(CH.stage==="go"||CH.stage==="count")&&m.kind==="world");if(con&&!U.chc){U.chc=carMesh("#d50000",0,plateOf(999));const l3=label("🚨 اِلحقها!",{bg:"#d50000",fs:54});l3.position.set(0,40,0);l3.scale.set(60,16,1);U.chc.add(l3);dyn.add(U.chc);}
         if(U.chc){U.chc.visible=con;if(con){U.chc.position.set(CH.x,0,CH.y);U.chc.rotation.y=-CH.h;}}}catch(e){}
