@@ -98,6 +98,7 @@ const RD=[300,1200,2100],RW2=80,WW=2400;/* wider roads (was 70) */
 /* 🏎️ the RACE TRACK in the desert (east of town, between the 1st and 2nd roads): a stadium-shaped circuit — no traffic lights, go FAST */
 const TRK={C1:2700,C2:3400,CY:750,R:250,HW:75};
 function onTrackXY(x,y,m){m=m||0;let d;if(x>=TRK.C1&&x<=TRK.C2)d=Math.abs(Math.abs(y-TRK.CY)-TRK.R);else{const cx=x<TRK.C1?TRK.C1:TRK.C2;d=Math.abs(Math.hypot(x-cx,y-TRK.CY)-TRK.R);}return d<TRK.HW+m;}
+const inTrkBox=(x,y)=>x>2250&&x<3850&&y>280&&y<1220;
 function onRoadXY(x,y){return RD.some(r=>Math.abs(x-r)<RW2||Math.abs(y-r)<RW2);}
 /* 🏜️ the endless desert outside the town: dunes come from a hash of the grid cell, so they are the same every time and never end */
 const DCELL=260;function dfr(n){n=Math.sin(n)*43758.5453;return n-Math.floor(n);}
@@ -626,9 +627,9 @@ function open(o){addCss();
   var dhEl=document.createElement("div");dhEl.hidden=true;dhEl.style.cssText="position:absolute;top:54px;left:50%;transform:translateX(-50%);z-index:6;max-width:330px;background:#fff8e1;border:3px solid #f9a825;border-radius:16px;padding:10px 14px;direction:rtl;box-shadow:0 3px 12px #0004;font-weight:800;color:#3e2723;text-align:center";
   const DHF=[["🦎 هذا ضَبّ! يعيش في الصحراء، ويحفر جُحراً تحت الرمل.","This is a dhub (spiny-tailed lizard). It lives in a burrow."],["🦎 الضَّبّ يحبّ الشمس! يجلس عليها ليصبح دافئاً ☀️","Dhubs love lying in the sun to warm up."],
     ["🦎 الضَّبّ يأكل النباتات والأزهار 🌼","Dhubs eat plants and flowers."],["🦎 ذيل الضَّبّ فيه أشواك! يحمي به نفسه.","Its tail is spiky — it uses it to protect itself."],["🦎 عندما يخاف الضَّبّ يركض بسرعة إلى جُحره!","When it's scared, it runs into its burrow!"]];
-  function dhubSpot(){for(let k=0;k<40;k++){const a=Math.random()*Math.PI*2,d=250+Math.random()*450,x=car.x+Math.cos(a)*d,y=car.y+Math.sin(a)*d;if(outTown(x,y,90)&&!duneHit(x,y,26))return {x,y};}return null;}
+  function dhubSpot(){for(let k=0;k<40;k++){const a=Math.random()*Math.PI*2,d=250+Math.random()*450,x=car.x+Math.cos(a)*d,y=car.y+Math.sin(a)*d;if(outTown(x,y,90)&&!duneHit(x,y,26)&&!inTrkBox(x,y))return {x,y};}return null;}
   function dhubTick(dt){if(!map||map.kind!=="world"||!map.desert)return;const me=inCar()?car:man;
-    if(!dhubs.length){const D=map.desert;for(let k=0;k<9;k++){const x=D.camp.x-350+((k*211)%800),y=D.road.y+(k%2?1:-1)*(120+(k*131)%420);dhubs.push({id:k,x,y,bx:x+20,by:y+12,h:k*1.7,st:"bask",t:2+k%4,hid:0,bob:0});}}
+    if(!dhubs.length){const D=map.desert;for(let k=0;k<9;k++){const x=D.camp.x-350+((k*211)%800),y0=D.road.y+(k%2?1:-1)*(120+(k*131)%420),y=inTrkBox(x,y0)?D.road.y+(120+(k*131)%420):y0;dhubs.push({id:k,x,y,bx:x+20,by:y+12,h:k*1.7,st:"bask",t:2+k%4,hid:0,bob:0});}}
     const out=outTown(me.x,me.y,-150);
     dhubs.forEach(d=>{if(out&&Math.hypot(d.bx-me.x,d.by-me.y)>1500){const p=dhubSpot();if(p){d.x=p.x;d.y=p.y;d.bx=p.x+18;d.by=p.y+10;d.st="bask";d.hid=0;}}
       const dc=Math.hypot(d.x-car.x,d.y-car.y),dm=Math.hypot(d.x-man.x,d.y-man.y),walking=!inCar();
@@ -959,8 +960,8 @@ function open(o){addCss();
   /* 🏎️ RACE TRACK: drive to the desert circuit, 3 laps against the blue car, ⚡ nitro pads on the straights. Laps are called in Arabic. */
   var nitroT=0;
   /* 🏁 4 racers with you on the grid */
-  const TRN=[["فهد","#e53935"],["نورة","#fdd835"],["سالم","#43a047"],["ريم","#8e24aa"]],TRK_ORD=["الأوّل","الثاني","الثالث","الرابع","الخامس"],TRK_ORDT=["al-awwal","al-thani","al-thalith","al-rabiʿ","al-khamis"];
-  var TR={racers:[],on:false,stage:"",lap:0,cp:0,t0:0,lt0:0,laps:[],ad:0,asp:290,cnt:0,ax:0,ay:0,ah:0,wins:0,best:0,res:"",min:false,ut:0,said:""};
+  const TRN=[["فهد","#e53935"],["نورة","#fdd835"],["سالم","#43a047"],["ريم","#8e24aa"]],TRK_ORD=["الأوّل","الثاني","الثالث","الرابع","الخامس","السادس","السابع"],TRK_ORDT=["al-awwal","al-thani","al-thalith","al-rabiʿ","al-khamis","al-sadis","al-sabiʿ"];
+  var TR={hum:{},hi:{},lob:null,hiT:0,lbT:0,posT:0,racers:[],on:false,stage:"",lap:0,cp:0,t0:0,lt0:0,laps:[],ad:0,asp:290,cnt:0,ax:0,ay:0,ah:0,wins:0,best:0,res:"",min:false,ut:0,said:""};
   var trEl=document.createElement("div");trEl.hidden=true;trEl.style.cssText=cardCss+"background:#e1f5fe;border:3px solid #0277bd";
   const TRP_=(()=>{const P=[],add=(x,y)=>P.push({x,y});const {C1,C2,CY,R}=TRK;for(let x=3050;x>C1;x-=25)add(x,CY+R);for(let a=Math.PI/2;a<=Math.PI*1.5+1e-6;a+=Math.PI/30)add(C1+R*Math.cos(a),CY+R*Math.sin(a));
     for(let x=C1+25;x<C2;x+=25)add(x,CY-R);for(let a=-Math.PI/2;a<=Math.PI/2+1e-6;a+=Math.PI/30)add(C2+R*Math.cos(a),CY+R*Math.sin(a));for(let x=C2-25;x>3050;x-=25)add(x,CY+R);
@@ -975,31 +976,50 @@ function open(o){addCss();
   function trShow(){if(!TR.on){trEl.hidden=true;return;}trEl.hidden=false;
     if(TR.min){trEl.style.padding="4px 6px";trEl.innerHTML=`<button id="trMax" style="border:0;border-radius:10px;padding:6px 10px;font:inherit;font-weight:900;background:#b3e5fc;cursor:pointer">🏎️ الحلبة ▾</button>`;trEl.querySelector("#trMax").onclick=()=>{TR.min=false;trShow();};return;}
     trEl.style.padding="8px 12px 8px 38px";let h="";
-    if(TR.stage==="goto")h=`🏎️ <b>حلبة السباق في الصحراء!</b>${TRL("halbat al-sibaq fi al-sahra'!")}<div style="font-size:14px;margin-top:4px">🚗 اتبع السهم إلى خطّ البداية 🏁 ثم قِف</div>${TR.best?`<div style="font-size:13px">⭐ أفضل لفّة: ${arN(TR.best.toFixed(1))} ث</div>`:""}`;
+    if(TR.stage==="goto")h=`🏎️ <b>حلبة السباق في الصحراء!</b>${TRL("halbat al-sibaq fi al-sahra'!")}${TR.lob&&TR.lob.start>Date.now()?`<div style="color:#c62828;font-size:15px;margin-top:4px">👥 ${TR.lob.hostName||""} ينتظرك! ⏳ ${arN(Math.ceil((TR.lob.start-Date.now())/1000))}</div>`:""}<div style="font-size:14px;margin-top:4px">🚗 اتبع السهم إلى خطّ البداية 🏁 ثم قِف</div>${TR.best?`<div style="font-size:13px">⭐ أفضل لفّة: ${arN(TR.best.toFixed(1))} ث</div>`:""}`;
+    else if(TR.stage==="lobby"){const left=Math.max(0,Math.ceil(((TR.lob?TR.lob.start:0)-Date.now())/1000)),who=trOthers().map(k=>TR.hi[k].name||k).join("، ");h=`👥 <b>ننتظر أصدقاءك في الحلبة…</b>${TRL("nantazir asdiqa'ak")}<div style="font-size:14px;margin-top:4px">${who?"🏎️ "+who:""}</div><div style="font-size:22px;color:#01579b">⏳ ${arN(left)}</div>`;}
     else if(TR.stage==="count")h=`<b style="font-size:20px;color:#01579b">🏁 ${["انطلق!","١","٢","٣"][Math.max(0,Math.ceil(TR.cnt))]||"٣"}</b> <span style="font-size:13px">٣ لفّات · ⚡ نيترو على الطريق المستقيم</span>`;
-    else if(TR.stage==="race"){const t=(performance.now()-TR.lt0)/1000,me=TR.lap*TRP_.len+trS(),rk=1+TR.racers.filter(r=>r.d>me).length,pos=`${["🥇","🥈","🥉","4️⃣","5️⃣"][rk-1]} أنت ${TRK_ORD[rk-1]}`;
+    else if(TR.stage==="race"){const t=(performance.now()-TR.lt0)/1000,me=TR.lap*TRP_.len+trS(),rk=1+TR.racers.filter(r=>r.d>me).length+Object.values(TR.hum).filter(hh=>hh.fin||(performance.now()-(hh.seen||0)<4000&&hh.prog>me)).length,pos=`${(["🥇","🥈","🥉","4️⃣","5️⃣","6️⃣","7️⃣"][rk-1]||"🏁")} أنت ${TRK_ORD[rk-1]}`;
       h=`🏎️ <b>اللفّة ${ORD[Math.min(2,TR.lap)]}</b> <span style="font-size:13px">(${arN(Math.min(3,TR.lap+1))}/٣)</span> · ⏱️ ${arN(t.toFixed(1))}<div style="font-size:14px">${pos}${performance.now()<nitroT?" · ⚡ نيترو!":""}</div>${TR.said?`<div style="font-size:13px;color:#01579b">${TR.said}</div>`:""}`;}
     else if(TR.stage==="done")h=TR.res;
     trEl.innerHTML=h+xBtn("trX");trEl.querySelector("#trX").onclick=()=>{TR.min=true;trShow();};}
   function trS(){let bi=0,bd=1e12;for(let i=0;i<TRP_.length;i++){const p=TRP_[i],d=(p.x-car.x)**2+(p.y-car.y)**2;if(d<bd){bd=d;bi=i;}}return TRP_[bi].s;}
-  function trStart(){car={x:TSTART.x,y:TSTART.y+28,h:TSTART.h};speed=0;gear="D";try{setGearUI();}catch(e){}TR.ad=0;TR.racers=TRN.map((n,k)=>{const r={name:n[0],col:n[1],d:-60-k*55,off:k%2?28:-28,sp:0,base:0,x:0,y:0,h:0};return r;});TR.lap=0;TR.cp=0;TR.laps=[];TR.said="";
+  const trSend=p=>{try{return window.raceSend&&window.raceSend(p);}catch(e){return false;}};
+  const trOthers=()=>Object.keys(TR.hi).filter(k=>Date.now()-TR.hi[k].t<10000);
+  function trGrid(){const ix=Math.max(0,["ib","by","mh"].indexOf(typeof CUR!=="undefined"?CUR:""));car={x:TSTART.x,y:TSTART.y+[28,-28,0][ix%3],h:TSTART.h};speed=0;}
+  /* 👥 everyone who is at the race track at the same time races together (live) */
+  window.__trMsg=p=>{if(!el.isConnected||done||!TR.on)return;const k=p.from;if(!k)return;
+    if(p.t==="trhi"){TR.hi[k]={t:Date.now(),name:p.name};}
+    else if(p.t==="trlob"){TR.hi[k]={t:Date.now(),name:p.name};if((TR.stage==="goto"||TR.stage==="lobby")&&p.start>Date.now()&&(!TR.lob||p.id===TR.lob.id||p.start<TR.lob.start)){const nw=!TR.lob||TR.lob.id!==p.id;TR.lob={id:p.id,start:p.start,host:k,hostName:p.name};if(nw){speakAr(`${p.name||"صديقك"} في الحلبة! تعال بسرعة إلى خطّ البداية`);trShow();}}}
+    else if(p.t==="trpos"&&TR.lob&&p.id===TR.lob.id){TR.hum[k]=Object.assign(TR.hum[k]||{},{name:p.name,x:p.x,y:p.y,h:p.h,prog:p.prog,seen:performance.now()});}
+    else if(p.t==="trfin"&&TR.lob&&p.id===TR.lob.id){TR.hum[k]=Object.assign(TR.hum[k]||{name:p.name},{fin:true,ftime:p.time});speakAr(`${p.name||"صديقك"} وصل إلى النهاية!`);}};
+  function trStart(){trGrid();TR.hum={};gear="D";try{setGearUI();}catch(e){}TR.ad=0;TR.racers=TRN.map((n,k)=>{const r={name:n[0],col:n[1],d:-60-k*55,off:k%2?28:-28,sp:0,base:0,x:0,y:0,h:0};return r;});TR.lap=0;TR.cp=0;TR.laps=[];TR.said="";
     TR.asp=285+Math.min(45,TR.wins*12);TR.racers.forEach((r,k)=>{r.base=TR.asp-40+k*22+Math.random()*16;r.sp=r.base;const a=trAt(r.d);r.h=a.h;r.x=a.x+Math.cos(a.h)*r.off;r.y=a.y+Math.sin(a.h)*r.off;});TR.stage="count";TR.cnt=3.2;trShow();speakAr("استعدّ! ثلاث لفّات. ثلاثة، اثنان، واحد، انطلق!");}
   function trTick(dt){if(!TR.on||map.kind!=="world")return;
-    if(TR.stage==="goto"){if(Math.hypot(car.x-TSTART.x,car.y-TSTART.y)<130&&Math.abs(speed)<25&&phase==="drive")trStart();return;}
+    TR.hiT-=dt;if(TR.hiT<=0&&(TR.stage==="goto"||TR.stage==="lobby")){TR.hiT=2;trSend({t:"trhi"});}
+    if(TR.stage==="goto"){if(TR.lob){TR.ut-=dt;if(TR.ut<=0){TR.ut=.5;trShow();}}
+      if(Math.hypot(car.x-TSTART.x,car.y-TSTART.y)<130&&Math.abs(speed)<25&&phase==="drive"){
+        if(TR.lob&&TR.lob.start>Date.now()+300){TR.stage="lobby";trGrid();trShow();}
+        else if(trOthers().length){TR.lob={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),start:Date.now()+8000,host:CUR};TR.lbT=0;TR.stage="lobby";trGrid();trShow();speakAr("ننتظر أصدقاءك… السباق يبدأ بعد قليل");}
+        else{TR.lob=null;trStart();}}return;}
+    if(TR.stage==="lobby"){speed=0;if(TR.lob&&TR.lob.host===CUR){TR.lbT-=dt;if(TR.lbT<=0){TR.lbT=1;trSend({t:"trlob",id:TR.lob.id,start:TR.lob.start});}}
+      if(!TR.lob||Date.now()>=TR.lob.start)trStart();else{TR.ut-=dt;if(TR.ut<=0){TR.ut=.5;trShow();}}return;}
+
     if(TR.stage==="count"){speed=0;const c0=Math.ceil(TR.cnt);TR.cnt-=dt;if(Math.ceil(TR.cnt)!==c0){tone(Math.ceil(TR.cnt)<=0?1200:700,.18);trShow();}if(TR.cnt<=0){TR.stage="race";TR.t0=TR.lt0=performance.now();trShow();}return;}
     if(TR.stage!=="race")return;
     TR.racers.forEach(r=>{if(Math.random()<dt*.5)r.sp=r.base*(.9+Math.random()*.2);r.d+=r.sp*dt;const a=trAt(r.d);r.h=a.h;r.x=a.x+Math.cos(a.h)*r.off;r.y=a.y+Math.sin(a.h)*r.off;});TR.ad=Math.max(...TR.racers.map(r=>r.d));
+    if(TR.lob){TR.posT-=dt;if(TR.posT<=0){TR.posT=.2;trSend({t:"trpos",id:TR.lob.id,x:Math.round(car.x),y:Math.round(car.y),h:+car.h.toFixed(2),prog:Math.round(TR.lap*TRP_.len+trS())});}}
     if(TPADS.some(p=>Math.abs(car.x-p.x)<38&&Math.abs(car.y-p.y)<60)&&performance.now()>nitroT-1500){nitroT=performance.now()+1800;tone(500,.08);tone(900,.12,.08);try{speakAr("نيترو!");}catch(e){}}
     if(performance.now()<nitroT&&gear==="D"&&keys.g)speed=Math.min(480,speed+420*dt);
     const C=TCP[TR.cp];if(Math.hypot(car.x-C.x,car.y-C.y)<150){TR.cp++;if(TR.cp>=TCP.length){TR.cp=0;const lt=(performance.now()-TR.lt0)/1000;TR.laps.push(lt);TR.lt0=performance.now();TR.lap++;
         if(!TR.best||lt<TR.best){TR.best=lt;try{localStorage.setItem("rdBestLap:"+(o.name||""),String(lt.toFixed(2)));}catch(e){}}
         if(TR.lap>=3){trEnd();return;}TR.said=`⏱️ اللفّة ${ORD[TR.lap-1]}: ${arN(lt.toFixed(1))} ث`;tone(900,.12);speakAr(TR.lap===2?"اللفّة الأخيرة! أسرِع!":"اللفّة الثانية!");}}
     TR.ut-=dt;if(TR.ut<=0){TR.ut=.3;trShow();}}
-  function trEnd(){const total=TR.laps.reduce((a,b)=>a+b,0),rk=1+TR.racers.filter(r=>r.d>=3*TRP_.len).length,win=rk===1,prize=[8,5,3,2,2][rk-1];TR.stage="done";
+  function trEnd(){const total=TR.laps.reduce((a,b)=>a+b,0),rk=1+TR.racers.filter(r=>r.d>=3*TRP_.len).length+Object.values(TR.hum).filter(hh=>hh.fin).length,win=rk===1,prize=[8,5,3,2,2,2,2][rk-1]||2;if(TR.lob)trSend({t:"trfin",id:TR.lob.id,time:+total.toFixed(1)});TR.stage="done";
     stars+=prize;if(win){TR.wins++;pts(2);tone(900,.1);tone(1200,.12,.12);tone(1500,.14,.26);speakAr("مبروك! أنت الأوّل! بطل الحلبة!");}else{pts(rk<=3?1:0);tone(rk<=3?800:500,.2);speakAr(`أحسنت! أنت ${TRK_ORD[rk-1]}. حاول مرّة ثانية لتكون الأوّل`);}
     try{window.__gameEv&&window.__gameEv("track",{win:win?1:0,t:Math.round(total)});}catch(e){}
-    TR.res=`${win?"🏆 <b>أنت الأوّل! بطل الحلبة!</b>":`${["🥇","🥈","🥉","4️⃣","5️⃣"][rk-1]} <b>أنت ${TRK_ORD[rk-1]}!</b>`}${TRL(win?"anta al-awwal! batal al-halba!":"anta "+TRK_ORDT[rk-1]+"!")}<div style="margin-top:4px;font-size:14px">${TR.laps.map((t,i)=>`لفّة ${arN(i+1)}: ${arN(t.toFixed(1))} ث`).join(" · ")}</div><div style="font-size:13px">⭐ أفضل لفّة: ${arN(TR.best.toFixed(1))} ث</div><div style="font-size:20px;margin-top:4px">⭐ +${arN(prize)}</div>`;trShow();
-    setTimeout(()=>{if(TR.on&&TR.stage==="done"){TR.stage="goto";trShow();}},7000);}
+    TR.res=`${win?"🏆 <b>أنت الأوّل! بطل الحلبة!</b>":`${(["🥇","🥈","🥉","4️⃣","5️⃣","6️⃣","7️⃣"][rk-1]||"🏁")} <b>أنت ${TRK_ORD[rk-1]}!</b>`}${TRL(win?"anta al-awwal! batal al-halba!":"anta "+TRK_ORDT[rk-1]+"!")}<div style="margin-top:4px;font-size:14px">${TR.laps.map((t,i)=>`لفّة ${arN(i+1)}: ${arN(t.toFixed(1))} ث`).join(" · ")}</div><div style="font-size:13px">⭐ أفضل لفّة: ${arN(TR.best.toFixed(1))} ث</div><div style="font-size:20px;margin-top:4px">⭐ +${arN(prize)}</div>`;trShow();
+    setTimeout(()=>{if(TR.on&&TR.stage==="done"){TR.stage="goto";TR.lob=null;TR.hum={};trShow();}},7000);}
 
   /* ⚠️ FLASHING AMBER: only SOME signals (the 4 middle-edge crossings), at random times, blink amber for a while */
   var FLS={wt:15+Math.random()*40,L:null,left:0};
@@ -1133,14 +1153,14 @@ function open(o){addCss();
     if(map.kind==="world"&&phase!=="drive"&&(dir==="in"||SA||walkOut))s.push({x:map.lotMine.x-15,y:map.lotMine.y-26,w:30,h:52});return s;}
   function hitAt(x,y,r){if(map.kind==="world"&&outTown(x,y,0)){if(duneHit(x,y,r))return true;if(camels.some(c=>Math.hypot(c.x-x,c.y-y)<r+16))return true;}return solidList().some(s=>x+r>s.x&&x-r<s.x+s.w&&y+r>s.y&&y-r<s.y+s.h);}
   /* 🐪 camels: a small herd that always walks around somewhere near you in the desert */
-  const camels=[];function camelSpot(near){for(let k=0;k<40;k++){const a=Math.random()*Math.PI*2,d=near?300+Math.random()*500:700+Math.random()*500,x=car.x+Math.cos(a)*d,y=car.y+Math.sin(a)*d;if(outTown(x,y,80)&&!duneHit(x,y,30))return {x,y};}return null;}
+  const camels=[];function camelSpot(near){for(let k=0;k<40;k++){const a=Math.random()*Math.PI*2,d=near?300+Math.random()*500:700+Math.random()*500,x=car.x+Math.cos(a)*d,y=car.y+Math.sin(a)*d;if(outTown(x,y,80)&&!duneHit(x,y,30)&&!inTrkBox(x,y))return {x,y};}return null;}
   function camelUpdate(dt){if(map.kind!=="world")return;const me=inCar()?car:man,out=outTown(me.x,me.y,-200);
     if(!camels.length){const D=map.desert;if(D)for(let k=0;k<10;k++)camels.push({x:D.camp.x-200+((k*173)%600),y:D.road.y+(k%2?1:-1)*(150+(k*97)%380),h:k*1.3,sp:14+(k%3)*5,turn:1+k%4,walk:k,rest:0});}
-    camels.forEach(c=>{if(Math.hypot(c.x-me.x,c.y-me.y)>1700&&out){const p=camelSpot(false);if(p){c.x=p.x;c.y=p.y;}}
+    camels.forEach(c=>{if(inTrkBox(c.x,c.y)){const p=camelSpot(false);if(p&&!inTrkBox(p.x,p.y)){c.x=p.x;c.y=p.y;}else c.y=1320+Math.random()*150;}if(Math.hypot(c.x-me.x,c.y-me.y)>1700&&out){const p=camelSpot(false);if(p){c.x=p.x;c.y=p.y;}}
       c.turn-=dt;if(c.turn<0){c.turn=3+Math.random()*5;c.rest=Math.random()<.3?2+Math.random()*3:0;c.h+=(Math.random()-.5)*2.2;}
       if(c.rest>0){c.rest-=dt;return;}
       const nx=c.x+Math.sin(c.h)*c.sp*dt,ny=c.y-Math.cos(c.h)*c.sp*dt;
-      if(!outTown(nx,ny,40)||duneHit(nx,ny,22)||onTrackXY(nx,ny,40)||Math.hypot(nx-car.x,ny-car.y)<60){c.h+=Math.PI*(.6+Math.random()*.6);return;}
+      if(!outTown(nx,ny,40)||duneHit(nx,ny,22)||inTrkBox(nx,ny)||Math.hypot(nx-car.x,ny-car.y)<60){c.h+=Math.PI*(.6+Math.random()*.6);return;}
       c.x=nx;c.y=ny;c.walk+=dt*c.sp*.16;});}
   /* ---------- intersections: lights + indicators ---------- */
   const xs={};               // per light: {in, h0, ax}
@@ -1535,7 +1555,9 @@ function open(o){addCss();
       /* 🏎️ the blue car on the race track */
       try{const ton=!!(TR&&TR.on&&(TR.stage==="race"||TR.stage==="count"||TR.stage==="done")&&m.kind==="world");U.trcs=U.trcs||[];
         if(ton)TR.racers.forEach((r,k)=>{if(!U.trcs[k]){const cm=carMesh(r.col,0,plateOf(300+k));const l4=label("🏎️ "+r.name,{bg:r.col,fs:54});l4.position.set(0,40,0);l4.scale.set(60,16,1);cm.add(l4);dyn.add(cm);U.trcs[k]=cm;}});
-        U.trcs.forEach((cm,k)=>{const r=TR.racers[k];cm.visible=ton&&!!r;if(ton&&r){cm.position.set(r.x,0,r.y);cm.rotation.y=-r.h;}});}catch(e){}
+        U.trcs.forEach((cm,k)=>{const r=TR.racers[k];cm.visible=ton&&!!r;if(ton&&r){cm.position.set(r.x,0,r.y);cm.rotation.y=-r.h;}});
+        U.trh=U.trh||{};Object.keys(TR.hum).forEach(k=>{const hh=TR.hum[k];if(!U.trh[k]){const cm=carMesh("#ff6d00",0,plateOf(700));const l5=label("👤 "+(hh.name||k),{bg:"#ff6d00",fs:54});l5.position.set(0,40,0);l5.scale.set(60,16,1);cm.add(l5);dyn.add(cm);U.trh[k]=cm;}});
+        Object.keys(U.trh).forEach(k=>{const hh=TR.hum[k],cm=U.trh[k],v=!!(ton&&hh&&performance.now()-(hh.seen||0)<4000);cm.visible=v;if(v){cm.position.set(hh.x,0,hh.y);cm.rotation.y=-hh.h;}});}catch(e){}
       /* 🚓 the red car you are chasing */
       try{const con=!!(CH&&CH.on&&(CH.stage==="go"||CH.stage==="count")&&m.kind==="world");if(con&&!U.chc){U.chc=carMesh("#d50000",0,plateOf(999));const l3=label("🚨 اِلحقها!",{bg:"#d50000",fs:54});l3.position.set(0,40,0);l3.scale.set(60,16,1);U.chc.add(l3);dyn.add(U.chc);}
         if(U.chc){U.chc.visible=con;if(con){U.chc.position.set(CH.x,0,CH.y);U.chc.rotation.y=-CH.h;}}}catch(e){}

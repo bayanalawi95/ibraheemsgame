@@ -93,6 +93,7 @@ window.raceSend=p=>{const c=raceCh();if(!c||!me())return false;try{c.send({type:
 function onRace(p){if(!p||!me()||p.from===CUR)return;if(p.to&&p.to!==CUR)return;
   if(p.t==="inv"){showRaceInvite(p);return;}
   if(p.t==="winv"){showWithInvite(p);return;}
+  if(p.t==="trhi"||p.t==="trlob"||p.t==="trpos"||p.t==="trfin"){if(window.__trMsg)window.__trMsg(p);return;}
   if(p.t==="p3"){if(window.__p3Msg)window.__p3Msg(p);return;}
   if(p.t==="wacc"||p.t==="wpos"||p.t==="warr"||p.t==="wquit"){if(p.t==="wquit"&&window.__WITH&&window.__WITH.id===p.id)window.__WITH=null;if(window.__withMsg)window.__withMsg(p);return;}
   if(window.__raceMsg)window.__raceMsg(p);}
