@@ -191,11 +191,29 @@ function swapClick(){if(isTch()){tchPanel();return;}
     "✅ "+P("نعم، أرسل الطلب","naʿam"),P("لا","la"),()=>{PL[CUR].swap={req:Date.now()};saveHome();pop("📨",`أرسلتُ الطلب لـ${nm(SWT)} — انتظر موافقتها ⏳`);applySwap();});}
 /* ----- notices: the teacher accepts; new homework; answers; marks ----- */
 /* full homework in a swap: the student-teacher's save holds it (PL[s].hwT, to:"by"); Bayan's save holds her answers (PL.by.hw) */
+/* ⚡ the teacher asked: homework the student-teacher sends her is solved and handed in BY ITSELF.
+   Everything is filled in except her own voice recordings (say / voice) — those she records herself, then hands it in. */
+function swAuto(me0){let ch=false;(me0.hw||[]).forEach(x=>{if(x.sub||x.auto||!x.from||x.from===SWT||!Array.isArray(x.tasks))return;x.auto=Date.now();x.ans=x.ans||{};ch=true;
+    x.tasks.forEach((t,i)=>{if(x.ans[i])return;const T=t.t;
+      if(T==="quiz")x.ans[i]={n:(t.words||[]).length,ok:(t.words||[]).length,wrong:[]};
+      else if(T==="hunt")x.ans[i]={found:(t.items||[]).map(o=>o.k)};
+      else if(T==="mission")x.ans[i]={done:(t.steps||[]).slice()};
+      else if(T==="chat")x.ans[i]={i:4,done:true,wrong:0};
+      else if(T==="wgame")x.ans[i]={li:0,st:3,done:true};
+      else if(T==="role")x.ans[i]={done:Date.now()};
+      else if(T!=="say"&&T!=="voice")x.ans[i]={done:true};});
+    let all=true;try{all=x.tasks.every((t,i)=>hwDone(x,i));}catch(e){all=false;}
+    if(all){x.sub=Date.now();try{sendChat(HWA_TAG+JSON.stringify({id:x.id,ans:x.ans,sub:x.sub}),CUR,x.from);}catch(e){}
+      try{sendChat(`✅ حلّيتُ كلّ الواجب «${x.title||"واجب"}» يا أستاذ ${nm(x.from)}! صحّحه من فضلك 😊`,CUR,x.from);}catch(e){}
+      pop("✅",`حلّيتُ واجب ${nm(x.from)} «${x.title||""}» وسلّمته 📤`);}
+    else pop("🎙️",`حلّيتُ واجب ${nm(x.from)} «${x.title||""}» — باقي التسجيل بصوتك فقط. افتحي «📚 واجب من المعلّم» وسجّلي ثم سلّمي`);});
+  return ch;}
 function swHwSync(){const me0=PL[CUR];if(!me0)return;let ch=false;
   if(isTch()){const L=me0.hw=me0.hw||[];studs().forEach(s=>((PL[s]||{}).hwT||[]).filter(h=>h&&h.to===SWT&&h.id).slice(-20).forEach(h=>{let x=L.find(y=>y.id===h.id);
       if(!x){x=Object.assign(JSON.parse(JSON.stringify(h)),{ans:{},sub:null,grade:null});L.push(x);if(L.length>20)L.splice(0,L.length-20);ch=true;}
       if(h.grade&&!x.grade){x.grade={stars:+h.grade.stars||0,note:String(h.grade.note||"").slice(0,400),ts:Date.now()};ch=true;}}));}
-  else{const B=(PL[SWT]||{}).hw||[];(me0.hwT||[]).filter(h=>h.to===SWT).forEach(h=>{const a=B.find(y=>y.id===h.id);if(a&&a.sub&&!h.sub){h.ans=a.ans||{};h.sub=a.sub;ch=true;pop("📚",`${nm(SWT)} سلّمت الواجب! افتح «👨‍🏫 لوحة المعلّم» ← «📚 كلّ خيارات الواجب»`);}});}
+  if(isTch()){try{if(swAuto(me0))ch=true;}catch(e){}}
+  if(!isTch()){const B=(PL[SWT]||{}).hw||[];(me0.hwT||[]).filter(h=>h.to===SWT).forEach(h=>{const a=B.find(y=>y.id===h.id);if(a&&a.sub&&!h.sub){h.ans=a.ans||{};h.sub=a.sub;ch=true;pop("📚",`${nm(SWT)} سلّمت الواجب! افتح «👨‍🏫 لوحة المعلّم» ← «📚 كلّ خيارات الواجب»`);}});}
   if(ch){saveHome();try{if(typeof HWV!=="undefined"&&HWV.open)hwDraw();}catch(e){}}}
 const swSeen={};
 setInterval(()=>{if(!me())return;try{swHwSync();}catch(e){}try{applySwap();}catch(e){}const me0=PL[CUR];
