@@ -94,7 +94,7 @@ function deckMap(f,mode,PF,o){
   m.lift={x:0,y:180,w:20,h:60};
   m.spawnDrive={x:70,y:220,h:Math.PI/2};
   return m;}
-const RD=[300,1200,2100],RW2=70,WW=2400;
+const RD=[300,1200,2100],RW2=80,WW=2400;/* wider roads (was 70) */
 function onRoadXY(x,y){return RD.some(r=>Math.abs(x-r)<RW2||Math.abs(y-r)<RW2);}
 /* 🏜️ the endless desert outside the town: dunes come from a hash of the grid cell, so they are the same every time and never end */
 const DCELL=260;function dfr(n){n=Math.sin(n)*43758.5453;return n-Math.floor(n);}
@@ -126,15 +126,15 @@ function worldMap(o){
   /* ⛽ petrol station and 🍔 drive-thru — places where you stop and TALK */
   m.fuel={x:440,y:950,w:300,h:180,zone:{x:500,y:1030,w:180,h:80},shop:{x:450,y:958,w:70,h:44}};
   /* ⛽ the petrol station was removed (teacher asked) — 🧽 a car wash and 🏫 a school are there now */
-  m.wash={zone:{x:460,y:1045,w:110,h:80},bld:{x:460,y:960,w:110,h:78}};S(460,960,110,78,"washb");m.school={lot:{x:610,y:1045,w:120,h:80},bld:{x:600,y:955,w:140,h:84}};S(600,955,140,84,"schoolb");
+  m.wash={zone:{x:460,y:1045,w:110,h:72},bld:{x:460,y:960,w:110,h:78}};S(460,960,110,78,"washb");m.school={lot:{x:610,y:1045,w:120,h:72},bld:{x:600,y:955,w:140,h:84}};S(600,955,140,84,"schoolb");
   m.food={x:1400,y:560,w:340,h:330,bld:{x:1510,y:600,w:200,h:170},order:{x:1425,y:770,w:70,h:80},win:{x:1425,y:630,w:70,h:80}};
   S(m.food.bld.x,m.food.bld.y,m.food.bld.w,m.food.bld.h,"food");
   /* 🔧 the garage, next to the school */
-  m.garage={zone:{x:800,y:1045,w:130,h:80},bld:{x:790,y:955,w:150,h:84}};S(790,955,150,84,"bld",{e:"🔧",col:"#b0bec5"});
+  m.garage={zone:{x:800,y:1045,w:130,h:72},bld:{x:790,y:955,w:150,h:84}};S(790,955,150,84,"bld",{e:"🔧",col:"#b0bec5"});
   const RES=[{x:770,y:935,w:190,h:200},{x:420,y:930,w:340,h:220},{x:1380,y:540,w:380,h:370},{x:RD[2]+RW2-10,y:1650-RW2-60,w:WW-RD[2]-RW2+60,h:RW2*2+120}];
   /* every place in town has its own car park: park there (gear on P) in free driving to go inside */
   const PLW=[["restaurant","🍽️","المطعم","#ffe0b2",420,385],["souq","🛒","السوبرماركت","#d1c4e9",800,385],["masjid","🕌","المسجد","#c8e6c9",420,1285],["doctor","🏥","العيادة","#f8bbd0",800,1285],
-    ["pharmacy","💊","الصيدليّة","#b2dfdb",420,1905,1],["barber","💈","الحلّاق","#ffcdd2",800,1905,1],["airport","✈️","المطار","#b3e5fc",1785,385],["beach","🏖️","الشاطئ","#fff59d",420,2180,2],["park","🌳","الحديقة","#a5d6a7",1300,140,3],["metro","🚇","مترو الرياض","#b39ddb",1530,2180,2],["hotel","🏨","فندق الرياض","#ffe082",820,740]];
+    ["pharmacy","💊","الصيدليّة","#b2dfdb",420,1905,1],["barber","💈","الحلّاق","#ffcdd2",800,1905,1],["airport","✈️","المطار","#b3e5fc",1785,385],["beach","🏖️","الشاطئ","#fff59d",420,2180,2],["park","🌳","الحديقة","#a5d6a7",1300,130,3],["metro","🚇","مترو الرياض","#b39ddb",1530,2180,2],["hotel","🏨","فندق الرياض","#ffe082",820,740]];
   m.places=PLW.map(([k,e,ar,col,x,y,up])=>{const W2=k==="airport"?230:260;let lot,bld;
     if(!up){lot={x,y,w:W2,h:110};bld={x,y:y+120,w:W2,h:k==="airport"?250:190};}
     else if(up===1){lot={x,y,w:W2,h:110};bld={x,y:y-200,w:W2,h:190};}
@@ -148,7 +148,7 @@ function worldMap(o){
   S(1860,2205,80,80,"bld",{e:"🌐",col:"#b0bec5",lm:"faisal",ar:"برج الفيصليّة"});RES.push({x:1840,y:2185,w:120,h:120});
   m.metro={y:RD[2]+RW2+26,x0:60,x1:WW-60};
   /* town: buildings and trees in the other blocks — the grass between them is drivable */
-  const I=[[0,230],[370,1130],[1270,2030],[2170,2400]];
+  const I=[[0,RD[0]-RW2],[RD[0]+RW2,RD[1]-RW2],[RD[1]+RW2,RD[2]-RW2],[RD[2]+RW2,WW]];
   const B=[["🏠","#ffccbc"],["🏬","#b3e5fc"],["🏫","#fff9c4"],["🕌","#c8e6c9"],["🏥","#f8bbd0"],["⛽","#ffe0b2"],["🏪","#d1c4e9"],["🏨","#dcedc8"]];
   let seed=7;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280;};
   I.forEach((ix,a)=>I.forEach((iy,b)=>{
@@ -158,6 +158,8 @@ function worldMap(o){
     for(let k=0;k<n;k++){const bw=110+rnd()*90,bh=90+rnd()*70,bx=ix[0]+40+(k%2)*(w/2)+rnd()*(w/2-bw-60),by=iy[0]+40+Math.floor(k/2)*(h/2)+rnd()*(h/2-bh-60);const t=B[Math.floor(rnd()*B.length)];if(RES.some(r=>bx+bw>r.x&&bx<r.x+r.w&&by+bh>r.y&&by<r.y+r.h))continue;S(bx,by,bw,bh,"bld",{e:t[0],col:t[1]});}
     for(let t=0;t<5;t++){const tx=ix[0]+25+rnd()*(w-55),ty=iy[0]+25+rnd()*(h-55);if(!m.solids.some(s=>tx+28>s.x-10&&tx<s.x+s.w+10&&ty+28>s.y-10&&ty<s.y+s.h+10)&&!RES.some(r=>tx+28>r.x&&tx<r.x+r.w&&ty+28>r.y&&ty<r.y+r.h))S(tx,ty,28,28,"tree");}
   }));
+  /* no tree may stand on the (wider) roads */
+  m.solids=m.solids.filter(s=>!(s.k==="tree"||(s.k==="bld"&&!s.lm&&s.e!=="🔧"))||!RD.some(c=>(s.y<c+RW2+4&&s.y+s.h>c-RW2-4)||(s.x<c+RW2+4&&s.x+s.w>c-RW2-4)));
   /* 🏡 people's houses (villas) beside the roads — the ones with «للبيع» can become YOUR house */
   {const SP=[[58,660,"v",300,-1],[58,840,"v",300,-1],[1580,58,"h",300,-1],[58,1580,"v",300,-1],[58,1760,"v",300,-1],[1300,392,"h",300,1],[1300,958,"h",1200,-1],[1480,958,"h",1200,-1],[1660,958,"h",1200,-1],[1840,958,"h",1200,-1],[2192,580,"v",2100,1]];
     const NAMES=["بيت أبو فهد","","بيت أمّ سارة","","بيت أبو خالد","","بيت أبو ناصر","","بيت الجيران","","بيت أبو سلمان"],COLS=["#f5e6cc","#fafafa","#e8d3b0","#f1f8e9","#ffe0b2","#efebe9","#f5e6cc","#fff3e0","#e8d3b0","#fafafa","#ede7f6"];
@@ -188,6 +190,9 @@ function worldMap(o){
     m.signs.push({x:760,y:1200-RW2-16,ar:"🏫 مدرسة — خفِّف السرعة",say:"مدرسة. خفِّف السرعة",tr:"madrasa — khaffif as-surʿa · School, slow down",bg:"#ffd600",col:"#212121",lim:30});
     m.lights.forEach(L=>[["h",-1],["h",1],["v",-1],["v",1]].forEach(([ax,sd])=>{if(!armBlocked(L,ax,sd))return;const d=RW2+60;
       m.signs.push(Object.assign(ax==="h"?{x:sd<0?L.x-d:L.x+d,y:L.y-RW2-16}:{x:L.x-RW2-16,y:sd<0?L.y-d:L.y+d},{ar:"⛔ ممنوع الدخول",say:"ممنوع الدخول",tr:"mamnuʿ ad-dukhul · No entry",bg:"#c62828",col:"#fff"}));}));}
+  /* 🚧 speed bumps on the roads (slow down!) + a warning sign next to each */
+  m.bumps=[];RD.forEach(r=>[550,1850].forEach(p=>{m.bumps.push({x:p-8,y:r-RW2,w:16,h:RW2*2,ax:"h"});m.bumps.push({x:r-RW2,y:p-8,w:RW2*2,h:16,ax:"v"});
+    m.signs.push({x:p,y:r-RW2-16,ar:"⚠️ مطبّ — خفِّف السرعة",say:"انتبه، مطبّ. خفِّف السرعة",tr:"matabb — khaffif as-surʿa · Speed bump",bg:"#fdd835",col:"#212121"});m.signs.push({x:r+RW2+16,y:p,ar:"⚠️ مطبّ — خفِّف السرعة",say:"انتبه، مطبّ. خفِّف السرعة",tr:"matabb — khaffif as-surʿa · Speed bump",bg:"#fdd835",col:"#212121"});}));
   m.spawnOut={x:150,y:170,h:Math.PI/2};
   /* other cars drive on the LEFT (Malaysia) */
   const AI=[["h",0,1],["h",1,-1],["h",2,1],["v",0,-1],["v",1,1],["v",2,-1],["h",1,1],["v",1,-1]];
@@ -944,6 +949,10 @@ function open(o){addCss();
     if(GR.stage==="broken"&&map.garage&&inR(car,map.garage.zone,30)&&Math.abs(speed)<14){GR.stage="talk";GR.min=false;const o=new Set([GPR.indexOf(GR.prob)]);while(o.size<3)o.add(Math.floor(Math.random()*GPR.length));GR.opts=[...o].sort(()=>Math.random()-.5);grShow();speakAr("السلام عليكم! ما مشكلة سيّارتك؟");}}
 
 
+  /* 🚧 going over a speed bump: fast = a big bump (speed cut) and «مطبّ! خفِّف السرعة»; slow = a soft bump */
+  var bumpT=0;
+  function bumpCheck(){if(map.kind!=="world"||!map.bumps)return;const now=performance.now();if(now<bumpT)return;const B=map.bumps.find(b=>car.x>b.x&&car.x<b.x+b.w&&car.y>b.y&&car.y<b.y+b.h);if(!B)return;bumpT=now+1200;
+    if(kmh()>35){speed*=.45;tone(110,.14);tone(80,.16,.1);try{speakAr("مطبّ! خفِّف السرعة");}catch(e){}}else tone(220,.06);}
   /* ⚠️ FLASHING AMBER: only SOME signals (the 4 middle-edge crossings), at random times, blink amber for a while */
   var FLS={wt:15+Math.random()*40,L:null,left:0};
   function flashTick(dt){const ls=world.lights,pool=[1,3,5,7].map(i=>ls[i]).filter(Boolean);
@@ -1144,6 +1153,7 @@ function open(o){addCss();
     car.h+=steer*dt*Math.max(-1,Math.min(1,speed/(Math.abs(speed)<120?55:110)))*(Math.abs(speed)>250?1.9:2.3);/* 🔄 slow = a much tighter turn, so U-turns fit on the road */   // a little gentler at top speed so it stays easy to steer
     const nx=car.x+Math.sin(car.h)*speed*dt,ny=car.y-Math.cos(car.h)*speed*dt;
     let blocked=false;if(!hitAt(nx,car.y,14))car.x=nx;else blocked=true;if(!hitAt(car.x,ny,14))car.y=ny;else blocked=true;
+    try{bumpCheck();}catch(e){}
     if(map.kind==="world")map.ai.forEach(a=>{const ap=aiPos(a);if(Math.hypot(ap.x-car.x,ap.y-car.y)<34){blocked=true;const dx=car.x-ap.x,dy=car.y-ap.y,d=Math.hypot(dx,dy)||1;car.x+=dx/d*4;car.y+=dy/d*4;}});
     if(blocked){if(Math.abs(speed)>70&&hitCool<=0){hits++;pts(-2);hitCool=1.2;bump=.4;tone(150,.2);say("💥 اصطدمتَ! خفّف السرعة وانتبه","You crashed! Slow down and be careful");}speed*=-0.25;}
     /* --- the barrier opens when you stop near it --- */
@@ -1595,6 +1605,8 @@ function open(o){addCss();
         /* 🪧 road signs: a pole, the Arabic sign, and the reading underneath */
         (m.signs||[]).forEach(S=>{const g2=new T.Group();box(2.2,44,2.2,mat("#9e9e9e"),0,22,0,g2);const a=label(S.ar,{bg:S.bg,col:S.col,fs:58,size:15});a.position.set(0,52,0);g2.add(a);
           const b=label(S.tr,{bg:"rgba(255,255,255,.9)",col:"#1565c0",fs:34,size:9});b.position.set(0,40,0);g2.add(b);g2.position.set(S.x,0,S.y);stat.add(g2);});
+        /* 🚧 speed bumps: a low yellow hump with black stripes */
+        (m.bumps||[]).forEach(B=>{const g3=new T.Group(),hz=B.ax==="h",n=6;box(B.w,3,B.h,"#fdd835",B.x+B.w/2,1.5,B.y+B.h/2,g3);for(let i=0;i<n;i+=2){if(hz)box(B.w+.2,3.2,B.h/n,"#212121",B.x+B.w/2,1.6,B.y+B.h/n*(i+.5),g3);else box(B.w/n,3.2,B.h+.2,"#212121",B.x+B.w/n*(i+.5),1.6,B.y+B.h/2,g3);}stat.add(g3);});
         m.lights.forEach(L=>{flat(RW2*2,RW2*2,"#4f5b62",L.x,L.y,.6);
           /* 4 FIXED signal heads, one for each road coming into the crossing, each facing its own drivers (they don't turn with you) */
           const heads=[["h",-1],["h",1],["v",-1],["v",1]].filter(([ax,sg])=>hasHead(L,ax,sg)).map(([ax,sg])=>{const lm=lightMesh({s:canGo(L,ax,sg,"s"),r:canGo(L,ax,sg,"r"),l:canGo(L,ax,sg,"l")});const px=ax==="v"?L.x+(sg>0?-RW2-22:RW2+22):L.x+sg*(RW2+22),py=ax==="v"?L.y+sg*(RW2+22):L.y+(sg<0?-RW2-22:RW2+22);
