@@ -207,7 +207,10 @@ function worldMap(o){
   /* 🕳️ secret tunnels (beside the roads) */
   m.tunnels=[{x:1000,y:RD[1]+RW2-12,k:"cave",out:{x:1080,y:RD[1]+40,h:Math.PI/2}},{x:RD[1]+RW2-12,y:1000,k:"stadium",out:{x:RD[1]+40,y:920,h:0}},{x:1650,y:RD[2]-RW2+12,k:"lab",out:{x:1570,y:RD[2]-40,h:-Math.PI/2}}];
   /* 🌉 one-way bridge: from the end of the east road up over the dunes, down beside the race track */
-  m.bridges=[{to:"الحلبة",tr:"al-halba",H:60,pts:[{x:2190,y:RD[1]+40},{x:2560,y:RD[1]+40},{x:2650,y:1150},{x:3000,y:1150}]}];
+  m.bridges=[
+    {to:"الحلبة",tr:"al-halba",from:"المدينة",ftr:"al-madina",two:1,H:60,HW:80,W:60,pts:[{x:2190,y:RD[1]},{x:2560,y:RD[1]},{x:2650,y:1150},{x:3000,y:1150}]},   /* ↔️ both ways: city ⇄ race track */
+    {to:"المترو",tr:"al-mitru",H:60,pts:[{x:1060,y:RD[2]+40},{x:1520,y:RD[2]+40}]},   /* ➡️ one way, over the crossroads */
+    {to:"الصيدليّة",tr:"al-saydaliyya",H:60,pts:[{x:RD[0]-40,y:1290},{x:RD[0]-40,y:1780}]}];   /* ⬇️ one way, down the west road */
   m.spawnOut={x:150,y:170,h:Math.PI/2};
   /* other cars drive on the LEFT (Malaysia) */
   const AI=[["h",0,1],["h",1,-1],["h",2,1],["v",0,-1],["v",1,1],["v",2,-1],["h",1,1],["v",1,-1]];
@@ -1131,12 +1134,13 @@ function open(o){addCss();
   function brTick(dt){if(map.kind!=="world"||!map.bridges||phase!=="drive")return;
     const fx=Math.sin(car.h),fy=-Math.cos(car.h),sg=speed>=0?1:-1,racing=typeof TR!=="undefined"&&TR&&TR.on&&(TR.stage==="race"||TR.stage==="count");
     if(!BRG.on){for(const B of map.bridges){const p=brProj(B,car.x,car.y);if(p.ad>38)continue;const vd=(fx*p.g.ux+fy*p.g.uy)*sg;
-        if(p.s>-6&&p.s<45&&vd>.5&&Math.abs(speed)>5){if(racing)continue;BRG.on=true;BRG.B=B;BRG.h=brH(B,p.s);tone(500,.08);tone(800,.1,.08);try{say(`🌉 الجسر إلى «${B.to}» — اتّجاه واحد`,"The bridge to "+B.tr+" — one way",3000);}catch(e){}try{speakAr("الجسر إلى "+B.to);}catch(e){}return;}
-        if(p.s>B.len-45&&p.s<B.len+8&&vd<-.3&&Math.abs(speed)>2&&!racing){const g=B.segs[B.segs.length-1];car.x=g.a.x+g.ux*(g.L+50);car.y=g.a.y+g.uy*(g.L+50);speed=0;
+        if(B.two&&p.s>B.len-45&&p.s<B.len+6&&vd<-.5&&Math.abs(speed)>5){if(racing)continue;BRG.on=true;BRG.rev=true;BRG.B=B;BRG.h=brH(B,p.s);tone(500,.08);tone(800,.1,.08);try{say(`🌉 الجسر إلى «${B.from}»`,"The bridge to "+B.ftr,3000);}catch(e){}try{speakAr("الجسر إلى "+B.from);}catch(e){}return;}
+        if(p.s>-6&&p.s<45&&vd>.5&&Math.abs(speed)>5){if(racing)continue;BRG.on=true;BRG.rev=false;BRG.B=B;BRG.h=brH(B,p.s);tone(500,.08);tone(800,.1,.08);try{say(`🌉 الجسر إلى «${B.to}» — اتّجاه واحد`,"The bridge to "+B.tr+" — one way",3000);}catch(e){}try{speakAr("الجسر إلى "+B.to);}catch(e){}return;}
+        if(p.s>B.len-45&&p.s<B.len+8&&vd<-.3&&Math.abs(speed)>2&&!racing&&!B.two){const g=B.segs[B.segs.length-1];car.x=g.a.x+g.ux*(g.L+50);car.y=g.a.y+g.uy*(g.L+50);speed=0;
           if(performance.now()>BRG.warn){BRG.warn=performance.now()+4000;tone(250,.15);try{say("⛔ ممنوع الدخول! الجسر باتّجاه واحد","No entry! The bridge is one way",3000);}catch(e){}try{speakAr("ممنوع الدخول! الجسر باتّجاه واحد");}catch(e){}}}}
       return;}
     const B=BRG.B,p=brProj(B,car.x,car.y);
-    if(p.s<-4){BRG.on=false;BRG.h=0;return;}
+    if(p.s<-4){BRG.on=false;BRG.h=0;if(BRG.rev){tone(700,.1);tone(1000,.12,.1);try{say(`🌉 وصلتَ إلى «${B.from}»!`,"You arrived at "+B.ftr+"!",3000);}catch(e){}try{speakAr("وصلتَ إلى "+B.from+"!");}catch(e){}}return;}
     if(p.s>=B.len){BRG.on=false;BRG.h=0;tone(700,.1);tone(1000,.12,.1);try{say(`🌉 وصلتَ إلى «${B.to}»!`,"You arrived at "+B.tr+"!",3000);}catch(e){}try{speakAr("وصلتَ إلى "+B.to+"!");}catch(e){}return;}
     const W=B.W||24;if(p.ad>W){car.x=p.fx+(car.x-p.fx)/p.ad*W;car.y=p.fy+(car.y-p.fy)/p.ad*W;speed*=.94;if(performance.now()>BRG.bump){BRG.bump=performance.now()+700;tone(160,.06);}}
     BRG.h=brH(B,p.s);}
@@ -1820,12 +1824,12 @@ function open(o){addCss();
         /* 🕳️ secret tunnel holes (dark, a little hidden) */
         (m.tunnels||[]).forEach(q=>{flat(30,30,"#1b1b1b",q.x,q.y,.62);const s=emo("🕳️",18);s.position.set(q.x,5,q.y);stat.add(s);});
         /* 🌉 the bridge: a deck in short tilted pieces, a rail on each side, pillars, and signs */
-        (m.bridges||[]).forEach(B=>{try{brPrep(B);const STEP=20,HW=40;for(let s=0;s<B.len;s+=STEP){const sm=Math.min(B.len,s+STEP),mid=(s+sm)/2,p0=(()=>{for(const g of B.segs)if(mid<=g.c+g.L+1e-6)return g;return B.segs[B.segs.length-1];})(),tt=mid-p0.c,x=p0.a.x+p0.ux*tt,z=p0.a.y+p0.uy*tt,h=brH(B,mid),sl=(brH(B,sm)-brH(B,s))/(sm-s),ry=Math.PI/2-p0.hd,rz=Math.atan(sl),Ln=(sm-s)/Math.cos(rz)+1;
+        (m.bridges||[]).forEach(B=>{try{brPrep(B);const STEP=20,HW=B.HW||40;for(let s=0;s<B.len;s+=STEP){const sm=Math.min(B.len,s+STEP),mid=(s+sm)/2,p0=(()=>{for(const g of B.segs)if(mid<=g.c+g.L+1e-6)return g;return B.segs[B.segs.length-1];})(),tt=mid-p0.c,x=p0.a.x+p0.ux*tt,z=p0.a.y+p0.uy*tt,h=brH(B,mid),sl=(brH(B,sm)-brH(B,s))/(sm-s),ry=Math.PI/2-p0.hd,rz=Math.atan(sl),Ln=(sm-s)/Math.cos(rz)+1;
             const dk=box(Ln,3,HW*2,"#9e9e9e",x,h+1.5,z);dk.rotation.y=ry;dk.rotation.z=rz;
             [-1,1].forEach(sd=>{const nx=Math.cos(p0.hd)*sd*(HW-2),nz=Math.sin(p0.hd)*sd*(HW-2);const rl=box(Ln,7,3,(Math.floor(s/STEP)%2)?"#e53935":"#fafafa",x+nx,h+6,z+nz);rl.rotation.y=ry;rl.rotation.z=rz;});
             if(h>12&&Math.floor(s/STEP)%5===2)box(10,h,10,"#78909c",x,h/2,z);}
           const a=B.pts[0],e=B.pts[B.pts.length-1];const l1=label("🌉 الجسر إلى «"+B.to+"» · al-jisr ila "+B.tr,{bg:"#1565c0",fs:50});l1.position.set(a.x,48,a.y);l1.scale.set(170,30,1);stat.add(l1);
-          const l2=label("⛔ ممنوع الدخول · no entry",{bg:"#c62828",fs:50});l2.position.set(e.x,40,e.y);l2.scale.set(120,24,1);stat.add(l2);}catch(er){}});
+          const l2=B.two?label("🌉 الجسر إلى «"+B.from+"» · al-jisr ila "+B.ftr,{bg:"#1565c0",fs:50}):label("⛔ ممنوع الدخول · no entry",{bg:"#c62828",fs:50});l2.position.set(e.x,B.two?48:40,e.y);l2.scale.set(B.two?170:120,B.two?30:24,1);stat.add(l2);}catch(er){}});
         /* 🛫 ramps: a tilted plank (wood in the desert, orange 🚀 in town, with where it flies you) */
         (m.ramps||[]).forEach(R=>{const th=R.to?.36:.3,hz=Math.abs(Math.sin(R.h))>.7,lift=R.len/2*Math.sin(th);const rp=box(hz?R.len:R.wid,3,hz?R.wid:R.len,R.to?"#ff6f00":"#8d6e63",R.x,lift,R.y);
           if(hz)rp.rotation.z=Math.sin(R.h)>0?th:-th;else rp.rotation.x=Math.cos(R.h)>0?th:-th;
@@ -2042,13 +2046,13 @@ function open(o){addCss();
       if(taxiM){taxiM.visible=!!(TX.pass&&!TX.inCar&&m.kind==="world");if(taxiM.visible){taxiM.position.set(TX.pass.x,0,TX.pass.y);taxiM.rotation.y=Math.atan2(car.x-TX.pass.x,car.y-TX.pass.y);}}
       const tg=phase==="drive"?target():null;target3.visible=!!tg;if(tg){target3.position.set(tg.x,1,tg.y);target3.userData.arw.position.y=46+Math.sin(t/200)*6;target3.rotation.y=t/700;}
       /* chase camera */
-      const walking=!inCar(),deck=m.kind==="deck",dist=walking?62:deck?92:118,hgt=walking?34:deck?44:58;
+      const walking=!inCar(),deck=m.kind==="deck",onBr=typeof BRG!=="undefined"&&BRG.on,bh=onBr?BRG.h:0,dist=walking?62:deck?92:onBr?70:118,hgt=walking?34:deck?44:onBr?bh+170:58;   /* 🌉 on a bridge: look from high above */
       const fx=Math.sin(me.h),fz=-Math.cos(me.h),sh=bump>0?Math.sin(bump*50)*3:0;
       /* don't put the camera inside a building/wall: come closer instead */
-      let dd=dist;for(let k=10;k<=dist;k+=6){const px=me.x-fx*k,py=me.y-fz*k;if(hitAt(px,py,6)||(!(m.desert&&outTown(px,py,0))&&(px<4||py<4||px>(m.XW||m.W)-4||py>m.H-4))){dd=Math.max(14,k-10);break;}}
+      let dd=dist;if(!onBr)for(let k=10;k<=dist;k+=6){const px=me.x-fx*k,py=me.y-fz*k;if(hitAt(px,py,6)||(!(m.desert&&outTown(px,py,0))&&(px<4||py<4||px>(m.XW||m.W)-4||py>m.H-4))){dd=Math.max(14,k-10);break;}}
       const hh=hgt*(.55+.45*dd/dist),tx=me.x-fx*dd+sh,tz=me.y-fz*dd;
       if(camSnap){cp.set(tx,hh,tz);camSnap=false;}else{const k=dd<dist?.35:.12;cp.x+=(tx-cp.x)*k;cp.y+=(hh-cp.y)*k;cp.z+=(tz-cp.z)*k;}
-      cam.position.copy(cp);lk.set(me.x+fx*(walking?30:55),walking?14:10,me.y+fz*(walking?30:55));cam.lookAt(lk);
+      cam.position.copy(cp);lk.set(me.x+fx*(walking?30:onBr?20:55),walking?14:onBr?bh:10,me.y+fz*(walking?30:onBr?20:55));cam.lookAt(lk);
       ren.render(scene,cam);}
     return {ok:true,draw,recolor:c=>{[me3,mine].forEach(g=>{if(g&&g.userData.body)g.userData.body.color.set(c);});}};}
   function loop(now){if(done)return;if(!el.isConnected){cleanup();return;}const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);render();requestAnimationFrame(loop);}
