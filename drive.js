@@ -197,6 +197,13 @@ function worldMap(o){
   /* 🚧 speed bumps on the roads (slow down!) + a warning sign next to each */
   m.bumps=[];RD.forEach(r=>[550,1850].forEach(p=>{m.bumps.push({x:p-8,y:r-RW2,w:16,h:RW2*2,ax:"h"});m.bumps.push({x:r-RW2,y:p-8,w:RW2*2,h:16,ax:"v"});
     m.signs.push({x:p,y:r-RW2-16,ar:"⚠️ مطبّ — خفِّف السرعة",say:"انتبه، مطبّ. خفِّف السرعة",tr:"matabb — khaffif as-surʿa · Speed bump",bg:"#fdd835",col:"#212121"});m.signs.push({x:r+RW2+16,y:p,ar:"⚠️ مطبّ — خفِّف السرعة",say:"انتبه، مطبّ. خفِّف السرعة",tr:"matabb — khaffif as-surʿa · Speed bump",bg:"#fdd835",col:"#212121"});}));
+  /* 🛫 ramps: 3 desert jump ramps (on the desert road) and 4 🚀 launch ramps on town roads that fly you somewhere else */
+  m.ramps=[{x:2650,y:1650,h:Math.PI/2,len:60,wid:80},{x:3000,y:1650,h:-Math.PI/2,len:60,wid:80},{x:3300,y:1650,h:Math.PI/2,len:60,wid:80},
+    {x:1480,y:RD[1]+40,h:Math.PI/2,len:50,wid:70,to:{x:RD[2]+40,y:700,h:0,ar:"المطار"}},
+    {x:920,y:RD[1]-40,h:-Math.PI/2,len:50,wid:70,to:{x:600,y:RD[0]-40,h:-Math.PI/2,ar:"المطعم"}},
+    {x:RD[1]-40,y:1480,h:Math.PI,len:50,wid:70,to:{x:1500,y:RD[2]+40,h:Math.PI/2,ar:"الشاطئ"}},
+    {x:RD[0]+40,y:1000,h:0,len:50,wid:70,to:{x:RD[2]-40,y:1500,h:Math.PI,ar:"طريق الصحراء"}}];
+  m.ramps.forEach(R=>{const hz=Math.abs(Math.sin(R.h))>.7;R.w=hz?R.len:R.wid;R.d=hz?R.wid:R.len;});
   m.spawnOut={x:150,y:170,h:Math.PI/2};
   /* other cars drive on the LEFT (Malaysia) */
   const AI=[["h",0,1],["h",1,-1],["h",2,1],["v",0,-1],["v",1,1],["v",2,-1],["h",1,1],["v",1,-1]];
@@ -214,15 +221,18 @@ function worldMap(o){
     50–58 s  people walk: every car signal red · 58–59 s all red
    RULE: whenever a side has right AND straight green, every other car signal is red.
    Every green blinks 5 times in its last 5 seconds before it changes. Left ⬅️ goes with its own straight. */
-const LCYC=59;
-function pedState(L){const c=L.t%LCYC;return c>=50&&c<58?"g":"r";}
-function pedLamp(L){const c=L.t%LCYC;if(c>=53&&c<58&&(c-53)%1>=.5)return "";return pedState(L);}
-const AP={A:{s:[0,14,16],r:[0,6,8]},B:{s:[8,22,24],r:[16,22,24]}};   /* [green from, amber from, red from] */
-function apState(L,ax,sg,kind){if(L.fl||L.br)return "a";const c=L.t%LCYC,e=c-(ax==="v"?0:25);if(e<0||e>=25)return "r";const T=AP[sg<0?"A":"B"][kind==="r"?"r":"s"];return e>=T[0]&&e<T[1]?"g":e>=T[1]&&e<T[2]?"a":"r";}
+const LCYC=68;
+/* 🚦 simple order (asked by Ibraheem): ONE side at a time gets green for everything (straight, right AND left),
+   then the next side, then the next… and once in the middle the people walk (every car red):
+   side 1 (0–14 s) → side 2 (14–28) → 🚶 people (28–40) → side 3 (40–54) → side 4 (54–68).  Green 11 s (blinks the last 5), amber 3 s. */
+const SL={"h,-1":0,"v,-1":14,"h,1":40,"v,1":54};
+function slOf(ax,sg){return SL[ax+","+(sg<0?-1:1)]||0;}
+function pedState(L){const c=L.t%LCYC;return c>=29&&c<39?"g":"r";}
+function pedLamp(L){const c=L.t%LCYC;if(c>=35&&c<39&&(c-35)%1>=.5)return "";return pedState(L);}
+function apState(L,ax,sg,kind){if(L.fl||L.br)return "a";const c=L.t%LCYC,e=c-slOf(ax,sg);return e>=0&&e<11?"g":e>=11&&e<14?"a":"r";}
 /* ⏱️ seconds left in the current colour (for the countdown display) */
-function apRemain(L,ax,sg,kind){const c=L.t%LCYC,off=ax==="v"?0:25,T=AP[sg<0?"A":"B"][kind==="r"?"r":"s"],e=c-off,st=apState(L,ax,sg,kind);
-  if(st==="g")return T[1]-e;if(st==="a")return T[2]-e;const g0=(off+T[0])%LCYC;return ((g0-c)%LCYC+LCYC)%LCYC;}
-function apLamp(L,ax,sg,kind){if(L.br)return "";if(L.fl)return L.t%1<.5?"a":"";const st=apState(L,ax,sg,kind);if(st!=="g")return st;const e=L.t%LCYC-(ax==="v"?0:25),end=AP[sg<0?"A":"B"][kind==="r"?"r":"s"][1];if(e>=end-5&&e<end&&(e-(end-5))%1>=.5)return "";return "g";}
+function apRemain(L,ax,sg,kind){const c=L.t%LCYC,s0=slOf(ax,sg),e=c-s0,st=apState(L,ax,sg,kind);if(st==="g")return 11-e;if(st==="a")return 14-e;return ((s0-c)%LCYC+LCYC)%LCYC;}
+function apLamp(L,ax,sg,kind){if(L.br)return "";if(L.fl)return L.t%1<.5?"a":"";const st=apState(L,ax,sg,kind);if(st!=="g")return st;const e=L.t%LCYC-slOf(ax,sg);if(e>=6&&e<11&&(e-6)%1>=.5)return "";return "g";}
 /* 🚧 blocked roads: the road ends past the outer crossings (dead end at the town edge) — nothing comes OUT of a blocked road
    and you can't go INTO it, so: no signal head for a blocked road, and no arrow pointing into a blocked road.
    The only open edge road is the one to the building car park tunnel (north of the top-left crossing). */
@@ -241,8 +251,8 @@ function sigState(L,ax,kind,sg){return apState(L,ax,sg==null?-1:sg,kind);}
 function lightState(L,ax,sg){const a=sigState(L,ax,"s",sg),b=sigState(L,ax,"r",sg);return a==="g"||b==="g"?"g":a==="a"||b==="a"?"a":"r";}
 function lampOf(L,ax,kind,sg){return apLamp(L,ax,sg==null?-1:sg,kind);}
 function lightLamp(L,ax,sg){return lampOf(L,ax,"s",sg);}
-function leftState(L,ax,sg){return L.fl||L.br?"a":leftCyc(L);}
-function leftLamp(L,ax,sg){return leftLampC(L);}
+function leftState(L,ax,sg){return apState(L,ax,sg==null?-1:sg,"s");}
+function leftLamp(L,ax,sg){return apLamp(L,ax,sg==null?-1:sg,"l");}
 
 /* ======================= 🎤 speaking: Arabic speech recognition (Chrome / Edge / Safari) ======================= */
 const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -1021,6 +1031,18 @@ function open(o){addCss();
     TR.res=`${win?"🏆 <b>أنت الأوّل! بطل الحلبة!</b>":`${(["🥇","🥈","🥉","4️⃣","5️⃣","6️⃣","7️⃣"][rk-1]||"🏁")} <b>أنت ${TRK_ORD[rk-1]}!</b>`}${TRL(win?"anta al-awwal! batal al-halba!":"anta "+TRK_ORDT[rk-1]+"!")}<div style="margin-top:4px;font-size:14px">${TR.laps.map((t,i)=>`لفّة ${arN(i+1)}: ${arN(t.toFixed(1))} ث`).join(" · ")}</div><div style="font-size:13px">⭐ أفضل لفّة: ${arN(TR.best.toFixed(1))} ث</div><div style="font-size:20px;margin-top:4px">⭐ +${arN(prize)}</div>`;trShow();
     setTimeout(()=>{if(TR.on&&TR.stage==="done"){TR.stage="goto";TR.lob=null;TR.hum={};trShow();}},7000);}
 
+  /* 🛫 RAMPS: desert ramps for big jumps («قفزة رائعة!»), and 🚀 launch ramps on some town roads that fly you to another part of the city (not during a race) */
+  var JMP={on:false,t:0,T:0,H:0,h:0,x0:0,y0:0,fly:null,cool:0,said:0};
+  function rampHit(R){const dx=Math.sin(car.h),dy=-Math.cos(car.h),rx=Math.sin(R.h),ry=-Math.cos(R.h);return Math.abs(car.x-R.x)<R.w/2+4&&Math.abs(car.y-R.y)<R.d/2+4&&(dx*rx+dy*ry)>.6&&speed>40;}
+  function jumpTick(dt){if(map.kind!=="world"||!map.ramps)return;JMP.cool-=dt;
+    if(JMP.fly){const F=JMP.fly;F.t+=dt;const f=Math.min(1,F.t/F.T),e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;car.x=F.x0+(F.x1-F.x0)*e;car.y=F.y0+(F.y1-F.y0)*e;let dh=F.h1-F.h0;while(dh>Math.PI)dh-=2*Math.PI;while(dh<-Math.PI)dh+=2*Math.PI;car.h=F.h0+dh*e;JMP.h=Math.sin(Math.PI*f)*F.H;speed=200;
+      if(f>=1){JMP.fly=null;JMP.h=0;JMP.cool=1.5;tone(160,.12);tone(110,.15,.1);speakAr(`وصلت إلى ${F.to}!`);}return;}
+    if(JMP.on){JMP.t+=dt;const f=JMP.t/JMP.T;JMP.h=Math.max(0,Math.sin(Math.PI*f)*JMP.H);if(f>=1){JMP.on=false;JMP.h=0;JMP.cool=.6;tone(140,.12);tone(100,.15,.08);const m2=Math.round(Math.hypot(car.x-JMP.x0,car.y-JMP.y0)/10);if(m2>=6){speakAr(`قفزة رائعة! ${m2} متراً`);if(performance.now()>JMP.said){JMP.said=performance.now()+8000;stars++;}}}return;}
+    if(JMP.cool>0)return;
+    for(const R of map.ramps){if(!rampHit(R))continue;
+      if(R.to){if(typeof RC!=="undefined"&&RC.on)continue;JMP.fly={x0:car.x,y0:car.y,x1:R.to.x,y1:R.to.y,h0:car.h,h1:R.to.h,t:0,T:2.6,H:170,to:R.to.ar};tone(500,.1);tone(800,.15,.1);speakAr(`انطلق! إلى ${R.to.ar}`);return;}
+      if(Math.abs(speed)<90)continue;JMP.on=true;JMP.t=0;JMP.T=.45+Math.min(1.1,speed/450);JMP.H=22+speed/7;JMP.x0=car.x;JMP.y0=car.y;tone(400,.08);tone(700,.1,.08);return;}}
+
   /* ⚠️ FLASHING AMBER: only SOME signals (the 4 middle-edge crossings), at random times, blink amber for a while */
   var FLS={wt:15+Math.random()*40,L:null,left:0};
   function flashTick(dt){const ls=world.lights,pool=[1,3,5,7].map(i=>ls[i]).filter(Boolean);
@@ -1172,7 +1194,7 @@ function open(o){addCss();
   function laneKind(L,ax,lane){lane=lane||myLane(L,ax);const sg=mySg(ax);if(lane==="r"&&canGo(L,ax,sg,"r"))return "r";if(ind===-1&&canGo(L,ax,sg,"l"))return "l";if(canGo(L,ax,sg,"s"))return "s";if(canGo(L,ax,sg,"l"))return "l";return "r";}
   function laneLight(L,ax,lane){const sg=mySg(ax);if(!hasHead(L,ax,sg))return "g";const k=laneKind(L,ax,lane);return k==="l"?leftState(L,ax,sg):sigState(L,ax,k,sg);}
   const laneName=(L,ax)=>{const k=laneKind(L,ax);return k==="r"?" (مسار اليمين ➡️)":k==="l"?" (اليسار ⬅️)":"";};
-  function crossCheck(){if(map.kind!=="world")return;
+  function crossCheck(){if(typeof JMP!=="undefined"&&(JMP.on||JMP.fly))return;if(map.kind!=="world")return;
     map.lights.forEach((L,i)=>{const inside=Math.abs(car.x-L.x)<RW2&&Math.abs(car.y-L.y)<RW2;const st=xs[i]||(xs[i]={in:false});
       {const dd=Math.hypot(car.x-L.x,car.y-L.y);if(dd>420){st.fls=0;st.brs=0;}else if(dd<260){if(L.fl&&!st.fls){st.fls=1;speakAr("انتبه! الإشارة صفراء تومض. خفِّف السرعة");}if(L.br&&!st.brs){st.brs=1;speakAr("الإشارة معطّلة! انتبه للسيّارات");}}}
       const ax=Math.abs(Math.sin(car.h))>Math.abs(Math.cos(car.h))?"h":"v";
@@ -1219,11 +1241,11 @@ function open(o){addCss();
       if(sg*speed<-40)speed+=sg*200*dt;}
     if(offRoad&&!grassSaid&&Math.abs(speed)>60){grassSaid=true;say("🌱 أنت تقود خارج الطريق — هذا مسموح، لكنّ السيّارة أبطأ","Off-road driving is allowed — but it's slower");}
     if(!offRoad)grassSaid=false;
-    car.h+=steer*dt*Math.max(-1,Math.min(1,speed/(Math.abs(speed)<120?55:110)))*(Math.abs(speed)>250?1.9:2.3);/* 🔄 slow = a much tighter turn, so U-turns fit on the road */   // a little gentler at top speed so it stays easy to steer
+    if(!(JMP.on||JMP.fly))car.h+=steer*dt*Math.max(-1,Math.min(1,speed/(Math.abs(speed)<120?55:110)))*(Math.abs(speed)>250?1.9:2.3);/* 🔄 slow = a much tighter turn, so U-turns fit on the road */   // a little gentler at top speed so it stays easy to steer
     const nx=car.x+Math.sin(car.h)*speed*dt,ny=car.y-Math.cos(car.h)*speed*dt;
-    let blocked=false;if(!hitAt(nx,car.y,14))car.x=nx;else blocked=true;if(!hitAt(car.x,ny,14))car.y=ny;else blocked=true;
-    try{bumpCheck();}catch(e){}
-    if(map.kind==="world")map.ai.forEach(a=>{const ap=aiPos(a);if(Math.hypot(ap.x-car.x,ap.y-car.y)<34){blocked=true;const dx=car.x-ap.x,dy=car.y-ap.y,d=Math.hypot(dx,dy)||1;car.x+=dx/d*4;car.y+=dy/d*4;}});
+    let blocked=false;if(JMP.on||JMP.fly){if(!JMP.fly){car.x=nx;car.y=ny;}}else{if(!hitAt(nx,car.y,14))car.x=nx;else blocked=true;if(!hitAt(car.x,ny,14))car.y=ny;else blocked=true;}
+    try{if(!JMP.on&&!JMP.fly)bumpCheck();}catch(e){}try{jumpTick(dt);}catch(e){}
+    if(map.kind==="world"&&!JMP.on&&!JMP.fly)map.ai.forEach(a=>{const ap=aiPos(a);if(Math.hypot(ap.x-car.x,ap.y-car.y)<34){blocked=true;const dx=car.x-ap.x,dy=car.y-ap.y,d=Math.hypot(dx,dy)||1;car.x+=dx/d*4;car.y+=dy/d*4;}});
     if(blocked){if(Math.abs(speed)>70&&hitCool<=0){hits++;pts(-2);hitCool=1.2;bump=.4;tone(150,.2);say("💥 اصطدمتَ! خفّف السرعة وانتبه","You crashed! Slow down and be careful");}speed*=-0.25;}
     /* --- the barrier opens when you stop near it --- */
     if(map.kind==="world"){const gt=map.gate,gd=Math.hypot(car.x-(gt.x+4),car.y-(gt.y+45));
@@ -1688,6 +1710,10 @@ function open(o){addCss();
           for(let i=0;i<10;i++)for(let r=0;r<2;r++)flat(15,15,(i+r)%2?"#212121":"#fafafa",3050-7.5+r*15,K.CY+K.R-K.HW+7.5+i*15,.55,g4);
           [{x:2850,y:1000},{x:2950,y:500},{x:3250,y:500}].forEach(p=>{flat(70,110,"#00e5ff",p.x,p.y,.56,g4);const lp=label("⚡ نيترو",{bg:"#00b8d4",fs:50});lp.position.set(p.x,14,p.y);lp.scale.set(60,15,1);g4.add(lp);});
           box(4,60,4,"#37474f",2990,30,1095,g4);box(4,60,4,"#37474f",3110,30,1095,g4);const ls=label("🏎️ حلبة الرياض · halbat al-riyad",{bg:"#0277bd",fs:50});ls.position.set(3050,66,1095);ls.scale.set(170,30,1);g4.add(ls);stat.add(g4);}catch(e){}}
+        /* 🛫 ramps: a tilted plank (wood in the desert, orange 🚀 in town, with where it flies you) */
+        (m.ramps||[]).forEach(R=>{const th=R.to?.36:.3,hz=Math.abs(Math.sin(R.h))>.7,lift=R.len/2*Math.sin(th);const rp=box(hz?R.len:R.wid,3,hz?R.wid:R.len,R.to?"#ff6f00":"#8d6e63",R.x,lift,R.y);
+          if(hz)rp.rotation.z=Math.sin(R.h)>0?th:-th;else rp.rotation.x=Math.cos(R.h)>0?th:-th;
+          if(R.to){const lr=label("🚀 إلى «"+R.to.ar+"»",{bg:"#ff6f00",fs:50});lr.position.set(R.x,40,R.y);lr.scale.set(110,24,1);stat.add(lr);}else{const lr=label("🛫 قفزة!",{bg:"#6d4c41",fs:50});lr.position.set(R.x,34,R.y);lr.scale.set(70,18,1);stat.add(lr);}});
         /* 🚧 speed bumps: a low yellow hump with black stripes */
         (m.bumps||[]).forEach(B=>{const g3=new T.Group(),hz=B.ax==="h",n=6;box(B.w,3,B.h,"#fdd835",B.x+B.w/2,1.5,B.y+B.h/2,g3);for(let i=0;i<n;i+=2){if(hz)box(B.w+.2,3.2,B.h/n,"#212121",B.x+B.w/2,1.6,B.y+B.h/n*(i+.5),g3);else box(B.w/n,3.2,B.h+.2,"#212121",B.x+B.w/n*(i+.5),1.6,B.y+B.h/2,g3);}stat.add(g3);});
         m.lights.forEach(L=>{flat(RW2*2,RW2*2,"#4f5b62",L.x,L.y,.6);
@@ -1850,7 +1876,7 @@ function open(o){addCss();
       const t=performance.now(),blink=Math.floor(t/350)%2===0;
       /* player */
       try{outUI();}catch(e){}me3.visible=inCar();man3.visible=!inCar()&&phase!=="lift";try{extras3(m,t);}catch(e){}
-      if(me3.visible){setCar(me3,car.x,car.y,car.h);if(m.kind==="deck"&&m.ramp&&inR(car,m.ramp)){const pr=Math.max(0,Math.min(1,(car.x-m.ramp.x)/m.ramp.w));me3.position.y=(m.ramp.dy||0)*pr;}else if(m.kind==="world"&&m.tunnel&&inR(car,m.tunnel)){const x1=m.tunnel.x+m.tunnel.w;me3.position.y=24*Math.max(0,Math.min(1,(x1-car.x)/(x1-135)));}else me3.position.y=0;me3.userData.brake.forEach(b=>b.material.color.set(keys.b||gear==="P"?"#ff1744":gear==="R"?"#ffffff":"#7f0000"));{const eb=me3.userData.emBar,on=!!(EM&&EM.on&&EM.veh);if(eb){eb.visible=on;if(on){const ph=Math.floor(performance.now()/170)%2;eb.userData.rr.material.color.set(ph?"#ff1744":"#4a0000");eb.userData.bb.material.color.set(ph?"#0d1b4a":"#2962ff");}}const bc=me3.userData.body;if(bc){if(on){if(bc.__c0==null)bc.__c0=bc.color.getHex();bc.color.set(EM.veh==="fire"?"#c62828":"#fafafa");}else if(bc.__c0!=null&&!(BUS&&BUS.on)){bc.color.setHex(bc.__c0);bc.__c0=null;}}const F=me3.userData.emF;if(F){const sh=on&&EM.stage==="go"&&EM.dest&&m.kind==="world";F[0].visible=!!(sh&&EM.veh==="fire");F[1].visible=!!(sh&&EM.veh!=="fire");if(sh){const z=EM.dest.z,fz=F[EM.veh==="fire"?0:1];fz.position.set(z.x+z.w/2,62+6*Math.sin(performance.now()/150),z.y+z.h/2);}}}
+      if(me3.visible){setCar(me3,car.x,car.y,car.h);if(m.kind==="deck"&&m.ramp&&inR(car,m.ramp)){const pr=Math.max(0,Math.min(1,(car.x-m.ramp.x)/m.ramp.w));me3.position.y=(m.ramp.dy||0)*pr;}else if(m.kind==="world"&&m.tunnel&&inR(car,m.tunnel)){const x1=m.tunnel.x+m.tunnel.w;me3.position.y=24*Math.max(0,Math.min(1,(x1-car.x)/(x1-135)));}else me3.position.y=(JMP.on||JMP.fly)?JMP.h:0;me3.userData.brake.forEach(b=>b.material.color.set(keys.b||gear==="P"?"#ff1744":gear==="R"?"#ffffff":"#7f0000"));{const eb=me3.userData.emBar,on=!!(EM&&EM.on&&EM.veh);if(eb){eb.visible=on;if(on){const ph=Math.floor(performance.now()/170)%2;eb.userData.rr.material.color.set(ph?"#ff1744":"#4a0000");eb.userData.bb.material.color.set(ph?"#0d1b4a":"#2962ff");}}const bc=me3.userData.body;if(bc){if(on){if(bc.__c0==null)bc.__c0=bc.color.getHex();bc.color.set(EM.veh==="fire"?"#c62828":"#fafafa");}else if(bc.__c0!=null&&!(BUS&&BUS.on)){bc.color.setHex(bc.__c0);bc.__c0=null;}}const F=me3.userData.emF;if(F){const sh=on&&EM.stage==="go"&&EM.dest&&m.kind==="world";F[0].visible=!!(sh&&EM.veh==="fire");F[1].visible=!!(sh&&EM.veh!=="fire");if(sh){const z=EM.dest.z,fz=F[EM.veh==="fire"?0:1];fz.position.set(z.x+z.w/2,62+6*Math.sin(performance.now()/150),z.y+z.h/2);}}}
         me3.userData.ind.forEach((b,i)=>{const side=i%2?1:-1;b.material.color.set(ind===side&&blink?"#ffab00":"#5d4037");});}
       if(man3.visible){man3.position.set(man.x,0,man.y);man3.rotation.y=-man.h;}
       const mc=!inCar()?(m.kind==="deck"?m.mine:(dir==="in"||SA||walkOut?m.lotMine:null)):null;mine.visible=!!mc;if(mc)setCar(mine,mc.x,mc.y,mc.h||0);
