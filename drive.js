@@ -205,7 +205,7 @@ function worldMap(o){
     {x:RD[0]+40,y:1000,h:0,len:50,wid:70,to:{x:RD[2]-40,y:1500,h:Math.PI,ar:"طريق الصحراء"}}];
   m.ramps.forEach(R=>{const hz=Math.abs(Math.sin(R.h))>.7;R.w=hz?R.len:R.wid;R.d=hz?R.wid:R.len;});
   /* 🕳️ secret tunnels (beside the roads) */
-  m.tunnels=[{x:1000,y:RD[1]+RW2-12,k:"cave"},{x:RD[1]+RW2-12,y:1000,k:"stadium"},{x:1650,y:RD[2]-RW2+12,k:"lab"}];
+  m.tunnels=[{x:1000,y:RD[1]+RW2-12,k:"cave",out:{x:1080,y:RD[1]+40,h:Math.PI/2}},{x:RD[1]+RW2-12,y:1000,k:"stadium",out:{x:RD[1]+40,y:920,h:0}},{x:1650,y:RD[2]-RW2+12,k:"lab",out:{x:1570,y:RD[2]-40,h:-Math.PI/2}}];
   m.spawnOut={x:150,y:170,h:Math.PI/2};
   /* other cars drive on the LEFT (Malaysia) */
   const AI=[["h",0,1],["h",1,-1],["h",2,1],["v",0,-1],["v",1,1],["v",2,-1],["h",1,1],["v",1,-1]];
@@ -1053,7 +1053,7 @@ function open(o){addCss();
     TH.steps=[{d:A,ar:`اذهب إلى «${A.ar}» ${A.e||""}`,tr:"idhhab ila «"+(TRP(A)||"")+"»",en:"Go to "+(TRP(A)||"")},
       {d:B,ar:dB?`الخطوة الثانية: اذهب إلى ${dB[0]}`:`الخطوة الثانية: اذهب إلى «${B.ar}»`,tr:dB?dB[1]:"idhhab ila «"+(TRP(B)||"")+"»",en:dB?dB[2]:"Go to "+(TRP(B)||"")},
       {d:C,ar:`الكنز قرب «${C.ar}»! انزل من السيّارة وامشِ إلى العلامة ❌ ثم احفر ⛏️`,tr:"al-kanz qurb «"+(TRP(C)||"")+"»! inzil wa-imshi ila al-ʿalama",en:"The treasure is near "+(TRP(C)||"")+" — get out, walk to the ❌ and dig"}];
-    const z=C.z;TH.spot={x:z.x+z.w+28,y:z.y+z.h/2};TH.i=0;TH.stage="go";TH.hint=false;TH.min=false;tone(700,.1);tone(900,.1,.12);thShow();speakAr("خريطة الكنز! "+TH.steps[0].ar.replace(/[«»]/g," "));}
+    const z=C.z;TH.spot={x:z.x+z.w-30,y:z.y+z.h/2};TH.i=0;TH.stage="go";TH.hint=false;TH.min=false;tone(700,.1);tone(900,.1,.12);thShow();speakAr("خريطة الكنز! "+TH.steps[0].ar.replace(/[«»]/g," "));}
   function thShow(){if(!TH.on){thEl.hidden=true;return;}thEl.hidden=false;
     if(TH.min){thEl.style.padding="4px 6px";thEl.innerHTML=`<button id="thMax" style="border:0;border-radius:10px;padding:6px 10px;font:inherit;font-weight:900;background:#ffe0b2;cursor:pointer">💰 الكنز ▾</button>`;thEl.querySelector("#thMax").onclick=()=>{TH.min=false;thShow();};return;}
     thEl.style.padding="10px 12px 10px 38px";let h="";const S=TH.steps[TH.i];
@@ -1075,20 +1075,20 @@ function open(o){addCss();
   /* 🕳️ SECRET TUNNELS: three hidden holes beside the roads lead to secret places — a treasure cave, an underground football pitch, a robot lab */
   var TN={cool:0,open:false};
   const TNDEF={cave:()=>({name:"💎 كهف الكنز السرّي",floors:[{name:"الكهف",w:18,d:16,floor:"#5d4037",wall:"#3e2723",rooms:[],props:[["emo","💎",-6,-5,1,1],["emo","💎",6,-6,1.2,1],["emo","🕯️",-7,4,.8,1.2],["emo","🕯️",7,4,.8,1.2],["emo","🦇",0,-6,.9,2.6],["emo","🪨",-4,0,1.4],["emo","🪨",5,1,1.2],
-      ["obj","lamp","🔦",-5,5,.8,"المصباح"],["obj","oldmap","🗺️",5,4,.9,"الخريطة القديمة"],["obj","chest","💰",0,-5,1.2,"صندوق الكنز"],["sign","💎 كهف الكنز",0,7.85,Math.PI,2.4,"#4e342e"]],npcs:[]}],
+      ["obj","lamp","🔦",-5,5,.8,"المصباح"],["obj","oldmap","🗺️",5,4,.9,"الخريطة القديمة"],["obj","chest","💰",0,-5,1.2,"صندوق الكنز"],["sign","💎 كهف الكنز",0,-7.85,0,2.4,"#4e342e"]],npcs:[]}],
       goals:[["obj","lamp","خذ المصباح 🔦"],["obj","oldmap","اقرأ الخريطة القديمة 🗺️"],["obj","chest","افتح صندوق الكنز 💰"]]}),
     stadium:()=>({name:"⚽ الملعب السرّي تحت الأرض",floors:[{name:"الملعب",w:22,d:18,floor:"#2e7d32",wall:"#263238",rooms:[],props:[["box",0,-8.2,5,.6,2.4,"#fafafa"],["box",0,8.2,5,.6,2.4,"#fafafa"],["emo","🏟️",-9,0,1.2,2],["emo","📣",9,0,1,2],["emo","🏳️",-9,-7,.8,1.5],
-      ["obj","ball","⚽",0,2,.8,"الكرة"],["obj","goal","🥅",0,-7,1.4,"المرمى"],["obj","cup","🏆",8,6,1,"الكأس"],["sign","⚽ الملعب السرّي",0,8.85,Math.PI,2.6,"#1b5e20"]],npcs:[]}],
+      ["obj","ball","⚽",0,2,.8,"الكرة"],["obj","goal","🥅",0,-7,1.4,"المرمى"],["obj","cup","🏆",8,6,1,"الكأس"],["sign","⚽ الملعب السرّي",0,-8.85,0,2.6,"#1b5e20"]],npcs:[]}],
       goals:[["obj","ball","خذ الكرة ⚽"],["obj","goal","سدِّد في المرمى! قووول 🥅"],["obj","cup","ارفع الكأس 🏆"]]}),
     lab:()=>({name:"🤖 مختبر الروبوتات السرّي",floors:[{name:"المختبر",w:18,d:16,floor:"#cfd8dc",wall:"#90a4ae",rooms:[],props:[["box",-6,-6,4,1.4,1,"#546e7a"],["box",6,-6,4,1.4,1,"#546e7a"],["emo","⚙️",-6,-6,.7,1.4],["emo","🔋",6,-6,.7,1.4],["emo","🛰️",-7,5,1,2],["emo","🔬",7,5,.9,1.4],
-      ["obj","pc","💻",-3,-6,.9,"الحاسوب"],["obj","redbtn","🔴",3,-6,.7,"الزرّ الأحمر"],["obj","robot","🤖",0,0,1.4,"الروبوت"],["sign","🤖 مختبر الروبوتات",0,7.85,Math.PI,2.6,"#37474f"]],npcs:[]}],
+      ["obj","pc","💻",-3,-6,.9,"الحاسوب"],["obj","redbtn","🔴",3,-6,.7,"الزرّ الأحمر"],["obj","robot","🤖",0,0,1.4,"الروبوت"],["sign","🤖 مختبر الروبوتات",0,-7.85,0,2.6,"#37474f"]],npcs:[]}],
       goals:[["obj","pc","شغِّل الحاسوب 💻"],["obj","redbtn","اضغط الزرّ الأحمر 🔴"],["obj","robot","سلِّم على الروبوت 🤖"]]})};
   function tnTick(dt){if(map.kind!=="world"||!map.tunnels||TN.open)return;TN.cool-=dt;if(TN.cool>0)return;const Q=phase==="walk"?man:car;
     const T0=map.tunnels.find(q=>Math.hypot(Q.x-q.x,Q.y-q.y)<26);if(!T0||!window.PLACE3D)return;
-    TN.open=true;speed=0;gear="P";try{setGearUI();}catch(e){}["g","b","l","r"].forEach(k=>keys[k]=0);tone(300,.15);tone(500,.2,.15);speakAr("وجدتَ نفقاً سرّياً! هيّا ننزل");
+    TN.open=true;speed=0;["g","b","l","r"].forEach(k=>keys[k]=0);tone(300,.15);tone(500,.2,.15);speakAr("وجدتَ نفقاً سرّياً! هيّا ننزل");
     const ov=document.createElement("div");ov.style.cssText="position:absolute;inset:0;z-index:99;background:#000";el.appendChild(ov);window.__P3OV=1;
     setTimeout(()=>{try{PLACE3D.open({el:ov,def:TNDEF[T0.k](),place:"secret_"+T0.k,g:o.g,name:o.name,nameTr:o.nameTr,tone:tone,onDone:r=>{window.__P3OV=0;try{ov.remove();}catch(e){}TN.open=false;TN.cool=4;
-      if(r&&r.done){stars+=5;speakAr("أحسنت! اكتشفتَ المكان السرّي!");}const a=Math.atan2(car.x-T0.x,-(car.y-T0.y));car.x=T0.x+Math.sin(a)*60||T0.x+60;car.y=T0.y-Math.cos(a)*60;}});}catch(e){window.__P3OV=0;ov.remove();TN.open=false;TN.cool=4;}},500);}
+      if(r&&r.done){stars+=5;speakAr("أحسنت! اكتشفتَ المكان السرّي!");}if(phase==="walk"){man.x=T0.out.x;man.y=T0.out.y;}else{car={x:T0.out.x,y:T0.out.y,h:T0.out.h};speed=0;}}});}catch(e){window.__P3OV=0;ov.remove();TN.open=false;TN.cool=4;}},500);}
   /* 💦 WATER FIGHT: spray water at your friends' cars (and the traffic for practice) — 90 seconds, whoever soaks the most wins */
   var WF={on:false,stage:"",t0:0,T:90,score:0,wet:0,spray:0,cool:0,oth:{},hitT:{},aiT:{},st:0,msg:"",mt:0,min:false,res:""};
   var wfEl=document.createElement("div");wfEl.hidden=true;wfEl.style.cssText=cardCss+"background:#e0f7fa;border:3px solid #00acc1";
@@ -1108,7 +1108,7 @@ function open(o){addCss();
   function wfSpray(){if(WF.stage!=="play"||WF.cool>0)return;WF.spray=.8;WF.cool=1.1;tone(1200,.06);tone(900,.08,.05);}
   window.__wfMsg=p=>{if(!el.isConnected||done)return;const k=p.from;if(!k)return;
     if(p.t==="wfhi"){WF.oth[k]=Object.assign(WF.oth[k]||{},{name:p.name,x:p.x,y:p.y,h:p.h,score:p.score,s:p.s,seen:performance.now()});}
-    else if(p.t==="wfhit"&&WF.on&&WF.stage==="play"){WF.wet++;WF.msg=`💦 ${p.name||"صديقك"} رشّك بالماء!`;WF.mt=performance.now()+2500;tone(300,.15);try{speakAr(`${p.name||"صديقك"} رشّك!`);}catch(e){}wfShow();}};
+    else if(p.t==="wfhit"&&WF.on&&WF.stage==="play"&&!(p.to&&typeof CUR!=="undefined"&&CUR&&p.to!==CUR)){WF.wet++;WF.msg=`💦 ${p.name||"صديقك"} رشّك بالماء!`;WF.mt=performance.now()+2500;tone(300,.15);try{speakAr(`${p.name||"صديقك"} رشّك!`);}catch(e){}wfShow();}};
   function wfTick(dt){if(!WF.on||map.kind!=="world")return;WF.cool-=dt;
     WF.st-=dt;if(WF.st<=0){WF.st=.25;const Q=phase==="walk"?man:car;wfSend({t:"wfhi",x:Math.round(Q.x),y:Math.round(Q.y),h:+Q.h.toFixed(2),score:WF.score,s:WF.spray>0?1:0});}
     if(WF.stage!=="play")return;
@@ -1307,7 +1307,7 @@ function open(o){addCss();
     if(phase==="walk"){man.h+=steer*2.6*dt;const v=keys.g?95:keys.b?-50:0;const nx=man.x+Math.sin(man.h)*v*dt,ny=man.y-Math.cos(man.h)*v*dt;
       if(!hitAt(nx,man.y,9))man.x=nx;if(!hitAt(man.x,ny,9))man.y=ny;
       const mc=myCarPos();const near=mc&&Math.hypot(man.x-mc.x,man.y-mc.y)<85;
-      if(near){if(boardEl.hidden){bstep=0;boardEl.innerHTML=`${BSTEPS[0][0]}<small>${BSTEPS[0][1]}</small>`;boardEl.hidden=false;}}else boardEl.hidden=true;return;}
+      if(near){if(boardEl.hidden){bstep=0;boardEl.innerHTML=`${BSTEPS[0][0]}<small>${BSTEPS[0][1]}</small>`;boardEl.hidden=false;}}else boardEl.hidden=true;if(FREE&&map.kind==="world"){try{thTick(dt);tnTick(dt);wfTick(dt);}catch(e){}}return;}
     if(phase!=="drive")return;
     /* --- gear: P never moves, R: ⬆️ goes back, D: ⬆️ goes forward --- */
     const offRoad=map.kind==="world"&&!onRoadXY(car.x,car.y)&&!onTrackXY(car.x,car.y)&&!inR(car,map.lot)&&!inR(car,map.tunnel);
