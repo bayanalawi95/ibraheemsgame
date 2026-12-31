@@ -206,6 +206,8 @@ function worldMap(o){
   m.ramps.forEach(R=>{const hz=Math.abs(Math.sin(R.h))>.7;R.w=hz?R.len:R.wid;R.d=hz?R.wid:R.len;});
   /* 🕳️ secret tunnels (beside the roads) */
   m.tunnels=[{x:1000,y:RD[1]+RW2-12,k:"cave",out:{x:1080,y:RD[1]+40,h:Math.PI/2}},{x:RD[1]+RW2-12,y:1000,k:"stadium",out:{x:RD[1]+40,y:920,h:0}},{x:1650,y:RD[2]-RW2+12,k:"lab",out:{x:1570,y:RD[2]-40,h:-Math.PI/2}}];
+  /* 🌉 one-way bridge: from the end of the east road up over the dunes, down beside the race track */
+  m.bridges=[{to:"الحلبة",tr:"al-halba",H:60,pts:[{x:2190,y:RD[1]+40},{x:2560,y:RD[1]+40},{x:2650,y:1150},{x:3000,y:1150}]}];
   m.spawnOut={x:150,y:170,h:Math.PI/2};
   /* other cars drive on the LEFT (Malaysia) */
   const AI=[["h",0,1],["h",1,-1],["h",2,1],["v",0,-1],["v",1,1],["v",2,-1],["h",1,1],["v",1,-1]];
@@ -1121,6 +1123,24 @@ function open(o){addCss();
       WF.res=`💦 <b>${win?"🏆 أنت الفائز!":"انتهت حرب الماء!"}</b>${TRL(win?"anta al-fa'iz!":"intahat harb al-ma'!")}<div style="font-size:15px;margin-top:4px">💧 رشّاتك: ${arN(WF.score)}${L.map(k=>` · 👤 ${WF.oth[k].name||k}: ${arN(WF.oth[k].score||0)}`).join("")}</div><div style="font-size:20px;margin-top:4px">⭐ +${arN(win?5:2)}</div>`;wfShow();}
     else{WF.ut=(WF.ut||0)-dt;if(WF.ut<=0){WF.ut=.5;wfShow();}}}
 
+  /* 🌉 BRIDGE: a one-way flyover — drive up the ramp, along the deck between the rails (you can't fall off), and down the other side next to the race track */
+  var BRG={on:false,h:0,B:null,bump:0,warn:0};
+  function brPrep(B){if(B.segs)return;let cum=0;B.segs=[];for(let i=0;i<B.pts.length-1;i++){const a=B.pts[i],b=B.pts[i+1],L=Math.hypot(b.x-a.x,b.y-a.y);B.segs.push({a,L,ux:(b.x-a.x)/L,uy:(b.y-a.y)/L,c:cum,hd:Math.atan2(b.x-a.x,-(b.y-a.y))});cum+=L;}B.len=cum;}
+  function brProj(B,x,y){brPrep(B);let best=null;B.segs.forEach((g,i)=>{let t=(x-g.a.x)*g.ux+(y-g.a.y)*g.uy;if(i>0)t=Math.max(0,t);if(i<B.segs.length-1)t=Math.min(g.L,t);const fx=g.a.x+g.ux*t,fy=g.a.y+g.uy*t,d=(x-fx)*(-g.uy)+(y-fy)*g.ux,ad=Math.hypot(x-fx,y-fy);if(!best||ad<best.ad)best={s:g.c+t,d,ad,fx,fy,g};});return best;}
+  function brH(B,s){const RL=B.RL||170;return Math.max(0,B.H*Math.min(1,s/RL,(B.len-s)/RL));}
+  function brTick(dt){if(map.kind!=="world"||!map.bridges||phase!=="drive")return;
+    const fx=Math.sin(car.h),fy=-Math.cos(car.h),sg=speed>=0?1:-1,racing=typeof TR!=="undefined"&&TR&&TR.on&&(TR.stage==="race"||TR.stage==="count");
+    if(!BRG.on){for(const B of map.bridges){const p=brProj(B,car.x,car.y);if(p.ad>38)continue;const vd=(fx*p.g.ux+fy*p.g.uy)*sg;
+        if(p.s>-6&&p.s<45&&vd>.5&&Math.abs(speed)>5){if(racing)continue;BRG.on=true;BRG.B=B;BRG.h=brH(B,p.s);tone(500,.08);tone(800,.1,.08);try{say(`🌉 الجسر إلى «${B.to}» — اتّجاه واحد`,"The bridge to "+B.tr+" — one way",3000);}catch(e){}try{speakAr("الجسر إلى "+B.to);}catch(e){}return;}
+        if(p.s>B.len-45&&p.s<B.len+8&&vd<-.3&&Math.abs(speed)>2&&!racing){const g=B.segs[B.segs.length-1];car.x=g.a.x+g.ux*(g.L+50);car.y=g.a.y+g.uy*(g.L+50);speed=0;
+          if(performance.now()>BRG.warn){BRG.warn=performance.now()+4000;tone(250,.15);try{say("⛔ ممنوع الدخول! الجسر باتّجاه واحد","No entry! The bridge is one way",3000);}catch(e){}try{speakAr("ممنوع الدخول! الجسر باتّجاه واحد");}catch(e){}}}}
+      return;}
+    const B=BRG.B,p=brProj(B,car.x,car.y);
+    if(p.s<-4){BRG.on=false;BRG.h=0;return;}
+    if(p.s>=B.len){BRG.on=false;BRG.h=0;tone(700,.1);tone(1000,.12,.1);try{say(`🌉 وصلتَ إلى «${B.to}»!`,"You arrived at "+B.tr+"!",3000);}catch(e){}try{speakAr("وصلتَ إلى "+B.to+"!");}catch(e){}return;}
+    const W=B.W||24;if(p.ad>W){car.x=p.fx+(car.x-p.fx)/p.ad*W;car.y=p.fy+(car.y-p.fy)/p.ad*W;speed*=.94;if(performance.now()>BRG.bump){BRG.bump=performance.now()+700;tone(160,.06);}}
+    BRG.h=brH(B,p.s);}
+
   /* ⚠️ FLASHING AMBER: only SOME signals (the 4 middle-edge crossings), at random times, blink amber for a while */
   var FLS={wt:15+Math.random()*40,L:null,left:0};
   function flashTick(dt){const ls=world.lights,pool=[1,3,5,7].map(i=>ls[i]).filter(Boolean);
@@ -1274,7 +1294,7 @@ function open(o){addCss();
   function laneKind(L,ax,lane){lane=lane||myLane(L,ax);const sg=mySg(ax);if(lane==="r"&&canGo(L,ax,sg,"r"))return "r";if(ind===-1&&canGo(L,ax,sg,"l"))return "l";if(canGo(L,ax,sg,"s"))return "s";if(canGo(L,ax,sg,"l"))return "l";return "r";}
   function laneLight(L,ax,lane){const sg=mySg(ax);if(!hasHead(L,ax,sg))return "g";const k=laneKind(L,ax,lane);return k==="l"?leftState(L,ax,sg):sigState(L,ax,k,sg);}
   const laneName=(L,ax)=>{const k=laneKind(L,ax);return k==="r"?" (مسار اليمين ➡️)":k==="l"?" (اليسار ⬅️)":"";};
-  function crossCheck(){if(typeof JMP!=="undefined"&&(JMP.on||JMP.fly))return;if(map.kind!=="world")return;
+  function crossCheck(){if(typeof JMP!=="undefined"&&(JMP.on||JMP.fly))return;if(typeof BRG!=="undefined"&&BRG.on)return;if(map.kind!=="world")return;
     map.lights.forEach((L,i)=>{const inside=Math.abs(car.x-L.x)<RW2&&Math.abs(car.y-L.y)<RW2;const st=xs[i]||(xs[i]={in:false});
       {const dd=Math.hypot(car.x-L.x,car.y-L.y);if(dd>420){st.fls=0;st.brs=0;}else if(dd<260){if(L.fl&&!st.fls){st.fls=1;speakAr("انتبه! الإشارة صفراء تومض. خفِّف السرعة");}if(L.br&&!st.brs){st.brs=1;speakAr("الإشارة معطّلة! انتبه للسيّارات");}}}
       const ax=Math.abs(Math.sin(car.h))>Math.abs(Math.cos(car.h))?"h":"v";
@@ -1310,7 +1330,7 @@ function open(o){addCss();
       if(near){if(boardEl.hidden){bstep=0;boardEl.innerHTML=`${BSTEPS[0][0]}<small>${BSTEPS[0][1]}</small>`;boardEl.hidden=false;}}else boardEl.hidden=true;if(FREE&&map.kind==="world"){try{thTick(dt);tnTick(dt);wfTick(dt);}catch(e){}}return;}
     if(phase!=="drive")return;
     /* --- gear: P never moves, R: ⬆️ goes back, D: ⬆️ goes forward --- */
-    const offRoad=map.kind==="world"&&!onRoadXY(car.x,car.y)&&!onTrackXY(car.x,car.y)&&!inR(car,map.lot)&&!inR(car,map.tunnel);
+    const offRoad=map.kind==="world"&&!BRG.on&&!onRoadXY(car.x,car.y)&&!onTrackXY(car.x,car.y)&&!inR(car,map.lot)&&!inR(car,map.tunnel);
     const maxF=map.kind==="deck"?150:offRoad?190:(typeof nitroT!=="undefined"&&performance.now()<nitroT?480:360),maxR=100;
     if(gear==="P"){speed=0;if((keys.g||steer)&&performance.now()>pHint){pHint=performance.now()+3500;say("🅿️ الناقل على P — السيّارة لن تتحرّك! ضع الناقل على D أو R","It's in Park — it won't move! Choose D or R");tone(250,.08);}}
     else{const sg=gear==="D"?1:-1,mx=(gear==="D"?maxF:maxR)*(typeof GR!=="undefined"&&GR&&GR.prob?GR.prob.cap:1);
@@ -1323,9 +1343,9 @@ function open(o){addCss();
     if(!offRoad)grassSaid=false;
     if(!(JMP.on||JMP.fly))car.h+=steer*dt*Math.max(-1,Math.min(1,speed/(Math.abs(speed)<120?55:110)))*(Math.abs(speed)>250?1.9:2.3);/* 🔄 slow = a much tighter turn, so U-turns fit on the road */   // a little gentler at top speed so it stays easy to steer
     const nx=car.x+Math.sin(car.h)*speed*dt,ny=car.y-Math.cos(car.h)*speed*dt;
-    let blocked=false;if(JMP.on||JMP.fly){if(!JMP.fly){car.x=nx;car.y=ny;}}else{if(!hitAt(nx,car.y,14))car.x=nx;else blocked=true;if(!hitAt(car.x,ny,14))car.y=ny;else blocked=true;}
-    try{if(!JMP.on&&!JMP.fly)bumpCheck();}catch(e){}try{jumpTick(dt);}catch(e){}
-    if(map.kind==="world"&&!JMP.on&&!JMP.fly)map.ai.forEach(a=>{const ap=aiPos(a);if(Math.hypot(ap.x-car.x,ap.y-car.y)<34){blocked=true;const dx=car.x-ap.x,dy=car.y-ap.y,d=Math.hypot(dx,dy)||1;car.x+=dx/d*4;car.y+=dy/d*4;}});
+    let blocked=false;if(BRG.on){car.x=nx;car.y=ny;}else if(JMP.on||JMP.fly){if(!JMP.fly){car.x=nx;car.y=ny;}}else{if(!hitAt(nx,car.y,14))car.x=nx;else blocked=true;if(!hitAt(car.x,ny,14))car.y=ny;else blocked=true;}
+    try{if(!JMP.on&&!JMP.fly&&!BRG.on)bumpCheck();}catch(e){}try{if(!BRG.on)jumpTick(dt);}catch(e){}try{brTick(dt);}catch(e){}
+    if(map.kind==="world"&&!JMP.on&&!JMP.fly&&!BRG.on)map.ai.forEach(a=>{const ap=aiPos(a);if(Math.hypot(ap.x-car.x,ap.y-car.y)<34){blocked=true;const dx=car.x-ap.x,dy=car.y-ap.y,d=Math.hypot(dx,dy)||1;car.x+=dx/d*4;car.y+=dy/d*4;}});
     if(blocked){if(Math.abs(speed)>70&&hitCool<=0){hits++;pts(-2);hitCool=1.2;bump=.4;tone(150,.2);say("💥 اصطدمتَ! خفّف السرعة وانتبه","You crashed! Slow down and be careful");}speed*=-0.25;}
     /* --- the barrier opens when you stop near it --- */
     if(map.kind==="world"){const gt=map.gate,gd=Math.hypot(car.x-(gt.x+4),car.y-(gt.y+45));
@@ -1799,6 +1819,13 @@ function open(o){addCss();
           box(4,60,4,"#37474f",2990,30,1095,g4);box(4,60,4,"#37474f",3110,30,1095,g4);const ls=label("🏎️ حلبة الرياض · halbat al-riyad",{bg:"#0277bd",fs:50});ls.position.set(3050,66,1095);ls.scale.set(170,30,1);g4.add(ls);stat.add(g4);}catch(e){}}
         /* 🕳️ secret tunnel holes (dark, a little hidden) */
         (m.tunnels||[]).forEach(q=>{flat(30,30,"#1b1b1b",q.x,q.y,.62);const s=emo("🕳️",18);s.position.set(q.x,5,q.y);stat.add(s);});
+        /* 🌉 the bridge: a deck in short tilted pieces, a rail on each side, pillars, and signs */
+        (m.bridges||[]).forEach(B=>{try{brPrep(B);const STEP=20,HW=40;for(let s=0;s<B.len;s+=STEP){const sm=Math.min(B.len,s+STEP),mid=(s+sm)/2,p0=(()=>{for(const g of B.segs)if(mid<=g.c+g.L+1e-6)return g;return B.segs[B.segs.length-1];})(),tt=mid-p0.c,x=p0.a.x+p0.ux*tt,z=p0.a.y+p0.uy*tt,h=brH(B,mid),sl=(brH(B,sm)-brH(B,s))/(sm-s),ry=Math.PI/2-p0.hd,rz=Math.atan(sl),Ln=(sm-s)/Math.cos(rz)+1;
+            const dk=box(Ln,3,HW*2,"#9e9e9e",x,h+1.5,z);dk.rotation.y=ry;dk.rotation.z=rz;
+            [-1,1].forEach(sd=>{const nx=Math.cos(p0.hd)*sd*(HW-2),nz=Math.sin(p0.hd)*sd*(HW-2);const rl=box(Ln,7,3,(Math.floor(s/STEP)%2)?"#e53935":"#fafafa",x+nx,h+6,z+nz);rl.rotation.y=ry;rl.rotation.z=rz;});
+            if(h>12&&Math.floor(s/STEP)%5===2)box(10,h,10,"#78909c",x,h/2,z);}
+          const a=B.pts[0],e=B.pts[B.pts.length-1];const l1=label("🌉 الجسر إلى «"+B.to+"» · al-jisr ila "+B.tr,{bg:"#1565c0",fs:50});l1.position.set(a.x,48,a.y);l1.scale.set(170,30,1);stat.add(l1);
+          const l2=label("⛔ ممنوع الدخول · no entry",{bg:"#c62828",fs:50});l2.position.set(e.x,40,e.y);l2.scale.set(120,24,1);stat.add(l2);}catch(er){}});
         /* 🛫 ramps: a tilted plank (wood in the desert, orange 🚀 in town, with where it flies you) */
         (m.ramps||[]).forEach(R=>{const th=R.to?.36:.3,hz=Math.abs(Math.sin(R.h))>.7,lift=R.len/2*Math.sin(th);const rp=box(hz?R.len:R.wid,3,hz?R.wid:R.len,R.to?"#ff6f00":"#8d6e63",R.x,lift,R.y);
           if(hz)rp.rotation.z=Math.sin(R.h)>0?th:-th;else rp.rotation.x=Math.cos(R.h)>0?th:-th;
@@ -1965,7 +1992,7 @@ function open(o){addCss();
       const t=performance.now(),blink=Math.floor(t/350)%2===0;
       /* player */
       try{outUI();}catch(e){}me3.visible=inCar();man3.visible=!inCar()&&phase!=="lift";try{extras3(m,t);}catch(e){}
-      if(me3.visible){setCar(me3,car.x,car.y,car.h);if(m.kind==="deck"&&m.ramp&&inR(car,m.ramp)){const pr=Math.max(0,Math.min(1,(car.x-m.ramp.x)/m.ramp.w));me3.position.y=(m.ramp.dy||0)*pr;}else if(m.kind==="world"&&m.tunnel&&inR(car,m.tunnel)){const x1=m.tunnel.x+m.tunnel.w;me3.position.y=24*Math.max(0,Math.min(1,(x1-car.x)/(x1-135)));}else me3.position.y=(JMP.on||JMP.fly)?JMP.h:0;me3.userData.brake.forEach(b=>b.material.color.set(keys.b||gear==="P"?"#ff1744":gear==="R"?"#ffffff":"#7f0000"));{const eb=me3.userData.emBar,on=!!(EM&&EM.on&&EM.veh);if(eb){eb.visible=on;if(on){const ph=Math.floor(performance.now()/170)%2;eb.userData.rr.material.color.set(ph?"#ff1744":"#4a0000");eb.userData.bb.material.color.set(ph?"#0d1b4a":"#2962ff");}}const bc=me3.userData.body;if(bc){if(on){if(bc.__c0==null)bc.__c0=bc.color.getHex();bc.color.set(EM.veh==="fire"?"#c62828":"#fafafa");}else if(bc.__c0!=null&&!(BUS&&BUS.on)){bc.color.setHex(bc.__c0);bc.__c0=null;}}const F=me3.userData.emF;if(F){const sh=on&&EM.stage==="go"&&EM.dest&&m.kind==="world";F[0].visible=!!(sh&&EM.veh==="fire");F[1].visible=!!(sh&&EM.veh!=="fire");if(sh){const z=EM.dest.z,fz=F[EM.veh==="fire"?0:1];fz.position.set(z.x+z.w/2,62+6*Math.sin(performance.now()/150),z.y+z.h/2);}}}
+      if(me3.visible){setCar(me3,car.x,car.y,car.h);if(m.kind==="deck"&&m.ramp&&inR(car,m.ramp)){const pr=Math.max(0,Math.min(1,(car.x-m.ramp.x)/m.ramp.w));me3.position.y=(m.ramp.dy||0)*pr;}else if(m.kind==="world"&&m.tunnel&&inR(car,m.tunnel)){const x1=m.tunnel.x+m.tunnel.w;me3.position.y=24*Math.max(0,Math.min(1,(x1-car.x)/(x1-135)));}else me3.position.y=BRG.on?BRG.h:(JMP.on||JMP.fly)?JMP.h:0;me3.userData.brake.forEach(b=>b.material.color.set(keys.b||gear==="P"?"#ff1744":gear==="R"?"#ffffff":"#7f0000"));{const eb=me3.userData.emBar,on=!!(EM&&EM.on&&EM.veh);if(eb){eb.visible=on;if(on){const ph=Math.floor(performance.now()/170)%2;eb.userData.rr.material.color.set(ph?"#ff1744":"#4a0000");eb.userData.bb.material.color.set(ph?"#0d1b4a":"#2962ff");}}const bc=me3.userData.body;if(bc){if(on){if(bc.__c0==null)bc.__c0=bc.color.getHex();bc.color.set(EM.veh==="fire"?"#c62828":"#fafafa");}else if(bc.__c0!=null&&!(BUS&&BUS.on)){bc.color.setHex(bc.__c0);bc.__c0=null;}}const F=me3.userData.emF;if(F){const sh=on&&EM.stage==="go"&&EM.dest&&m.kind==="world";F[0].visible=!!(sh&&EM.veh==="fire");F[1].visible=!!(sh&&EM.veh!=="fire");if(sh){const z=EM.dest.z,fz=F[EM.veh==="fire"?0:1];fz.position.set(z.x+z.w/2,62+6*Math.sin(performance.now()/150),z.y+z.h/2);}}}
         me3.userData.ind.forEach((b,i)=>{const side=i%2?1:-1;b.material.color.set(ind===side&&blink?"#ffab00":"#5d4037");});}
       if(man3.visible){man3.position.set(man.x,0,man.y);man3.rotation.y=-man.h;}
       const mc=!inCar()?(m.kind==="deck"?m.mine:(dir==="in"||SA||walkOut?m.lotMine:null)):null;mine.visible=!!mc;if(mc)setCar(mine,mc.x,mc.y,mc.h||0);
